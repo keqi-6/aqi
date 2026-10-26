@@ -86,9 +86,9 @@ def verify(task, before, after, delta):
     if t == "explore":  return (after["room"] and after["room"] != before["room"]) or after["moved"], "房间没有变化"
     if t == "survive":
         if not delta.strip(): return False, "没有输出"
-        if re.search(r"空|没有|不能|失败|什么？", delta): return False, "容器为空或不可用"
-        if re.search(r"不渴|解渴|不饿|好多了|舒服|饱了|你喝了", delta): return True, ""
-        return fresh["status"] == "正常" and before["status"] != "正常", f"状态仍是{before['status']}"
+        if re.search(r"一滴也不剩|是空的|没有地方可以装水|不能|什么？", delta): return False, "容器空或此处无水源"
+        if re.search(r"咕噜噜|不渴|解渴|饱了", delta): return True, ""
+        return False, f"没有饮水成功的提示，状态仍是{before['status']}"
     if t == "take":     return after["got"], "没有捡到"
     return not re.search(r"什么？|附近没有|你不能|听不懂", delta), "命令无效果"
 
@@ -190,4 +190,8 @@ def run(steps):
         if done: time.sleep(1)
 
 if __name__ == "__main__":
+    screen = tail(600)
+    if any(k in screen for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
+        print("MUD 会话不在游戏里（登录流程中），先跑 boot.sh")
+        raise SystemExit(1)
     run(int(os.environ.get("STEPS", "6")))

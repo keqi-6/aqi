@@ -1,0 +1,11 @@
+{"sig": "饮水机制76", "topic": "饮水机制", "text": "drink <容器>（别名 he）需要容器里有液体（liquid/remaining>0），成功后提示“咕噜噜地喝了几口…”，每次加 water 30。", "source": "xkx:feature/liquid.c", "ts": "10-26 18:10", "hits": 0}
+{"sig": "装水机制70", "topic": "装水机制", "text": "fill <容器>（别名 zhuang）要求房间有 resource/water，否则提示“这里没有地方可以装水”；成功后提示“装满清水”。", "source": "xkx:feature/liquid.c", "ts": "10-26 18:10", "hits": 0}
+{"sig": "容器状态45", "topic": "容器状态", "text": "空容器喝会提示“已经被喝得一滴也不剩了”或“是空的”，此时必须先去有水源的地方 fill。", "source": "xkx:feature/liquid.c", "ts": "10-26 18:10", "hits": 0}
+{"sig": "物品ID70", "topic": "物品ID", "text": "物品英文 ID 为小写，可有多个别名，如 清水葫芦 = {qingshui hulu, hulu, bottle}。命令里用任一个别名即可。", "source": "xkx:d/em/obj/qingshui-hulu.c", "ts": "10-26 18:10", "hits": 0}
+{"sig": "命令集145", "topic": "命令集", "text": "玩家命令在 cmds/usr 与 cmds/std：look get drop eat go say ask kill give put wear remove sleep team alias hp score id inventory help locate map time who。", "source": "xkx:cmds/", "ts": "10-26 18:10", "hits": 0}
+{"sig": "生存数值50", "topic": "生存数值", "text": "饮水和进食分别加 water/food；体力值 jingli 喝水也会+5。缺水缺食会“走不动路”。", "source": "xkx:feature/liquid.c", "ts": "10-26 18:10", "hits": 0}
+{"sig": "67fc737fbf29", "topic": "·提示", "text": "你又渴又饿，浑身无力，根本就走不动路。打jq看看应该怎么办吧！", "source": "screen", "ts": "10-26 18:12", "hits": 0}
+{"sig": "2330618318de", "topic": "·jq", "text": ">>> jq 【闲聊】棍人夫(Gunfu): 武当也可以先玩朱雀，后面转玄武的 ◆韩世忠任务◆ 使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo) >", "source": "jq", "ts": "10-26 18:12", "hits": 0}
+{"sig": "2e444326e532", "topic": "·提示", "text": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)", "source": "screen", "ts": "10-26 18:13", "hits": 0}
+{"sig": "0626546f0606", "topic": "·提示", "text": "> 【闲聊】云梦泽(Flyx): 不过也别说，我25级的时候，还真想过选虚朱雀，朱雀做任务太爽了", "source": "screen", "ts": "10-26 18:13", "hits": 0}
+{"sig": "43c12a7dccc1", "topic": "·jq", "text": ">>> jq 使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo) >", "source": "jq", "ts": "10-26 18:14", "hits": 0}
