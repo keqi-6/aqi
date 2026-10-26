@@ -1,0 +1,298 @@
+{
+ "rooms": {
+  "未明谷": {
+   "exits": [
+    "west",
+    "south",
+    "east"
+   ],
+   "items": [
+    "十七个葫芦",
+    "二枚野果",
+    "野果",
+    "葫芦",
+    "Hulu",
+    "Ye guo"
+   ],
+   "npcs": [
+    "Ye guo",
+    "Flyx",
+    "river",
+    "path",
+    "look",
+    "Gunfu",
+    "Hulu"
+   ],
+   "seen": 18,
+   "walked": [
+    "east",
+    "south",
+    "west",
+    "north"
+   ]
+  },
+  "青石桥头": {
+   "exits": [
+    "south",
+    "east",
+    "west"
+   ],
+   "items": [
+    "Hulu",
+    "Ye guo"
+   ],
+   "npcs": [],
+   "seen": 1
+  },
+  "未知": {
+   "exits": [
+    "south",
+    "east",
+    "west"
+   ],
+   "items": [
+    "Hulu"
+   ],
+   "npcs": [],
+   "seen": 1
+  }
+ },
+ "history": [
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 二枚野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 十七个葫芦",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get hulu",
+   "ok": true,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:50"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:51"
+  },
+  {
+   "goal": "捡起一个野果（输入 get ye guo）",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:51"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:51"
+  },
+  {
+   "goal": "输入 get ye guo 捡起地上的野果",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "输入 get ye guo 捡起地上的野果",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "在青石桥头执行 get ye guo 捡起地上的野果",
+   "cmd": "get Hulu",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "在青石桥头执行 get ye guo 捡起地上的野果",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:52"
+  },
+  {
+   "goal": "在当前位置先执行 look 确认所在房间名与出口，再执行 get ye guo（用英文id捡野果）",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "在当前位置先执行 look 确认所在房间名与出口，再执行 get ye guo（用英文id捡野果）",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "执行 look 确认未明谷的完整物品列表和出口，然后立即执行 get ye guo 捡起一个野果",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "执行 look 确认未明谷的完整物品列表和出口，然后立即执行 get ye guo 捡起一个野果",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "往没走过的方向走，看看能不能离开这里",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "往没走过的方向走，看看能不能离开这里",
+   "cmd": "west",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "先执行 look 确认未明谷内物品，然后执行 get ye guo 捡起野果",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "先执行 look 确认未明谷内物品，然后执行 get ye guo 捡起野果",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:52"
+  }
+ ],
+ "failures": [
+  {
+   "cmd": "get Hulu",
+   "why": ">>> get Hulu"
+  },
+  {
+   "cmd": "get Hulu",
+   "why": "命令是捡葫芦而非目标要求的野果，且屏幕显示在未明谷而非青石桥"
+  },
+  {
+   "cmd": "get 野果",
+   "why": ">>> get 野果"
+  },
+  {
+   "cmd": "get ye guo",
+   "why": "未先执行 look 确认房间名与出口，直接 get ye g"
+  },
+  {
+   "cmd": "get ye guo",
+   "why": "目标要求先look确认物品和出口再捡野果，但直接执行get导"
+  },
+  {
+   "cmd": "west",
+   "why": "角色又渴又饿导致无法移动，west命令未执行，没有推进探索目"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": ">"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": ">"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": ">"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": ">"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": "> 【闲聊】云梦泽(Flyx): 我刚想说，肝到解完互搏就平"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": ">"
+  }
+ ],
+ "lessons": [
+  "使用游戏内实际显示的对象名（如“ye guo”或“野果”）来执行命令，而不是带数",
+  "捡取物品时应使用屏幕显示的实际名称（如“Hulu”或“葫芦”），避免使用带数量词",
+  "使用物品的英文id（如ye guo、hulu）执行get，并分次捡起所有目标物品",
+  "执行前先核对目标物品名和当前地点，使用正确命令如 get ye guo 并确认位",
+  "严格按目标顺序先执行 look 确认房间与出口，再执行 get ye guo；若",
+  "执行组合目标时应按顺序先完成前置命令（如look），确认状态后再执行后续动作；若",
+  "先解决饥渴状态（如喝水、吃野果）再尝试移动。"
+ ],
+ "skills": [
+  {
+   "name": "get ye guo+get hulu",
+   "at": "未明谷"
+  },
+  {
+   "name": "look+get ye guo",
+   "at": "未明谷"
+  },
+  {
+   "name": "look+west",
+   "at": "未明谷"
+  }
+ ],
+ "room": "未明谷",
+ "status": "饿",
+ "goal": "向西走，探索未明谷西边的新区域",
+ "goal_why": "西边是唯一没走过的出口，探索新方向得分最高；虽然饿，但教训提示先解决饥渴再移动，而当前无食物可捡（多次失败），西向探索是当前最优可选行动。",
+ "goal_tries": 0,
+ "recent_goals": [
+  "在青石桥头执行 get ye guo 捡起地上的野果",
+  "在当前位置先执行 look 确认所在房间名与出口，再执行 get ye guo（用英文id捡野果）",
+  "执行 look 确认未明谷的完整物品列表和出口，然后立即执行 get ye guo 捡起一个野果",
+  "往没走过的方向走，看看能不能离开这里",
+  "先执行 look 确认未明谷内物品，然后执行 get ye guo 捡起野果"
+ ],
+ "goal_obj": null
+}
