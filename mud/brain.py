@@ -77,17 +77,32 @@ ACT_SYS = """给出一条 MUD 命令。
 「这些做法已经失败过」里的命令绝对不要再用，必须换一种做法（比如先找容器、先装水）。"""
 
 def snap():
-    """主动采集：背包 + 状态。返回拼接文本。"""
+    """主动采集：背包 + 气血/饥渴。"""
     inv = send_wait("i")
-    sc = send_wait("score")
-    return "\n[背包]\n" + inv[-400:] + "\n[状态]\n" + sc[-500:]
+    hp = send_wait("hp")
+    return "\n[背包]\n" + inv[-450:] + "\n[状态]\n" + hp[-600:]
+
+def parse_inv(text):
+    """从背包框里硬解析物品：中文名(英文ID)×数量"""
+    got = []
+    for cn, en, cnt in re.findall(r"([\u4e00-\u9fa5]{1,6})\(([A-Za-z][A-Za-z ]{1,16})\)(?:×\s*(\d+))?", text):
+        en = en.strip()
+        if en and en not in got:
+            got.append(en)
+    return got
 
 def observe():
     """环境 + 背包 + 属性 → 结构化状态。背包/属性单独成段，避免被边框淹没。"""
-    env = tail(900)
+    env = send_wait("look")
     inv_score = snap()
     raw = "[环境]\n" + env + "\n" + inv_score
-    return read_state(raw), raw
+    st = read_state(raw)
+    inv_sec = raw.split("[背包]")[-1].split("[状态]")[0]
+    inv = parse_inv(inv_sec)
+    if inv:
+        st["inventory"] = inv
+        st["inventory_count"] = len(inv)
+    return st, raw
 
 def read_state(screen):
     out = llm(STATE_SYS, screen, 0.1, 400)
