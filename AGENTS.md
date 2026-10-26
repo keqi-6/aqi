@@ -1,0 +1,118 @@
+# AGENTS.md — 阿栖项目交接文档
+
+> 给未来的自己（或任何接手的人/agent）。**改任何东西之前先读这份。**
+> 最后更新：2026-10-27
+
+## 这是什么
+
+一个跑在安卓手机容器里的 AI 角色「阿栖」：
+
+- **QQ 机器人**（AstrBot + NapCat），她在 QQ 里跟柯祁（管理员 1234567890）聊天
+- **在 MUD 里生活**（北大侠客行 `mud.pkuxkx.net:8080`，账号 `aqik`，角色名「阿栖」）
+- **人格随经历变化**：MUD 行为 + QQ 对话 → 反思 → 注入人格层
+
+## 架构
+
+```
+┌──────────── 手机（Android 16 容器，Ubuntu 24.04 / proot） ────────────┐
+│                                                                      │
+│  QQ 客户端(Linux QQ 3.2.34) ── NapCat 4.18 ──┐                        │
+│        (Xvfb :99, 端口 6099 WebUI/3000 HTTP) │                        │
+│                                             ↓ 反向 WS 6199            │
+│                                        AstrBot 4.29 (6185)            │
+│                                             │                         │
+│    ┌── 插件 ─────────────────────────────────┘                        │
+│    │ livingmemory 长期记忆 / meme_manager 表情包 / linxi 群聊          │
+│    │ pokepro 拍一拍 / emoji_like 贴表情 / qqprofile 资料              │
+│    │ timeaware 时间作息 / sender_tag 认人 / persona_live 活体人格      │
+│    │                                                                  │
+│  MUD 会话(mud/session.py) ←→ agent2.py(MH/DH) → journal.jsonl         │
+│                                     ↓                                │
+│                              reflect2.py → state.json                │
+│                                     ↓                                │
+│                              persona_live 注入 system_prompt          │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+## 文件清单
+
+| 路径 | 作用 | 注意 |
+|---|---|---|
+| `/opt/qqbot/start.sh` | 启动 Xvfb + Linux QQ + NapCat | 会先 source `napcat.env`（含登录 MD5 回退） |
+| `/opt/qqbot/stop.sh` | 停 QQ | `pkill -x qq` |
+| `/opt/qqbot/mud/session.py` | MUD 长连接守护 | 输出→`/tmp/mud_session.log`，输入→`/tmp/mud_in.txt`（支持 `ENTER` 和 `SLEEP n`） |
+| `/opt/qqbot/mud/boot.sh` | 建连并登录 MUD | 按提示逐段等待，**不要盲发回车** |
+| `/opt/qqbot/mud/agent2.py` | MH 抽状态 → DH 决策 | `STEPS` 环境变量控制步数 |
+| `/opt/qqbot/mud/reflect2.py` | MUD+QQ 统一反思 | 产出 `state.json`，空结果不会覆盖旧值 |
+| `/opt/qqbot/mud/daemon.sh` | 每 90 分钟一轮 cycle | `sleep 5400` 控制频率 |
+| `/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py` | 注入近况/心境/倾向；`/去转转` 命令 | 读 `state.json` |
+| `/opt/qqbot/panel.py` | 本地面板 8770（启停/状态） | 有 PWA manifest |
+| `/opt/qqbot/healthcheck.py` | 一键体检 | 见下文 |
+| `/opt/qqbot/ops.sh` | 运维入口 | `status / restart / logs / snapshot` |
+
+## 常用命令
+
+```bash
+# 全部状态
+python3 /opt/qqbot/healthcheck.py
+
+# QQ 机器人
+bash /opt/qqbot/start.sh          # 启动（含快速登录）
+pkill -x qq                        # 停止
+
+# AstrBot
+cd /opt/astrbot && astrbot run     # 前台跑（后台用 setsid）
+
+# MUD
+bash /opt/qqbot/mud/boot.sh        # 建连登录
+STEPS=6 python3 /opt/qqbot/mud/agent2.py   # 让她走几步
+python3 /opt/qqbot/mud/reflect2.py         # 反思一次
+
+# 面板
+http://127.0.0.1:8770
+```
+
+## 已知坑（每条都真实踩过）
+
+| 症状 | 原因 | 处理 |
+|---|---|---|
+| `ImportError: cannot import name REGISTRY` / numpy 没 `__version__` | **uv 解包丢 `__init__.py`**（这台机器上稳定复现） | 用 `zipfile` 手工解压 wheel，或直接补文件 |
+| LLM 返回空字符串，`content` 为 `''` | `deepseek-flash` 的思考 token 吃光 `max_tokens` | 用 `deepseek-chat`，或 `reasoning_effort:"low"`（长 prompt 下不可靠） |
+| 命令把自己杀了 | `pkill -f "xxx.py"` 匹配到了自己 shell 的命令行 | 用 `pkill -f 'sess[.]ion[.]py'`，且命令里别出现字面路径 |
+| QQ 启动即 FATAL `/dev/shm` | 容器没有 `/dev/shm` | 必须 `--disable-dev-shm-usage --disable-gpu` |
+| 快速登录失败「身份已失效」 | QQ 登录票据过期 | `napcat.env` 里有 MD5 回退，重跑 `start.sh` 即可 |
+| MUD 建号「今天这个IP创建太多新账号」 | 注册 IP 日限流 | 等一天或换网络，**不要刷** |
+| MUD 注册中断后要重来 | 建号状态只存在当前连接里 | 用 `boot.sh` 的逐段等待，别盲发 |
+| 插件市场装不了（301 / 404） | AstrBot 市场 API 地址过期 | `git clone` 到 `data/plugins/` 手装 |
+| 改了 `segmented_reply` 没生效 | AstrBot 会归位到 `platform_settings` 下 | 直接改那个位置，重启后确认 |
+
+## 故障排查
+
+1. **她不理人** → `healthcheck.py`；看 QQ 是否 `ready`、AstrBot 适配器是否连上
+2. **她说话不像人设** → 看 `personas` 表里 `aqi` 的 prompt 是否被覆盖；看 `state.json` 是否注入异常
+3. **MUD 不动了** → 看 `pgrep -f 'session[.]py'`；看 `/tmp/mud_session.log` 尾部
+4. **人格跑偏** → `state.json` 里的 `traits` 是动态层，可手动清空；基座人设在数据库里
+
+## 当前状态（2026-10-27）
+
+- ✅ QQ 在线，昵称「阿栖」，签名「活着.」，头像为水墨风的斗笠游侠
+- ✅ 九个插件全部加载
+- ✅ MUD 账号已注册（`aqik`），人在**未明谷**新手村，还没出谷
+- ✅ 反思管线跑通，`state.json` 有近况
+- ⚠️ MUD 里的行为还很笨：反复捡葫芦，不肯往北走
+- ⏳ 邮箱验证：`1234567890@qq.com` 需点邮件里的链接，否则只能用 QQ 频道
+- ⏳ 长期倾向 `traits` 还是空的（需要更多经历才会长出来）
+
+## 待办
+
+- [ ] DH 加硬规则：状态为渴/饿/伤时只能做对应动作
+- [ ] 让她走出新手村（北边 `path`）
+- [ ] 重要事件沉淀成 traits（第一次出谷、第一次被帮、第一次死）
+- [ ] MUD 与 QQ 双向：聊天里提到的事，她去 MUD 里做
+- [ ] 日志轮转（`/tmp/mud_session.log` 会越来越大）
+
+## 修改约定
+
+1. 改完先跑 `python3 /opt/qqbot/healthcheck.py`
+2. 再 `bash /opt/qqbot/ops.sh snapshot "改了什么"`
+3. 重大改动更新本文件的「已知坑」和「当前状态」

@@ -1,0 +1,98 @@
+"""一键体检：进程、端口、登录态、模型、磁盘；异常时告警到 QQ。"""
+import json, os, socket, subprocess, time, urllib.request, hashlib
+
+OUT = "/opt/qqbot/status.json"
+ALERT_STATE = "/opt/qqbot/.alert_state.json"
+ADMIN = 1234567890
+
+def sh(cmd):
+    try: return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=15).stdout.strip()
+    except Exception: return ""
+
+def port(p):
+    s = socket.socket(); s.settimeout(0.8)
+    try: return s.connect_ex(("127.0.0.1", p)) == 0
+    finally: s.close()
+
+def napcat_login():
+    try:
+        tok = json.load(open("/opt/QQ/resources/app/app_launcher/napcat/config/webui.json"))["token"]
+        h = hashlib.sha256((tok + ".napcat").encode()).hexdigest()
+        req = urllib.request.Request("http://127.0.0.1:6099/api/auth/login",
+              data=json.dumps({"hash": h}).encode(), headers={"Content-Type": "application/json"})
+        cred = json.load(urllib.request.urlopen(req, timeout=5))["data"]["Credential"]
+        req2 = urllib.request.Request("http://127.0.0.1:6099/api/QQLogin/CheckLoginStatus",
+              data=b"{}", headers={"Content-Type": "application/json", "Authorization": "Bearer " + cred})
+        return json.load(urllib.request.urlopen(req2, timeout=5))["data"]
+    except Exception as e:
+        return {"isLogin": False, "err": str(e)[:50]}
+
+def model_ok():
+    try:
+        cfg = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
+        src = {x["id"]: x for x in cfg["provider_sources"]}["deepseek_source"]
+        key = src["key"][0] if isinstance(src["key"], list) else src["key"]
+        base = (src.get("api_base") or "https://api.deepseek.com/v1").rstrip("/")
+        req = urllib.request.Request(base + "/models", headers={"Authorization": "Bearer " + key})
+        return urllib.request.urlopen(req, timeout=8).status == 200
+    except Exception:
+        return False
+
+def last_err(path, n=300):
+    if not os.path.exists(path): return ""
+    try:
+        lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()[-n:]
+        errs = [l for l in lines if "ERROR" in l or "Traceback" in l]
+        return errs[-1][:120] if errs else ""
+    except Exception:
+        return ""
+
+login = napcat_login()
+checks = {
+    "QQ进程": bool(sh("pgrep -x qq")),
+    "QQ登录": bool(login.get("isLogin")),
+    "AstrBot": port(6185),
+    "适配器": port(6199),
+    "面板": port(8770),
+    "MUD会话": bool(sh("pgrep -f 'session[.]py'")),
+    "MUD守护": bool(sh("pgrep -f 'daemon[.]sh'")),
+    "模型API": model_ok(),
+}
+disk = sh("df -h / | tail -1").split()
+free_gb = disk[3] if len(disk) > 3 else "?"
+mem = sh("free -m | awk '/Mem:/{print $7}'") or "?"
+errors = {k: v for k, v in {
+    "astrbot": last_err("/tmp/astrbot.log"),
+    "mud": last_err("/tmp/mud_session.log"),
+}.items() if v}
+
+ok = all(checks.values())
+status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks,
+          "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
+          "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
+json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+print(f"{'检查项':<8} 状态")
+for k, v in checks.items():
+    print(f"{k:<10} {'✅' if v else '❌'}")
+print(f"磁盘剩余 {free_gb} | 可用内存 {mem}MB | 时间 {status['time']}")
+for k, v in errors.items():
+    print(f"[{k} 最新错误] {v}")
+
+# 只在状态翻转时告警一次
+prev = {}
+if os.path.exists(ALERT_STATE):
+    try: prev = json.load(open(ALERT_STATE))
+    except Exception: prev = {}
+if not ok and prev.get("ok", True) and port(3000):
+    bad = [k for k, v in checks.items() if not v]
+    msg = "【自检异常】" + "、".join(bad) + f"\n时间 {status['time']}\n详见 /opt/qqbot/status.json"
+    try:
+        req = urllib.request.Request("http://127.0.0.1:3000/send_private_msg",
+            data=json.dumps({"user_id": ADMIN, "message": msg}).encode(),
+            headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=8)
+        print("已告警到 QQ")
+    except Exception as e:
+        print("告警失败:", e)
+json.dump({"ok": ok, "t": time.time()}, open(ALERT_STATE, "w"))
