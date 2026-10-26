@@ -111,6 +111,20 @@ http://127.0.0.1:8770
 - [ ] MUD 与 QQ 双向：聊天里提到的事，她去 MUD 里做
 - [ ] 日志轮转（`/tmp/mud_session.log` 会越来越大）
 
+## 版本控制与远程备份
+
+- 本地仓库：`/opt/qqbot/.git`（只跟踪代码与文档，二进制/图片已忽略）
+- 远程私有仓库：**https://github.com/keqi-6/aqi**
+- 凭据：运行环境已内置（`~/.git-credentials`，细粒度 token，账号 keqi-6）。**不要把这个文件推到仓库里**
+- 提交并推送：
+
+```bash
+bash /opt/qqbot/ops.sh snapshot "改了什么"
+# 等价于 git add -A && git commit && git push origin main
+```
+
+- 手机丢了也能从 GitHub 恢复：`git clone https://github.com/keqi-6/aqi` 后按本文件重建环境
+
 ## 修改约定
 
 1. 改完先跑 `python3 /opt/qqbot/healthcheck.py`

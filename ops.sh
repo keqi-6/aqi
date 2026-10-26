@@ -7,7 +7,7 @@ case "$1" in
     pkill -f 'daemon[.]sh'; sleep 1; (setsid bash /opt/qqbot/mud/daemon.sh >/dev/null 2>&1 &)
     echo "已重启 QQ 与 MUD 守护" ;;
   logs)     tail -n ${2:-40} /tmp/mud_session.log ;;
-  snapshot) cd /opt/qqbot && git add -A && git -c user.email=aqi@local -c user.name=aqi commit -qm "${2:-snapshot}" && git log --oneline | head -1 ;;
+  snapshot) cd /opt/qqbot && git add -A && git -c user.email=aqi@local -c user.name=aqi commit -qm "${2:-snapshot}" -q; git push -q origin main && echo "已提交并推送: $(git log --oneline | head -1)" ;;
   mud)      bash /opt/qqbot/mud/boot.sh && echo "MUD 已重连" ;;
   *) echo "用法: ops.sh {status|restart|logs|snapshot|mud}" ;;
 esac
