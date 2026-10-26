@@ -82,6 +82,23 @@ def snap():
     hp = send_wait("hp")
     return "\n[背包]\n" + inv[-450:] + "\n[状态]\n" + hp[-600:]
 
+def parse_hp(text):
+    """解析 pkuxkx 的 hp 框：│【食物】 -1  / 300 [饥饿] │"""
+    def num(pat):
+        m = re.search(pat, text)
+        return int(m.group(1)) if m else None
+    out = {
+        "food":     num(r"【食物】\s*(-?\d+)"),
+        "max_food": num(r"【食物】\s*-?\d+\s*/\s*(\d+)"),
+        "water":    num(r"【饮水】\s*(-?\d+)"),
+        "max_water":num(r"【饮水】\s*-?\d+\s*/\s*(\d+)"),
+        "qi":       num(r"【气血】\s*(-?\d+)"),
+        "eff_qi":   num(r"【气血】\s*-?\d+\s*/\s*(\d+)"),
+        "jing":     num(r"【精神】\s*(-?\d+)"),
+        "jingli":   num(r"【精力】\s*(-?\d+)"),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
 def parse_inv(text):
     """从背包框里硬解析物品：中文名(英文ID)×数量"""
     got = []
@@ -97,6 +114,11 @@ def observe():
     inv_score = snap()
     raw = "[环境]\n" + env + "\n" + inv_score
     st = read_state(raw)
+    hp = parse_hp(raw.split("[状态]")[-1])
+    if hp:
+        st["hp_num"] = hp
+        if hp.get("water") is not None: st["thirst"] = "渴" if hp["water"] < 5 else "不渴"
+        if hp.get("food") is not None: st["hunger"] = "饿" if hp["food"] < 5 else "不饿"
     inv_sec = raw.split("[背包]")[-1].split("[状态]")[0]
     inv = parse_inv(inv_sec)
     if inv:
@@ -119,6 +141,16 @@ def effect_of(goal, cmd):
     return llm(EFFECT_SYS, f"目标：{goal}\n动作：{cmd}", 0.2, 30).strip()[:12]
 
 def judge(goal, cmd, before, after, delta):
+    bn, an = before.get("hp_num", {}), after.get("hp_num", {})
+    key = None
+    if "进食" in goal: key = "food"
+    elif "补水" in goal: key = "water"
+    if key and bn.get(key) is not None and an.get(key) is not None:
+        if an[key] > bn[key]:
+            return {"success": True, "effect": goal, "evidence": f"{key} {bn[key]}→{an[key]}", "critique": ""}
+        return {"success": False, "effect": goal,
+                "evidence": f"{key} 没有增加（{bn[key]}→{an[key]}）",
+                "critique": "先确认身上真的有这个物品，或者换个来源"}
     out = llm(JUDGE_SYS, json.dumps({
         "目标": goal, "动作": cmd, "动作前": before, "动作后": after,
         "屏幕变化": delta[-500:]}, ensure_ascii=False), 0.2, 300)
@@ -158,8 +190,12 @@ def main(steps):
             rd["items"] = list(dict.fromkeys(rd.get("items", []) + before.get("room_items", [])))[:10]
 
         # 目标：生存优先，其次探索
-        if before.get("thirst") == "渴": goal, effect = "解决口渴", "解渴"
-        elif before.get("hunger") == "饿": goal, effect = "解决饥饿", "充饥"
+        hn = before.get("hp_num", {})
+        w = hn.get("water"); f = hn.get("food")
+        if w is not None and w < 5:
+            goal, effect = f"补水（current {w}）", "补水"
+        elif f is not None and f < 5:
+            goal, effect = f"进食（current {f}）", "进食"
         else:
             unvisited = [d for d in before.get("exits", []) if d not in world["rooms"][room].get("walked", [])]
             goal, effect = (f"往{unvisited[0]}走，看看新地方", "移动") if unvisited else ("四处看看有什么可做的", "探索")
