@@ -1,6 +1,6 @@
 {
  "ok": true,
- "time": "2026-10-26 17:36:57",
+ "time": "2026-10-26 17:38:14",
  "checks": {
   "QQ进程": true,
   "QQ登录": true,
@@ -12,7 +12,7 @@
   "模型API": true
  },
  "disk_free": "526G",
- "mem_avail_mb": "4556",
+ "mem_avail_mb": "4822",
  "errors": {},
  "login_phase": "ready",
  "login_err": ""
