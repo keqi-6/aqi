@@ -215,52 +215,52 @@
  ],
  "failures": [
   {
+   "cmd": "jq",
+   "why": "没有输出"
+  },
+  {
    "cmd": "drink Hulu",
-   "why": "状态仍是渴"
+   "why": "没有输出"
+  },
+  {
+   "cmd": "get Hulu",
+   "why": "没有输出"
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "没有输出"
   },
   {
    "cmd": "look",
-   "why": "状态仍是渴"
+   "why": "没有输出"
   },
   {
-   "cmd": "get Hulu",
-   "why": "状态仍是渴"
+   "cmd": "get Ye guo",
+   "why": "状态仍是正常"
   },
   {
-   "cmd": "drink Hulu",
-   "why": "状态仍是渴"
+   "cmd": "eat Ye guo",
+   "why": "状态仍是正常"
   },
   {
-   "cmd": "get Hulu",
-   "why": "状态仍是渴"
+   "cmd": "drink Ye guo",
+   "why": "没有输出"
   },
   {
-   "cmd": "drink Hulu",
-   "why": "状态仍是渴"
+   "cmd": "jq",
+   "why": "没有输出"
+  },
+  {
+   "cmd": "west",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "w",
+   "why": "房间没有变化"
   },
   {
    "cmd": "look",
-   "why": "状态仍是渴"
-  },
-  {
-   "cmd": "get Hulu",
-   "why": "状态仍是渴"
-  },
-  {
-   "cmd": "look",
-   "why": "状态仍是渴"
-  },
-  {
-   "cmd": "get Hulu",
-   "why": "状态仍是渴"
-  },
-  {
-   "cmd": "drink Hulu",
-   "why": "状态仍是渴"
-  },
-  {
-   "cmd": "drink Hulu",
-   "why": "状态仍是渴"
+   "why": "房间没有变化"
   }
  ],
  "lessons": [
@@ -287,7 +287,7 @@
   }
  ],
  "room": "未明谷",
- "status": "渴",
+ "status": "正常",
  "goal": "向西走，探索未明谷西边的新区域",
  "goal_why": "西边是唯一没走过的出口，探索新方向得分最高；虽然饿，但教训提示先解决饥渴再移动，而当前无食物可捡（多次失败），西向探索是当前最优可选行动。",
  "goal_tries": 0,

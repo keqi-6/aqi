@@ -9,7 +9,9 @@
         feedback.append(evidence)             # 错误喂回下一次
     else: world.abandon(task, why)
 """
-import json, os, re, time, urllib.request, datetime
+import json, os, re, sys, time, urllib.request, datetime
+sys.path.insert(0, "/opt/qqbot/mud")
+import knowledge
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 WORLD = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -83,8 +85,9 @@ def verify(task, before, after, delta):
     fresh = parse(delta)          # 只看新输出，避免历史里的旧状态
     if t == "explore":  return (after["room"] and after["room"] != before["room"]) or after["moved"], "房间没有变化"
     if t == "survive":
-        if re.search(r"空|没有|不能|失败", delta): return False, "容器为空或不可用"
-        if re.search(r"不渴|解渴|不饿|好多了|舒服|饱了", delta): return True, ""
+        if not delta.strip(): return False, "没有输出"
+        if re.search(r"空|没有|不能|失败|什么？", delta): return False, "容器为空或不可用"
+        if re.search(r"不渴|解渴|不饿|好多了|舒服|饱了|你喝了", delta): return True, ""
         return fresh["status"] == "正常" and before["status"] != "正常", f"状态仍是{before['status']}"
     if t == "take":     return after["got"], "没有捡到"
     return not re.search(r"什么？|附近没有|你不能|听不懂", delta), "命令无效果"
@@ -99,6 +102,7 @@ CURRICULUM = """你在中文 MUD《北大侠客行》里，是个刚入江湖的
 已有技能可复用，不要重复已经完成过的事。"""
 
 ACTION = """给出一条或两条 MUD 命令完成这个任务。
+如果「已知规则」里有相关的游戏说明，严格照它做。
 输出 JSON：{"plan":["命令"]}
 可用命令：look / 方向(n s e w north south east west) / get <英文名> / drink <英文名> /
 eat <英文名> / ask <人名> about <事> / say <话> / jq。
@@ -118,9 +122,10 @@ def curriculum(world, skills):
         d = {"type": "explore", "desc": "往没走过的方向走", "target": "west", "verify": "换了房间"}
     return d
 
-def action(task, skills, feedback):
+def action(task, skills, feedback, room=""):
     known = [{"desc": s["desc"], "steps": s["steps"]} for s in skills.retrieve(task["desc"])]
-    ctx = {"任务": task, "可用技能": known, "失败反馈": feedback[-3:]}
+    kb = [r["text"] for r in knowledge.search(task.get("desc", "") + " " + room + " " + task.get("target", ""))]
+    ctx = {"任务": task, "可用技能": known, "已知规则": kb, "失败反馈": feedback[-3:]}
     out = llm(ACTION, json.dumps(ctx, ensure_ascii=False), 0.4, 250)
     m = re.search(r"\{.*\}", out, re.S)
     try: d = json.loads(m.group(0)) if m else {}
@@ -141,13 +146,14 @@ def run(steps):
 
         feedback, done = [], False
         for attempt in range(3):
-            plan = action(task, skills, feedback)
+            plan = action(task, skills, feedback, before.get("room", ""))
             if task["type"] == "explore" and task.get("target") and attempt == 0 and not feedback:
                 plan = [task["target"]]          # 探索直接映射，不让模型改写
             per_step = []
             for cmd in plan:
                 pos = mark(); send(cmd); time.sleep(3.2)
                 delta = since(pos)
+                knowledge.harvest(delta, before.get("room", ""))
                 after = parse(tail())
                 after["status"] = parse(delta)["status"] if parse(delta)["status"] != "正常" else after["status"]
                 ok, why = verify(task, before, after, delta)
@@ -168,6 +174,13 @@ def run(steps):
             if done:
                 skills.add(task, [p["cmd"] for p in per_step if p["ok"]])
                 break
+            if attempt == 1:
+                # 学习：向游戏求援，把回答入库
+                pos = mark(); send("jq")
+                time.sleep(3.2)
+                help_out = since(pos)
+                knowledge.add(f"{before.get('room','')}·jq", help_out, "jq")
+                open(BLOG, "a", encoding="utf-8").write(f"  [学习] jq → {help_out.strip()[:80]}\n")
         world["status"] = before["status"]
         jsave(WORLD, world)
         line = (f"{datetime.datetime.now():%H:%M} [{before['status']}] 任务={task['desc']} "

@@ -1,19 +1,19 @@
 {
- "ok": true,
- "time": "2026-10-26 17:53:14",
+ "ok": false,
+ "time": "2026-10-26 18:08:16",
  "checks": {
   "QQ进程": true,
-  "QQ登录": true,
+  "QQ登录": false,
   "AstrBot": true,
   "适配器": true,
   "面板": true,
-  "MUD会话": true,
+  "MUD会话": false,
   "MUD守护": true,
   "模型API": true
  },
  "disk_free": "526G",
- "mem_avail_mb": "4997",
+ "mem_avail_mb": "4535",
  "errors": {},
- "login_phase": "ready",
+ "login_phase": "waiting_qrcode",
  "login_err": ""
 }
