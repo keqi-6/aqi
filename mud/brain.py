@@ -1,20 +1,14 @@
-"""阿栖的 MUD 大脑 v3 —— 按 Voyager / Cradle 的结构实现。
+"""阿栖 v4：模型读状态 → 动作 → 模型判断因果 → 学习「动作→效果」技能表。
 
-核心循环（对齐 Voyager.learn）：
-    task = curriculum(world, skills)          # 带上下文的课程
-    for attempt in range(3):                  # 同一任务内带错误反馈重试
-        plan = action_agent(task, skills, feedback)
-        ok, evidence = execute_and_verify(plan, task.verify)
-        if ok: skills.add(task, plan); break
-        feedback.append(evidence)             # 错误喂回下一次
-    else: world.abandon(task, why)
+不再用正则判断成功；所有状态判断与因果推理都交给模型，
+程序只负责持久化和检索。
 """
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
 import knowledge
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
-WORLD = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
+STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
 BLOG = "/tmp/brain.log"
 CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
 SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
@@ -22,7 +16,7 @@ KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
 API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
 MODEL = "deepseek-chat"
 
-def llm(sys, user, temp=0.4, mx=400):
+def llm(sys, user, temp=0.3, mx=500):
     body = json.dumps({"model": MODEL, "messages": [
         {"role": "system", "content": sys}, {"role": "user", "content": user}],
         "temperature": temp, "max_tokens": mx}).encode()
@@ -34,164 +28,128 @@ def jload(p, d):
     try: return json.load(open(p, encoding="utf-8"))
     except Exception: return d
 def jsave(p, o): json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-def tail(n=2600):
+def tail(n=2400):
     with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
-        size = os.path.getsize(LOG); f.seek(max(0, size - n)); return f.read()
+        s = os.path.getsize(LOG); f.seek(max(0, s - n)); return f.read()
 def mark(): return os.path.getsize(LOG)
 def since(p):
     with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
         f.seek(p); return f.read()[-900:]
 def send(c): open(IN, "a", encoding="utf-8").write(c + "\n")
 
-# ---------- 解析（硬规则，不靠模型） ----------
-def parse(text):
-    room = ""
-    for l in text.splitlines():
-        m = re.match(r"^([^\s\-]{2,12})\s-\s*$", l.strip())
-        if m: room = m.group(1)
-    m = re.search(r"方向有\s*([^\n。]+)", text)
-    exits = re.findall(r"(?:north|south|east|west|up|down|n|s|e|w|u|d)", m.group(1)) if m else []
-    items = list(dict.fromkeys(re.findall(r"\(([A-Za-z][A-Za-z ]{1,18})\)", text)))
-    st = "正常"
-    for k in ("渴", "饿", "受伤", "中毒"):
-        if k in text: st = k; break
-    moved = "你往" in text or "你走进" in text or "来到" in text
-    return {"room": room, "exits": exits, "items": items, "status": st, "moved": moved,
-            "got": "捡起" in text or "拿到" in text, "ate": "吃" in text, "drank": "喝" in text}
+STATE_SYS = """读这段中文 MUD 屏幕，输出当前状态 JSON：
+{"location":"房间名","thirst":"渴/不渴/未知","hunger":"饿/不饿/未知",
+ "hp":"满/受伤/未知","inventory":["身上物品"],"exits":["方向"],
+ "room_items":["地上物品"]}
+只输出 JSON。没有写 未知。物品用屏幕上的原名。"""
 
-# ---------- 技能库 ----------
-class SkillLib:
-    def __init__(self): self.items = jload(SKILLS, [])
-    def retrieve(self, desc, k=3):
-        if not self.items: return []
-        words = set(re.findall(r"[\w\u4e00-\u9fa5]+", desc))
-        scored = []
-        for s in self.items:
-            sw = set(re.findall(r"[\w\u4e00-\u9fa5]+", s["desc"]))
-            scored.append((len(words & sw), s))
-        scored.sort(key=lambda x: -x[0])
-        return [s for n, s in scored if n > 0][:k]
-    def add(self, task, steps):
-        for s in self.items:
-            if s["desc"][:20] == task["desc"][:20]:
-                s["steps"] = steps; s["hits"] = s.get("hits", 0) + 1
-                jsave(SKILLS, self.items); return
-        self.items.append({"desc": task["desc"], "steps": steps, "hits": 1})
-        jsave(SKILLS, self.items[-30:])
+JUDGE_SYS = """你在判断一个动作有没有产生预期效果。
+给你：目标、动作、动作前的状态、动作后的状态、动作之后的屏幕文字。
+输出 JSON：{"success":true/false,"effect":"效果名，如 解渴/移动/拾取/无","evidence":"一句话依据"}
+要求：必须依据状态或屏幕文字的**实际变化**判断，不能因为动作发出去了就算成功。"""
 
-# ---------- 验证器 ----------
-def verify(task, before, after, delta):
-    t = task.get("type")
-    fresh = parse(delta)          # 只看新输出，避免历史里的旧状态
-    if t == "explore":  return (after["room"] and after["room"] != before["room"]) or after["moved"], "房间没有变化"
-    if t == "survive":
-        if not delta.strip(): return False, "没有输出"
-        if re.search(r"一滴也不剩|是空的|没有地方可以装水|不能|什么？", delta): return False, "容器空或此处无水源"
-        if re.search(r"咕噜噜|不渴|解渴|饱了", delta): return True, ""
-        return False, f"没有饮水成功的提示，状态仍是{before['status']}"
-    if t == "take":     return after["got"], "没有捡到"
-    return not re.search(r"什么？|附近没有|你不能|听不懂", delta), "命令无效果"
+EFFECT_SYS = """根据目标和动作，用一个词概括这个动作想要达成的效果（例如 解渴、充饥、移动到新房间、拾取物品、打听消息）。
+只输出这个效果词，不要其他内容。"""
 
-# ---------- 课程 ----------
-CURRICULUM = """你在中文 MUD《北大侠客行》里，是个刚入江湖的人。
-根据世界模型和已有技能，提出下一个任务。要求任务可验证、当步可执行。
-输出 JSON：
-{"type":"explore|survive|take|other","desc":"一句人话任务","target":"方向或物品英文名",
- "verify":"怎么算完成，一句话"}
-优先级：身体状态异常（渴/饿）> 探索没去过的方向 > 其他。
-已有技能可复用，不要重复已经完成过的事。"""
-
-ACTION = """给出一条或两条 MUD 命令完成这个任务。
-如果「已知规则」里有相关的游戏说明，严格照它做。
+ACT_SYS = """给出一条 MUD 命令。
 输出 JSON：{"plan":["命令"]}
-可用命令：look / 方向(n s e w north south east west) / get <英文名> / drink <英文名> /
-eat <英文名> / ask <人名> about <事> / say <话> / jq。
-物品名只用英文原名（Hulu、Ye guo）。若给了失败反馈，必须换一种做法，不要重复失败的命令。"""
+命令：look / 方向(n s e w) / get <英文名> / fill <容器> / drink <容器> / eat <食物> / ask <人> about <事> / jq
+如果给了「学过的经验」，优先照它做。
+「这些做法已经失败过」里的命令绝对不要再用，必须换一种做法（比如先找容器、先装水）。"""
 
-def curriculum(world, skills):
-    here = world.get("rooms", {}).get(world.get("room", ""), {})
-    ctx = {"位置": world.get("room"), "状态": world.get("status"),
-           "出口": here.get("exits", []), "走过": here.get("walked", []),
-           "物品": here.get("items", []), "失败过": [f["cmd"] for f in world.get("failures", [])[-5:]],
-           "已有技能": [s["desc"] for s in skills.items[-5:]]}
-    out = llm(CURRICULUM, json.dumps(ctx, ensure_ascii=False), 0.7, 350)
+def read_state(screen):
+    out = llm(STATE_SYS, screen, 0.1, 400)
     m = re.search(r"\{.*\}", out, re.S)
     try: d = json.loads(m.group(0)) if m else {}
     except Exception: d = {}
-    if not d.get("desc"):
-        d = {"type": "explore", "desc": "往没走过的方向走", "target": "west", "verify": "换了房间"}
+    d.setdefault("location", "未知"); d.setdefault("thirst", "未知")
+    d.setdefault("hunger", "未知"); d.setdefault("inventory", [])
+    d.setdefault("exits", []); d.setdefault("room_items", [])
     return d
 
-def action(task, skills, feedback, room=""):
-    known = [{"desc": s["desc"], "steps": s["steps"]} for s in skills.retrieve(task["desc"])]
-    kb = [r["text"] for r in knowledge.search(task.get("desc", "") + " " + room + " " + task.get("target", ""))]
-    ctx = {"任务": task, "可用技能": known, "已知规则": kb, "失败反馈": feedback[-3:]}
-    out = llm(ACTION, json.dumps(ctx, ensure_ascii=False), 0.4, 250)
+def effect_of(goal, cmd):
+    return llm(EFFECT_SYS, f"目标：{goal}\n动作：{cmd}", 0.2, 30).strip()[:12]
+
+def judge(goal, cmd, before, after, delta):
+    out = llm(JUDGE_SYS, json.dumps({
+        "目标": goal, "动作": cmd, "动作前": before, "动作后": after,
+        "屏幕变化": delta[-500:]}, ensure_ascii=False), 0.2, 300)
     m = re.search(r"\{.*\}", out, re.S)
     try: d = json.loads(m.group(0)) if m else {}
     except Exception: d = {}
-    return [str(x).strip() for x in (d.get("plan") or ["look"])][:2]
+    if "success" not in d: d = {"success": False, "effect": "无", "evidence": "判断失败"}
+    return d
 
-# ---------- 主循环 ----------
-def run(steps):
-    world = jload(WORLD, {"rooms": {}, "failures": []})
-    skills = SkillLib()
+class Skills:
+    def __init__(self): self.d = jload(SKILLS, {})
+    def best(self, effect):
+        best, score = None, 0
+        for action, rec in self.d.items():
+            if rec.get("effect") == effect:
+                s = rec.get("ok", 0) - rec.get("fail", 0)
+                if s > score: best, score = action, s
+        return best
+    def record(self, action, effect, ok):
+        r = self.d.setdefault(action, {"effect": effect, "ok": 0, "fail": 0})
+        r["effect"] = effect
+        r["ok" if ok else "fail"] = r.get("ok" if ok else "fail", 0) + 1
+        jsave(SKILLS, self.d)
+
+def main(steps):
+    world = jload(STATE, {})
+    skills = Skills()
     for i in range(steps):
-        before = parse(tail())
-        if before["status"] in ("渴", "饿", "受伤", "中毒"):
-            task = {"type": "survive", "desc": f"解决{before['status']}",
-                    "target": "Hulu" if before["status"] == "渴" else "Ye guo", "verify": "状态恢复正常"}
-        else:
-            task = curriculum(world, skills)
+        screen = tail()
+        before = read_state(screen)
+        world["last_state"] = before
+        world["rooms"] = world.get("rooms", {})
+        room = before.get("location", "未知")
+        if room != "未知":
+            rd = world["rooms"].setdefault(room, {"exits": [], "items": [], "walked": []})
+            rd["exits"] = list(dict.fromkeys(rd.get("exits", []) + before.get("exits", [])))[:10]
+            rd["items"] = list(dict.fromkeys(rd.get("items", []) + before.get("room_items", [])))[:10]
 
-        feedback, done = [], False
-        for attempt in range(3):
-            plan = action(task, skills, feedback, before.get("room", ""))
-            if task["type"] == "explore" and task.get("target") and attempt == 0 and not feedback:
-                plan = [task["target"]]          # 探索直接映射，不让模型改写
-            per_step = []
-            for cmd in plan:
-                pos = mark(); send(cmd); time.sleep(3.2)
-                delta = since(pos)
-                knowledge.harvest(delta, before.get("room", ""))
-                after = parse(tail())
-                after["status"] = parse(delta)["status"] if parse(delta)["status"] != "正常" else after["status"]
-                ok, why = verify(task, before, after, delta)
-                per_step.append({"cmd": cmd, "ok": ok})
-                # 更新世界
-                room = after["room"] or world.get("room") or "未知"
-                world["room"] = room if room != "未知" else world.get("room", "未知")
-                rd = world["rooms"].setdefault(world["room"], {"exits": [], "items": [], "walked": []})
-                rd["exits"] = list(dict.fromkeys(rd.get("exits", []) + after["exits"]))[:10]
-                rd["items"] = list(dict.fromkeys(rd.get("items", []) + after["items"]))[:10]
-                if cmd in after["exits"] and cmd not in rd.setdefault("walked", []): rd["walked"].append(cmd)
-                if after["got"]:
-                    rd["items"] = [x for x in rd["items"] if x.lower() != cmd.split(" ")[-1].lower()]
-                if ok: done = True; break
-                feedback.append(f"{cmd} 失败：{why}")
-                world.setdefault("failures", []).append({"cmd": cmd, "why": why})
-                world["failures"] = world["failures"][-12:]
-            if done:
-                skills.add(task, [p["cmd"] for p in per_step if p["ok"]])
-                break
-            if attempt == 1:
-                # 学习：向游戏求援，把回答入库
-                pos = mark(); send("jq")
-                time.sleep(3.2)
-                help_out = since(pos)
-                knowledge.add(f"{before.get('room','')}·jq", help_out, "jq")
-                open(BLOG, "a", encoding="utf-8").write(f"  [学习] jq → {help_out.strip()[:80]}\n")
-        world["status"] = before["status"]
-        jsave(WORLD, world)
-        line = (f"{datetime.datetime.now():%H:%M} [{before['status']}] 任务={task['desc']} "
-                f"成功={done} 技能数={len(skills.items)}")
+        # 目标：生存优先，其次探索
+        if before.get("thirst") == "渴": goal, effect = "解决口渴", "解渴"
+        elif before.get("hunger") == "饿": goal, effect = "解决饥饿", "充饥"
+        else:
+            unvisited = [d for d in before.get("exits", []) if d not in world["rooms"][room].get("walked", [])]
+            goal, effect = (f"往{unvisited[0]}走，看看新地方", "移动") if unvisited else ("四处看看有什么可做的", "探索")
+
+        learned = skills.best(effect)
+        kb = []
+        if os.path.exists("/opt/qqbot/mud/knowledge.jsonl"):
+            for line in open("/opt/qqbot/mud/knowledge.jsonl", encoding="utf-8"):
+                try: kb.append(json.loads(line)["text"])
+                except Exception: pass
+        fails = [f"{a} 失败{r.get('fail',0)}次" for a, r in skills.d.items() if r.get("fail", 0) >= 2]
+        ctx = {"目标": goal, "状态": before, "学过的经验": learned,
+               "已知规则": kb[:8], "这些做法已经失败过，不要再试": fails[:5]}
+        out = llm(ACT_SYS, json.dumps(ctx, ensure_ascii=False), 0.4, 250)
+        m = re.search(r"\{.*\}", out, re.S)
+        try: plan = json.loads(m.group(0)).get("plan", ["look"]) if m else ["look"]
+        except Exception: plan = ["look"]
+        if learned and not kb: plan = [learned]
+        cmd = str(plan[0]).strip() or "look"
+
+        pos = mark(); send(cmd); time.sleep(3.4)
+        delta = since(pos)
+        after = read_state(tail())
+        verdict = judge(goal, cmd, before, after, delta)
+        eff = verdict.get("effect") or effect
+        skills.record(cmd, eff, bool(verdict.get("success")))
+        knowledge.harvest(delta, room)
+        if verdict.get("success") and any(d == cmd for d in before.get("exits", [])):
+            world["rooms"][room].setdefault("walked", []).append(cmd)
+        world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
+                        "goal": goal, "cmd": cmd, "ok": verdict.get("success"),
+                        "why": verdict.get("evidence", "")[:40]}])[-40:]
+        jsave(STATE, world)
+        line = f"{datetime.datetime.now():%H:%M} [{before.get('thirst')}/{before.get('hunger')}] {goal} → {cmd} | {verdict.get('success')} {eff}"
         open(BLOG, "a", encoding="utf-8").write(line + "\n")
         print(f"[{i}] {line}")
-        if done: time.sleep(1)
 
 if __name__ == "__main__":
-    screen = tail(600)
-    if any(k in screen for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
-        print("MUD 会话不在游戏里（登录流程中），先跑 boot.sh")
-        raise SystemExit(1)
-    run(int(os.environ.get("STEPS", "6")))
+    if any(k in tail(600) for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
+        print("会话不在游戏内，先 boot"); raise SystemExit(1)
+    main(int(os.environ.get("STEPS", "5")))

@@ -1,9 +1,32 @@
-[
- {
-  "desc": "解决渴",
-  "steps": [
-   "drink Hulu"
-  ],
-  "hits": 31
+{
+ "drink 葫芦": {
+  "effect": "无",
+  "ok": 0,
+  "fail": 4
+ },
+ "drink hulu": {
+  "effect": "无",
+  "ok": 0,
+  "fail": 1
+ },
+ "jq": {
+  "effect": "无",
+  "ok": 0,
+  "fail": 2
+ },
+ "look": {
+  "effect": "无",
+  "ok": 0,
+  "fail": 2
+ },
+ "get hulu": {
+  "effect": "拾取",
+  "ok": 0,
+  "fail": 1
+ },
+ "get ye guo": {
+  "effect": "无",
+  "ok": 0,
+  "fail": 1
  }
-]
+}

@@ -9,3 +9,5 @@
 {"sig": "2e444326e532", "topic": "·提示", "text": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)", "source": "screen", "ts": "10-26 18:13", "hits": 0}
 {"sig": "0626546f0606", "topic": "·提示", "text": "> 【闲聊】云梦泽(Flyx): 不过也别说，我25级的时候，还真想过选虚朱雀，朱雀做任务太爽了", "source": "screen", "ts": "10-26 18:13", "hits": 0}
 {"sig": "43c12a7dccc1", "topic": "·jq", "text": ">>> jq 使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo) >", "source": "jq", "ts": "10-26 18:14", "hits": 0}
+{"sig": "082f572aa452", "topic": "未知·提示", "text": "> 【闲聊】云梦泽(Flyx): 应该很快，哈哈", "source": "screen", "ts": "10-26 18:16", "hits": 0}
+{"sig": "22be8d4b89d8", "topic": "未知·提示", "text": "你可以看看(look):river，path，〈air〉。", "source": "screen", "ts": "10-26 18:17", "hits": 0}
