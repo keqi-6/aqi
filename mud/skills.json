@@ -16,8 +16,8 @@
  },
  "look": {
   "effect": "无",
-  "ok": 0,
-  "fail": 2
+  "ok": 1,
+  "fail": 7
  },
  "get hulu": {
   "effect": "拾取",
@@ -26,7 +26,22 @@
  },
  "get ye guo": {
   "effect": "无",
+  "ok": 1,
+  "fail": 2
+ },
+ "look river": {
+  "effect": "无",
   "ok": 0,
-  "fail": 1
+  "fail": 2
+ },
+ "hp": {
+  "effect": "无",
+  "ok": 0,
+  "fail": 3
+ },
+ "help": {
+  "effect": "查看状态",
+  "ok": 1,
+  "fail": 0
  }
 }

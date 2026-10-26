@@ -37,15 +37,22 @@ def since(p):
         f.seek(p); return f.read()[-900:]
 def send(c): open(IN, "a", encoding="utf-8").write(c + "\n")
 
-STATE_SYS = """读这段中文 MUD 屏幕，输出当前状态 JSON：
-{"location":"房间名","thirst":"渴/不渴/未知","hunger":"饿/不饿/未知",
- "hp":"满/受伤/未知","inventory":["身上物品"],"exits":["方向"],
- "room_items":["地上物品"]}
-只输出 JSON。没有写 未知。物品用屏幕上的原名。"""
+STATE_SYS = """读这段中文 MUD 屏幕（含[背包]和[状态]两段），输出结构化状态 JSON：
+{"location":"房间名",
+ "thirst":"渴/不渴/未知","hunger":"饿/不饿/未知","hp":"满/受伤/未知",
+ "inventory":["身上物品名，不要数量"],"inventory_count":数字,
+ "exits":["方向"],"room_items":["地上物品名，不要数量"]}
+要求：
+- [背包] 段里列出什么就写进 inventory，例如 "葫芦(Hulu)×9  野果(Ye guo)"
+  → inventory=["Hulu","Ye guo"]，inventory_count=10；不要数量、不要中文名
+- 忽略边框线和图标，只认物品名和括号里的英文
+- 看不出就写 未知 / 空数组
+- 只输出 JSON"""
 
 JUDGE_SYS = """你在判断一个动作有没有产生预期效果。
 给你：目标、动作、动作前的状态、动作后的状态、动作之后的屏幕文字。
-输出 JSON：{"success":true/false,"effect":"效果名，如 解渴/移动/拾取/无","evidence":"一句话依据"}
+输出 JSON：{"success":true/false,"effect":"效果名，如 解渴/移动/拾取/无",
+ "evidence":"一句话依据","critique":"如果失败，下一次该怎么改（一句话）"}
 要求：必须依据状态或屏幕文字的**实际变化**判断，不能因为动作发出去了就算成功。"""
 
 EFFECT_SYS = """根据目标和动作，用一个词概括这个动作想要达成的效果（例如 解渴、充饥、移动到新房间、拾取物品、打听消息）。
@@ -57,6 +64,19 @@ ACT_SYS = """给出一条 MUD 命令。
 如果给了「学过的经验」，优先照它做。
 「这些做法已经失败过」里的命令绝对不要再用，必须换一种做法（比如先找容器、先装水）。"""
 
+def snap():
+    """主动采集：背包 + 状态。返回拼接文本。"""
+    p = mark(); send("i"); time.sleep(2.4); inv = since(p)
+    p = mark(); send("score"); time.sleep(2.4); sc = since(p)
+    return "\n[背包]\n" + inv[-400:] + "\n[状态]\n" + sc[-500:]
+
+def observe():
+    """环境 + 背包 + 属性 → 结构化状态。背包/属性单独成段，避免被边框淹没。"""
+    env = tail(900)
+    inv_score = snap()
+    raw = "[环境]\n" + env + "\n" + inv_score
+    return read_state(raw), raw
+
 def read_state(screen):
     out = llm(STATE_SYS, screen, 0.1, 400)
     m = re.search(r"\{.*\}", out, re.S)
@@ -64,6 +84,7 @@ def read_state(screen):
     except Exception: d = {}
     d.setdefault("location", "未知"); d.setdefault("thirst", "未知")
     d.setdefault("hunger", "未知"); d.setdefault("inventory", [])
+    d.setdefault("inventory_count", len(d["inventory"]))
     d.setdefault("exits", []); d.setdefault("room_items", [])
     return d
 
@@ -98,9 +119,9 @@ class Skills:
 def main(steps):
     world = jload(STATE, {})
     skills = Skills()
+    before, _ = observe()
     for i in range(steps):
         screen = tail()
-        before = read_state(screen)
         world["last_state"] = before
         world["rooms"] = world.get("rooms", {})
         room = before.get("location", "未知")
@@ -124,7 +145,8 @@ def main(steps):
                 except Exception: pass
         fails = [f"{a} 失败{r.get('fail',0)}次" for a, r in skills.d.items() if r.get("fail", 0) >= 2]
         ctx = {"目标": goal, "状态": before, "学过的经验": learned,
-               "已知规则": kb[:8], "这些做法已经失败过，不要再试": fails[:5]}
+               "已知规则": kb[:8], "这些做法已经失败过，不要再试": fails[:5],
+               "上次失败的原因": [c for c in world.get("critiques", []) if c][-3:]}
         out = llm(ACT_SYS, json.dumps(ctx, ensure_ascii=False), 0.4, 250)
         m = re.search(r"\{.*\}", out, re.S)
         try: plan = json.loads(m.group(0)).get("plan", ["look"]) if m else ["look"]
@@ -132,10 +154,11 @@ def main(steps):
         if learned and not kb: plan = [learned]
         cmd = str(plan[0]).strip() or "look"
 
-        pos = mark(); send(cmd); time.sleep(3.4)
+        pos = mark(); send(cmd); time.sleep(3.2)
         delta = since(pos)
-        after = read_state(tail())
+        after, raw_after = observe()
         verdict = judge(goal, cmd, before, after, delta)
+        world["critiques"] = (world.get("critiques", []) + [verdict.get("critique", "")])[-6:]
         eff = verdict.get("effect") or effect
         skills.record(cmd, eff, bool(verdict.get("success")))
         knowledge.harvest(delta, room)
@@ -144,7 +167,9 @@ def main(steps):
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                         "goal": goal, "cmd": cmd, "ok": verdict.get("success"),
                         "why": verdict.get("evidence", "")[:40]}])[-40:]
+        world["last_state"] = after
         jsave(STATE, world)
+        before = after
         line = f"{datetime.datetime.now():%H:%M} [{before.get('thirst')}/{before.get('hunger')}] {goal} → {cmd} | {verdict.get('success')} {eff}"
         open(BLOG, "a", encoding="utf-8").write(line + "\n")
         print(f"[{i}] {line}")
