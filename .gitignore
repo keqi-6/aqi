@@ -1,0 +1,12 @@
+*.log
+__pycache__/
+avatars/cand*.jpg
+avatars/*.webp
+napcat.env
+mud_creds.json
+creds.json
+QQ.deb
+NapCat.Shell.zip
+NapCat/
+avatars/
+qr/
