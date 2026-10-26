@@ -12,7 +12,11 @@
     "野果",
     "葫芦",
     "Hulu",
-    "Ye guo"
+    "Ye guo",
+    "Gunfu",
+    "Flyx",
+    "river",
+    "path"
    ],
    "npcs": [
     "Ye guo",
@@ -211,52 +215,52 @@
  ],
  "failures": [
   {
-   "cmd": "get Hulu",
-   "why": ">>> get Hulu"
+   "cmd": "drink Hulu",
+   "why": "状态仍是渴"
+  },
+  {
+   "cmd": "look",
+   "why": "状态仍是渴"
   },
   {
    "cmd": "get Hulu",
-   "why": "命令是捡葫芦而非目标要求的野果，且屏幕显示在未明谷而非青石桥"
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get 野果",
-   "why": ">>> get 野果"
+   "cmd": "drink Hulu",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get ye guo",
-   "why": "未先执行 look 确认房间名与出口，直接 get ye g"
+   "cmd": "get Hulu",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get ye guo",
-   "why": "目标要求先look确认物品和出口再捡野果，但直接执行get导"
+   "cmd": "drink Hulu",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "west",
-   "why": "角色又渴又饿导致无法移动，west命令未执行，没有推进探索目"
+   "cmd": "look",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get Ye guo",
-   "why": ">"
+   "cmd": "get Hulu",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get Ye guo",
-   "why": ">"
+   "cmd": "look",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get Ye guo",
-   "why": ">"
+   "cmd": "get Hulu",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get Ye guo",
-   "why": ">"
+   "cmd": "drink Hulu",
+   "why": "状态仍是渴"
   },
   {
-   "cmd": "get Ye guo",
-   "why": "> 【闲聊】云梦泽(Flyx): 我刚想说，肝到解完互搏就平"
-  },
-  {
-   "cmd": "get Ye guo",
-   "why": ">"
+   "cmd": "drink Hulu",
+   "why": "状态仍是渴"
   }
  ],
  "lessons": [
@@ -283,7 +287,7 @@
   }
  ],
  "room": "未明谷",
- "status": "饿",
+ "status": "渴",
  "goal": "向西走，探索未明谷西边的新区域",
  "goal_why": "西边是唯一没走过的出口，探索新方向得分最高；虽然饿，但教训提示先解决饥渴再移动，而当前无食物可捡（多次失败），西向探索是当前最优可选行动。",
  "goal_tries": 0,
