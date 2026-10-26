@@ -37,6 +37,18 @@ def since(p):
         f.seek(p); return f.read()[-900:]
 def send(c): open(IN, "a", encoding="utf-8").write(c + "\n")
 
+def send_wait(cmd, timeout=12):
+    """发命令并等提示符 '>' 出现，确保拿到完整一帧。"""
+    pos = mark(); send(cmd)
+    end = time.time() + timeout
+    buf = ""
+    while time.time() < end:
+        time.sleep(0.45)
+        buf = since(pos)
+        if re.search(r"\n>\s*$", buf.rstrip() + "\n"):
+            break
+    return buf
+
 STATE_SYS = """读这段中文 MUD 屏幕（含[背包]和[状态]两段），输出结构化状态 JSON：
 {"location":"房间名",
  "thirst":"渴/不渴/未知","hunger":"饿/不饿/未知","hp":"满/受伤/未知",
@@ -66,8 +78,8 @@ ACT_SYS = """给出一条 MUD 命令。
 
 def snap():
     """主动采集：背包 + 状态。返回拼接文本。"""
-    p = mark(); send("i"); time.sleep(2.4); inv = since(p)
-    p = mark(); send("score"); time.sleep(2.4); sc = since(p)
+    inv = send_wait("i")
+    sc = send_wait("score")
     return "\n[背包]\n" + inv[-400:] + "\n[状态]\n" + sc[-500:]
 
 def observe():
@@ -154,8 +166,7 @@ def main(steps):
         if learned and not kb: plan = [learned]
         cmd = str(plan[0]).strip() or "look"
 
-        pos = mark(); send(cmd); time.sleep(3.2)
-        delta = since(pos)
+        pos = mark(); delta = send_wait(cmd)
         after, raw_after = observe()
         verdict = judge(goal, cmd, before, after, delta)
         world["critiques"] = (world.get("critiques", []) + [verdict.get("critique", "")])[-6:]

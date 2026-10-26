@@ -12,11 +12,11 @@
  "jq": {
   "effect": "无",
   "ok": 0,
-  "fail": 2
+  "fail": 3
  },
  "look": {
-  "effect": "无",
-  "ok": 1,
+  "effect": "获取环境信息",
+  "ok": 3,
   "fail": 7
  },
  "get hulu": {
@@ -43,5 +43,10 @@
   "effect": "查看状态",
   "ok": 1,
   "fail": 0
+ },
+ "inventory": {
+  "effect": "无",
+  "ok": 0,
+  "fail": 1
  }
 }
