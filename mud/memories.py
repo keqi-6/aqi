@@ -5,8 +5,16 @@ import core.store as S
 def remember(text, importance=0.5, kind="event", world="mud"):
     return S.put("events", text, kind=kind, importance=importance, world=world)
 
-def recall(query, k=3, min_conf=0.0, world="mud"):
+def recall(query, k=3, min_conf=0.0, world="mud", expand=True):
     rows = S.query("events", query, k=k, min_conf=0.0, world=world)
+    if expand and rows:
+        try:
+            rel = S.related(rows[0]["id"], k=1, min_sim=0.55)
+            for r in rel:
+                rows.append({"text": "（联想到）" + r["text"], "id": r["id"], "importance": 0.5,
+                             "ts": time.time(), "imp": 0.5})
+        except Exception:
+            pass
     for r in rows:
         r["ts"] = r.get("created") or time.time()
         r["imp"] = r.get("importance", 0.5)

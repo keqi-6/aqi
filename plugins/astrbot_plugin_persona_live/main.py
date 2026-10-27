@@ -409,6 +409,27 @@ class PersonaLive(Star):
         except Exception as e:
             yield event.plain_result(f"没写进去：{e}")
 
+    @filter.command("忘掉")
+    async def forget(self, event: AstrMessageEvent, text: str = ""):
+        """她说记住的事可以忘掉。"""
+        try:
+            import sys as _sys
+            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            import core.store as S
+            t = (text or "").strip()
+            if not t:
+                yield event.plain_result("要忘掉哪件？说清楚点")
+                return
+            for ns in ("events", "facts", "notes"):
+                hits = S.query(ns, t, k=1)
+                if hits:
+                    S.invalidate(hits[0]["id"], "她说忘掉")
+                    yield event.plain_result("忘了。")
+                    return
+            yield event.plain_result("没找到这件")
+        except Exception as e:
+            yield event.plain_result(f"忘不掉：{e}")
+
     @filter.command("去转转")
     async def wander(self, event: AstrMessageEvent):
         """让她自己去江湖走几步（同一时间只允许一个进程）"""

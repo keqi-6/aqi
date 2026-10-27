@@ -157,6 +157,14 @@ def test_stock_quest():
     assert any(c == "jq" for c in cmds)
     assert any(c.startswith("sell") for c in cmds)
 
+def test_store_related():
+    import core.store as S
+    a = S.put("facts", "测试关联：溪水在未明谷", kind="测试", source="test", world="mud")
+    b = S.put("facts", "测试关联：渴了去溪边", kind="测试", source="test", world="mud")
+    S.set_embedding(a, [1.0, 0.0, 0.0]); S.set_embedding(b, [0.9, 0.1, 0.0])
+    rel = S.related(a, k=1, min_sim=0.5)
+    assert any(r["id"] == b for r in rel)
+
 def test_store_meta_related():
     import core.store as S
     i = S.put("facts", "她学会了先问人再找水", kind="测试", source="test", world="mud")
