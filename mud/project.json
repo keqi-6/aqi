@@ -21,7 +21,8 @@
   "pilot_run": "pilot_run.py",
   "fetch_history": "fetch_history.py",
   "deadcode": "deadcode.py",
-  "memory_os": "memory_os.py"
+  "memory_os": "memory_os.py",
+  "probe_worlds": "probe_worlds.py"
  },
  "data": {
   "data/store.db": {

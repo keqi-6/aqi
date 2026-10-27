@@ -210,6 +210,12 @@ def test_surface():
     assert surface.asking_group_for_directions("酒铺怎么走", "游戏里")
     assert surface.note("酒铺怎么走", "游戏里") is True
 
+def test_worlds_provenance():
+    from aqi.core import worlds
+    assert "亲身" in worlds.source_label("mud")
+    assert "听说的" in worlds.source_label("qq")
+    assert "不是你的经历" in worlds.provenance_note("heard")
+
 def test_worlds():
     from aqi.core import worlds
     qq, mud = worlds.context("qq"), worlds.context("mud")

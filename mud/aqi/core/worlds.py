@@ -22,6 +22,22 @@ BRIDGE = (
     "如果话到嘴边想这么问，先想一下：他们此刻在哪儿？他们不在你这儿。"
 )
 
+def source_label(surface, kind=""):
+    """任何一段上下文都标来源：她据此判断"这是我经历的，还是听说的"。"""
+    if surface == "mud":
+        return "【你亲身在游戏里看到的】"
+    if surface == "qq":
+        return "【群里听说的，你人不在那儿】"
+    return "【来源不明】"
+
+def provenance_note(kind):
+    notes = {
+        "saw": "这是你亲眼看到/亲身经历的",
+        "heard": "这是听说的，不是你的经历；可以当线索，别当事实",
+        "memory": "这是你记得的事，可能已经过时",
+    }
+    return notes.get(kind, "")
+
 def context(surface="mud"):
     """注入给决策/聊天用的世界模型段。"""
     if surface == "qq":
