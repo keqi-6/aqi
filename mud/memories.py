@@ -14,12 +14,16 @@ def remember(text, importance=0.5, kind="event"):
     with open(PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
+DEV_WORDS = ("优化", "改造", "测试", "仓库", "人设卡", "代码", "部署", "开源", "prompt")
+
 def recall(query, k=3, half_life=86400.0):
     if not os.path.exists(PATH): return []
     q = _tok(query); now = time.time(); scored = []
     for line in open(PATH, encoding="utf-8"):
         try: r = json.loads(line)
         except Exception: continue
+        if any(w in r["text"] for w in DEV_WORDS):
+            continue
         rel = len(q & _tok(r["text"])) / (len(q) + 1) if q else 0
         rec = 0.5 ** ((now - r["ts"]) / half_life)
         score = 0.5 * rel + 0.3 * rec + 0.2 * r.get("imp", 0.5)
