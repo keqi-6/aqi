@@ -489,6 +489,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     try:
+        if not ok and cmds:
+            from aqi.memory import lessons as _ls
+            _ls.record(cmds[0], allout, before.get("location") or "")
+    except Exception:
+        pass
+    try:
         _eats = sum(1 for c in (cmds or []) if c.lower().startswith("eat "))
         if _eats and ok:
             from aqi.mind import outcome as _oc

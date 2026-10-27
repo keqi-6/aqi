@@ -272,6 +272,15 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_lessons():
+    from aqi.memory import lessons as L
+    import sqlite3
+    from aqi.core import store as S
+    L.record("fill hulu", "这里没有水源", "测试地")
+    n, why = L.warn("fill hulu", "测试地")
+    assert n >= 1 and why
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='lessons' AND text LIKE '%测试地%'"); c.commit(); c.close()
+
 def test_inner():
     from aqi.mind import inner
     from aqi.core import runtime

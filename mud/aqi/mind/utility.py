@@ -1,7 +1,7 @@
 """效用仲裁：所有动作都用同一种"效用"打分（游戏 AI 的 Utility AI）。
 考虑项（consideration）各自 0~1，加权求和；习惯/意图/情绪/整备都只是不同的考虑项。
 """
-import re
+import re, time
 
 VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
          "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list"}
@@ -72,6 +72,23 @@ def considerations(c, state, world, ctx):
             from aqi.mind import outcome as _oc
             _pr = _oc.progress_toward(c.get("cmd"), state, world, _it)
             if _pr > 0.02: cons["进展"] = min(1.5, _pr * 3)
+    except Exception:
+        pass
+
+    # 教训：这地方这类事别重试
+    try:
+        from aqi.memory import lessons as _ls
+        n, why = _ls.warn(c.get("cmd"), state.get("location") or "")
+        if n: cons["教训"] = -0.3 * min(3, n)
+    except Exception:
+        pass
+
+    # 意图回访：搁了一阵的事，给点提醒权重
+    try:
+        from aqi.mind import intentions as _I
+        _it = _I.current()
+        if _it and time.time() - _it.get("last", 0) > 1800 and _it.get("next") and v == _v(_it["next"]):
+            cons["回访"] = 0.25
     except Exception:
         pass
 

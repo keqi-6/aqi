@@ -55,6 +55,8 @@ def tick(state=None, world=None):
         if it:
             d["focus"] = it["goal"]
             _push(d, f"还惦记着：{it['goal']}" + (f"，下一步 {it['next']}" if it.get("next") else ""), 600)
+            if time.time() - it.get("last", 0) > 1800 and it.get("next"):
+                _push(d, f"那件事（{it['goal']}）还没做完，得回去接着办", 1200)
     except Exception:
         pass
     # 群里的话

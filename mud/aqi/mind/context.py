@@ -133,6 +133,14 @@ def _b_nav(state, world):
     t = world.get("nav_text") or ""
     return (t, 0.9) if t else ("", 0.0)
 
+def _b_lesson(state, world):
+    try:
+        from aqi.memory import lessons as _ls
+        t = _ls.recent(2)
+    except Exception:
+        t = []
+    return (t, 0.5) if t else ([], 0.0)
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自我的认识": (180, _b_self),
@@ -147,6 +155,7 @@ BLOCKS = {
     "你现在的样子": (120, _b_card),
     "走过的路": (150, _b_map),
     "找地方": (90, _b_nav),
+    "教训": (70, _b_lesson),
 }
 
 def select(state, world, budget=320):
