@@ -237,6 +237,21 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
+                _m = (event.message_str or "").strip()
+                _q = any(w in _m for w in ("？", "?", "在哪", "是什么", "为什么", "怎么", "多少", "谁", "什么时候", "是不是", "能不能"))
+                _game = any(w in _m for w in ("游戏", "江湖", "谷", "镇上", "客栈", "任务", "饿", "渴", "睡"))
+                _hit = bool(d.get("mem")) or bool(live_s and _game)
+                _personal = any(k in _m for k in ("你觉得", "你在", "你困", "你饿", "你想", "我们", "咱们", "你还好"))
+                if _q and not _game and not _hit and not _personal and len(_m) >= 4:
+                    from aqi.social import research as _rs
+                    _res = await asyncio.wait_for(_rs.search(_m, 3), timeout=4)
+                    if _res:
+                        parts.append("【查到的】" + _rs.brief(_res, 2) + "（用你自己的话说，不要念来源）")
+                    else:
+                        parts.append("【没查到】不知道就说不知道，或者问一句，别编。")
+            except Exception:
+                pass
+            try:
                 from aqi.social import group_memory as _gm
                 _blk = _gm.get(event.get_group_id())
                 if _blk: parts.append("【这个群最近】" + _blk["summary"])
