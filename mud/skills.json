@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "west → look",
-  "ok": 40,
+  "effect": "east → look",
+  "ok": 41,
   "fail": 38
  },
  "get hulu": {
@@ -92,7 +92,7 @@
  },
  "east": {
   "effect": "east → look",
-  "ok": 3,
+  "ok": 4,
   "fail": 5
  },
  "west": {

@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain, route
+import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain, route, actions
 from core.registry import Registry
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
@@ -430,6 +430,16 @@ def main(steps):
         drv = world.get("drives") or {}
         REG.dispatch("on_tick", REG.ctx, world, st)
         try:
+            _hp = st.get("hp_num") or {}
+            _idle = (_hp.get("food", 999) > 80 and _hp.get("water", 999) > 80
+                     and (world.get("drives") or {}).get("好奇", 0) > 0.7)
+            if _idle and len(world.get("log") or []) % 3 == 0:
+                _try = actions.suggest()
+                if _try:
+                    world["try_cmd"] = _try
+        except Exception:
+            pass
+        try:
             _aim_id = (world.get("aims") or [{}])[0].get("id", "")
             _want = {"food": ("ye guo", "guo"), "water": ()}.get(_aim_id, ())
             if _want:
@@ -553,7 +563,12 @@ def main(steps):
                     what = " → ".join(_cmds)
                     # 统一记账：心智路径也要学技能、收知识（以前只在 run_task 里做）
                     try:
+                        _unknown = "什么？" in (_allout or "") and not _allout.strip().startswith("什么？你")
                         for _c in _cmds:
+                            actions.note(_c, (not _unknown) and bool(ok), _allout or "",
+                                         st.get("changes") or {})
+                            if _unknown:
+                                world["unknown_cmd"] = f"游戏不认「{_c}」，先 help {_c.split()[0]} 看看，别硬试"
                             REG.dispatch("on_action", REG.ctx, {"cmd": _c, "goal": what[:24]},
                                          {"raw": _allout or ""}, st, _loc or "", ok)
                         knowledge.harvest(_allout or "", _loc or "")

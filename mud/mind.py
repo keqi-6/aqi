@@ -90,12 +90,14 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "店里的东西": world.get("shop", []),
            "值得注意": (world.get("notable") or [])[-3:],
            "路线": world.get("route", ""),
+           "可以试试": (f"试一下 {world.get('try_cmd')}（不确定就先 help {world.get('try_cmd')}）"
+                        if world.get("try_cmd") else ""),
            "可以的办法": [m["how"] + (f"（{m['where']}）" if m.get("where") else "")
                           for m in (world.get("means") or [])[:3]],
            "常识": _COMMON, 
            "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
-           "命令提示": world.get("unknown_cmd", ""),
+           "命令提示": world.get("unknown_cmd", "") or "命令的含义以 help <命令> 为准；下面是我整理过的参考，可能有误",
            "注意": (world.get("loop_warn", "") + " " + world.get("bad_dir", "")).strip(),
            "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",

@@ -79,6 +79,14 @@ def test_store():
     hits = S.query("facts", "酒铺 卖酒")
     assert any("酒铺" in h["text"] for h in hits)
 
+def test_actions():
+    import actions
+    actions.note("look", True, "看到酒铺")
+    actions.note("look", False, "什么？")
+    known = [h["text"] for h in actions.known()]
+    assert any("look" in k for k in known)
+    assert isinstance(actions.suggest(), (str, type(None)))
+
 def test_state_validate():
     st = state.validate({"location": None, "hp_num": None, "inventory": None})
     assert st["location"] == "" and st["hp_num"] == {} and st["inventory"] == []
