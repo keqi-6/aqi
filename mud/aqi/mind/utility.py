@@ -74,6 +74,18 @@ def considerations(c, state, world, ctx):
     except Exception:
         pass
 
+    # 未知：卡住时，向没去过的地方走
+    try:
+        from aqi.mind import explore as _ex
+        if _ex.stuck(state, world):
+            if kind == "move":
+                _m = _ex.load_map()
+                if v == _ex.novel_direction(state, _m): cons["未知"] = 0.7
+                elif v in _ex.unexplored(_m, state.get("location") or ""): cons["未知"] = 0.5
+            elif v in ("look", "ask"): cons["未知"] = 0.25
+    except Exception:
+        pass
+
     # 节奏
     phase = (world.get("agenda") or {}).get("phase")
     if phase == "白天" and (kind == "move" or v in ("ask", "jq", "buy")): cons["节奏"] = 0.1
@@ -88,9 +100,18 @@ def considerations(c, state, world, ctx):
         cons["风险"] = -0.4
     return cons
 
+def _weights():
+    try:
+        from aqi.mind import card as _card
+        return _card.weights()
+    except Exception:
+        return {}
+
 def score(c, state, world):
     cons = considerations(c, state, world, None)
-    return round(sum(cons.values()), 3), cons
+    w = _weights()
+    total = sum(v * w.get(k, 1.0) for k, v in cons.items())
+    return round(total, 3), cons
 
 def rank(cands, state, world, k=6):
     out = []

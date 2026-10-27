@@ -466,6 +466,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             if _g: world["sip_gain"] = _g
     except Exception:
         pass
+    try:
+        from aqi.mind import explore as _ex
+        _ex.visit(before.get("location") or before.get("room") or "")
+    except Exception:
+        pass
     loc = before.get("location") or before.get("room") or ""
     if loc and loc != "未知":
         rooms = world.setdefault("rooms", {})

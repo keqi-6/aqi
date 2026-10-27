@@ -46,6 +46,24 @@ def summary(n=3):
     if g.get("bonds"): parts.append("牵挂：" + "；".join(g["bonds"][-2:]))
     return "\n".join(parts)
 
+TRAIT_WEIGHTS = [
+    (("谨慎", "胆小", "小心"), {"风险": 1.8, "探索": 0.7}),
+    (("好奇", "爱逛", "闲不住"), {"探索": 1.5, "未知": 1.5}),
+    (("急性子", "急躁"), {"重复": 1.5, "节奏": 1.2}),
+    (("自律", "规律", "稳"), {"整备": 1.4, "习惯": 1.3}),
+    (("心软", "重情"), {"社交": 1.4, "在意的人": 1.2}),
+]
+
+def weights():
+    """角色卡 → 效用权重：她的性子应该改变她怎么权衡。"""
+    d = load(); g = d.get("grown") or {}
+    text = " ".join((g.get("traits") or []) + (g.get("habits") or []) + (g.get("rules") or []))
+    w = {}
+    for keys, ws in TRAIT_WEIGHTS:
+        if any(k in text for k in keys):
+            for k, v in ws.items(): w[k] = max(w.get(k, 1.0), v)
+    return w
+
 def merge_delta(delta):
     """夜间反思给的变化：{traits:[],habits:[],rules:[],bonds:[],chapter:""}"""
     if not isinstance(delta, dict): return load()

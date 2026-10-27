@@ -29,8 +29,9 @@ def stage_select(ctx, state, world):
         cands.append({"cmd": cmd, "why": p.get("why", ""), "kind": p.get("kind", ""), "need": p.get("need", "")})
     seen, uniq = set(), []
     for c in cands:
-        if c["cmd"] in seen: continue
-        seen.add(c["cmd"]); uniq.append(c)
+        _k = c["cmd"].lower()
+        if _k in seen: continue
+        seen.add(_k); uniq.append(c)
     ranked = U.rank(uniq, state, world, k=6)
     world["candidates"] = [{"cmd": c["cmd"], "why": c.get("why", ""), "score": s,
                             "why_score": U.explain(cons)} for s, c, cons in ranked]

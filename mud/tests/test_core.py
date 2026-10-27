@@ -272,6 +272,17 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_explore():
+    from aqi.mind import explore as e, card
+    m = {"rooms": {"A": {"exits": ["east"]}}, "edges": {"A|east": "B"}}
+    assert e.stuck({"location": "A", "hp_num": {"water": 80, "food": 80}}, {"supply_here": "B", "quest": {}, "drives": {"困": 0.2}})
+    old = card.load()
+    from aqi.core import runtime
+    runtime.load("card", None)
+    card.save({"core": {"name": "t"}, "grown": {"traits": ["谨慎"], "habits": [], "rules": [], "bonds": []}, "chapter": ""})
+    assert card.weights().get("风险", 1) > 1
+    runtime.save("card", old)
+
 def test_utility():
     from aqi.mind import utility as U
     st = {"location": "未明谷", "hp_num": {"water": 90, "max_water": 300, "food": 250, "max_food": 300}}
