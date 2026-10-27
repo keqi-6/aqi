@@ -16,6 +16,11 @@ _SRC = {x["id"]: x for x in _CFG["provider_sources"]}["deepseek_source"]
 API_KEY = _SRC["key"][0] if isinstance(_SRC["key"], list) else _SRC["key"]
 API_URL = (_SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
 
+SELF_NOTE_SYS = """读阿栖刚说的一句话。判断她有没有从中对自己产生新的认识——
+关于她怎么说话、在群里怎么跟人相处、喜欢或不喜欢什么、想变成什么样。
+有就输出一句第一人称的话（不超过 40 字，像自己给自己写备注）。
+没有就只输出：没有。不要解释。"""
+
 SYS_GROUP = """你判断群里的阿栖此刻要不要开口。
 她是群里一个普通人，不是客服：大多数时候只看不说，偶尔插一句。
 该说的情况：有人问她、话题跟她有关（游戏/江湖/生活）、有她能接的茬、气氛轻松。
@@ -154,6 +159,13 @@ class PersonaLive(Star):
                 logger.warning(f"[persona_live] 实况注入失败: {_e}")
             if not parts:
                 return
+            try:
+                import selfmodel as _self
+                _mine = _self.load()
+                if _mine.strip():
+                    parts.append("【你给自己写的本子】\n" + _mine[-800:])
+            except Exception as _e:
+                logger.warning(f"[persona_live] 自我注入失败: {_e}")
             rules = """
 【群里的规矩】
 - 被点名才说话；一句答完就停，不抢话、不追问、不点评别人的工作
@@ -277,8 +289,54 @@ class PersonaLive(Star):
                 pass
             import threading, objectives as _obj
             threading.Thread(target=_obj.extract, args=(text,), daemon=True).start()
+            if __import__("random").random() < 0.2:
+                import selfmodel as _self
+                def _reflect(t=text):
+                    try:
+                        import selfmodel as sm
+                        body = json.dumps({"model": "deepseek-chat", "messages": [
+                            {"role": "system", "content": SELF_NOTE_SYS},
+                            {"role": "user", "content": t[:400]}],
+                            "temperature": 0.8, "max_tokens": 80}).encode()
+                        req = urllib.request.Request(API_URL, data=body,
+                            headers={"Content-Type": "application/json", "Authorization": "Bearer " + API_KEY})
+                        out = json.load(urllib.request.urlopen(req, timeout=30))["choices"][0]["message"]["content"].strip()
+                        out = out.strip('"“” ')
+                        if 6 < len(out) < 80 and "没有" not in out[:4]:
+                            sm.add(out, "关于我这个人")
+                            logger.info(f"[persona_live] 她记下了：{out}")
+                    except Exception:
+                        pass
+                threading.Thread(target=_reflect, daemon=True).start()
         except Exception as e:
             logger.warning(f"[persona_live] 意图写入失败: {e}")
+
+    @filter.command("自省")
+    async def self_report(self, event: AstrMessageEvent):
+        try:
+            import sys as _sys
+            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            import selfmodel, json
+            st = {}
+            try: st = json.load(open(STATE, encoding="utf-8"))
+            except Exception: pass
+            w = {}
+            try: w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+            except Exception: pass
+            yield event.plain_result("我现在这样：\n" + selfmodel.report(w, st))
+        except Exception as e:
+            yield event.plain_result(f"看不清楚自己：{e}")
+
+    @filter.command("记下")
+    async def self_note(self, event: AstrMessageEvent, text: str = ""):
+        try:
+            import sys as _sys
+            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            import selfmodel
+            t = selfmodel.add(text)
+            yield event.plain_result("记下了" if t else "这句我本来就这么想")
+        except Exception as e:
+            yield event.plain_result(f"没写进去：{e}")
 
     @filter.command("去转转")
     async def wander(self, event: AstrMessageEvent):
