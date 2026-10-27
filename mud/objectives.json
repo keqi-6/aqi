@@ -52,5 +52,14 @@
   "source": "chat",
   "outcome": "",
   "created": "10-27 23:38"
+ },
+ {
+  "id": 1793117530941,
+  "text": "往镇东去找客栈",
+  "kind": "explore",
+  "status": "todo",
+  "source": "chat",
+  "outcome": "",
+  "created": "10-28 00:12"
  }
 ]

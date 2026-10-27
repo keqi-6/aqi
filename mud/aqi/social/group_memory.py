@@ -24,7 +24,7 @@ def save_block(group_id, summary, n=0):
 def recent_lines(group_id="987654321", hours=24, limit=40):
     try:
         import bus
-        rows = [m for m in bus.recent(hours * 3600, "qq") if m.get("kind") in ("in", "out")]
+        rows = [m for m in bus.recent(hours * 3600, "qq") if m.get("kind") in ("in", "out") and str(m.get("text") or "").strip()]
         return [f"{m.get('who') or '我'}: {str(m.get('text'))[:60]}" for m in rows[-limit:]]
     except Exception:
         return []

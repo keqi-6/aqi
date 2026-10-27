@@ -163,6 +163,11 @@ class PersonaLive(Star):
                     live_s = f"在{_lv['location']}"
                     if _hn.get("food") is not None:
                         live_s += f"；食物 {_hn.get('food')}/300，饮水 {_hn.get('water')}/300"
+                    try:
+                        _nav = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("nav_text") or ""
+                        if _nav: live_s += "；" + _nav[:80]
+                    except Exception:
+                        pass
             except Exception:
                 pass
             rel_s = ""
@@ -312,7 +317,9 @@ class PersonaLive(Star):
                 "\n这些是你真实经历过的，可以自然提起，但不要逐字复述，也不要说“根据记录”。"
                 "心境和倾向会影响你的语气，但不必直说。"
                 "【实况】那段是唯一可靠的事实：没写到的细节不要编（没去过的地方、没见过的人就说记不清或者没留意），"
-                "尤其不要编造路上发生的事。")
+                "尤其不要编造路上发生的事。"
+                "不要说\"听说\"某个地方/客栈/水源，除非实况或记忆里真的出现过。"
+                "先回应对方最后说的那件事，不要问对方已经回答过的问题。")
             req.system_prompt = (req.system_prompt or "") + block
             logger.info(f"[persona_live] 注入耗时 {int((time.time()-_t0)*1000)}ms")
         except Exception as e:
@@ -328,6 +335,8 @@ class PersonaLive(Star):
         try:
             import bus
             from aqi.social import people
+            if not (event.message_str or "").strip():
+                return
             bus.push("qq", "in", event.message_str, event.get_sender_id())
             people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.03)
             try:
