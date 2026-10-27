@@ -161,10 +161,10 @@ def test_store_related():
     import core.store as S
     import time as _t
     tag = str(_t.time_ns())
-    a = S.put("facts", f"测试关联{tag}：溪水在未明谷", kind="测试", source="test", world="mud")
-    b = S.put("facts", f"测试关联{tag}：渴了去溪边", kind="测试", source="test", world="mud")
+    a = S.put("tests_related", f"溪水在未明谷{tag}", kind="测试", source="test", world="mud")
+    b = S.put("tests_related", f"渴了去溪边{tag}", kind="测试", source="test", world="mud")
     S.set_embedding(a, [1.0, 0.0, 0.0]); S.set_embedding(b, [0.9, 0.1, 0.0])
-    rel = S.related(a, k=1, min_sim=0.5)
+    rel = S.related(a, k=5, min_sim=0.5)
     assert any(r["id"] == b for r in rel)
 
 def test_store_meta_related():

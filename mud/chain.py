@@ -1,7 +1,7 @@
 """资源链推理：目标 → 需要什么 → 有什么办法。
 不调用模型：用已知地图/背包/知识做可行性判断。
 """
-import json, os
+import json
 
 def _map():
     try: return json.load(open("/opt/qqbot/mud/map.json", encoding="utf-8")).get("rooms", {})

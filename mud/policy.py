@@ -1,5 +1,5 @@
 """策略层：规则放 JSON，引擎统一求值。新增情况只改数据，不改代码。"""
-import json, os
+import json
 
 PATH = "/opt/qqbot/mud/policy.json"
 

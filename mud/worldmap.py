@@ -1,7 +1,7 @@
 """她脑中的世界：自己走出来的房间与路。
 只记她真正见过、走过的东西——不是别人给的地图。
 """
-import json, os, time
+import json, time
 
 PATH = "/opt/qqbot/mud/map.json"
 

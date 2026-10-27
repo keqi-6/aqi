@@ -7,14 +7,14 @@ import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
 except Exception: pass
-import json, os, re, sys, time, urllib.request, datetime
+import json, os, re, sys, time, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
 import canon
-import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain, route, actions
+import parse as gparse, effects, affect, wm, body as gbody, route, actions
 import core.loop as cogloop
 import memory_os
 from core.registry import Registry
-import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
+import knowledge, bus, attention, objectives, status as gstatus, plan as planner, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -57,13 +57,6 @@ def tail(n=2400):
     if not os.path.exists(LOG): return ""
     with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
         s = os.path.getsize(LOG); f.seek(max(0, s - n)); return f.read()
-def mark(): return os.path.getsize(LOG)
-def since(p):
-    try:
-        with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
-            f.seek(p); return f.read()[-900:]
-    except FileNotFoundError:
-        return ""
 def send(c): open(IN, "a", encoding="utf-8").write(c + "\n")
 
 BODY = gbody.Body()
@@ -82,15 +75,6 @@ ACT_SYS = """你要先解释、再计划、最后给命令。
 【可用命令（来自游戏源码）】
 """ + COMMANDS
 
-def _seg(cmd, wait=5):
-    """发一条命令，取它自己那一段输出（capture 层的边界由 >>> 标记决定）。"""
-    send_wait(cmd)
-    c, raw = capture.last()
-    if c and c.lower() == cmd.lower():
-        return raw
-    return ""
-
-
 def observe(full=None):
     """观察走 body 接口：raw 全保留，parsed 是视图；缺字段才回退上次。"""
     st = BODY.snapshot(full)
@@ -103,6 +87,11 @@ def observe(full=None):
     st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})
     st["inventory_count"] = len(st.get("inventory") or [])
     return st, st.get("raw", "")
+
+def judge(goal, cmd, before, after, delta):
+    """成败只看前后状态有没有变。"""
+    return effects.verdict(before, after, delta)
+
 
 class Skills:
     def __init__(self): self.d = jload(SKILLS, {})
@@ -129,18 +118,6 @@ class Skills:
         r["effect"] = effect
         r["ok" if ok else "fail"] = r.get("ok" if ok else "fail", 0) + 1
         jsave(SKILLS, self.d)
-
-INTENT = "/opt/qqbot/mud/intent.json"
-
-def pop_intent():
-    """读取聊天里她答应要做的事。"""
-    if not os.path.exists(INTENT): return None
-    try:
-        d = json.load(open(INTENT, encoding="utf-8"))
-        os.remove(INTENT)
-        return (d.get("text") or "").strip() or None
-    except Exception:
-        return None
 
 def macro_for(desc, skills):
     """优先复用成功的多步宏。"""
@@ -232,22 +209,6 @@ def run_task(task, world, skills):
     return False, history[-1] if history else {}, before
 
 
-def curriculum(st, world):
-    ctx = {"位置": st.get("location"), "状态": st.get("hp_num"),
-           "出口": st.get("exits"), "背包": st.get("inventory"),
-           "已完成的任务": world.get("done_tasks", [])[-5:],
-           "失败过的任务": world.get("failed_tasks", [])[-5:],
-           "最近的教训": world.get("critiques", [])[-3:]}
-    out = llm(CURRICULUM_SYS, json.dumps(ctx, ensure_ascii=False), 0.7, 400)
-    m = re.search(r"\{.*\}", out, re.S)
-    try: d = json.loads(m.group(0)) if m else {}
-    except Exception: d = {}
-    if d.get("qa"):
-        world["last_qa"] = d["qa"]
-    if not d.get("desc"):
-        d = {"type": "explore", "desc": "四处看看", "target": ""}
-    return d
-
 def read_jq():
     """游戏自己的任务提示（它会把该做的事写在括号里）。"""
     try:
@@ -277,6 +238,14 @@ def _observe_ctx(world, skills):
         st["untried_exits"] = []
     REG.ctx.update({"skills": skills})
     REG.dispatch("on_observe", REG.ctx, st, world)
+    try:
+        hot, chars = [], 0
+        for x in memory_os.working(8, world="mud"):
+            if chars + len(x["text"]) > 400: break
+            hot.append(x["text"]); chars += len(x["text"])
+        world["hot_memory"] = hot
+    except Exception:
+        world["hot_memory"] = []
     return st
 
 
@@ -457,6 +426,9 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     allout = ""
     for c in cmds:
         allout += send_wait(c[:40])
+        if c.lower().startswith("help "):
+            try: actions.learn_help(c.split()[1], allout)
+            except Exception: pass
     before, _ = observe(full=True)
     room_now = before.get("room") or before.get("location")
     ok = (room_now != st.get("room", st.get("location"))) or (cmds[0].split()[0] in allout) \

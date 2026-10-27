@@ -2,7 +2,7 @@
 原则：**无损** —— 原始屏幕永远保留，解析只是附加视图。
 上层（drives/mind/wm）只依赖这里的方法，不再碰日志格式。
 """
-import fcntl, json, os, re, time
+import fcntl, os, re, time
 
 import capture
 import parse as gparse

@@ -1,7 +1,7 @@
 """目标表：她打算做的事（对齐 projectBEA 的 objectives 表）。
 写入者是模型：给她一段自己的回复，问「你答应/打算做什么」，只接受结构化结果。
 """
-import json, os, time
+import json, time
 import llmcfg
 
 PATH = "/opt/qqbot/mud/objectives.json"

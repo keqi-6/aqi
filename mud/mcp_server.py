@@ -1,7 +1,7 @@
 """MUD MCP 服务器：把她的"身体"暴露成 MCP 工具，任何 DSH/agent 都能驱动。
 协议：JSON-RPC 2.0 over stdio（initialize / tools/list / tools/call）。
 """
-import json, sys, time
+import json, sys
 
 sys.path.insert(0, "/opt/qqbot/mud")
 import body as gbody
@@ -73,7 +73,7 @@ def _related(text, k=3):
     return []
 
 def _persona():
-    import json, os
+    import json
     out = []
     try:
         st = json.load(open("/opt/qqbot/mud/state.json", encoding="utf-8"))

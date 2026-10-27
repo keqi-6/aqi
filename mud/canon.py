@@ -34,8 +34,6 @@ def canon(cmd: str) -> str:
             parts[2] = parts[2].lower()
     return " ".join(parts)
 
-def is_direction(cmd: str) -> bool:
-    return (cmd or "").lower() in DIR_ALIAS
 
 if __name__ == "__main__":
     for c in ["Eat Ye guo", "DRINK Hulu", "  N ", "buy Jitui", "look RIVER"]:

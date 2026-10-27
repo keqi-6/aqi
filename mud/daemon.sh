@@ -20,6 +20,9 @@ while true; do
   if [ "$(date +%H)" = "03" ] && [ "$(cat /tmp/consolidate.date 2>/dev/null)" != "$D" ]; then
     python3 /opt/qqbot/mud/consolidate.py >> /tmp/consolidate.log 2>&1 && echo "$D" > /tmp/consolidate.date
     python3 /opt/qqbot/mud/memory_os.py --commit >> /tmp/memory_os.log 2>&1
+    mkdir -p /opt/qqbot/data/backup
+    python3 -c "import sys;sys.path.insert(0,'/opt/qqbot/mud');import core.store as S;S.export_jsonl('/opt/qqbot/data/backup/store-'+__import__('time').strftime('%Y%m%d')+'.jsonl')"
+    find /opt/qqbot/data/backup -name 'store-*.jsonl' -mtime +7 -delete
   fi
   python3 /opt/qqbot/mud/smoke.py >> /tmp/smoke.log 2>&1 || echo "[$(date +%H:%M)] 冒烟有红灯" >> /tmp/mud_cycle.log
   echo "[$(date +%H:%M)] cycle done" >> /tmp/mud_cycle.log

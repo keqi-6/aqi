@@ -1,5 +1,5 @@
 """注意力：给每个候选项打分，排序而不丢弃（对齐 projectBEA 的 gate/rules）。"""
-import re, time
+import time
 
 CRITICAL = ("死亡", "受伤", "攻击", "昏迷", "走不动")
 

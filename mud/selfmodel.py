@@ -1,7 +1,7 @@
 """她的自我：读自己（L1）与写自己（L2）。
 self.md 是她自己的本子，只写关于她自己的认识；改动进 git，可回滚。
 """
-import os, time
+import os
 
 PATH = "/opt/qqbot/mud/self.md"
 MAX_CHARS = 2400

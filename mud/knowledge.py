@@ -1,5 +1,5 @@
 """知识层（统一存储的适配器）：对外 API 不变，底层写进 core.store 的 facts。"""
-import json, re, time
+import re, time
 import core.store as S
 
 def add(topic, text, source="推断", conf=None):
@@ -46,8 +46,6 @@ def invalidate(fact_id, reason="", new_text=None, source="实测"):
         return i
     return True
 
-def revise(old_id, new_text, source="实测", reason=""):
-    return invalidate(old_id, reason, new_text, source)
 
 def harvest(screen, room=""):
     n = 0

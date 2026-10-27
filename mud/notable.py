@@ -1,5 +1,5 @@
 """值得注意的信息：从原始屏幕抽取"对当下有用"的知识（价格/货物/NPC 的话/提示）。"""
-import json, os, re, time
+import json, os, re
 
 PATH = "/opt/qqbot/mud/notes.jsonl"
 
@@ -39,10 +39,6 @@ def extract(raw, room="", npcs=None):
 def save(facts, room=""):
     if not facts: return 0
     n = 0
-    with open(PATH, "a", encoding="utf-8") as f:
-        for x in facts:
-            x["room"] = room; x["ts"] = time.time()
-            f.write(json.dumps(x, ensure_ascii=False) + "\n"); n += 1
     try:
         import core.store as S
         for x in facts:

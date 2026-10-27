@@ -1,7 +1,7 @@
 """情绪状态：与"需求"分开的独立变量（效价 / 唤醒度），事件驱动、自然衰减。
 参考：认知架构里 affect 与 drive 是两个系统。
 """
-import json, math, os, time
+import json, time
 
 PATH = "/opt/qqbot/mud/affect.json"
 HALF_LIFE_MIN = 45.0     # 情绪半衰期约 45 分钟

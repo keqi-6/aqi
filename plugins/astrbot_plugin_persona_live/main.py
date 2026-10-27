@@ -1,5 +1,5 @@
 """活体人格层：注入近况/心境/长期倾向；并支持一句话让她去江湖走走。"""
-import asyncio, json, os, re, subprocess, time, urllib.request
+import asyncio, json, os, re, subprocess, time
 
 from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
@@ -188,6 +188,16 @@ class PersonaLive(Star):
                 pass
             parts = pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
+                _gs = group_style()
+                if _gs: parts.append("【本群语感】" + _gs)
+                _tics = group_tics()
+                if _tics: parts.append("【群里常说的词？别硬用】" + "、".join(_tics))
+                _rg = recent_group_block()
+                if _rg:
+                    parts.append("【刚才群里】\n" + _rg + "\n（只有标「刚刚」的算现在；更早的已经翻篇）")
+            except Exception as _e:
+                logger.warning(f"[persona_live] 群语境注入失败: {_e}")
+            try:
                 import sys as _s2
                 if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
                 import affect as _af
@@ -258,71 +268,6 @@ class PersonaLive(Star):
     async def group_live(self, event: AstrMessageEvent):
         """接话时机交给 AngelHeart（两态+巡检）；这里不再自己判断，避免两套抢话。"""
         return
-        try:
-            msg = (event.message_str or "").strip()
-            if not msg:
-                return
-            import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path:
-                _sys.path.insert(0, "/opt/qqbot/mud")
-            import bus, people
-            gid = str(event.get_group_id())
-
-            # 被点名就让正常链路去回，避免双份
-            if re.search(r"阿栖|小栖|ashton", msg, re.I):
-                return
-
-            g = {}
-            try: g = json.load(open("/opt/qqbot/mud/group_state.json", encoding="utf-8"))
-            except Exception: g = {}
-            st = g.get(gid, {"last": 0, "hour": "", "count": 0})
-            now = time.time()
-            hour = time.strftime("%Y%m%d%H")
-            _addressed = bool(re.search(r"阿栖|小栖|ashton", msg, re.I)) or str(event.get_sender_id()) == "1234567890"
-            if not _addressed:
-                if now - st.get("last", 0) < 150:
-                    return
-                if st.get("hour") == hour and st.get("count", 0) >= 6:
-                    return
-            hour_now = int(time.strftime("%H"))
-            if 0 <= hour_now < 7:
-                return
-
-            recent = [r for r in bus.recent(180, "qq") if r["kind"] == "in"][-6:]
-            if not recent:
-                return  # 三分钟内没人说话，不硬搭茬
-            _last_age = time.time() - max(r.get("ts", 0) for r in recent)
-            if not _addressed and _last_age > 300:
-                return  # 话题已经凉了，别硬接话（但进行中的话题可以主动插）
-            ctx = {"群里的对话": [f"{r['who']}: {r['text'][:60]}" for r in recent],
-                   "她此刻": {"心境": "", "在哪": ""}}
-            try:
-                stj = json.load(open(STATE, encoding="utf-8"))
-                ctx["她此刻"] = {"心境": stj.get("mood", ""), "近况": stj.get("recent", "")[:80]}
-            except Exception:
-                pass
-
-            def _ask():
-                return llmcfg.ask_system(SYS_GROUP, json.dumps(ctx, ensure_ascii=False),
-                                         temp=0.9, max_tokens=160, module="group_live", timeout=40)
-
-            out = await asyncio.to_thread(_ask)
-            try:
-                d = json.loads(out[out.find("{"):out.rfind("}") + 1])
-            except Exception:
-                return
-            if not d.get("speak") or not d.get("reply"):
-                return
-            text = str(d["reply"]).strip()[:120]
-            st.update({"last": now, "hour": hour,
-                       "count": st.get("count", 0) + 1 if st.get("hour") == hour else 1})
-            g[gid] = st
-            json.dump(g, open("/opt/qqbot/mud/group_state.json", "w", encoding="utf-8"), ensure_ascii=False)
-            bus.push("qq", "out", text)
-            event.stop_event()
-            yield event.plain_result(text)
-        except Exception as e:
-            logger.warning(f"[persona_live] 群聊判断失败: {e}")
 
     @filter.event_message_type(filter.EventMessageType.ALL)
     async def record_msg(self, event: AstrMessageEvent):
@@ -354,7 +299,6 @@ class PersonaLive(Star):
     async def capture_intent(self, event: AstrMessageEvent, resp):
         """她答应要出门/去某处时，把意图写进 MUD 管线。"""
         try:
-            import re as _re
             text = getattr(resp, "completion_text", "") or ""
             if not text:
                 return

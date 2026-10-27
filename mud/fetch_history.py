@@ -1,5 +1,5 @@
 """拉取指定群今天之前的聊天记录（按 message_seq 向前翻页）。"""
-import json, sys, time, urllib.request
+import json, time, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 

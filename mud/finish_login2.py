@@ -1,5 +1,5 @@
 """按"日志中最后一次出现的提示"决定动作，彻底避免被历史文本误导。"""
-import json, os, signal, subprocess, sys, time
+import json, os, subprocess, sys, time
 LOG="/tmp/mud_session.log"; IN="/tmp/mud_in.txt"
 C=json.load(open("/opt/qqbot/mud_creds.json")); NAME=C["english"]; PWD=C["password"]
 

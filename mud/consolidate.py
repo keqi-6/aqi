@@ -1,7 +1,7 @@
 """记忆巩固：清掉重复的动作流水，合并相同文本，让事件库不被噪声淹没。
 只在夜里跑（daemon 调用），幂等。
 """
-import json, re, sys, time
+import re, sys, time
 sys.path.insert(0, "/opt/qqbot/mud")
 import core.store as S
 

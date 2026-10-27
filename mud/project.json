@@ -15,7 +15,13 @@
   "budget": "budget.py",
   "spontaneous": "spontaneous.py",
   "consolidate": "consolidate.py",
-  "eval": "eval.py"
+  "eval": "eval.py",
+  "mcp_server": "mcp_server.py",
+  "mcp_qq": "mcp_qq.py",
+  "pilot_run": "pilot_run.py",
+  "fetch_history": "fetch_history.py",
+  "deadcode": "deadcode.py",
+  "memory_os": "memory_os.py"
  },
  "data": {
   "data/store.db": {

@@ -1,5 +1,5 @@
 """人物卡：态度与温度，温度随时间向中性衰减（抄 projectBEA 的 people 表）。"""
-import json, os, time
+import json, time
 
 PATH = "/opt/qqbot/mud/people.json"
 HALF_LIFE = 7 * 86400.0   # 温度半衰期 7 天

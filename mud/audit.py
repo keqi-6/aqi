@@ -1,7 +1,7 @@
 """项目体检：模块、数据文件、引用、漂移。
 输出三类问题：没人用的模块 / 被多处读写的文件 / 新旧两套账不一致。
 """
-import glob, json, os, re, subprocess, sys
+import glob, json, os, re, sys
 
 BASE = "/opt/qqbot/mud"
 sys.path.insert(0, BASE)

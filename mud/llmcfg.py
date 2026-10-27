@@ -1,7 +1,7 @@
 """模型调用的唯一入口：配置、重试、计费都在这里。
 任何模块要调模型，只准走 chat()——否则预算统计会漏。
 """
-import json, os, time, urllib.request
+import json, time, urllib.request
 
 CFG_PATH = "/opt/astrbot/data/cmd_config.json"
 USAGE = "/tmp/token_usage.jsonl"

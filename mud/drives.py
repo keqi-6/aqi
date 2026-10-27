@@ -73,6 +73,3 @@ def compute(state, world, now=None):
     out["惦记事"] = 0.7 if world.get("objectives_pending") else 0.0
     return {k: round(v, 2) for k, v in out.items()}
 
-def dominant(d):
-    k = max(d, key=d.get)
-    return k, d[k]

@@ -1,6 +1,5 @@
 """状态契约：字段类型固定，None 非法。
 任何模块读状态前先 validate()，坏数据进不来。"""
-from typing import Any
 
 SCHEMA = {
     "location": str, "exits": list, "items": list, "npcs": list,
