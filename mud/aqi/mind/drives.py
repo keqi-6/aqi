@@ -56,8 +56,22 @@ def compute(state, world, now=None):
         out["胜任"] = _clamp(0.2 + 0.8 * ratio + (0.15 if _qd else 0))
     except Exception:
         out["胜任"] = 0.4
-    # 关系：最近有没有和人打交道
-    last_talk = world.get("last_talk_ts", 0)
+    _qa = {}
+    try:
+        from aqi.core import runtime as _rt
+        _qa = _rt.load("qq_activity", {})
+    except Exception:
+        pass
+    _last_chat = max(_qa.get("last_in", 0), _qa.get("last_out", 0))
+    if not _last_chat:
+        try:
+            import bus as _bus
+            _rows = [m for m in _bus.recent(86400, "qq") if m.get("kind") in ("in", "out")]
+            _last_chat = max([m.get("ts", 0) for m in _rows] or [0])
+        except Exception:
+            pass
+    # 关系：最近有没有和人打交道（游戏或群聊）
+    last_talk = max(world.get("last_talk_ts", 0) or 0, _last_chat)
     out["关系"] = _clamp(0.2 + 0.6 * math.exp(-(now2 - last_talk) / 7200.0)) if last_talk else 0.3
 
     # 意外：预期和现实落差大时，好奇和警觉都会升一点（主动推理）
@@ -80,7 +94,21 @@ def compute(state, world, now=None):
     out["好奇"] = _clamp((1 - math.exp(-hours / 1.5)) * 0.9 + pull)
 
     # 想说话：多久没跟人打交道（游戏里或聊天都算）
-    last_talk = world.get("last_talk_ts", 0) or world.get("last_chat_ts", 0)
+    _qa = {}
+    try:
+        from aqi.core import runtime as _rt
+        _qa = _rt.load("qq_activity", {})
+    except Exception:
+        pass
+    _last_chat = max(_qa.get("last_in", 0), _qa.get("last_out", 0))
+    if not _last_chat:
+        try:
+            import bus as _bus
+            _rows = [m for m in _bus.recent(86400, "qq") if m.get("kind") in ("in", "out")]
+            _last_chat = max([m.get("ts", 0) for m in _rows] or [0])
+        except Exception:
+            pass
+    last_talk = max(world.get("last_talk_ts", 0) or 0, world.get("last_chat_ts", 0) or 0, _last_chat)
     hrs_talk = (now - last_talk) / 3600.0 if last_talk else 2.0
     out["想说话"] = _clamp(1 - math.exp(-hrs_talk / 2.0)) * 0.85
 

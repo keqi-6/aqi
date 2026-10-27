@@ -442,6 +442,17 @@ def test_group_style():
     assert st and st["avg"] > 0 and "people" in st
     assert "平均" in gs.block()
 
+def test_social_bridge():
+    from aqi.core import runtime
+    from aqi.mind import drives
+    now = __import__("time").time()
+    runtime.save("qq_activity", {"last_in": now, "last_out": now})
+    d = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
+    assert d["想说话"] < 0.2
+    runtime.save("qq_activity", {"last_in": 0, "last_out": 0})
+    d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
+    assert d2["想说话"] > d["想说话"]
+
 def test_selfstate():
     from aqi.mind import selfstate
     d = selfstate.tick({"last_state": {"location": "A", "hp_num": {"water": 100, "food": 200}}},

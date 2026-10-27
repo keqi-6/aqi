@@ -6,6 +6,7 @@ from aqi.mind import inner
 from aqi.core import runtime
 from aqi.social import qq_mind
 from aqi.mind import selfstate
+from aqi.social import appraisal
 
 while True:
     try:
@@ -13,6 +14,7 @@ while True:
         st = w.get("last_state") or {}
         if st: inner.tick(st, w)
         selfstate.tick(w, st)
+        appraisal.check_group()
         # 顺带持续读群：新消息进群聊心智
         try:
             import bus

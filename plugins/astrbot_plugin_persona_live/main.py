@@ -353,6 +353,13 @@ class PersonaLive(Star):
                 return
             bus.push("qq", "in", event.message_str, event.get_sender_id())
             try:
+                from aqi.core import runtime as _rt
+                _qa = _rt.load("qq_activity", {})
+                _qa["last_in"] = time.time(); _qa["n"] = int(_qa.get("n", 0)) + 1
+                _rt.save("qq_activity", _qa)
+            except Exception:
+                pass
+            try:
                 from aqi.social import qq_mind as _qm
                 _qm.ingest(event.get_group_id(), event.get_sender_name() or event.get_sender_id(), event.message_str)
             except Exception:
@@ -435,6 +442,13 @@ class PersonaLive(Star):
                 import bus as _bus
                 from aqi.memory import memories as _memout
                 _bus.push("qq", "out", text)
+                try:
+                    from aqi.core import runtime as _rt2
+                    _qa2 = _rt2.load("qq_activity", {})
+                    _qa2["last_out"] = time.time()
+                    _rt2.save("qq_activity", _qa2)
+                except Exception:
+                    pass
                 try:
                     from aqi.social import qq_mind as _qm2
                     _qm2.her_said(event.get_group_id(), text)
