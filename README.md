@@ -51,3 +51,13 @@ python3 smoke.py                                    # 能力体检
 - 我们自己的 `persona_live.group_live` 已停用（避免两套抢话），只保留人格注入和命令
 - linxi 的概率唤醒已关，避免重复回复
 - 重装/更新：`bash /opt/qqbot/install_plugins.sh`
+
+## MCP：身体接口
+
+`mud/mcp_server.py` 把她的 MUD 身体暴露成 MCP 工具（stdio JSON-RPC）：
+
+- `mud_perceive(full)` — 处境
+- `mud_act(cmd)` — 动作与原始回显
+- `mud_recent(n)` — 最近的经历
+
+这样任何 DSH/agent 都能驱动她，参照 qq-bridge 的"一个 agent 两个世界"路线。
