@@ -126,6 +126,8 @@ def main():
         from aqi.mind import autonomy
         for it in (d.get("intents") or [])[:2]:
             if str(it).strip(): autonomy.add_intent(str(it)[:60])
+        from aqi.mind import intentions as _I
+        _I.prune(5)
     except Exception:
         pass
     try:

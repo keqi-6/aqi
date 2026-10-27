@@ -61,5 +61,14 @@
   "source": "chat",
   "outcome": "",
   "created": "10-28 00:12"
+ },
+ {
+  "id": 1793120089159,
+  "text": "去桥头看水里有没有鱼",
+  "kind": "explore",
+  "status": "todo",
+  "source": "chat",
+  "outcome": "",
+  "created": "10-28 00:54"
  }
 ]

@@ -430,6 +430,8 @@ def test_task_intent_link():
 
 def test_tasks():
     from aqi.mind import tasks
+    from aqi.core import runtime
+    old_t = runtime.load("tasks", [])
     tasks.clear()
     t = tasks.submit("测试任务", ["north", "look"])
     assert t and tasks.active()
@@ -437,6 +439,8 @@ def test_tasks():
     assert tasks.next_step() == "look"
     tasks.finish(t["id"], "done")
     assert not tasks.active()
+    tasks.clear()
+    for x in old_t: tasks.submit(x["desc"], x["steps"])
 
 def test_memory_index():
     from aqi.memory import index as I

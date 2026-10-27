@@ -12,18 +12,6 @@
   "notes": []
  },
  {
-  "id": "79fb4873",
-  "goal": "测试项目",
-  "why": "为了测试",
-  "next": "east",
-  "progress": 1.0,
-  "status": "done",
-  "created": 1793116446.2600691,
-  "last": 1793116446.2642932,
-  "ttl": 259200,
-  "notes": []
- },
- {
   "id": "0f2a72e5",
   "goal": "去睡一觉（山庄大门）",
   "why": "想睡；山庄大门（往 north 到 未明谷，再往 up 到 缓坡，再往 north 到 集镇小道，再往 north 到 山庄大门）",
@@ -36,49 +24,6 @@
   "notes": []
  },
  {
-  "id": "f9b85230",
-  "goal": "往东走，看看有没有溪流或水井",
-  "why": "self",
-  "next": "",
-  "progress": 0.0,
-  "status": "active",
-  "created": 1793116564.9781804,
-  "last": 1793116564.9781806,
-  "ttl": 259200,
-  "notes": []
- },
- {
-  "id": "026298c3",
-  "goal": "回头再找老汉问问镇上怎么走",
-  "why": "self",
-  "next": "",
-  "progress": 0.39675,
-  "status": "active",
-  "created": 1793116564.9797027,
-  "last": 1793119441.529519,
-  "ttl": 259200,
-  "notes": [
-   "做了 east → look",
-   "做了 south → look",
-   "做了 eat ye guo → north",
-   "做了 fill hulu → drink hulu → drink hulu →",
-   "做了 north → jq",
-   "做了 fill hulu → drink hulu → drink hulu →"
-  ]
- },
- {
-  "id": "2d42e690",
-  "goal": "往东走探索新区域，找水源或补给点",
-  "why": "self",
-  "next": "",
-  "progress": 0.0,
-  "status": "active",
-  "created": 1793117995.4602396,
-  "last": 1793117995.4602401,
-  "ttl": 259200,
-  "notes": []
- },
- {
   "id": "9efe1538",
   "goal": "去镇上打听客栈和任务的消息",
   "why": "self",
@@ -87,30 +32,6 @@
   "status": "active",
   "created": 1793117995.4620378,
   "last": 1793117995.462038,
-  "ttl": 259200,
-  "notes": []
- },
- {
-  "id": "84a63689",
-  "goal": "往东走，看看那边有没有新的水源或者能补给的地方。",
-  "why": "self",
-  "next": "",
-  "progress": 0.0,
-  "status": "active",
-  "created": 1793119445.886446,
-  "last": 1793119445.8864462,
-  "ttl": 259200,
-  "notes": []
- },
- {
-  "id": "972bf8e3",
-  "goal": "再问问 Qianjin 客栈到底怎么走。",
-  "why": "self",
-  "next": "",
-  "progress": 0.0,
-  "status": "active",
-  "created": 1793119445.8878329,
-  "last": 1793119445.8878329,
   "ttl": 259200,
   "notes": []
  }

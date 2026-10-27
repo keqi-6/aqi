@@ -13,12 +13,36 @@ def all():
 def save(items):
     runtime.save(KEY, items[-10:])
 
+def _grams(t):
+    t = str(t); return {t[i:i+2] for i in range(max(0, len(t) - 1))}
+
+def _similar(a, b):
+    a, b = str(a), str(b)
+    if a[:5] == b[:5]: return True
+    ga, gb = _grams(a), _grams(b)
+    return bool(ga and gb and len(ga & gb) / len(ga | gb) >= 0.5)
+
+def prune(keep=5):
+    items = [i for i in all() if i.get("status") == "active"]
+    items.sort(key=lambda x: (-float(x.get("progress", 0)), -x.get("last", 0)))
+    out = []
+    for it in items:
+        if any(_similar(it.get("goal", ""), k.get("goal", "")) for k in out):
+            continue
+        out.append(it)
+        if len(out) >= keep: break
+    keep_ids = {i["id"] for i in out}
+    rest = [i for i in all() if i.get("status") != "active" or i["id"] in keep_ids]
+    save(rest[-10:])
+    return out
+
 def add(goal, why="", next_step="", ttl=3 * 86400):
     g = str(goal).strip()[:60]
     if not g: return None
     items = all()
     for it in items:
-        if it.get("goal") == g: return it
+        if it.get("goal") == g or (it.get("status") == "active" and _similar(it.get("goal", ""), g)):
+            return it
     it = {"id": uuid.uuid4().hex[:8], "goal": g, "why": str(why)[:80],
           "next": str(next_step)[:60], "progress": 0.0, "status": "active",
           "created": time.time(), "last": time.time(), "ttl": ttl, "notes": []}
