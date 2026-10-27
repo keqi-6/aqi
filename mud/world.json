@@ -377,9 +377,9 @@
  "last_state": {
   "location": "青石桥头",
   "hp_num": {
-   "food": 189,
+   "food": 371,
    "max_food": 300,
-   "water": 270,
+   "water": 212,
    "max_water": 300,
    "qi": 100,
    "max_qi": 100,
@@ -389,122 +389,30 @@
   },
   "room_items": [],
   "screen": "",
-  "raw": "\n\n\n>>> i\nԲӢֱ 3  12 Ӣĸ\nӢ֣",
+  "raw": "\n",
   "exits": [
    "north"
   ],
   "items": [
-   "Hulu",
-   "Ye guo"
+   "Ye guo",
+   "Hulu"
   ],
   "npcs": [
-   "Qianjin"
+   "Congcongyu"
   ],
   "inventory": [
-   "Ye guo",
    "Hulu"
   ],
   "status_text": "健康、极度疲倦",
   "changes": {
    "exits": true,
    "lost": [
-    "Hulu",
-    "Ye guo"
+    "Hulu"
    ]
   },
-  "inventory_count": 2
+  "inventory_count": 1
  },
  "log": [
-  {
-   "t": "23:45",
-   "task": "west → look",
-   "ok": true
-  },
-  {
-   "t": "23:46",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "23:48",
-   "task": "south → ask xhrhgp about 客栈 → look",
-   "ok": true
-  },
-  {
-   "t": "23:48",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "23:50",
-   "task": "south → look",
-   "ok": true
-  },
-  {
-   "t": "23:50",
-   "task": "整备 → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "23:55",
-   "task": "整备 → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "23:55",
-   "task": "整备 → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "23:55",
-   "task": "整备 → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "23:56",
-   "task": "整备 → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:00",
-   "task": "整备 → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:01",
-   "task": "整备 → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:05",
-   "task": "整备 → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:05",
-   "task": "整备 → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:06",
-   "task": "整备 → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:07",
-   "task": "整备 → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:07",
-   "task": "整备 → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "00:08",
-   "task": "整备 → drink hulu → drink hulu → drink hulu",
-   "ok": true
-  },
   {
    "t": "00:08",
    "task": "整备 → drink hulu → drink hulu → drink hulu",
@@ -614,6 +522,96 @@
    "t": "01:12",
    "task": "ask Qianjin about 客栈 → north → look",
    "ok": true
+  },
+  {
+   "t": "01:13",
+   "task": "eat ye guo → drink hulu → look",
+   "ok": true
+  },
+  {
+   "t": "01:13",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "01:14",
+   "task": "get ye guo → eat ye guo → fill hulu",
+   "ok": true
+  },
+  {
+   "t": "01:14",
+   "task": "整备 → drink hulu → drink hulu → drink hulu → drink hulu → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "01:25",
+   "task": "整备 → drink hulu → drink hulu → eat ye guo → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "01:26",
+   "task": "ask Congcongyu about 客栈 → ask Congcongyu about 山庄 → east",
+   "ok": true
+  },
+  {
+   "t": "01:26",
+   "task": "west → look",
+   "ok": true
+  },
+  {
+   "t": "01:27",
+   "task": "ask Congcongyu about 客栈 → east",
+   "ok": true
+  },
+  {
+   "t": "01:40",
+   "task": "look word → west",
+   "ok": true
+  },
+  {
+   "t": "01:40",
+   "task": "整备 → drink hulu → drink hulu → drink hulu → eat ye guo → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "01:41",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "01:41",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "01:55",
+   "task": "整备 → drink hulu → drink hulu → drink hulu → eat ye guo → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "01:56",
+   "task": "fill hulu → drink hulu → west",
+   "ok": true
+  },
+  {
+   "t": "01:56",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "01:57",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "02:19",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "07:02",
+   "task": "north → look",
+   "ok": true
   }
  ],
  "critiques": [
@@ -684,21 +682,21 @@
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.02,
-  "饥饿": 0.09,
+  "口渴": 0.11,
+  "饥饿": 0.0,
   "想挣钱": 0.35,
   "自主": 0.35,
-  "胜任": 0.72,
-  "关系": 0.74,
-  "意外": 0.0,
+  "胜任": 0.73,
+  "关系": 0.51,
+  "意外": 0.49,
   "好奇": 1.0,
   "疲惫": 0.6,
-  "想说话": 0.08,
+  "想说话": 0.42,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得眼睛都睁不开了，可这桥头没床，北边走过是未明谷——得先摸清哪里有客栈，睡一觉再说。",
+ "think": "困得眼睛都快睁不开了，得赶紧找张床，可这桥头只有往北的路。",
  "last_proactive_ts": 1793093768.277854,
  "last_known_location": "青石桥头",
  "last_new_room_ts": 1793112088.3755383,
@@ -711,15 +709,14 @@
   "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
  ],
  "last_plan": [
-  "ask Qianjin about 客栈",
   "north",
   "look"
  ],
  "plan_hist": [
-  "困得眼睛都快睁不开，可青石桥头没床，北边也走不通——得先找有床的地方，问问千金客",
-  "ask Qianjin about 客栈",
-  "ask Qianjin about 客栈 north",
-  "ask Qianjin about 客栈 north look"
+  "east look",
+  "south look",
+  "north look",
+  "north look"
  ],
  "aims": [
   {
@@ -735,7 +732,7 @@
   },
   {
    "kind": "affect",
-   "text": "心情：想玩：想逗两句，放松",
+   "text": "心情：平平的，没什么起伏",
    "salience": 0.75
   },
   {
@@ -793,20 +790,14 @@
   },
   {
    "kind": "get",
-   "cmd": "get Hulu",
-   "why": "地上有",
-   "need": "food"
-  },
-  {
-   "kind": "get",
    "cmd": "get Ye guo",
    "why": "地上有",
    "need": "food"
   },
   {
-   "kind": "use",
-   "cmd": "eat Ye guo",
-   "why": "看着能吃",
+   "kind": "get",
+   "cmd": "get Hulu",
+   "why": "地上有",
    "need": "food"
   },
   {
@@ -859,14 +850,9 @@
    "need": "goal"
   },
   {
-   "cmd": "north",
-   "why": "继续任务：去睡一觉（山庄大门）",
-   "need": "intention"
-  },
-  {
    "kind": "ready",
    "cmd": "hp",
-   "why": "整备：水还差 10%、食物还差 37%；没到谷口要求的八成",
+   "why": "整备：水还差 29%；没到谷口要求的八成",
    "need": "ready"
   },
   {
@@ -889,21 +875,15 @@
   },
   {
    "kind": "ask",
-   "cmd": "ask Qianjin about 任务",
+   "cmd": "ask Congcongyu about 客栈",
    "why": "问问有没有活",
    "need": "quest"
   },
   {
    "kind": "ask",
-   "cmd": "ask Qianjin about 这里",
+   "cmd": "ask Congcongyu about 客栈",
    "why": "打听这一带",
    "need": "info"
-  },
-  {
-   "kind": "move",
-   "cmd": "north",
-   "why": "去山庄大门：往 north 到 未明谷，再往 up 到 缓坡，再往 north 到 集镇小道，再往 north 到 山庄大门",
-   "need": "nav"
   },
   {
    "kind": "move",
@@ -922,6 +902,12 @@
    "cmd": "south",
    "why": "这方向没走过，去看看",
    "need": "curious"
+  },
+  {
+   "kind": "ask",
+   "cmd": "ask Congcongyu about 客栈",
+   "why": "问问哪里有床/客栈",
+   "need": "sleep"
   },
   {
    "kind": "habit",
@@ -948,9 +934,10 @@
    "need": "stock"
   },
   {
-   "cmd": "get ye guo",
-   "why": "多摘几颗带着，别只吃一口",
-   "need": "food"
+   "kind": "use",
+   "cmd": "drink hulu",
+   "why": "葫芦里还有 1 口，先喝这个",
+   "need": "water"
   },
   {
    "cmd": "jq",
@@ -972,21 +959,15 @@
    "need": "explore"
   },
   {
-   "cmd": "get Hulu",
-   "why": "地上有",
-   "kind": "get",
-   "need": "food"
-  },
-  {
    "cmd": "get Ye guo",
    "why": "地上有",
    "kind": "get",
    "need": "food"
   },
   {
-   "cmd": "eat Ye guo",
-   "why": "看着能吃",
-   "kind": "use",
+   "cmd": "get Hulu",
+   "why": "地上有",
+   "kind": "get",
    "need": "food"
   },
   {
@@ -1032,14 +1013,8 @@
    "need": "goal"
   },
   {
-   "cmd": "north",
-   "why": "继续任务：去睡一觉（山庄大门）",
-   "kind": "",
-   "need": "intention"
-  },
-  {
    "cmd": "hp",
-   "why": "整备：水还差 10%、食物还差 37%；没到谷口要求的八成",
+   "why": "整备：水还差 29%；没到谷口要求的八成",
    "kind": "ready",
    "need": "ready"
   },
@@ -1062,22 +1037,16 @@
    "need": "info"
   },
   {
-   "cmd": "ask Qianjin about 任务",
+   "cmd": "ask Congcongyu about 客栈",
    "why": "问问有没有活",
    "kind": "ask",
    "need": "quest"
   },
   {
-   "cmd": "ask Qianjin about 这里",
+   "cmd": "ask Congcongyu about 客栈",
    "why": "打听这一带",
    "kind": "ask",
    "need": "info"
-  },
-  {
-   "cmd": "north",
-   "why": "去山庄大门：往 north 到 未明谷，再往 up 到 缓坡，再往 north 到 集镇小道，再往 north 到 山庄大门",
-   "kind": "move",
-   "need": "nav"
   },
   {
    "cmd": "west",
@@ -1096,6 +1065,12 @@
    "why": "这方向没走过，去看看",
    "kind": "move",
    "need": "curious"
+  },
+  {
+   "cmd": "ask Congcongyu about 客栈",
+   "why": "问问哪里有床/客栈",
+   "kind": "ask",
+   "need": "sleep"
   },
   {
    "cmd": "hp",
@@ -1122,10 +1097,10 @@
    "need": "stock"
   },
   {
-   "cmd": "get ye guo",
-   "why": "多摘几颗带着，别只吃一口",
-   "kind": "",
-   "need": "food"
+   "cmd": "drink hulu",
+   "why": "葫芦里还有 1 口，先喝这个",
+   "kind": "use",
+   "need": "water"
   },
   {
    "cmd": "jq",
@@ -1148,16 +1123,16 @@
    "why_score": "困+0.9，节奏+0.2"
   },
   {
-   "cmd": "ask Qianjin about 任务",
+   "cmd": "ask Congcongyu about 客栈",
    "why": "问问有没有活",
-   "score": 0.94,
-   "why_score": "社交+0.7，风险-0.4，未知+0.3"
+   "score": 0.71,
+   "why_score": "社交+0.5，风险-0.4，未知+0.3"
   },
   {
-   "cmd": "ask Qianjin about 这里",
-   "why": "打听这一带",
-   "score": 0.94,
-   "why_score": "社交+0.7，风险-0.4，未知+0.3"
+   "cmd": "drink Hulu",
+   "why": "容器",
+   "score": 0.41,
+   "why_score": "习惯+0.3，渴+0.1，整备+0.0"
   },
   {
    "cmd": "west",
@@ -1172,10 +1147,10 @@
    "why_score": "未知+0.9，风险-0.4，整备-0.1"
   },
   {
-   "cmd": "drink Hulu",
-   "why": "容器",
-   "score": 0.32,
-   "why_score": "习惯+0.3，渴+0.0，整备+0.0"
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "score": 0.11,
+   "why_score": "教训-0.3，习惯+0.3，渴+0.1"
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
@@ -1195,8 +1170,8 @@
  ],
  "focal": [
   "找水源",
-  "摸清未明谷",
-  "客栈在哪"
+  "往东探索",
+  "打听客栈"
  ],
  "stocked": "fill Hulu",
  "hot_memory": [
@@ -1207,57 +1182,54 @@
   "在杂货铺：困得不行，可这里没床，出门还差不少食水；先问杨掌柜买点干粮，再找地方睡。",
   "在杂货铺：困得眼睛都快睁不开了，可这杂货铺没床，得先找地方睡；不过出门还差不少食水，先跟杨",
   "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。",
-  "在青石桥头：south → look"
+  "在未明谷：喝水解渴"
  ],
  "opportunities": [
-  {
-   "kind": "intent",
-   "text": "摸清镇上",
-   "why": "你自己想做的"
-  },
-  {
-   "kind": "intent",
-   "text": "去睡一觉（山庄大门）",
-   "why": "你自己想做的"
-  },
   {
    "kind": "intent",
    "text": "去镇上打听客栈和任务的消息",
    "why": "你自己想做的"
   },
   {
+   "kind": "intent",
+   "text": "去桥头看水里有没有鱼",
+   "why": "你自己想做的"
+  },
+  {
+   "kind": "intent",
+   "text": "找个墙根靠着休息",
+   "why": "你自己想做的"
+  },
+  {
+   "kind": "intent",
+   "text": "往东走找水源或补给点",
+   "why": "你自己想做的"
+  },
+  {
+   "kind": "intent",
+   "text": "往东走，看看有没有水源或补给点",
+   "why": "你自己想做的"
+  },
+  {
    "kind": "promise",
    "text": "你之前说过的：去镇上看看有没有活接",
    "why": "你答应过"
-  },
-  {
-   "kind": "promise",
-   "text": "你之前说过的：自己走",
-   "why": "你答应过"
-  },
-  {
-   "kind": "chat",
-   "text": "群里刚说：在干嘛呢，还在路上吗",
-   "why": "你听到了"
   }
  ],
- "heard_qq": [
-  "在干嘛呢，还在路上吗",
-  "睡了睡了，莫催莫催"
- ],
- "last_surprise": 0.0,
- "last_surprise_why": "问了，没什么回应",
- "last_surprise_ts": 1793121169.4878018,
+ "heard_qq": [],
+ "last_surprise": 0.5,
+ "last_surprise_why": "以为能走通，没动",
+ "last_surprise_ts": 1793142141.0243146,
  "surprise_stats": {
-  "n": 141,
-  "sum": 21.1
+  "n": 159,
+  "sum": 25.3
  },
  "chat_availability": 1.0,
  "ctx_blocks": [
-  "情绪",
   "通知",
   "找地方",
-  "会做的配方"
+  "会做的配方",
+  "整备"
  ],
  "recipe_index": "找水喝（渴了附近有水源）；补水到满（渴了在水边一次补足）；去测试地方（去测试地方）；测试任务（测试任务）",
  "recipe_steps": [
@@ -1288,36 +1260,35 @@
  },
  "recent_cmds": [
   "drink hulu",
-  "drink hulu",
+  "west",
+  "east",
+  "look",
   "south",
-  "ask Qianjin about 客栈",
+  "look",
   "north",
-  "ask Qianjin about 客栈",
-  "ask Qianjin about 客栈",
-  "north",
-  "ask Qianjin about 客栈",
+  "look",
   "north",
   "look"
  ],
  "water_left": "hulu（满）",
  "stock": {
-  "water": 0.9,
-  "food": 0.63,
-  "food_items": 1,
+  "water": 0.7066666666666667,
+  "food": 1.2366666666666666,
+  "food_items": 0,
   "containers": 1
  },
  "readiness": {
-  "water": 0.9,
-  "food": 0.63,
+  "water": 0.7066666666666667,
+  "food": 1.2366666666666666,
   "gaps": {
-   "water": 0.09999999999999998,
-   "food": 0.37
+   "water": 0.29333333333333333,
+   "food": 0.0
   },
   "ready": false,
   "gate_ok": false
  },
- "supply_here": null,
- "sip_gain": 28.9,
+ "supply_here": "未明谷",
+ "sip_gain": 27.1,
  "habit_supply": true,
  "frontier": [
   "west",
@@ -1333,9 +1304,10 @@
  },
  "nav_text": "想睡；地图上没有已知的地方，得问人或往没走过的地方走",
  "inner_thoughts": [
-  "还没接活，得找人问问",
-  "在青石桥头待了 7 分钟，还没动",
-  "还惦记着：去镇上打听客栈和任务的消息"
+  "困得有点撑不住，想找张床",
+  "在青石桥头待了 22 分钟，还没动",
+  "还没接活，得找人问问"
  ],
- "self_brief": "此刻：群里：1234567890 问「在干嘛呢，还在路上吗」；最近说话：1234567890；身体在青石桥头（江湖；水270/食物189）；屏幕里（QQ）：在聊：在干嘛呢 还在路上吗；睡了睡了 莫催莫催；还悬着：1234567890 问「在干嘛呢，还在路上吗」；最近说话：1234567890；气氛：轻松；你上回说：；想玩：想逗两句，放松；刚想：在青石桥头待了 9 分钟，还没动；还没接活，得找人问问"
+ "self_brief": "此刻：自己：去镇上打听客栈和任务的消息；身体在青石桥头（江湖；水212/食物371）；屏幕里（QQ）：最近说话：1234567890；气氛：轻松；你上回说：嘴上说睡，人还在呢\n\n罢了，我也去找个墙根靠着\n\n明早见；前情：群里最近在聊跨会话记忆不保存的问题，有人提；平平的，没什么起伏；刚想：还没接活，得找人问问；在青石桥头待了 282 分钟，还没动",
+ "food_here": "未明谷"
 }

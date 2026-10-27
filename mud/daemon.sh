@@ -26,7 +26,7 @@ while true; do
     echo "[$(date +%H:%M)] 今日游戏预算已用完，跳过" >> /tmp/mud_cycle.log
   fi
   D=$(date +%F)
-  if [ "$(date +%H)" = "03" ] && [ "$(cat /tmp/consolidate.date 2>/dev/null)" != "$D" ]; then
+  if [ "$(date +%H)" -ge 3 ] && [ "$(cat /tmp/consolidate.date 2>/dev/null)" != "$D" ]; then
     python3 ${AQI_ROOT:-/opt/qqbot}/mud/consolidate.py >> /tmp/consolidate.log 2>&1 && echo "$D" > /tmp/consolidate.date
     python3 ${AQI_ROOT:-/opt/qqbot}/mud/memory_os.py --commit >> /tmp/memory_os.log 2>&1
     mkdir -p ${AQI_ROOT:-/opt/qqbot}/data/backup

@@ -29,6 +29,8 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
  "card_delta":{"traits":[],"habits":[],"rules":[],"bonds":[],"chapter":""}}
 要求：
 - 区分：哪些是你亲身经历的（游戏里走到的、做到的），哪些是群里听来的；听说的事要标"听说"，不能当成自己走过的路
+- 群里聊程序/插件/记忆修复/接入这些技术话题的，不是你的经历，不要写进 self_facts
+- 你是阿栖，不是"别人游戏里的角色"；不要把自己说成程序或系统
 - self_facts 必须是**从经历里推出来的**（比如"遇到饿会先去摘果子，不慌"），不要复述事件
 - recent 里不要出现"深夜/凌晨/清早"这类时间词，只写发生了什么
 - 没有足够材料就留空，不要编"""
@@ -52,7 +54,8 @@ def gather():
         bus = [json.loads(l) for l in open(MUD + "/bus.jsonl", encoding="utf-8")][-15:]
     except Exception:
         bus = []
-    qq = [b for b in bus if b.get("source") == "qq"]
+    _tech = ("插件", "系统", "程序", "接入", "世界书", "长期记忆", "失效", "修好", "模型", "memory", "bot", "代码")
+    qq = [b for b in bus if b.get("source") == "qq" and not any(k in str(b.get("text") or "") for k in _tech)]
     if qq:
         lines.append("聊天：" + "；".join(f"{b.get('who','')}:{b.get('text','')[:40]}" for b in qq[-6:]))
     try:
