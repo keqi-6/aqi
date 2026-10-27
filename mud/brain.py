@@ -5,7 +5,7 @@
 """
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import knowledge, bus, attention, people
+import knowledge, bus, attention, people, objectives
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -348,7 +348,8 @@ def main(steps):
         st, _ = observe()
         hn = st.get("hp_num", {})
         _it = pop_intent()
-        cands = attention.candidates(st, world, bus.unread_qq(600), _it)
+        _obj = objectives.pending()
+        cands = attention.candidates(st, world, bus.unread_qq(600), _it, objectives=_obj)
         best, score, why = cands[0] if cands else ("四处看看", 0.2, "")
         if best == "补水":
             task = {"type": "survive", "desc": "补水", "target": "hulu"}
@@ -356,6 +357,8 @@ def main(steps):
             task = {"type": "survive", "desc": "进食", "target": "ye guo"}
         elif best.startswith("去"):
             task = {"type": "explore", "desc": best, "target": re.findall(r"去(\w+)看看", best)[0] if re.findall(r"去(\w+)看看", best) else ""}
+        elif best.startswith("objective:"):
+            task = {"type": "other", "desc": best.split(":", 1)[1]}
         elif best == "回应聊天":
             task = {"type": "other", "desc": "回应聊天：" + why[:40]}
         else:
@@ -365,6 +368,10 @@ def main(steps):
         room = before.get("room", "未知")
         if ok and task["type"] == "explore":
             world.setdefault("rooms", {}).setdefault(room, {}).setdefault("walked", []).append(task["target"])
+        if ok:
+            for _o in objectives.pending():
+                if _o["text"][:8] in task["desc"] or task["desc"][:8] in _o["text"]:
+                    objectives.close(_o["id"], "在游戏里做完了")
         bus.push("mud", "act", f"{task['desc']} -> {'ok' if ok else 'fail'}", before.get("location",""))
         world["last_state"] = before
         lst = world.setdefault("done_tasks" if ok else "failed_tasks", [])

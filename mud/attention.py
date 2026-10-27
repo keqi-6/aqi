@@ -9,7 +9,7 @@ def is_addressed(text, owner_names=("柯祁",)):
     if any(k in text for k in CRITICAL): return 1.0
     return 0.0
 
-def candidates(state, world, qq_msgs, intent=None, owner="柯祁"):
+def candidates(state, world, qq_msgs, intent=None, owner="柯祁", objectives=None):
     """返回 [(名字, 分数, 说明)]，按分数降序。"""
     out = []
     hn = state.get("hp_num", {})
@@ -18,8 +18,10 @@ def candidates(state, world, qq_msgs, intent=None, owner="柯祁"):
         out.append(("补水", 1.0, f"饮水 {w}/300，走不动了"))
     if f is not None and f < 20:
         out.append(("进食", 0.95, f"食物 {f}/300，走不动了"))
+    for o in (objectives or [])[:2]:
+        out.append(("objective:" + o["text"], 0.9, "她自己说要做的"))
     if intent:
-        out.append((intent, 0.9, "她在聊天里答应了这件事"))
+        out.append((intent, 0.85, "她在聊天里答应了这件事"))
     for m in qq_msgs[-3:]:
         s = is_addressed(m.get("text", ""), (owner,))
         if s >= 1.0:

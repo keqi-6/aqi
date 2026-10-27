@@ -302,7 +302,7 @@
  "last_state": {
   "location": "未明谷",
   "thirst": "不渴",
-  "hunger": "不饿",
+  "hunger": "饿",
   "hp": "满",
   "inventory": [
    "Ye guo",
@@ -311,17 +311,17 @@
   "inventory_count": 2,
   "exits": [
    "west",
-   "east",
-   "south"
+   "south",
+   "east"
   ],
   "room_items": [
    "Ye guo",
    "Hulu"
   ],
   "hp_num": {
-   "food": 15,
+   "food": -1,
    "max_food": 300,
-   "water": 36,
+   "water": 27,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
@@ -330,20 +330,6 @@
   }
  },
  "log": [
-  {
-   "t": "00:28",
-   "goal": "补水（current 0）",
-   "cmd": "fill hulu",
-   "ok": false,
-   "why": "water 没有增加（0→0）"
-  },
-  {
-   "t": "00:29",
-   "goal": "补水（current 0）",
-   "cmd": "fill hulu",
-   "ok": false,
-   "why": "water 没有增加（0→0）"
-  },
   {
    "t": "00:30",
    "goal": "补水（current 0）",
@@ -563,6 +549,16 @@
    "t": "02:06",
    "task": "进食",
    "ok": true
+  },
+  {
+   "t": "02:19",
+   "task": "补水",
+   "ok": true
+  },
+  {
+   "t": "02:19",
+   "task": "进食",
+   "ok": true
   }
  ],
  "critiques": [
@@ -585,6 +581,8 @@
   "补水",
   "进食",
   "补水",
+  "补水",
+  "进食",
   "补水",
   "进食"
  ],
@@ -612,10 +610,15 @@
   {
    "what": "进食",
    "score": 0.95,
-   "why": "食物 17/300，走不动了"
+   "why": "食物 -1/300，走不动了"
   },
   {
-   "what": "去east看看",
+   "what": "objective:去镇上看看有没有活接",
+   "score": 0.9,
+   "why": "她自己说要做的"
+  },
+  {
+   "what": "去south看看",
    "score": 0.6,
    "why": "待了太久，该走走了"
   }
