@@ -189,7 +189,9 @@ class PersonaLive(Star):
             if 0 <= hour_now < 7:
                 return
 
-            recent = [r for r in bus.recent(900, "qq") if r["kind"] == "in"][-6:]
+            recent = [r for r in bus.recent(180, "qq") if r["kind"] == "in"][-6:]
+            if not recent:
+                return  # 三分钟内没人说话，不硬搭茬
             ctx = {"群里的对话": [f"{r['who']}: {r['text'][:60]}" for r in recent],
                    "她此刻": {"心境": "", "在哪": ""}}
             try:
