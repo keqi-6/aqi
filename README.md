@@ -61,3 +61,16 @@ python3 smoke.py                                    # 能力体检
 - `mud_recent(n)` — 最近的经历
 
 这样任何 DSH/agent 都能驱动她，参照 qq-bridge 的"一个 agent 两个世界"路线。
+
+## 统一 agent（迁移中）
+
+目标：一个 agent 同时拥有两个世界，参照 qq-bridge。
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| 1 | `mud/mcp_server.py`：身体（perceive/act/recent） | 完成 |
+| 2 | `mud/mcp_qq.py`：QQ（status/recent/send，白名单+限速） | 完成 |
+| 3 | 把两个 MCP 注册进 DSH，起一个常驻 agent，人格与记忆放在 `core.store` | 待做 |
+| 4 | 退役 `brain.py` 与 AstrBot 双管线 | 待做 |
+
+阶段 3 的代价：常驻 agent 每轮带全套上下文，成本高于现在的分管线，需要先做预算与裁剪。
