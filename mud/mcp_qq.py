@@ -1,7 +1,7 @@
 """QQ MCP 服务器：把 QQ 群也变成 agent 的一个"世界"（只读+受限发送）。
 安全：白名单群/人、发送限速、长度上限。
 """
-import json, sys, time, urllib.request
+import json, os, sys, time, urllib.request
 
 sys.path.insert(0, "/opt/qqbot/mud")
 ONEBOT = "http://127.0.0.1:3000"
@@ -45,6 +45,8 @@ def _recent(minutes=15, limit=10):
         return []
 
 def _send(text, group_id=None):
+    if os.environ.get("AQI_QQ_READONLY") == "1":
+        return {"ok": False, "error": "只读模式：试点阶段禁止发送"}
     gid = int(group_id or GROUP)
     if gid != GROUP:
         return {"ok": False, "error": "不在白名单群"}

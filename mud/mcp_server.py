@@ -14,6 +14,14 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"cmd": {"type": "string"}}, "required": ["cmd"]}},
     {"name": "mud_recent", "description": "她最近的经历（情景记忆）",
      "inputSchema": {"type": "object", "properties": {"n": {"type": "integer"}}}},
+    {"name": "memory_recall", "description": "按问题检索她的记忆（知识+经历+自我）",
+     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "k": {"type": "integer"}},
+                     "required": ["query"]}},
+    {"name": "memory_note", "description": "把一件事记进她的记忆",
+     "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "kind": {"type": "string"}},
+                     "required": ["text"]}},
+    {"name": "persona_get", "description": "取她此刻的人格与处境（聊天/决策前先读）",
+     "inputSchema": {"type": "object", "properties": {}}},
 ]
 
 def _perceive(full=False):
@@ -26,6 +34,38 @@ def _perceive(full=False):
 def _act(cmd):
     r = B.act(cmd)
     return {"cmd": r.get("cmd"), "raw": (r.get("raw") or "")[-600:]}
+
+def _recall(query, k=5):
+    import core.store as S
+    out = []
+    for ns in ("facts", "events", "self"):
+        for h in S.query(ns, query, k=int(k)):
+            out.append({"from": ns, "text": h["text"][:120]})
+    return out[:int(k) * 2]
+
+def _note(text, kind="event"):
+    import core.store as S
+    i = S.put("events", text, kind=kind, importance=0.6)
+    return {"ok": bool(i)}
+
+def _persona():
+    import json, os
+    out = []
+    try:
+        st = json.load(open("/opt/qqbot/mud/state.json", encoding="utf-8"))
+        if st.get("recent"): out.append("【近况】" + str(st["recent"])[:200])
+        if st.get("mood"):   out.append("【心境】" + str(st["mood"]))
+        if st.get("traits"): out.append("【性格】" + "；".join(st["traits"][-3:]))
+        if st.get("focal"):  out.append("【最近琢磨】" + "、".join(st["focal"][:3]))
+    except Exception: pass
+    try: out.append("【本子】" + open("/opt/qqbot/mud/self.md", encoding="utf-8").read().strip()[-400:])
+    except Exception: pass
+    try: out.append("【常识】" + open("/opt/qqbot/mud/commonsense.md", encoding="utf-8").read().strip()[:400])
+    except Exception: pass
+    try:
+        import affect; out.append("【情绪】" + affect.tone())
+    except Exception: pass
+    return "\n".join(out)
 
 def _recent(n=5):
     import core.store as S
@@ -48,6 +88,9 @@ def handle(req):
             if name == "mud_perceive": out = _perceive(bool(args.get("full")))
             elif name == "mud_act":     out = _act(str(args.get("cmd") or ""))
             elif name == "mud_recent":  out = _recent(args.get("n") or 5)
+            elif name == "memory_recall": out = _recall(str(args.get("query") or ""), args.get("k") or 5)
+            elif name == "memory_note":   out = _note(str(args.get("text") or ""), args.get("kind") or "event")
+            elif name == "persona_get":   out = _persona()
             else: return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "unknown tool"}}
             return {"jsonrpc": "2.0", "id": rid,
                     "result": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}]}}

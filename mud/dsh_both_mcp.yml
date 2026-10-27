@@ -12,4 +12,6 @@
         serverName: aqi-qq
         command: python3
         args: [/opt/qqbot/mud/mcp_qq.py]
+        env:
+          AQI_QQ_READONLY: "1"
         toolCallTimeoutMs: 30000

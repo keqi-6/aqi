@@ -10,6 +10,7 @@ SERVICES = {
     "emb":       ["/opt/qqbot/emb/bin/python", "-m", "uvicorn", "mud.emb_server:app",
                   "--host", "127.0.0.1", "--port", "8765"],
     "panel":     ["python3", "/opt/qqbot/panel.py"],
+    "pilot":     ["bash", "/opt/qqbot/mud/pilot_loop.sh"],
 }
 
 def procs():
