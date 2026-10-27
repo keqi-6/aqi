@@ -6,16 +6,15 @@
 - **直接跑起来**：不能开箱即用，依赖本机布局与外部组件（见下）。
 - **同一个"阿栖"跨设备**：不要指望 git。运行时数据（`data/store.db`、`world.json`）不入库，两个设备 = 两个实例。
 
-## 本机布局（当前硬编码）
+## 路径（已环境变量化）
 
-```
-/opt/qqbot/          # 仓库（aqi 代码 + 脚本）
-/opt/qqbot/mud/      # 游戏侧
-/opt/astrbot/        # AstrBot + 插件 + 配置
-/opt/qqbot/data/store.db
+```bash
+export AQI_ROOT=/opt/qqbot      # 仓库根
+export AQI_MUD=$AQI_ROOT/mud
+export AQI_DATA=$AQI_ROOT/data
 ```
 
-代码里有 71 处 `/opt/qqbot` 绝对路径；换设备需要 **同样路径**，或先做环境变量化（待办）。
+入口脚本会自动 `sys.path` 引导，换设备只要设 `AQI_ROOT`；默认仍是 `/opt/qqbot`。
 
 ## 外部依赖
 
@@ -47,9 +46,17 @@ python3 mud/svc.py restart daemon
 - `mud_creds.json` 已被移出版本库；请勿提交。
 - 如果曾在旧提交里出现过，**建议更换游戏密码**。
 
-## 多设备开发建议
+## 初始化 / CI
 
-1. 每台设备各自放 `mud_creds.json` 和配置
-2. 只共享代码，不共享 `data/`
-3. 改完跑 `python3 mud/tests/test_core.py` 再推
-4. 路径改造（`AQI_ROOT` 环境变量）完成前，第二台设备请沿用 `/opt/qqbot`
+```bash
+bash bootstrap.sh            # 目录、依赖、配置模板、自检
+```
+
+GitHub Actions（`.github/workflows/test.yml`）每次 push 跑 40 项测试（关闭本地嵌入、临时数据库）。
+
+## 多设备与"同一个她"
+
+- `data/store.db`、`world/state/map/affect/people/intents/group_*`、`bus.jsonl` **已入库**（私人仓库）
+- 另一台设备 clone 后就是同一个她（记忆、状态、关系都在）
+- 每台设备仍需各自放 `mud_creds.json`（不入库）
+- 两台设备**同时**跑会互相覆盖，建议只在一台运行
