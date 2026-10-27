@@ -59,6 +59,35 @@
    ],
    "npcs": [],
    "seen": 1
+  },
+  "乱石阵": {
+   "exits": [
+    "west"
+   ],
+   "walked": []
+  },
+  "树林": {
+   "exits": [
+    "east"
+   ],
+   "walked": []
+  },
+  "缓坡": {
+   "exits": [
+    "north"
+   ],
+   "walked": []
+  },
+  "集镇小道": {
+   "exits": [
+    "northeast",
+    "south",
+    "west",
+    "north",
+    "southeast",
+    "east"
+   ],
+   "walked": []
   }
  },
  "history": [
@@ -300,26 +329,25 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "location": "未明谷",
-  "thirst": "未知",
-  "hunger": "未知",
-  "hp": "未知",
+  "location": "集镇小道",
+  "thirst": "不渴",
+  "hunger": "不饿",
+  "hp": "满",
   "inventory": [],
   "inventory_count": 0,
   "exits": [
+   "east",
    "west",
    "south",
-   "east"
+   "north"
   ],
-  "room_items": [
-   "Ye guo",
-   "Hulu"
-  ],
+  "room_items": [],
   "npcs": [],
+  "status_text": "健康、极度疲倦",
   "hp_num": {
-   "food": 70,
+   "food": 216,
    "max_food": 300,
-   "water": 59,
+   "water": 230,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
@@ -329,203 +357,203 @@
  },
  "log": [
   {
-   "t": "01:42",
-   "task": "在未明谷附近找水源或野果补水。",
-   "ok": false
-  },
-  {
-   "t": "01:43",
-   "task": "补水",
+   "t": "12:26",
+   "task": "fill hulu → drink hulu",
    "ok": true
   },
   {
-   "t": "01:45",
-   "task": "补水",
+   "t": "12:35",
+   "task": "look → jq",
    "ok": true
   },
   {
-   "t": "01:46",
-   "task": "补水",
+   "t": "12:40",
+   "task": "fill hulu → drink hulu",
    "ok": true
   },
   {
-   "t": "01:49",
-   "task": "补水",
-   "ok": false
-  },
-  {
-   "t": "01:52",
-   "task": "补水",
-   "ok": false
-  },
-  {
-   "t": "01:58",
-   "task": "补水",
+   "t": "12:43",
+   "task": "drink hulu → get ye guo → eat ye guo",
    "ok": true
   },
   {
-   "t": "01:58",
-   "task": "进食",
+   "t": "12:43",
+   "task": "jq → look river",
    "ok": true
   },
   {
-   "t": "02:01",
-   "task": "向东走，探索未明谷东侧区域，寻找水源或可饮水点。",
-   "ok": false
-  },
-  {
-   "t": "02:02",
-   "task": "补水",
+   "t": "12:44",
+   "task": "look river → fill hulu → drink hulu",
    "ok": true
   },
   {
-   "t": "02:05",
-   "task": "补水",
-   "ok": true
-  },
-  {
-   "t": "02:06",
-   "task": "进食",
-   "ok": true
-  },
-  {
-   "t": "02:19",
-   "task": "补水",
-   "ok": true
-  },
-  {
-   "t": "02:19",
-   "task": "进食",
-   "ok": true
-  },
-  {
-   "t": "02:21",
-   "task": "补水",
-   "ok": true
-  },
-  {
-   "t": "02:24",
-   "task": "查看当前所在位置和出口方向",
-   "ok": false
-  },
-  {
-   "t": "02:28",
-   "task": "向南走离开未明谷",
-   "ok": true
-  },
-  {
-   "t": "02:35",
-   "task": "向南走离开未明谷",
-   "ok": true
-  },
-  {
-   "t": "02:40",
-   "task": "向南走离开未明谷",
-   "ok": false
-  },
-  {
-   "t": "02:41",
-   "task": "沿路继续前往镇上",
-   "ok": true
-  },
-  {
-   "t": "02:49",
-   "task": "到达镇上后寻找发布任务的NPC",
-   "ok": true
-  },
-  {
-   "t": "02:49",
-   "task": "补水",
-   "ok": true
-  },
-  {
-   "t": "02:51",
-   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
-   "ok": true
-  },
-  {
-   "t": "02:52",
-   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
-   "ok": true
-  },
-  {
-   "t": "02:52",
-   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
-   "ok": true
-  },
-  {
-   "t": "02:53",
-   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
-   "ok": true
-  },
-  {
-   "t": "02:54",
-   "task": "地上还掉着一颗野果，肚子也在叫，先捡起来吃了再说。",
-   "ok": true
-  },
-  {
-   "t": "02:55",
-   "task": "肚子还饿着，可这谷里到底有什么，我更想知道。",
-   "ok": true
-  },
-  {
-   "t": "02:56",
-   "task": "肚子还饿着，可这谷里到底有什么，我更想先四处看看。",
-   "ok": true
-  },
-  {
-   "t": "11:03",
-   "task": "肚子还饿着，可这谷里到底有什么，我更想先四处看看。",
-   "ok": true
-  },
-  {
-   "t": "11:04",
-   "task": "饿归饿，这谷里的河还没看过，先看一眼再吃也不迟。",
-   "ok": true
-  },
-  {
-   "t": "11:05",
-   "task": "肚子饿得慌，惦记的事也是先填饱肚子，河就在旁边，先喝口水再捡野果吃。",
-   "ok": true
-  },
-  {
-   "t": "11:46",
-   "task": "渴得嗓子冒烟，野果就在脚边，先抓起来吃了再说。",
-   "ok": true
-  },
-  {
-   "t": "11:52",
-   "task": "fill hulu → drink hulu → get ye guo",
-   "ok": true
-  },
-  {
-   "t": "11:53",
-   "task": "get ye guo → eat ye guo → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "11:55",
-   "task": "look",
-   "ok": true
-  },
-  {
-   "t": "11:59",
-   "task": "look",
-   "ok": true
-  },
-  {
-   "t": "12:01",
-   "task": "look → n",
-   "ok": true
-  },
-  {
-   "t": "12:04",
-   "task": "look → get hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:06",
+   "t": "12:44",
    "task": "east",
+   "ok": true
+  },
+  {
+   "t": "12:45",
+   "task": "get ye guo → eat ye guo → look river",
+   "ok": true
+  },
+  {
+   "t": "12:47",
+   "task": "look river → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:47",
+   "task": "get hulu → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:47",
+   "task": "get hulu → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:48",
+   "task": "get hulu → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:49",
+   "task": "get hulu → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:49",
+   "task": "fill hulu → drink hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:51",
+   "task": "fill hulu → drink hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:51",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "12:52",
+   "task": "west → look",
+   "ok": true
+  },
+  {
+   "t": "12:52",
+   "task": "drink hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:55",
+   "task": "get ye guo → eat ye guo → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "12:56",
+   "task": "south → look → west",
+   "ok": true
+  },
+  {
+   "t": "12:56",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "12:57",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "12:58",
+   "task": "north → look → jq",
+   "ok": true
+  },
+  {
+   "t": "12:58",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "12:59",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "13:00",
+   "task": "west → look → east",
+   "ok": true
+  },
+  {
+   "t": "13:00",
+   "task": "west → look",
+   "ok": true
+  },
+  {
+   "t": "13:01",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "13:01",
+   "task": "look path → jq",
+   "ok": true
+  },
+  {
+   "t": "13:02",
+   "task": "look path → jq",
+   "ok": true
+  },
+  {
+   "t": "13:04",
+   "task": "fill hulu → drink hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "13:05",
+   "task": "look path → jq",
+   "ok": true
+  },
+  {
+   "t": "13:06",
+   "task": "look → jq",
+   "ok": true
+  },
+  {
+   "t": "13:07",
+   "task": "south → jq",
+   "ok": true
+  },
+  {
+   "t": "13:07",
+   "task": "north → look path → jq",
+   "ok": true
+  },
+  {
+   "t": "13:08",
+   "task": "climb up → look → jq",
+   "ok": true
+  },
+  {
+   "t": "13:09",
+   "task": "north",
+   "ok": true
+  },
+  {
+   "t": "13:11",
+   "task": "jq",
+   "ok": true
+  },
+  {
+   "t": "13:12",
+   "task": "eat Ye guo → eat Ye guo → jq",
+   "ok": true
+  },
+  {
+   "t": "13:15",
+   "task": "look → north",
    "ok": true
   }
  ],
@@ -583,38 +611,29 @@
  ],
  "attention": [
   {
-   "what": "objective:使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
-   "score": 0.9,
-   "why": "她自己说要做的"
+   "想": "objective:去镇上看看有没有活接",
+   "权重": 0.9
   },
   {
-   "what": "objective:去镇上看看有没有活接",
-   "score": 0.9,
-   "why": "她自己说要做的"
-  },
-  {
-   "what": "进食",
-   "score": 0.75,
-   "why": "正常/缺食"
-  },
-  {
-   "what": "去south看看",
-   "score": 0.6,
-   "why": "待了太久，该走走了"
+   "想": "去north看看",
+   "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.89,
-  "饥饿": 0.73,
-  "疲惫": 0.22,
-  "好奇": 0.78,
+  "口渴": 0.06,
+  "饥饿": 0.04,
+  "疲惫": 0.02,
+  "好奇": 0.4,
   "想说话": 0.54,
-  "困": 0.05,
+  "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "刚吃完果子喝完水，口渴和饥饿都缓过了，谷里没人，不如往东走走看看有什么。",
+ "think": "困得不行了，先找个能睡的地方吧，这镇子上应该有客栈。",
  "last_proactive_ts": 1793070017.9909394,
- "last_known_location": "未明谷"
+ "last_known_location": "集镇小道",
+ "last_new_room_ts": 1793077757.7644627,
+ "last_status_text": "健康、极度疲倦",
+ "last_out": "                      山庄大门             \n                              ｜     \n                  铁匠铺---集镇小道---杂货铺    \n                              ｜     \n                           集镇小道             \n集镇小道 - \n    你到了一行不宽的道路，柳树越来越密。你细细嗅去，北边似乎飘来一阵桂花香气。\n你想大概就是那大户人家花园传来的了。西边叮叮当当的打铁声在宣告这个集镇并不是一\n味的慵懒，依然在为这个世外桃源输送兵铁。东边杂货铺的货物林林总总，五脏俱全，都\n堆到这边的路上了。\n    「初春」: 夜幕低垂，满天繁星。\n\n    这里明显的方向有 south、east、north 和 west。\n> "
 }

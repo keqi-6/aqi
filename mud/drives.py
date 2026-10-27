@@ -38,21 +38,28 @@ def compute(state, world, now=None):
     out["疲惫"] = _clamp(0.6 * tired + 0.4 * hurt + 0.25 * max(out["饥饿"], out["口渴"]))
 
     # 好奇：多久没见过新房间；见过的房间越多，越不容易满足
+    # 这间房里还有没试过的出口 → "那边是什么"的拉力
+    untried = state.get("untried_exits") or []
+    pull = 0.35 if untried else 0.0
     last_new = world.get("last_new_room_ts", 0)
     hours = (now - last_new) / 3600.0 if last_new else 3.0
-    out["好奇"] = _clamp(1 - math.exp(-hours / 1.5)) * 0.9
+    out["好奇"] = _clamp((1 - math.exp(-hours / 1.5)) * 0.9 + pull)
 
     # 想说话：多久没跟人打交道（游戏里或聊天都算）
     last_talk = world.get("last_talk_ts", 0) or world.get("last_chat_ts", 0)
     hrs_talk = (now - last_talk) / 3600.0 if last_talk else 2.0
     out["想说话"] = _clamp(1 - math.exp(-hrs_talk / 2.0)) * 0.85
 
-    # 困：身体钟
+    # 困：身体本身的疲惫 + 作息。
+    # 游戏里"疲倦"是因为从来没睡过（sleep 需要 sleep_room，未明谷没有）
+    stxt = state.get("status_text", "") or world.get("last_status_text", "") or ""
+    body_tired = 0.0
+    if "极度疲倦" in stxt: body_tired = 0.95
+    elif "疲倦" in stxt:   body_tired = 0.7
+    elif "受伤" in stxt or "重伤" in stxt: body_tired = 0.5
     hour = datetime.now(ZoneInfo("Asia/Shanghai")).hour
-    if 23 <= hour or hour < 6:
-        out["困"] = 0.9 if 1 <= hour < 5 else 0.65
-    else:
-        out["困"] = 0.05
+    night = 0.9 if (23 <= hour or hour < 6) else 0.05
+    out["困"] = _clamp(max(body_tired, night * 0.8))
 
     out["惦记事"] = 0.7 if world.get("objectives_pending") else 0.0
     return {k: round(v, 2) for k, v in out.items()}

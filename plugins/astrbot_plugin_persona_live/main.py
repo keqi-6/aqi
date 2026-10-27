@@ -7,8 +7,8 @@ from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star
 
 STATE = "/opt/qqbot/mud/state.json"
-JOURNAL = "/opt/qqbot/mud/journal.jsonl"
-AGENT = "/opt/qqbot/mud/agent2.py"
+JOURNAL = "/opt/qqbot/legacy/journal.jsonl"
+AGENT = "/opt/qqbot/mud/brain.py"
 
 
 _CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
@@ -351,13 +351,12 @@ class PersonaLive(Star):
         try:
             await asyncio.to_thread(run)
             lines = []
-            if os.path.exists(JOURNAL):
-                for line in open(JOURNAL, encoding="utf-8").read().strip().splitlines()[-5:]:
-                    try:
-                        r = json.loads(line)
-                        lines.append(f"在{r.get('room') or '某处'}，{r['cmd']}")
-                    except Exception:
-                        pass
+            try:
+                w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+                for e in w.get("log", [])[-4:]:
+                    lines.append(f"{e.get('t','')} {e.get('task','')}")
+            except Exception:
+                pass
             if lines:
                 yield event.plain_result("回来了。\n" + "\n".join(lines))
             else:

@@ -1,0 +1,96 @@
+{
+ "rooms": {
+  "未明谷": {
+   "first": "10-27 12:42",
+   "visits": 27,
+   "desc": "",
+   "items": [
+    "Hulu",
+    "Ye guo"
+   ],
+   "npcs": [
+    "Gabby"
+   ],
+   "exits": [
+    "east",
+    "south",
+    "west"
+   ],
+   "last": "10-27 13:08"
+  },
+  "乱石阵": {
+   "first": "10-27 12:52",
+   "visits": 1,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "word"
+   ],
+   "exits": [
+    "west"
+   ],
+   "last": "10-27 12:52"
+  },
+  "青石桥头": {
+   "first": "10-27 12:56",
+   "visits": 4,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [
+    "north"
+   ],
+   "last": "10-27 13:07"
+  },
+  "树林": {
+   "first": "10-27 13:00",
+   "visits": 1,
+   "desc": "",
+   "items": [
+    "Meihua lu"
+   ],
+   "npcs": [],
+   "exits": [
+    "east"
+   ],
+   "last": "10-27 13:00"
+  },
+  "缓坡": {
+   "first": "10-27 13:08",
+   "visits": 1,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [
+    "north"
+   ],
+   "last": "10-27 13:08"
+  },
+  "集镇小道": {
+   "first": "10-27 13:11",
+   "visits": 3,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [
+    "northeast",
+    "southeast",
+    "south",
+    "west",
+    "north",
+    "east"
+   ],
+   "last": "10-27 13:14"
+  }
+ },
+ "edges": {
+  "未明谷|east": "乱石阵",
+  "乱石阵|west": "未明谷",
+  "青石桥头|north": "未明谷",
+  "未明谷|south": "青石桥头",
+  "未明谷|west": "树林",
+  "树林|east": "未明谷",
+  "缓坡|north": "集镇小道"
+ },
+ "blocked": {}
+}

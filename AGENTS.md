@@ -180,3 +180,18 @@ bash /opt/qqbot/ops.sh snapshot "改了什么"
 - 人工命令：`/dsearch 关键词`、`/dfetch https://...`
 - 密钥：插件配置里直接填了现有 DeepSeek key（`fallback_to_astrbot_key` 也可以，但实测没识别到，故直填）
 - 定位：**只读**——查资料、看攻略、了解世界；不发帖、不登录、不交易
+
+## 全项目审计（2026-10-27 晚）
+
+### 重写过程中丢失、已恢复
+- `attention.py` 注意力排序：重构 mind 后没被调用 → 已接回，结果进 `world["attention"]` 与决策上下文
+- `plan.py` 任务分解：重构后没人调用 → 已接回，惦记的事失败一次就拆子目标存 `world["subgoals"]`
+- `/去转转` 命令：指向已归档的 `agent2.py`，实际已坏 → 改为调用 `brain.py`，回来后读 `world.json` 日志
+
+### 归档（legacy/）
+`agent.py agent2.py reflect.py reflect2.py client.py newbie.py cycle.sh journal.jsonl body.json lessons.json progress.json`
+- 旧 journal 的 111 条经历已导入 `memories.jsonl`，没丢
+
+### 仍然在跑（已核验）
+AstrBot / MUD 会话 / keepalive / spont / daemon(brain+reflect3) / 面板 8770 / 嵌入服务 8765
+- 三个自写插件在 `plugins/` 且已同步（persona_live 内容一致）

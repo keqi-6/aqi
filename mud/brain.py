@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories
+import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -208,6 +208,8 @@ def observe(full=None):
     if pr["exits"]: st["exits"] = list(dict.fromkeys(st.get("exits", []) + pr["exits"]))
     if pr["items"]: st["room_items"] = pr["items"]
     st["npcs"] = parse_npcs(env)
+    m_st = re.search(r"【状态】\s*([^│\n]{0,40})", raw)
+    if m_st: st["status_text"] = m_st.group(1).strip()
     hp = parse_hp(raw.split("[状态]")[-1])
     if not hp:
         prev = jload(STATE, {}).get("last_state", {})
@@ -355,6 +357,10 @@ def run_task(task, world, skills):
 
         after, _ = observe()
         _all = "\n".join(t["out"] for t in transcript)
+        if "走不动" in _all or "浑身无力" in _all:
+            world["body_blocked"] = "身体还没吃饱喝足，动不了"
+        elif ok:
+            world.pop("body_blocked", None)
         if re.search(r"你死了|你已经死亡|鬼魂|昏迷不醒|眼前一黑", _all):
             world["dead"] = True
             world["dead_ts"] = time.time()
@@ -425,8 +431,19 @@ def main(steps):
             world["last_known_location"] = st["location"]
         hn = st.get("hp_num", {})
         st["status_words"] = gstatus.snapshot(hn)
+        try:
+            _k = worldmap.known(worldmap.load(), st.get("location") or "")
+            st["untried_exits"] = _k.get("没试过的", [])
+        except Exception:
+            st["untried_exits"] = []
         drv = drives.compute(st, world)
         world["drives"] = drv
+        try:
+            _m = worldmap.load()
+            _m = worldmap.see_room(_m, st.get("location"), "", st.get("exits"), st.get("room_items"), st.get("npcs"))
+            worldmap.save(_m)
+        except Exception:
+            pass
         hint = read_jq()
         if hint:
             knowledge.add("当前任务", hint, "jq")
@@ -438,10 +455,38 @@ def main(steps):
             # 有明确惦记的事、身体又没到难忍时，就去做那件事；否则由她自己决定这一刻
             if pending and max(drv.values()) < 0.7:
                 task = {"type": "other", "desc": pending[0]["text"]}
+                if world.get("subgoals"):
+                    task["desc"] = world["subgoals"][0]
                 ok, verdict, before = run_task(task, world, skills)
                 what = task["desc"]
+                if ok and world.get("subgoals"):
+                    world["subgoals"].pop(0)
+                elif not ok and not world.get("subgoals"):
+                    try:
+                        _subs = planner.decompose(task["desc"], before,
+                                                  "；".join(k["text"] for k in knowledge.search(task["desc"])[:2]))
+                        if _subs:
+                            world["subgoals"] = _subs
+                            bus.push("mud", "plan", f"拆解 {task['desc']} → " + " / ".join(_subs))
+                    except Exception:
+                        pass
             else:
-                d = mind.decide(st, world, drv, memory=hint, heard=heard)
+                try:
+                    _mm = worldmap.load()
+                    _pathmem = worldmap.summary(_mm, st.get("location") or "")
+                except Exception:
+                    _pathmem = ""
+                try:
+                    _obj2 = objectives.pending()
+                    _cands = attention.candidates(
+                        st, world, bus.unread_qq(600), None,
+                        objectives=_obj2, hp_status=st.get("status_words"))
+                    world["attention"] = [{"想": n, "权重": round(sc, 2)} for n, sc, _ in _cands[:4]]
+                except Exception:
+                    world["attention"] = []
+                d = mind.decide(st, world, drv,
+                                 memory=(hint or "") + ("\n" + _pathmem if _pathmem else ""),
+                                 recent=world.get("last_out", ""), heard=heard)
                 world["think"] = d.get("think", "")
                 act = d.get("action")
                 what = d.get("think", "")[:40] or str(d.get("cmd", ""))[:30]
@@ -476,14 +521,33 @@ def main(steps):
             if _loc not in rooms:
                 rooms[_loc] = {"exits": before.get("exits", []), "walked": []}
                 world["last_new_room_ts"] = time.time()
-            if st.get("location") and _loc != st.get("location"):
+            try:
+                _known = worldmap.load().get("rooms", {})
+            except Exception:
+                _known = {}
+            if _loc not in _known and _loc != "未知":
                 world["last_new_room_ts"] = time.time()
+        try:
+            _prev = st.get("location") or ""
+            if _prev and _loc and _prev != _loc:
+                _dirs = [str(x).lower() for x in (locals().get("_cmds") or [])
+                         if str(x).lower() in ("n","s","e","w","north","south","east","west","up","down","u","d")]
+                if len(_dirs) == 1:
+                    _m2 = worldmap.load(); worldmap.record_move(_m2, _prev, _dirs[0], _loc, True); worldmap.save(_m2)
+        except Exception:
+            pass
+        try:
+            world["last_out"] = (locals().get("_allout") or _all or "")[-400:]
+        except Exception:
+            pass
         bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", _loc)
         try:
             if ok and what:
                 memories.remember(f"在{before.get('location','')}：{what}", 0.4 if ok else 0.2)
         except Exception:
             pass
+        if before.get("status_text"):
+            world["last_status_text"] = before["status_text"]
         world["last_state"] = before
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                         "task": what, "ok": ok}])[-40:]

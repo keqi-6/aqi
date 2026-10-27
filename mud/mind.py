@@ -8,6 +8,11 @@ SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
 KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
 API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
 
+try:
+    _CMDS = open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()
+except Exception:
+    _CMDS = ""
+
 SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人，也同时在 QQ 上和人聊天。
 现在没人给你下命令：这一刻做什么，你自己定。
 
@@ -19,7 +24,12 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
  "text":"当 action=say 时要说的话"}
 规则：
 - 需求大的事更容易让你分心，但你不必总是先满足它——人可以忍着渴先看热闹
-- 可以做的：看(look/look X)、走(n/s/e/w)、拿(get X)、喝(drink X)、装(fill X)、吃(eat X)、查(jq/hp/i)、说话(say)
+- 可以做的：看(look/look X)、走(n/s/e/w)、爬(climb up)、睡(sleep)、拿(get X)、喝(drink X)、装(fill X)、吃(eat X)、查(jq/hp/i)、说话(say)
+- 游戏提示里括号中的英文，就是可以原样输入的命令：比如看到「(climb up)」就输入 climb up
+- 如果「出门还差」里还有缺口，这就是此刻最要紧的事：先把缺口补满（可以连着喝几口、吃几个）
+- 已经有了的东西别再 get 一遍，浪费一步
+- 困了就睡觉：`sleep` 只能在有床的地方用（客栈、厢房这类），野地里睡不了；睡一觉精力才会回来
+- `jq` 是游戏给的任务提示：不知道下一步该干什么时，先打 jq 看看它让你做什么
 - 只能走"出口"里列出的方向；不在列表里的方向走不通
 - 想换个地方就直接走那个方向，不用先 look；只有没去过、不确定时看一眼才划算
 - 一次可以连着给 2-3 条命令（比如 fill hulu 之后 drink hulu），别把一步能做完的事拆成三步
@@ -27,16 +37,35 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 不想动就 idle，写一句 why
 - 别重复你刚刚做过且没结果的事"""
 
+def _gap_text(state):
+    """她还差多少才"吃饱喝足"（游戏要求八成）。"""
+    hp = state.get("hp_num", {}) or {}
+    f, mf = hp.get("food"), hp.get("max_food")
+    w, mw = hp.get("water"), hp.get("max_water")
+    if None in (f, mf, w, mw): return ""
+    need_f, need_w = int(mf * 0.8) - f, int(mw * 0.8) - w
+    if need_f <= 0 and need_w <= 0: return "已经吃饱喝足"
+    parts = []
+    if need_f > 0: parts.append(f"食物还差 {need_f}")
+    if need_w > 0: parts.append(f"饮水还差 {need_w}")
+    return "、".join(parts) + "（到八成才能出门）"
+
+
 def decide(state, world, drv, memory="", recent="", heard=""):
-    ctx = {"身体": state.get("status_words"), "所在": state.get("location"),
+    ctx = {"身体": state.get("status_words") or state.get("status_text", ""), "所在": state.get("location"),
            "身上": state.get("inventory", []), "地上": state.get("room_items", []),
            "出口": state.get("exits", []), "内在需求": drv,
            "最近": world.get("log", [])[-5:], "惦记": memory,
            "周围的人": state.get("npcs", []),
            "现在": __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Asia/Shanghai")).strftime("%H:%M"),
+           "身体的限制": world.get("body_blocked", ""),
+           "出门还差": _gap_text(state),
+           "此刻最要紧": ("先把「出门还差」补满" if "还差" in (_gap_text(state) or "") else ""),
+           "此刻可能想做的事": world.get("attention", []),
+           "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:], "别人的话": heard[-300:]}
     body = json.dumps({"model": "deepseek-chat", "messages": [
-        {"role": "system", "content": SYS},
+        {"role": "system", "content": SYS + ("\n\n【这个游戏里能用的命令】\n" + _CMDS if _CMDS else "")},
         {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
         "temperature": 0.8, "max_tokens": 220}).encode()
     req = urllib.request.Request(API, data=body,

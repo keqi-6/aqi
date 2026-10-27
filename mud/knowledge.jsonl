@@ -22,3 +22,10 @@
 {"sig": "新手村任务", "topic": "新手村任务", "text": "未明谷里输入 quest 查看当前该做什么，任务文本会告诉你需要走哪些方向、用什么命令。", "source": "pkuxkx", "ts": "10-27 02:35", "hits": 0}
 {"sig": "04c43055c9c5", "topic": "当前任务", "text": "【北侠QQ群】青城派-静人师太(wjl)(2100443138): 没时间 @('_')@", "source": "quest", "ts": "10-27 02:36", "hits": 0}
 {"sig": "41c2fedb62f3", "topic": "当前任务", "text": "你舔了舔干裂的嘴唇，看来是很久没有喝水了。", "source": "jq", "ts": "10-27 11:52", "hits": 0}
+{"sig": "睡觉机制", "topic": "睡觉机制", "text": "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。", "source": "pkuxkx:cmds/std/sleep.c + d/newbie_lxsz", "ts": "10-27 04:33", "hits": 0}
+{"sig": "疲倦来源", "topic": "疲倦来源", "text": "长期不睡觉会一直处于疲倦状态：精力不恢复，做很多事都受限。", "source": "pkuxkx:cmds/std/sleep.c", "ts": "10-27 04:33", "hits": 0}
+{"sig": "出门条件", "topic": "出门条件", "text": "未明谷想出谷，食物和饮水必须都达到上限的 80%（240/300）以上，任务才会推进、才允许移动；只吃到一半仍会被判定'走不动路'。", "source": "pkuxkx:d/newbie_lxsz/weiminggu.c is_full/valid_leave", "ts": "10-27 04:46", "hits": 0}
+{"sig": "走不动路", "topic": "走不动路", "text": "提示'你又渴又饿，浑身无力，根本就走不动路'= 还不到吃饱喝足，需要继续吃野果、喝葫芦里的水。", "source": "pkuxkx:d/newbie_lxsz/weiminggu.c", "ts": "10-27 04:46", "hits": 0}
+{"sig": "f60c063920ad", "topic": "当前任务", "text": "用east(或e)、west(或w)、south(或s)等方向命令来探索未明谷周围的三块地方，并回到未明谷", "source": "jq", "ts": "10-27 12:51", "hits": 0}
+{"sig": "1ad08ba82446", "topic": "当前任务", "text": "使用look path命令，根据提示离开未明谷", "source": "jq", "ts": "10-27 13:00", "hits": 0}
+{"sig": "61ff0204c004", "topic": "当前任务", "text": "拿着刻有“柳秀山庄”的葫芦去柳秀山庄一问究竟", "source": "jq", "ts": "10-27 13:08", "hits": 0}

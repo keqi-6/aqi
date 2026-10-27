@@ -11,3 +11,117 @@
 {"ts": 1793073699.8330593, "text": "在未知：look → n", "imp": 0.4, "kind": "event"}
 {"ts": 1793073878.2054625, "text": "在未明谷：look → get hulu → drink hulu", "imp": 0.4, "kind": "event"}
 {"ts": 1793073963.9883509, "text": "在未明谷：east", "imp": 0.4, "kind": "event"}
+{"ts": 1793075111.907486, "text": "在未明谷：drink hulu → get ye guo → eat ye guo", "imp": 0.4, "kind": "event"}
+{"ts": 1793075143.5485067, "text": "在未明谷：drink hulu → get ye guo → eat ye guo", "imp": 0.4, "kind": "event"}
+{"ts": 1793075177.9291148, "text": "在未明谷：fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793075720.4706318, "text": "在未知：look → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793076000.561998, "text": "在未明谷：fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076184.0851943, "text": "在未明谷：drink hulu → get ye guo → eat ye guo", "imp": 0.4, "kind": "event"}
+{"ts": 1793076208.5980551, "text": "在未明谷：jq → look river", "imp": 0.4, "kind": "event"}
+{"ts": 1793076261.4971232, "text": "在未明谷：look river → fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076286.1690955, "text": "在未明谷：east", "imp": 0.4, "kind": "event"}
+{"ts": 1793076318.9759676, "text": "在未明谷：get ye guo → eat ye guo → look river", "imp": 0.4, "kind": "event"}
+{"ts": 1793076424.6691337, "text": "在未明谷：look river → fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076450.9744186, "text": "在未明谷：get hulu → fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076478.207887, "text": "在未明谷：get hulu → fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076508.2349293, "text": "在未明谷：get hulu → fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076552.0310025, "text": "在未明谷：get hulu → fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076587.9624, "text": "在未明谷：fill hulu → drink hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076665.9006946, "text": "在未明谷：fill hulu → drink hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076698.1024823, "text": "在乱石阵：east → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793076749.7570314, "text": "在未明谷：west → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793076777.7177472, "text": "在未明谷：drink hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793076957.2801914, "text": "在未明谷：get ye guo → eat ye guo → eat ye guo", "imp": 0.4, "kind": "event"}
+{"ts": 1793076994.4854665, "text": "在青石桥头：south → look → west", "imp": 0.4, "kind": "event"}
+{"ts": 1793077019.376564, "text": "在未明谷：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793077058.5744126, "text": "在青石桥头：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793077086.6140168, "text": "在未明谷：north → look → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077111.1947162, "text": "在青石桥头：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793077165.969151, "text": "在未明谷：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793077204.339921, "text": "在未明谷：west → look → east", "imp": 0.4, "kind": "event"}
+{"ts": 1793077244.256633, "text": "在树林：west → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793077280.388458, "text": "在未明谷：east → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793077319.204619, "text": "在未明谷：look path → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077354.5563111, "text": "在未明谷：look path → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077471.9766755, "text": "在未明谷：fill hulu → drink hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793077509.1942093, "text": "在未明谷：look path → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077562.0570805, "text": "在未明谷：look → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077645.3535006, "text": "在青石桥头：south → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077671.0040362, "text": "在未明谷：north → look path → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077725.3742707, "text": "在缓坡：climb up → look → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077757.769337, "text": "在集镇小道：north", "imp": 0.4, "kind": "event"}
+{"ts": 1793077896.561806, "text": "在集镇小道：jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793077932.6353672, "text": "在集镇小道：eat Ye guo → eat Ye guo → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793078070.5011272, "text": "look path", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5018585, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5023084, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5029762, "text": "look river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5036962, "text": "look hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5041661, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5045888, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5049822, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5053604, "text": "look river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5060763, "text": "get hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5065467, "text": "l hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5069947, "text": "fill hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5074387, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.507861, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.508281, "text": "look path", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5086682, "text": "climb up", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5090685, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5094528, "text": "eat Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5099607, "text": "look river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5104072, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5108478, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.51143, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5119538, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5124207, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5129151, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5133195, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5138621, "text": "look river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5142846, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5147207, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5151303, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.515552, "text": "get hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5161595, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5170605, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5181253, "text": "eat Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5187573, "text": "look hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5192573, "text": "fill Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.519721, "text": "fill hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5202703, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.520861, "text": "drink hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5213532, "text": "look river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5218976, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5223749, "text": "get hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.522805, "text": "ask about 这里", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5232253, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.52365, "text": "look path", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5240586, "text": "drink hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5244641, "text": "fill hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5248702, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5253344, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5258224, "text": "fill hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.526256, "text": "drink hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5266964, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5271115, "text": "get ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5275133, "text": "fill hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5279152, "text": "drink hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5283186, "text": "eat ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5287223, "text": "agree aqik 2026-10-27", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5291348, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5295825, "text": "look river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5300333, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5304513, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.530868, "text": "look river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5313866, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5318213, "text": "drink river", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5326684, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5354004, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.536501, "text": "drink Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.537297, "text": "eat Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.538473, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5389261, "text": "eat Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5393784, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078070.5397933, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
+{"ts": 1793078128.5393083, "text": "在集镇小道：look → north", "imp": 0.4, "kind": "event"}
