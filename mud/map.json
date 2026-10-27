@@ -161,6 +161,20 @@
     "north"
    ],
    "last": "10-27 15:11"
+  },
+  "铁匠铺": {
+   "first": "10-27 17:46",
+   "visits": 4,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "Lao hu",
+    "Gunfu"
+   ],
+   "exits": [
+    "east"
+   ],
+   "last": "10-27 17:48"
   }
  },
  "edges": {

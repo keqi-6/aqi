@@ -1,4 +1,6 @@
 import actions
+import knowledge
+import re
 
 def stage_retrieve(ctx, state, world):
     cands = []
@@ -24,6 +26,14 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "ask", "cmd": f"ask {n} about 吃的", "why": "饿，问人", "need": "food"})
     for m in (world.get("means") or [])[:3]:
         cands.append({"kind": "mean", "cmd": "", "why": m.get("how", ""), "where": m.get("where", ""), "need": "goal"})
+    # 知识里若提到"这个房间 + 某个动作"，把它变成候选（她自己的经验优先）
+    try:
+        loc = state.get("location") or ""
+        for h in knowledge.search(loc, k=3):
+            for cmd in re.findall(r"\b(climb up|climb down|fill \w+|get \w+|sleep|swim|enter|out)\b", h["text"], re.I):
+                cands.append({"kind": "know", "cmd": cmd.lower(), "why": "记得这儿能这么走", "need": "goal"})
+    except Exception:
+        pass
     t = world.get("try_cmd")
     if t: cands.append({"kind": "learn", "cmd": f"help {t}", "why": "没试过的命令", "need": "curiosity"})
     world["candidates_raw"] = cands

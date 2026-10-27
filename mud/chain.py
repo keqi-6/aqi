@@ -46,8 +46,13 @@ def means(goal, world):
                     "ready": True})
 
     elif goal == "water":
-        places = _kb("哪里有水 河边 溪水 井", 2)
-        out.append({"how": "去河边/溪边装水", "where": "", "why": "fill 需要水源",
+        places = _kb("哪里有水 河边 溪水 井 未明谷", 3)
+        where = ""
+        for t in places:
+            if "未明谷" in t:
+                where = "未明谷（从缓坡 climb down 下去）"
+                break
+        out.append({"how": "去河边/溪边装水", "where": where, "why": "fill 需要水源",
                     "ready": bool(places)})
         out.append({"how": "买喝的", "where": st.get("location"), "why": "店里有酒水",
                     "ready": (not broke) and any("酒" in str(x) or "水" in str(x) for x in shop)})
