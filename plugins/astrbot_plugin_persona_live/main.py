@@ -173,7 +173,8 @@ class PersonaLive(Star):
 
     @filter.event_message_type(filter.EventMessageType.GROUP_MESSAGE)
     async def group_live(self, event: AstrMessageEvent):
-        """群聊：不靠@，靠"想不想说"。有冷却、有上限、有人物卡。"""
+        """接话时机交给 AngelHeart（两态+巡检）；这里不再自己判断，避免两套抢话。"""
+        return
         try:
             msg = (event.message_str or "").strip()
             if not msg:

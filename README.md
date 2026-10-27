@@ -41,3 +41,13 @@ python3 smoke.py                                    # 能力体检
 ```
 
 提交用 `cd /opt/qqbot && bash ops.sh snapshot "说明"`（会自动跑测试）。
+
+## 群聊时机
+
+接话时机由第三方插件 **AngelHeart**（`/opt/astrbot/data/plugins/astrbot_plugin_angel_heart`）负责：
+两态参与（离场/在场）+ 秘书巡检 + 边界替换 + 精力。配置在
+`/opt/astrbot/data/config/astrbot_plugin_angel_heart_config.json`，秘书模型填 `analyzer_model`。
+
+- 我们自己的 `persona_live.group_live` 已停用（避免两套抢话），只保留人格注入和命令
+- linxi 的概率唤醒已关，避免重复回复
+- 重装/更新：`bash /opt/qqbot/install_plugins.sh`
