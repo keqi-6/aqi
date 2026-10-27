@@ -76,8 +76,26 @@ def total():
     g, c, d = game_usage(), chat_usage(), dsh_usage()
     return g, c, d, cost(g) + cost(c) + cost(d)
 
+def by_module(day_only=True):
+    from collections import defaultdict
+    day = datetime.now(TZ).strftime("%m-%d")
+    out = defaultdict(lambda: {"in": 0, "out": 0, "hit": 0, "calls": 0})
+    if not os.path.exists(LOG): return {}
+    for line in open(LOG, encoding="utf-8"):
+        try: r = json.loads(line)
+        except Exception: continue
+        if day_only and not str(r.get("t", "")).startswith(day): continue
+        m = r.get("mod", "?")
+        out[m]["in"] += r.get("in", 0); out[m]["out"] += r.get("out", 0)
+        out[m]["hit"] += r.get("hit", 0); out[m]["calls"] += 1
+    return dict(out)
+
 if __name__ == "__main__":
     g, c, d, spent = total()
+    if "--modules" in sys.argv:
+        for m, a in sorted(by_module().items(), key=lambda x: -cost(x[1])):
+            print(f"{m:12s} {a['calls']:>4} 次 | 入 {a['in']:>7} 出 {a['out']:>6} | {cost(a):.4f} 元")
+        sys.exit(0)
     if "--check" in sys.argv:
         sys.exit(1 if spent >= CAP_YUAN else 0)
     print(f"游戏：{g['calls']} 次 | 入 {g['in']} 出 {g['out']} 命中 {g['hit']} | {cost(g):.3f} 元")

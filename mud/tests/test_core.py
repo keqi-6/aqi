@@ -159,8 +159,10 @@ def test_stock_quest():
 
 def test_store_related():
     import core.store as S
-    a = S.put("facts", "测试关联：溪水在未明谷", kind="测试", source="test", world="mud")
-    b = S.put("facts", "测试关联：渴了去溪边", kind="测试", source="test", world="mud")
+    import time as _t
+    tag = str(_t.time_ns())
+    a = S.put("facts", f"测试关联{tag}：溪水在未明谷", kind="测试", source="test", world="mud")
+    b = S.put("facts", f"测试关联{tag}：渴了去溪边", kind="测试", source="test", world="mud")
     S.set_embedding(a, [1.0, 0.0, 0.0]); S.set_embedding(b, [0.9, 0.1, 0.0])
     rel = S.related(a, k=1, min_sim=0.5)
     assert any(r["id"] == b for r in rel)
@@ -175,8 +177,10 @@ def test_store_meta_related():
 
 def test_world_filter():
     import core.store as S
-    S.put("events", "世界分区测试：在未明谷喝水", kind="event", world="mud")
-    S.put("events", "世界分区测试：群里聊晚饭", kind="chat", world="qq")
+    import time as _t
+    tag = str(_t.time_ns())
+    S.put("events", f"世界分区测试{tag}：在未明谷喝水", kind="event", world="mud")
+    S.put("events", f"世界分区测试{tag}：群里聊晚饭", kind="chat", world="qq")
     mud = [h["text"] for h in S.query("events", "世界分区测试", k=5, world="mud")]
     assert any("未明谷" in t for t in mud)
     assert not any("群里" in t for t in mud)

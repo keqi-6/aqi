@@ -104,9 +104,20 @@ def promote(k=8, world="mud", dry=True):
     return facts
 
 
+def _spent():
+    try:
+        import budget
+        _, _, _, spent = budget.total()
+        return spent
+    except Exception:
+        return 0.0
+
 def run(dry=True, do_llm=True):
     cold = cold_out(dry=dry)
     out = []
+    if do_llm and _spent() >= 0.8:
+        print(f"今日已花 {_spent():.2f} 元，跳过蒸馏/晋升，只做降冷")
+        do_llm = False
     if do_llm:
         for w in ("mud", "qq"):
             try: out += summarize_day(world=w)
