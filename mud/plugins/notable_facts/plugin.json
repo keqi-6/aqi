@@ -1,0 +1,9 @@
+{
+ "name": "notable_facts",
+ "version": "1.0",
+ "kind": "perception",
+ "priority": 50,
+ "enabled": true,
+ "hooks": ["on_action"],
+ "desc": "从每条动作回显里抽取价格/货物/NPC 台词/提示，写入统一存储"
+}

@@ -1,0 +1,67 @@
+# 项目架构（2026-10-27 重整）
+
+## 三层
+
+```
+内核 kernel         brain.py        只负责循环：观察→决策→行动→记账
+核心 core/          store.py        统一记忆存储（SQLite，唯一真相）
+                    bus.py          事件总线
+                    registry.py     插件发现/加载/调度/隔离
+插件 plugins/       每个能力一个目录：plugin.json + main.py
+数据                data/store.db   所有"记得的东西"
+```
+
+## 统一存储（core.store）
+
+一个 SQLite 表 `docs`，用 **命名空间** 区分种类：
+
+| ns | 内容 | 对应旧文件 |
+|---|---|---|
+| `facts` | 知识（规则/价格/提示） | knowledge.jsonl |
+| `events` | 情景记忆（做过什么） | memories.jsonl / notes.jsonl |
+| `skills` | 程序性记忆（命令与成败） | skills.json |
+| `notes` | 观察到的价格/货物/对话 | notes.jsonl |
+
+每条记录带：`conf`（置信度）、`importance`（重要性）、`access`（访问时间列表）、`status`（active/suspect/invalid）、`supersedes`（被谁取代）。
+
+查询排序：`0.55×相关 + 0.25×激活 + 0.20×重要性`，中文用字符二元组。
+
+**规则：以后任何"要记住的东西"都必须进 core.store，不许再新建 JSONL。**
+
+## 插件规范
+
+`plugins/<name>/plugin.json`：
+
+```json
+{"name":"notable_facts","version":"1.0","kind":"perception","priority":50,
+ "enabled":true,"hooks":["on_action"],"desc":"..."}
+```
+
+可用钩子：`on_start on_tick on_observe on_action on_chat recall tools on_stop`
+
+- 内核按 `priority` 从小到大调度
+- 单个插件抛异常只记录、不中断内核
+- 插件之间只通过 `ctx` 与 `core.bus` 通信
+
+## 迁移状态
+
+| 模块 | 现状 |
+|---|---|
+| notable（信息抽取） | ✅ 已变成插件 `plugins/notable_facts` |
+| knowledge / memories | ✅ 已改为 core.store 适配器（API 不变） |
+| skills | 🔶 已迁入 store，代码仍读写 JSON |
+| drives / mind / policy / chain / worldmap / affect / anomaly | ⬜ 待迁移为插件 |
+| 人格（persona/self.md/state.json） | ⬜ 待统一进 store 的 `self` 命名空间 |
+
+## 新增能力的方式
+
+1. 在 `plugins/` 下建目录，写 `plugin.json` + `main.py`
+2. 实现需要的钩子
+3. 加测试到 `tests/`
+4. **不改内核**
+
+## 维护纪律
+
+- 提交前 `tests/test_core.py` 必须全绿（`ops.sh snapshot` 已强制）
+- 每轮跑 `smoke.py`，能力红灯要处理
+- 新增存储 → core.store；新增能力 → 插件；关键约束 → 代码，不进提示词

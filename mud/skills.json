@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "drink hulu → look",
-  "ok": 38,
+  "effect": "north → look",
+  "ok": 39,
   "fail": 38
  },
  "get hulu": {
@@ -199,8 +199,8 @@
   "fail": 0
  },
  "north": {
-  "effect": "list → north",
-  "ok": 12,
+  "effect": "north → look",
+  "ok": 13,
   "fail": 0
  },
  "list": {

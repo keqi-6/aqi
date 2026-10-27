@@ -57,6 +57,20 @@ def test_chain():
     assert any("挣" in m["how"] or "捡" in m["how"] or "问" in m["how"] for m in food)
     assert chain.describe("water", w)
 
+def test_registry():
+    from core.registry import Registry
+    r = Registry().load({"store": None})
+    assert any(p.name == "notable_facts" for p in r.plugins)
+    out = r.dispatch("on_action", {}, {"raw": "老汉说道：不错"}, {}, "酒铺")
+    assert isinstance(out, list)
+
+def test_store():
+    import core.store as S
+    i = S.put("facts", "测试：集镇的酒铺卖酒", kind="测试", source="test", conf=0.8)
+    assert i
+    hits = S.query("facts", "酒铺 卖酒")
+    assert any("酒铺" in h["text"] for h in hits)
+
 def test_state_validate():
     st = state.validate({"location": None, "hp_num": None, "inventory": None})
     assert st["location"] == "" and st["hp_num"] == {} and st["inventory"] == []

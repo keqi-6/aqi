@@ -1,0 +1,128 @@
+"""统一记忆存储：一个 SQLite，所有"记得的东西"都在这里。
+命名空间（ns）区分种类：facts / events / notes / skills / world / self ...
+- 文本、来源、置信度、重要性、访问时间、状态（active/suspect/invalid）
+- 查询按 相关 × 置信度 × 激活 排序（中文用二元组）
+"""
+import json, math, os, re, sqlite3, time
+
+DB = "/opt/qqbot/data/store.db"
+ACT_D = 0.5
+STOP = set("的了是在我你他她它们这那有和与就不都也还很更最一个些".split())
+
+def _tok(s):
+    out = set()
+    for run in re.findall(r"[A-Za-z_]+|[\u4e00-\u9fa5]+", s or ""):
+        if run.isascii():
+            if len(run) > 1 and run not in STOP: out.add(run.lower())
+        else:
+            if len(run) <= 4: out.add(run)
+            for i in range(len(run) - 1):
+                bg = run[i:i+2]
+                if bg not in STOP: out.add(bg)
+    return out
+
+def _conn():
+    os.makedirs(os.path.dirname(DB), exist_ok=True)
+    c = sqlite3.connect(DB)
+    c.execute("""CREATE TABLE IF NOT EXISTS docs(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ns TEXT NOT NULL, kind TEXT DEFAULT '', text TEXT NOT NULL,
+        meta TEXT DEFAULT '{}', source TEXT DEFAULT '',
+        conf REAL DEFAULT 0.6, importance REAL DEFAULT 0.5,
+        created REAL, updated REAL, access TEXT DEFAULT '[]',
+        status TEXT DEFAULT 'active', supersedes INTEGER DEFAULT 0)""")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_docs_ns ON docs(ns, status)")
+    return c
+
+def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=None):
+    text = re.sub(r"\s+", " ", str(text)).strip()
+    if len(text) < 2: return None
+    now = ts or time.time()
+    c = _conn()
+    row = c.execute("SELECT id FROM docs WHERE ns=? AND text=?", (ns, text)).fetchone()
+    if row:
+        c.execute("UPDATE docs SET updated=?, access=? WHERE id=?",
+                  (now, json.dumps([now]), row[0]))
+        c.commit(); c.close(); return row[0]
+    cur = c.execute("""INSERT INTO docs(ns,kind,text,meta,source,conf,importance,created,updated,access,status)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,'active')""",
+                    (ns, kind, text, json.dumps(meta or {}, ensure_ascii=False), source,
+                     conf if conf is not None else 0.6, importance, now, now, json.dumps([now])))
+    c.commit(); i = cur.lastrowid; c.close(); return i
+
+def _activation(access):
+    try: ts = json.loads(access or "[]")
+    except Exception: ts = []
+    if not ts: return 0.3
+    now = time.time(); s = sum(max(1.0, now - float(t)) ** (-ACT_D) for t in ts[-20:])
+    return max(0.0, min(1.0, (math.log(max(s, 1e-9)) + 6) / 6))
+
+def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect")):
+    qt = _tok(q)
+    c = _conn()
+    rows = c.execute("SELECT id,kind,text,conf,importance,access,status,source,created FROM docs WHERE ns=?", (ns,)).fetchall()
+    c.close()
+    scored = []
+    for r in rows:
+        if r[6] not in include: continue
+        if r[3] < min_conf: continue
+        rel = len(qt & _tok(r[2])) / (len(qt) + 1) if qt else 0
+        if rel <= 0: continue
+        act = _activation(r[5])
+        scored.append((rel * 0.55 + act * 0.25 + float(r[4]) * 0.2, r))
+    scored.sort(key=lambda x: -x[0])
+    out = []
+    for sc, r in scored[:k]:
+        out.append({"id": r[0], "kind": r[1], "text": r[2], "conf": r[3],
+                    "importance": r[4], "status": r[6], "source": r[7], "score": round(sc, 3),
+                    "created": r[8] if len(r) > 8 else None})
+        touch(r[0])
+    return out
+
+def touch(i):
+    c = _conn()
+    row = c.execute("SELECT access FROM docs WHERE id=?", (i,)).fetchone()
+    if row:
+        try: acc = json.loads(row[0] or "[]")
+        except Exception: acc = []
+        acc.append(time.time()); acc = acc[-30:]
+        c.execute("UPDATE docs SET access=?, updated=? WHERE id=?", (json.dumps(acc), time.time(), i))
+        c.commit()
+    c.close()
+
+def invalidate(i, reason="", superseded_by=None):
+    c = _conn()
+    c.execute("UPDATE docs SET status='invalid', meta=jsonb_set(coalesce(meta,'{}'),'$.reason',?) WHERE id=?",
+              (json.dumps(reason[:80], ensure_ascii=False), i)) if False else \
+    c.execute("UPDATE docs SET status='invalid' WHERE id=?", (i,))
+    if superseded_by:
+        c.execute("UPDATE docs SET supersedes=? WHERE id=?", (i, superseded_by))
+    c.commit(); c.close()
+
+def stats():
+    c = _conn()
+    rows = c.execute("SELECT ns, status, count(*) FROM docs GROUP BY ns, status").fetchall()
+    c.close()
+    out = {}
+    for ns, st, n in rows: out.setdefault(ns, {})[st] = n
+    return out
+
+def export_jsonl(path, ns=None):
+    c = _conn()
+    q = "SELECT ns,kind,text,meta,source,conf,importance,created,updated,access,status FROM docs"
+    args = ()
+    if ns: q += " WHERE ns=?"; args = (ns,)
+    with open(path, "w", encoding="utf-8") as f:
+        for r in c.execute(q, args):
+            f.write(json.dumps({"ns": r[0], "kind": r[1], "text": r[2], "meta": json.loads(r[3] or "{}"),
+                                "source": r[4], "conf": r[5], "importance": r[6],
+                                "created": r[7], "updated": r[8],
+                                "access": json.loads(r[9] or "[]"), "status": r[10]},
+                               ensure_ascii=False) + "\n")
+    c.close()
+
+if __name__ == "__main__":
+    put("facts", "未明谷溪边可以装水", kind="饮水", source="pkuxkx", conf=0.9)
+    put("events", "在酒铺问老汉水在哪", kind="对话")
+    print(query("facts", "哪里能装水"))
+    print(stats())

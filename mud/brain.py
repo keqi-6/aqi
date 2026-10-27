@@ -10,6 +10,7 @@ except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
 import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain
+from core.registry import Registry
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
@@ -399,6 +400,9 @@ def read_jq():
     return ""
 
 
+REG = Registry().load({"store": None})
+
+
 def main(steps):
     world = jload(STATE, {})
     skills = Skills()
@@ -591,10 +595,8 @@ def main(steps):
         except Exception:
             pass
         try:
-            _facts = notable.extract(_all or "", _loc or "")
-            if _facts:
-                notable.save(_facts, _loc or "")
-                world["notable"] = [f["text"][:60] for f in _facts][-4:]
+            _r = REG.dispatch("on_action", {}, {"raw": _all or ""}, st, _loc or "")
+            if _r: world["notable"] = _r[-1][1]
         except Exception:
             pass
         try:
