@@ -205,17 +205,17 @@
  },
  "list": {
   "effect": "list → buy jiudai → drin",
-  "ok": 2,
+  "ok": 3,
   "fail": 0
  },
  "buy jiudai": {
   "effect": "list → buy jiudai → drin",
-  "ok": 2,
+  "ok": 3,
   "fail": 0
  },
  "drink jiudai": {
   "effect": "list → buy jiudai → drin",
-  "ok": 2,
+  "ok": 3,
   "fail": 0
  }
 }

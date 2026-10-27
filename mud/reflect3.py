@@ -21,6 +21,7 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
  "recent":"3-4 句近况，用她的口吻，别写流水账",
  "mood":"此刻心境，8 个字以内",
  "self_facts":["从这些经历里得出的、关于她自己的新认识，最多 2 条，没有就空数组"],
+ "self_notes":["她自己想记住的一条自我提醒，最多 1 条，没有就空数组"],
  "people":[{"name":"人名","fact":"对他的新认识，一句话"}]}
 要求：
 - self_facts 必须是**从经历里推出来的**（比如"遇到饿会先去摘果子，不慌"），不要复述事件
@@ -85,6 +86,12 @@ def main():
              "traits": traits[-8:], "title": d.get("title", ""),
              "updated": time.strftime("%Y-%m-%d %H:%M")}
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    try:
+        import selfmodel
+        for n in (d.get("self_notes") or [])[:1]:
+            if n: selfmodel.add(str(n)[:60], "我想改的地方")
+    except Exception:
+        pass
     for p in d.get("people") or []:
         try: people.touch(p.get("name", ""), p.get("name", ""), attitude=p.get("fact", "")[:60])
         except Exception: pass

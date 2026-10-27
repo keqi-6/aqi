@@ -25,9 +25,19 @@ def add(text, section="关于我这个人"):
     d = load()
     if text in d:
         return None
-    if section not in d:
-        d = d.rstrip() + f"\n\n## {section}\n"
-    d = d.rstrip() + f"\n- {text}\n"
+    lines = d.rstrip().splitlines()
+    header = f"## {section}"
+    if header not in lines:
+        lines += ["", header]
+        idx = len(lines) - 1
+    else:
+        idx = lines.index(header)
+    # 插到该章节的最后一条之后
+    ins = idx + 1
+    while ins < len(lines) and lines[ins].strip().startswith("- "):
+        ins += 1
+    lines.insert(ins, f"- {text}")
+    d = "\n".join(lines) + "\n"
     if len(d) > MAX_CHARS:
         d = d[-MAX_CHARS:]
         d = HEADER + "\n" + d

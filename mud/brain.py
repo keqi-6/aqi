@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import capture, parse as gparse, effects, policy, affect, wm
+import capture, parse as gparse, effects, policy, affect, wm, anomaly
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
@@ -440,6 +440,13 @@ def main(steps):
             st["untried_exits"] = []
         drv = drives.compute(st, world)
         world["aims"] = policy.aims(st, drv)
+        try:
+            _notes = anomaly.detect(world, st)
+            if _notes:
+                anomaly.record(_notes)
+                affect.apply(-0.03, 0.02, "注意到自己不对劲")
+        except Exception:
+            pass
         world["drives"] = drv
         try:
             _m = worldmap.load()

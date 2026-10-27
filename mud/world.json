@@ -401,11 +401,6 @@
  "log": [
   {
    "t": "14:36",
-   "task": "drink hulu → eat Ye guo → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "14:36",
    "task": "east → list",
    "ok": true
   },
@@ -598,6 +593,11 @@
    "t": "15:21",
    "task": "look → fill hulu",
    "ok": true
+  },
+  {
+   "t": "15:31",
+   "task": "list → buy jiudai → drink jiudai",
+   "ok": true
   }
  ],
  "critiques": [
@@ -675,18 +675,18 @@
   "口渴": 1.0,
   "饥饿": 1.0,
   "疲惫": 0.25,
-  "好奇": 0.45,
-  "想说话": 0.15,
+  "好奇": 0.54,
+  "想说话": 0.21,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "买酒袋没买成，身上只有葫芦，得先找个有水的地方装满它——先看看酒铺里有没有水缸，没有就出去找。",
+ "think": "酒铺里装不了水，得先买点吃喝垫一下，顺便问问老汉附近哪里有水。",
  "last_proactive_ts": 1793080830.7086382,
  "last_known_location": "酒铺",
  "last_new_room_ts": 1793085022.1262302,
  "last_status_text": "健康、极度疲倦",
- "last_out": "小道                        \n                         ＼          \n                             酒铺               \n酒铺 - \n    酒铺的老板是一名老汉，酒铺用几根竹竿和一块旧布搭起来，竹竿上还挂着一个牌子\n(paizi)，如果下雨，老汉还要将仅有的一块油布搭在顶上。若是起风了，老汉还要将那块\n油布撑起来挡风。若是大雨挟着大风，那这酒铺就得暂时收摊了。还好这是个平静的集镇\n，狂风暴雨几乎不曾见。所以酒客也就很安稳地在这喝酒了。老汉坐在长凳上，一只胳膊\n倚在桌上，呆愣愣地望向西边的那片杏子林。\n    你可以看看(look):paizi。\n\n    这里唯一的出口有 northwest。\n\n    老汉(Lao han)\n> \n>>> fill hulu\n这里没有地方可以装水。\n> ",
+ "last_out": "┌───你可以向老汉购买下列物品───────┬───────────────┐\n│商品                                        │售价                          │\n├──────────────────────┼───────────────┤\n│烧刀子(Shaodaozi)                           │九十文铜板                    │\n│烤鸡腿(Jitui)                               │三十文铜板                    │\n└──────────────────────┴──────北大侠客行────┘\n\n> \n>>> buy jiudai\n你想买什么？ \n> \n>>> drink jiudai\n你身上也没有东西可以解渴。\n> ",
  "last_talk_ts": 1793084228.2079325,
  "kb_hints": [
   "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
@@ -694,14 +694,15 @@
   "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。"
  ],
  "last_plan": [
-  "look",
-  "fill hulu"
+  "list",
+  "buy jiudai",
+  "drink jiudai"
  ],
  "plan_hist": [
-  "north look",
   "west look",
   "list buy jiudai drink jiudai",
-  "look fill hulu"
+  "look fill hulu",
+  "list buy jiudai drink jiudai"
  ],
  "aims": [
   {
@@ -725,7 +726,7 @@
   },
   {
    "kind": "recent",
-   "text": "刚发生：                            │三十文铜板                    │\n└──────────────────────┴──────北大侠客行────┘\n\n> \n>>> buy jiudai\n你想买什么？ \n> \n>>> drink jiudai\n你身上也没有东西可以解渴。\n> ",
+   "text": "刚发生：集镇\n，狂风暴雨几乎不曾见。所以酒客也就很安稳地在这喝酒了。老汉坐在长凳上，一只胳膊\n倚在桌上，呆愣愣地望向西边的那片杏子林。\n    你可以看看(look):paizi。\n\n    这里唯一的出口有 northwest。\n\n    老汉(Lao han)\n> \n>>> fill hulu\n这里没有地方可以装水。\n> ",
    "salience": 0.85
   },
   {
@@ -736,16 +737,6 @@
   {
    "kind": "memory",
    "text": "在酒铺：west → look",
-   "salience": 0.58
-  },
-  {
-   "kind": "memory",
-   "text": "在酒铺：north → look",
-   "salience": 0.52
-  },
-  {
-   "kind": "memory",
-   "text": "在酒铺：north → look",
    "salience": 0.51
   },
   {
@@ -762,6 +753,16 @@
    "kind": "knowledge",
    "text": "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。",
    "salience": 0.48
+  },
+  {
+   "kind": "memory",
+   "text": "在酒铺：north → look",
+   "salience": 0.46
+  },
+  {
+   "kind": "memory",
+   "text": "在酒铺：north → look",
+   "salience": 0.46
   }
  ]
 }
