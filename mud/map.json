@@ -186,7 +186,7 @@
   },
   "药铺": {
    "first": "10-27 22:41",
-   "visits": 4,
+   "visits": 6,
    "desc": "",
    "items": [],
    "npcs": [
@@ -197,7 +197,7 @@
    "exits": [
     "southwest"
    ],
-   "last": "10-27 22:42"
+   "last": "10-27 22:43"
   }
  },
  "edges": {

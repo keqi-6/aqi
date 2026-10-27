@@ -59,16 +59,7 @@ def finish(tid, status="done", result=""):
     for t in ts:
         if t["id"] == tid:
             t["status"] = status; t["result"].append(result[:120])
-            if status == "done":
-                try:
-                    from aqi.memory import recipes as _r
-                    _ok_verbs = {"north","south","east","west","northwest","northeast","southwest","southeast",
-                                 "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep"}
-                    _steps = [x for x in t.get("steps", []) if x.split()[0].lower() in _ok_verbs]
-                    if 2 <= len(_steps) <= 4:
-                        _r.save(t["desc"][:14], t["desc"][:50], _steps, background=True)
-                except Exception:
-                    pass
+
             runtime.save(KEY, ts)
             return t
     return None

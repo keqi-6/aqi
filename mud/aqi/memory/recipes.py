@@ -53,6 +53,18 @@ def match_steps(query, k=1):
 def steps_for(query, k=2):
     return [" ;; ".join(r["steps"]) for r in match(query, k)]
 
+if __name__ == "__main__":
+    import sys
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
+    if cmd == "list":
+        for r in all():
+            print(f"{r['name']}（{r['purpose']}）: " + " → ".join(r["steps"]))
+    elif cmd == "add" and len(sys.argv) >= 5:
+        save(sys.argv[2], sys.argv[3], sys.argv[4:], source="manual")
+        print("已保存:", sys.argv[2])
+    else:
+        print("用法: recipes.py list | add <名字> <用途> <步骤...>")
+
 def note_result(name, ok):
     import sqlite3, json
     c = sqlite3.connect(S.DB)
