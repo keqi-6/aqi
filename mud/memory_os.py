@@ -9,9 +9,13 @@ import core.store as S
 
 DECAY_DAYS = 14.0
 
-def _rows(ns="events"):
+def _rows(ns="events", world=None):
     c = sqlite3.connect(S.DB)
-    rows = c.execute("SELECT id,text,importance,created,access FROM docs WHERE ns=? AND status='active'", (ns,)).fetchall()
+    if world:
+        rows = c.execute("SELECT id,text,importance,created,access FROM docs WHERE ns=? AND status='active' AND world=?",
+                         (ns, world)).fetchall()
+    else:
+        rows = c.execute("SELECT id,text,importance,created,access FROM docs WHERE ns=? AND status='active'", (ns,)).fetchall()
     c.close()
     return rows
 
@@ -25,8 +29,8 @@ def heat(row, now=None):
     age_d = max(0.0, (now - (created or now)) / 86400.0)
     return math.log(1 + acc) + 2.0 * float(imp or 0.5) - 0.15 * age_d
 
-def working(k=12, ns="events"):
-    rows = _rows(ns)
+def working(k=12, ns="events", world=None):
+    rows = _rows(ns, world)
     scored = sorted(((heat(r), r) for r in rows), key=lambda x: -x[0])
     return [{"id": r[0], "text": r[1][:100], "heat": round(h, 2)} for h, r in scored[:k]]
 

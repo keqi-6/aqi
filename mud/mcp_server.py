@@ -89,6 +89,13 @@ def _persona():
     try:
         import affect; out.append("【情绪】" + affect.tone())
     except Exception: pass
+    try:
+        import memory_os
+        m = [x["text"][:60] for x in memory_os.working(3, world="mud")]
+        q = [x["text"][:60] for x in memory_os.working(3, world="qq")]
+        if m: out.append("【记得的事】" + "；".join(m))
+        if q: out.append("【群里的近事】" + "；".join(q))
+    except Exception: pass
     return "\n".join(out)
 
 def _recent(n=5):
