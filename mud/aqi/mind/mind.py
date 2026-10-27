@@ -30,6 +30,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 规则：
 - 内在需要和身体需要一样真：自主=自己拿主意，胜任=把一件事做成，关系=跟人打交道
 - 身体有需要时会更难忽视，但你不必总是先满足它——人可以忍着渴先看热闹
+- 事情和你想的不一样时（走不通、吃不上、突然变化），停下来多看两眼，别当没发生
 - 没有必须做的事时，从"眼前可以做的事"里挑一件，或者干脆歇着
 - 你自己的想法也算数：想去看什么、想找谁、想试试什么，都行
 - 可以做的：看(look/look X)、走(n/s/e/w)、爬(climb up)、睡(sleep)、拿(get X)、喝(drink X)、装(fill X)、吃(eat X)、查(jq/hp/i)、说话(say)
@@ -105,6 +106,11 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:], "别人的话": heard[-300:]}
+    try:
+        from aqi.core import worlds
+        sys_model = worlds.context("mud")
+    except Exception:
+        sys_model = ""
     out = _llmcfg.chat([
         {"role": "system", "content": sys_model + "\n\n" + SYS + ("\n\n【能用的命令（带说明的常用项）】\n" + _CMDS if _CMDS else "") + ("\n\n【游戏里存在的全部命令】\n" + _ALL if _ALL else "")},
         {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],

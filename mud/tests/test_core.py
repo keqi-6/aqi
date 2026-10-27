@@ -136,6 +136,13 @@ def test_llm_single_entry():
         if "provider_sources" in src: bad.append(os.path.basename(f))
     assert not bad, f"这些文件绕过了 llmcfg: {bad}"
 
+def test_predict():
+    from aqi.mind import predict
+    b = {"location": "a", "hp_num": {"food": 10}}
+    assert predict.surprise("east", b, {"location": "b", "hp_num": {"food": 10}})[0] == 0
+    assert predict.surprise("east", b, b)[0] >= 0.4
+    assert predict.surprise("eat ye guo", b, b)[0] >= 0.4
+
 def test_autonomy():
     from aqi.mind import autonomy
     opp = autonomy.opportunities({"location": "未明谷", "exits": ["west"], "npcs": ["Lao han"]}, {})

@@ -2,13 +2,14 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 65,
+   "visits": 69,
    "desc": "",
    "items": [
     "Ye guo",
     "Hulu"
    ],
    "npcs": [
+    "cata",
     "Yumengheng"
    ],
    "exits": [
@@ -16,7 +17,7 @@
     "south",
     "west"
    ],
-   "last": "10-27 19:39"
+   "last": "10-27 19:47"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -33,17 +34,16 @@
   },
   "青石桥头": {
    "first": "10-27 12:56",
-   "visits": 18,
+   "visits": 20,
    "desc": "",
    "items": [],
    "npcs": [
-    "Yumengheng",
-    "Jialong"
+    "Yumengheng"
    ],
    "exits": [
     "north"
    ],
-   "last": "10-27 19:39"
+   "last": "10-27 19:48"
   },
   "树林": {
    "first": "10-27 13:00",

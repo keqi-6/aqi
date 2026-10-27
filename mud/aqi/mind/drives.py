@@ -58,6 +58,12 @@ def compute(state, world, now=None):
     last_talk = world.get("last_talk_ts", 0)
     out["关系"] = _clamp(0.2 + 0.6 * math.exp(-(now2 - last_talk) / 7200.0)) if last_talk else 0.3
 
+    # 意外：预期和现实落差大时，好奇和警觉都会升一点（主动推理）
+    sur = float(world.get("last_surprise") or 0)
+    age = now2 - float(world.get("last_surprise_ts") or 0)
+    out["意外"] = _clamp(sur * math.exp(-age / 1800.0))
+    out["好奇"] = _clamp(out.get("好奇", 0) + 0.5 * out["意外"])
+
     out["疲惫"] = _clamp(0.6 * tired + 0.4 * hurt + 0.25 * max(out["饥饿"], out["口渴"]))
     # 数值不可靠时以游戏状态文字为准（hp 框里的"疲倦"是她真实感受）
     if "疲倦" in (state.get("status_text") or ""):

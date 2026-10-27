@@ -12,7 +12,7 @@ sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.body import canon
 from aqi.body import parse as gparse, effects, body as gbody
 from aqi.social import affect
-from aqi.mind import wm, route
+from aqi.mind import wm, route, predict
 from aqi.memory import actions, skills as skills_module
 from aqi.core import loop as cogloop
 from aqi.memory import memory_os
@@ -449,10 +449,16 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                      {"raw": allout or ""}, before, loc, ok)
     except Exception:
         pass
+    try:
+        _cmd = cmds[0] if cmds else what
+        predict.update(world, _cmd, st, before)
+    except Exception:
+        pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)
     try:
         if ok and what:
-            memories.remember(f"在{loc}：{what}", 0.4 if ok else 0.2)
+            _imp = (0.4 if ok else 0.2) + 0.4 * float(world.get("last_surprise") or 0)
+            memories.remember(f"在{loc}：{what}", min(1.0, _imp))
     except Exception:
         pass
     if before.get("status_text"):
