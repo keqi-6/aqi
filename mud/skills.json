@@ -97,7 +97,7 @@
  },
  "west": {
   "effect": "",
-  "ok": 10,
+  "ok": 12,
   "fail": 1
  },
  "MACRO:补水": {
@@ -260,7 +260,7 @@
  },
  "west → look": {
   "effect": "",
-  "ok": 4,
+  "ok": 2,
   "fail": 0
  },
  "drink hulu → east": {
@@ -314,6 +314,11 @@
   "fail": 0
  },
  "eat ye guo → get hulu → east": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "west → drink hulu → jq": {
   "effect": "",
   "ok": 1,
   "fail": 0

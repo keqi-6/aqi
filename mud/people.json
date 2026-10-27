@@ -51,15 +51,15 @@
  "柯祁": {
   "name": "柯祁",
   "warmth": 0.0,
-  "attitude": "在群里替我解释，说我是古风武侠女，落到了武侠世界",
-  "warmth_at": 1793096190.1300082,
-  "count": 1
+  "attitude": "会替我解释，说我是古风武侠女",
+  "warmth_at": 1793096495.6159985,
+  "count": 2
  },
  "shunny.": {
   "name": "shunny.",
   "warmth": 0.0,
-  "attitude": "被提到时直接忽略，不太接话",
-  "warmth_at": 1793096190.1307433,
-  "count": 1
+  "attitude": "好像没太在意我，消息被忽略了",
+  "warmth_at": 1793096495.6176355,
+  "count": 2
  }
 }
