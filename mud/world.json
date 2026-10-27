@@ -88,6 +88,12 @@
     "east"
    ],
    "walked": []
+  },
+  "杂货铺": {
+   "exits": [
+    "west"
+   ],
+   "walked": []
   }
  },
  "history": [
@@ -329,7 +335,7 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "location": "集镇小道",
+  "location": "杂货铺",
   "thirst": "不渴",
   "hunger": "不饿",
   "hp": "满",
@@ -339,18 +345,17 @@
   ],
   "inventory_count": 2,
   "exits": [
-   "south",
-   "west",
-   "north",
-   "east"
+   "west"
   ],
   "room_items": [],
-  "npcs": [],
+  "npcs": [
+   "Yang yongfu"
+  ],
   "status_text": "健康、极度疲倦",
   "hp_num": {
-   "food": 144,
+   "food": 132,
    "max_food": 300,
-   "water": 158,
+   "water": 146,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
@@ -364,40 +369,10 @@
    "actions": []
   },
   "untried_exits": [
-   "northeast",
-   "southeast",
-   "south",
-   "west",
-   "north",
-   "east"
+   "west"
   ]
  },
  "log": [
-  {
-   "t": "12:43",
-   "task": "drink hulu → get ye guo → eat ye guo",
-   "ok": true
-  },
-  {
-   "t": "12:43",
-   "task": "jq → look river",
-   "ok": true
-  },
-  {
-   "t": "12:44",
-   "task": "look river → fill hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:44",
-   "task": "east",
-   "ok": true
-  },
-  {
-   "t": "12:45",
-   "task": "get ye guo → eat ye guo → look river",
-   "ok": true
-  },
   {
    "t": "12:47",
    "task": "look river → fill hulu → drink hulu",
@@ -572,6 +547,31 @@
    "t": "13:28",
    "task": "困得不行了，眼睛都快睁不开，先找地方睡一觉再说，别的都往后放。",
    "ok": false
+  },
+  {
+   "t": "13:29",
+   "task": "east",
+   "ok": true
+  },
+  {
+   "t": "13:29",
+   "task": "困得眼睛都快睁不开了，可这杂货铺没床，得先找地方睡；不过出门还差不少食水，先跟杨",
+   "ok": true
+  },
+  {
+   "t": "13:30",
+   "task": "困得眼睛都快睁不开了，可出门还差那么多食水，先跟杨掌柜打听打听有没有便宜吃食，再",
+   "ok": true
+  },
+  {
+   "t": "13:30",
+   "task": "困得快撑不住了，可这杂货铺没床；出门还差食水，先跟杨掌柜问问有没有便宜吃食，再找",
+   "ok": true
+  },
+  {
+   "t": "13:30",
+   "task": "困得眼睛都睁不开了，可这铺子里没床，出门又还差那么多食水。先跟杨掌柜打听打听便宜",
+   "ok": true
   }
  ],
  "critiques": [
@@ -632,25 +632,26 @@
    "权重": 0.9
   },
   {
-   "想": "去south看看",
+   "想": "去west看看",
    "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.35,
-  "饥饿": 0.25,
-  "疲惫": 0.09,
-  "好奇": 0.52,
-  "想说话": 0.54,
+  "口渴": 0.42,
+  "饥饿": 0.32,
+  "疲惫": 0.11,
+  "好奇": 0.36,
+  "想说话": 0.0,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得不行了，眼睛都快睁不开，先找地方睡一觉再说，别的都往后放。",
+ "think": "困得眼睛都睁不开了，可这铺子里没床，出门又还差那么多食水。先跟杨掌柜打听打听便宜吃食，顺便问问哪有床睡。",
  "last_proactive_ts": 1793070017.9909394,
- "last_known_location": "集镇小道",
- "last_new_room_ts": 1793077757.7644627,
+ "last_known_location": "杂货铺",
+ "last_new_room_ts": 1793078985.7647755,
  "last_status_text": "健康、极度疲倦",
- "last_out": "           ｜     \n                  铁匠铺---集镇小道---杂货铺    \n                              ｜     \n                           集镇小道             \n集镇小道 - \n    你到了一行不宽的道路，柳树越来越密。你细细嗅去，北边似乎飘来一阵桂花香气。\n你想大概就是那大户人家花园传来的了。西边叮叮当当的打铁声在宣告这个集镇并不是一\n味的慵懒，依然在为这个世外桃源输送兵铁。东边杂货铺的货物林林总总，五脏俱全，都\n堆到这边的路上了。\n    你可以看看(look):〈air〉。\n    「初春」: 太阳正高挂在西方的天空中。\n\n    这里明显的方向有 north、south、west 和 east。\n> \n>>> jq\n拿着刻有“柳秀山庄”的葫芦去柳秀山庄一问究竟\n> "
+ "last_out": "\n>>> east\n                集镇小道----杂货铺              \n杂货铺 - \n    这是一家小小的杂货铺，大箱小箱堆满了一地，都是一些日常用品。杨掌柜懒洋洋地\n躺在一只躺椅上，招呼着过往行人。据说私底下他也卖一些贵重的东西。摊上立着一块招\n牌(zhaopai)。\n\n    这里唯一的出口有 west。\n\n    杂货铺老板 杨永福(Yang yongfu)\n> ",
+ "last_talk_ts": 1793079040.819246
 }

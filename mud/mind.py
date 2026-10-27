@@ -52,7 +52,8 @@ def _gap_text(state):
 
 
 def decide(state, world, drv, memory="", recent="", heard=""):
-    ctx = {"身体": state.get("status_words") or state.get("status_text", ""), "所在": state.get("location"),
+    ctx = {"眼前的景象": (state.get("screen") or "")[-600:],
+           "身体": state.get("status_words") or state.get("status_text", ""), "所在": state.get("location"),
            "身上": state.get("inventory", []), "地上": state.get("room_items", []),
            "出口": state.get("exits", []), "内在需求": drv,
            "最近": world.get("log", [])[-5:], "惦记": memory,

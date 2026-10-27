@@ -1,4 +1,13 @@
 #!/bin/bash
-# 连接并登录 MUD：状态机推进，失败不重试（防止锁号）
-NAME=$(python3 -c "import json;print(json.load(open('/opt/qqbot/mud_creds.json'))['english'])")
-python3 /opt/qqbot/mud/login_v3.py
+# 连接并登录 MUD；带冷却，避免频繁重连被服务器限流
+LOCK=/tmp/mud_boot.ts
+now=$(date +%s)
+if [ -f "$LOCK" ]; then
+  last=$(cat "$LOCK" 2>/dev/null || echo 0)
+  if [ $((now - last)) -lt 300 ]; then
+    echo "冷却中（$((300 - (now - last)))s 后再试）"
+    exit 0
+  fi
+fi
+echo "$now" > "$LOCK"
+python3 /opt/qqbot/mud/finish_login2.py

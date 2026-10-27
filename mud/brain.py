@@ -204,39 +204,44 @@ def parse_inv(text):
 _OBS_N = {"n": 0}
 
 def observe(full=None):
-    """环境 + 背包 + 属性 → 结构化状态。背包/属性单独成段，避免被边框淹没。"""
+    """只做硬解析，不调模型：屏幕原文 + 房间/出口/物品/背包/数值。
+    原始屏幕会一起交给决策，让"看"和"决定"在一次调用里完成（像人一样）。"""
     _OBS_N["n"] += 1
     if full is None:
         full = (_OBS_N["n"] % 3 == 1)
     env = send_wait("look")
-    if full:
-        inv_score = snap()
-    else:
-        inv_score = "[背包]\n" + "、".join(jload(STATE, {}).get("last_state", {}).get("inventory", [])) + "\n[状态]\n" + send_wait("hp")
-    raw = "[环境]\n" + env + "\n" + inv_score
-    st = read_state(raw)
+    hp_out = send_wait("hp")
+    inv_out = send_wait("i") if full else ""
+    raw = "[环境]\n" + env + "\n[状态]\n" + hp_out + ("\n[背包]\n" + inv_out if inv_out else "")
+    prev = jload(STATE, {}).get("last_state", {})
+
+    st = {"screen": env[-700:]}
     pr = parse_room(env)
     if not pr.get("room"):
         pr = parse_room(tail(1500))
-    if pr["room"]: st["location"] = pr["room"]
-    if pr["exits"]: st["exits"] = list(dict.fromkeys(st.get("exits", []) + pr["exits"]))
-    if pr["items"]: st["room_items"] = pr["items"]
-    st["npcs"] = parse_npcs(env)
+    st["location"] = pr.get("room") or prev.get("location") or "未知"
+    st["exits"] = list(dict.fromkeys(pr.get("exits") or prev.get("exits") or []))
+    st["room_items"] = pr.get("items") or prev.get("room_items") or []
+    st["npcs"] = parse_npcs(env) or prev.get("npcs") or []
+
     m_st = re.search(r"【状态】\s*([^│\n]{0,40})", raw)
     if m_st: st["status_text"] = m_st.group(1).strip()
-    hp = parse_hp(raw.split("[状态]")[-1])
-    if not hp:
-        prev = jload(STATE, {}).get("last_state", {})
-        if prev.get("hp_num"): st["hp_num"] = prev["hp_num"]
-    if hp:
-        st["hp_num"] = hp
-        if hp.get("water") is not None: st["thirst"] = "渴" if hp["water"] < 5 else "不渴"
-        if hp.get("food") is not None: st["hunger"] = "饿" if hp["food"] < 5 else "不饿"
-    inv_sec = raw.split("[背包]")[-1].split("[状态]")[0]
-    inv = parse_inv(inv_sec)
+    elif prev.get("status_text"): st["status_text"] = prev["status_text"]
+
+    hp = parse_hp(hp_out)
+    if hp: st["hp_num"] = hp
+    elif prev.get("hp_num"): st["hp_num"] = prev["hp_num"]
+    if st.get("hp_num"):
+        h = st["hp_num"]
+        if h.get("water") is not None: st["thirst"] = "渴" if h["water"] < 5 else "不渴"
+        if h.get("food") is not None: st["hunger"] = "饿" if h["food"] < 5 else "不饿"
+
+    inv = parse_inv(inv_out) if inv_out else []
     if inv:
         st["inventory"] = inv
-        st["inventory_count"] = len(inv)
+    else:
+        st["inventory"] = prev.get("inventory", [])
+    st["inventory_count"] = len(st["inventory"])
     return st, raw
 
 def read_state(screen):
@@ -254,24 +259,29 @@ def effect_of(goal, cmd):
     return llm(EFFECT_SYS, f"目标：{goal}\n动作：{cmd}", 0.2, 30).strip()[:12]
 
 def judge(goal, cmd, before, after, delta):
+    """规则判定，不花模型调用。人也是"看一眼就知道有没有变化"。"""
     bn, an = before.get("hp_num", {}), after.get("hp_num", {})
     key = None
-    if "进食" in goal: key = "food"
-    elif "补水" in goal: key = "water"
+    if "进食" in goal or "吃" in cmd: key = "food"
+    elif "补水" in goal or "喝" in cmd or "fill" in cmd: key = "water"
+
+    if before.get("location") and after.get("location") and before["location"] != after["location"]:
+        return {"success": True, "effect": "移动", "evidence": f"{before['location']}→{after['location']}", "critique": ""}
+
     if key and bn.get(key) is not None and an.get(key) is not None:
         if an[key] > bn[key]:
             return {"success": True, "effect": goal, "evidence": f"{key} {bn[key]}→{an[key]}", "critique": ""}
-        return {"success": False, "effect": goal,
-                "evidence": f"{key} 没有增加（{bn[key]}→{an[key]}）",
-                "critique": "先确认身上真的有这个物品，或者换个来源"}
-    out = llm(JUDGE_SYS, json.dumps({
-        "目标": goal, "动作": cmd, "动作前": before, "动作后": after,
-        "屏幕变化": delta[-500:]}, ensure_ascii=False), 0.2, 300)
-    m = re.search(r"\{.*\}", out, re.S)
-    try: d = json.loads(m.group(0)) if m else {}
-    except Exception: d = {}
-    if "success" not in d: d = {"success": False, "effect": "无", "evidence": "判断失败"}
-    return d
+        if an[key] == bn[key]:
+            return {"success": False, "effect": goal, "evidence": f"{key} 没变（{bn[key]}）",
+                    "critique": "身上可能没有这个东西，或者需要先装水"}
+
+    if set(after.get("inventory") or []) != set(before.get("inventory") or []):
+        return {"success": True, "effect": "拾取/失去", "evidence": "背包有变化", "critique": ""}
+
+    if re.search(r"什么？|你不能|没有这样|走不动|喝得一滴|是空的|没有地方", delta or ""):
+        return {"success": False, "effect": "无", "evidence": "命令没有生效", "critique": "换个做法"}
+
+    return {"success": True, "effect": "无变化", "evidence": "没有报错", "critique": ""}
 
 class Skills:
     def __init__(self): self.d = jload(SKILLS, {})
