@@ -118,12 +118,14 @@
   },
   "酒铺": {
    "first": "10-27 15:07",
-   "visits": 14,
+   "visits": 16,
    "desc": "",
    "items": [],
    "npcs": [
-    "jpl",
-    "Lao han"
+    "Yxy",
+    "Lao han",
+    "zzww",
+    "broken"
    ],
    "exits": [
     "north",
@@ -131,7 +133,7 @@
     "east",
     "south"
    ],
-   "last": "10-27 15:31"
+   "last": "10-27 15:36"
   },
   "杏子林": {
    "first": "10-27 15:09",

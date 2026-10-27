@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import capture, parse as gparse, effects, policy, affect, wm, anomaly
+import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
@@ -204,6 +204,9 @@ def parse_inv(text):
 
 _OBS_N = {"n": 0}
 
+BODY = gbody.Body()
+
+
 def _seg(cmd, wait=5):
     """发一条命令，取它自己那一段输出（capture 层的边界由 >>> 标记决定）。"""
     send_wait(cmd)
@@ -214,29 +217,17 @@ def _seg(cmd, wait=5):
 
 
 def observe(full=None):
-    """只认本次捕获：房间/出口/物品/背包/数值，缺就不写（不合并旧值）。"""
-    _OBS_N["n"] += 1
-    if full is None:
-        full = (_OBS_N["n"] % 3 == 1)
-    look_raw = _seg("look")
-    hp_raw = _seg("hp")
-    inv_raw = _seg("i") if full else ""
-
-    prev = jload(STATE, {}).get("last_state", {})
-    st = {}
-    st.update(gparse.look(look_raw))
-    st["location"] = st.get("room") or prev.get("location") or jload(STATE, {}).get("last_known_location")
-    st.update(gparse.hp(hp_raw))
-    if inv_raw:
-        st["inventory"] = gparse.inventory(inv_raw)
-    st["screen"] = (look_raw or "")[-600:]
-
-    for k in ("location", "exits", "items", "npcs", "inventory", "hp_num", "status_text"):
-        st.setdefault(k, prev.get(k))
-    _hpn = {k: v for k, v in st.items() if k in ("food","max_food","water","max_water","qi","max_qi","jing","jingli")}
-    st["hp_num"] = _hpn or (prev.get("hp_num") or {})
+    """观察走 body 接口：raw 全保留，parsed 是视图；缺字段才回退上次。"""
+    st = BODY.snapshot(full)
+    prev = jload(STATE, {}).get("last_state", {}) or {}
+    for k in ("location", "exits", "items", "npcs", "inventory", "status_text"):
+        if not st.get(k):
+            st[k] = prev.get(k)
+    if not st.get("location"):
+        st["location"] = jload(STATE, {}).get("last_known_location") or "未知"
+    st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})
     st["inventory_count"] = len(st.get("inventory") or [])
-    return st, (look_raw or "") + (hp_raw or "")
+    return st, st.get("raw", "")
 
 def read_state(screen):
     out = llm(STATE_SYS, screen, 0.1, 400)

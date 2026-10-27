@@ -261,3 +261,18 @@ AstrBot / MUD 会话 / keepalive / spont / daemon(brain+reflect3) / 面板 8770 
 - `wm.py`：工作记忆容量 9 条 / 1600 字，候选按 `类别权重 × 相关 × 新近` 竞争进入
 - 接入点：brain 决策上下文（wm）、聊天注入（affect.tone）、主动开口（心情差就不说）
 - 参考项目：CoALA（记忆四分类）、ACT-R（激活公式）、hermescraft（游戏内陪伴体：每个角色自己的 SOUL/记忆/身体接口）、Project Sid（并发认知模块）
+
+## 身体接口 body.py（2026-10-27）
+
+原则：**无损**——raw 永远保留，解析只是附加视图。
+
+```python
+b = Body()
+st = b.snapshot(full=True)   # {raw, location, exits, items, npcs, inventory, hp_num, screen, changes}
+b.act("look")                # {cmd, raw, ts}  原始回显，不裁剪
+b.look() / b.hp() / b.inventory()
+```
+
+- 内部用 capture（按命令切段）+ parse（纯函数）+ effects.diff（变化）
+- 上层（drives/mind/wm）只依赖快照字段；想看原文随时读 `raw`
+- 好处：换客户端、换编码、加新房间都不影响脑子；不会因为封装阉割感知
