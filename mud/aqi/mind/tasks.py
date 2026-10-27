@@ -40,6 +40,24 @@ def fail_step(tid):
             return t
     return None
 
+def peek():
+    for t in all_tasks():
+        if t.get("status") == "running" and time.time() - t.get("ts", 0) < t.get("ttl", 3600):
+            if t["i"] < len(t["steps"]):
+                return t["desc"], t["steps"][t["i"]]
+            return t["desc"], None
+    return None, None
+
+def advance():
+    ts = all_tasks()
+    for t in ts:
+        if t.get("status") == "running" and time.time() - t.get("ts", 0) < t.get("ttl", 3600):
+            t["i"] += 1
+            if t["i"] >= len(t["steps"]):
+                t["status"] = "done"
+            runtime.save(KEY, ts); return t
+    return None
+
 def next_step():
     ts = all_tasks()
     now = time.time()

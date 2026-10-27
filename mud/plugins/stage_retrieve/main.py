@@ -1,6 +1,24 @@
 from aqi.memory import knowledge
 import re
 
+VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
+         "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list"}
+
+def _clean_cmd(c):
+    t = str(c or "").strip()
+    if not t or len(t) > 40: return None
+    if "：" in t or "只在" in t or "。" in t: return None
+    if t.split()[0].lower() not in VERBS: return None
+    return t
+
+def _dedupe(cands):
+    seen, out = set(), []
+    for c in cands:
+        k = str(c.get("cmd") or "")
+        if not k or k in seen: continue
+        seen.add(k); out.append(c)
+    return out
+
 def stage_retrieve(ctx, state, world):
     cands = []
     loc = state.get("location") or ""
@@ -59,6 +77,15 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "skill", "cmd": _c, "why": "以前这么做成过", "need": "goal"})
     except Exception:
         pass
+    try:
+        from aqi.mind import tasks as _tasks
+        _desc, _step = _tasks.peek()
+        if _desc and _step:
+            cands.append({"cmd": _step, "why": f"继续任务：{_desc}", "need": "intention"})
+    except Exception:
+        pass
+    if not (world.get("quest") or {}).get("has_task"):
+        cands.append({"cmd": "jq", "why": "还没接任务，先看看有什么活", "need": "money"})
     try:
         for _st in (world.get("recipe_match") or [])[:1]:
             cands.append({"kind": "recipe", "cmd": _st[0], "why": "有现成配方：" + " → ".join(_st),

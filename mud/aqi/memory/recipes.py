@@ -53,6 +53,35 @@ def match_steps(query, k=1):
 def steps_for(query, k=2):
     return [" ;; ".join(r["steps"]) for r in match(query, k)]
 
+def compile_from_plans(min_times=2, days=7):
+    """夜间：把重复成功的步骤序列编译成配方（全部步骤必须是已知命令）。"""
+    import builtins, sqlite3, json, time
+    from collections import defaultdict
+    ok_verbs = {"north","south","east","west","northeast","northwest","southeast","southwest",
+                "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep"}
+    groups = defaultdict(list)
+    try:
+        c = sqlite3.connect(S.DB)
+        rows = c.execute("SELECT meta,updated FROM docs WHERE ns='plans' AND status='active' AND updated>?",
+                         (time.time() - days * 86400,)).fetchall()
+        c.close()
+        for meta, _ in rows:
+            try: m = json.loads(meta or "{}")
+            except Exception: continue
+            steps = tuple(m.get("steps") or [])
+            if 2 <= len(steps) <= 4 and builtins.all(str(x).split()[0].lower() in ok_verbs for x in steps):
+                groups[steps].append(m.get("goal", ""))
+    except Exception:
+        return []
+    out = []
+    for steps, goals in groups.items():
+        if len(goals) < min_times: continue
+        goal = max(set(goals), key=goals.count) or "这样做成过"
+        name = goal[:12] or (" → ".join(steps))[:12]
+        if save(name, goal[:50], list(steps), background=True, source="reflection"):
+            out.append(name)
+    return out
+
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"

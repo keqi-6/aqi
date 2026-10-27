@@ -255,6 +255,23 @@ def test_recipes():
     assert recipes.steps_for("测试配方") or True
     c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text='测试配方'"); c.commit(); c.close()
 
+def test_compile_recipes():
+    import sqlite3, json, time
+    from aqi.core import store as S
+    from aqi.memory import recipes
+    c = sqlite3.connect(S.DB)
+    for i in range(2):
+        c.execute("INSERT INTO docs(ns,text,kind,meta,importance,world,status,updated) VALUES(?,?,?,?,?,?,?,?)",
+                  ("plans", f"测试编译{i}", "plan", json.dumps({"goal": "去溪边喝水", "steps": ["fill hulu", "drink hulu"]}),
+                   0.5, "mud", "active", time.time()))
+    c.commit(); c.close()
+    out = recipes.compile_from_plans(2, 1)
+    assert "去溪边喝水" in out
+    c = sqlite3.connect(S.DB)
+    c.execute("DELETE FROM docs WHERE ns='recipes' AND text='去溪边喝水'")
+    c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
+    c.commit(); c.close()
+
 def test_quest():
     from aqi.mind import quest as q
     a = q.parse("你的任务是杀了『野狗』。")

@@ -35,5 +35,15 @@ def stage_select(ctx, state, world):
         if c.startswith("sell") and world.get("broke"): s += 0.2
         scored.append((round(s, 2), p))
     scored.sort(key=lambda x: -x[0])
-    world["candidates"] = [{"cmd": p["cmd"], "why": p.get("why", ""), "score": s} for s, p in scored[:6]]
-    return len(world["candidates"])
+    VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
+             "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list"}
+    seen, out = set(), []
+    for s, p in scored:
+        c = str(p.get("cmd") or "").strip()
+        if not c or c in seen or len(c) > 40: continue
+        if "：" in c or "只在" in c or c.split()[0].lower() not in VERBS: continue
+        seen.add(c)
+        out.append({"cmd": c, "why": p.get("why", ""), "score": s})
+        if len(out) >= 6: break
+    world["candidates"] = out
+    return len(out)
