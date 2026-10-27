@@ -1,5 +1,5 @@
 """活体人格层：注入近况/心境/长期倾向；并支持一句话让她去江湖走走。"""
-import asyncio, json, os, re, subprocess, time
+import asyncio, json, os, subprocess, time
 
 from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
@@ -44,53 +44,6 @@ VOICE_ALWAYS = """
 """
 
 
-def group_tics(n=120, top=6):
-    """群里反复出现的口头禅（排除'的了吗'这类虚词组合）。"""
-    try:
-        import re
-        from collections import Counter
-        rows = []
-        for line in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8"):
-            try: r = json.loads(line)
-            except Exception: continue
-            if r.get("source") == "qq" and r.get("kind") == "in":
-                rows.append(str(r.get("text") or ""))
-        rows = rows[-n:]
-        cnt = Counter()
-        stop = set("的了是在我你他她它们这那有和与就不都也还很更最一个些什么怎么可以没有")
-        for t in rows:
-            for m in re.findall(r"[\u4e00-\u9fa5]{2,4}", t):
-                if any(ch in stop for ch in m): continue
-                cnt[m] += 1
-        return [w for w, c in cnt.most_common(top * 3) if c >= 3][:top]
-    except Exception:
-        return []
-
-
-def recent_group_block(minutes=10, limit=5):
-    """刚才群里的消息，带年龄。目的：让她知道"现在"到哪儿为止。"""
-    try:
-        import time
-        now = time.time()
-        rows = []
-        for line in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8"):
-            try: r = json.loads(line)
-            except Exception: continue
-            if r.get("source") == "qq" and r.get("kind") == "in":
-                rows.append(r)
-        out = []
-        for r in rows[-limit:]:
-            age = now - r.get("ts", now)
-            if age > minutes * 60: continue
-            who = str(r.get("who") or "")[:10]
-            txt = str(r.get("text") or "")[:60]
-            mark = "刚刚" if age < 120 else f"{int(age/60)}分钟前"
-            out.append(f"[{mark}] {who}: {txt}")
-        return "\n".join(out)
-    except Exception:
-        return ""
-
-
 def group_style(n=80):
     """群友说话节奏/口癖/样例（来自 aqi.social.group_style，跨会话）。"""
     try:
@@ -98,15 +51,6 @@ def group_style(n=80):
         return _gs.block()
     except Exception:
         return ""
-
-
-def group_tics(n=120, top=6):
-    """群友常用词（已含在 group_style.block 里，这里保留兼容）。"""
-    try:
-        from aqi.social import group_style as _gs
-        return (_gs.load() or {}).get("phrases") or []
-    except Exception:
-        return []
 
 
 def pick_sections(msg, d, live_s="", rel_s=""):
@@ -192,7 +136,7 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                parts = ["【你在哪】你只有一个自己，同时活在 QQ 群和江湖两个不连通的地方；群里的人不在你身边，路得自己走。"]
+                parts = ["【你在哪】你只有一个自己：身体在江湖，朋友在 QQ。人过不去，路不能互用；但记忆和心情是同一个你的。"]
             except Exception:
                 parts = []
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
@@ -203,15 +147,6 @@ class PersonaLive(Star):
             except Exception:
                 pass
 
-            try:
-                from aqi.social import humanize as _hz
-                parts.append("【说话方式】" + _hz.hint())
-                import bus as _b
-                _human = [str(m.get("text"))[:24] for m in _b.recent(2*86400, "qq")
-                          if m.get("kind") == "in" and 2 <= len(str(m.get("text") or "")) <= 24][-2:]
-                if _human: parts.append("【群里人这么说话】" + "；".join(f"「{x}」" for x in _human))
-            except Exception:
-                pass
             try:
                 _raw = (event.message_str or "").strip()
                 if not _raw:
@@ -269,20 +204,12 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.memory import memories as _mem3
-                _mud = await asyncio.to_thread(_mem3.latest, world="mud", n=1)
-                if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:50])
-            except Exception:
-                pass
-            try:
                 _gs = await asyncio.to_thread(group_style)
                 if _gs: parts.append("【本群语感】" + _gs)
-
             except Exception:
                 pass
             try:
                 import bus as _bus
-                from aqi.core import runtime
                 from aqi.social import ambient as _amb
                 rows = _amb.pick(event.get_group_id(), window=10, batch=4)
                 if rows:

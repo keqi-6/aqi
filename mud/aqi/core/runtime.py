@@ -6,7 +6,7 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import ROOT, MUD, DATA
+from aqi.core.paths import MUD
 import fcntl, json, os, tempfile
 
 BASE = MUD + ""
@@ -20,6 +20,29 @@ FILES = {
     "intents": "intents.json",
     "group_memory": "group_memory.json",
     "group_style": "group_style.json",
+    "card": "card.json",
+    "containers": "containers.json",
+    "inner": "inner.json",
+    "selfstate": "selfstate.json",
+    "intentions": "intentions.json",
+    "tasks": "tasks.json",
+    "qq_policy": "qq_policy.json",
+    "qq_sent": "qq_sent.json",
+    "qq_ambient": "qq_ambient.json",
+    "qq_activity": "qq_activity.json",
+    "qq_last_reply": "qq_last_reply.json",
+    "qq_last_msg": "qq_last_msg.json",
+    "qq_mind": "qq_mind.json",
+    "qq_mind_seen": "qq_mind_seen.json",
+    "qq_mind_her_seen": "qq_mind_her_seen.json",
+    "appraisal_flag": "appraisal_flag.json",
+    "automations": "automations.json",
+    "memory_index": "memory_index.json",
+    "place_learned": "place_learned.json",
+    "room_visits": "room_visits.json",
+    "sip_gain": "sip_gain.json",
+    "food_gain": "food_gain.json",
+
 }
 
 def path(name):

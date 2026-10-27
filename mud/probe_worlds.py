@@ -1,7 +1,7 @@
 """探针：直接问模型"两个世界"的问题，检查她的理解（不进聊天，只验证）。"""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import ROOT, MUD, DATA
+from aqi.core.paths import MUD
 import sys
 sys.path.insert(0, MUD + "")
 from aqi.core import worlds

@@ -3,7 +3,6 @@
 """
 import sys, time
 sys.path.insert(0, "/opt/qqbot/mud")
-from aqi.core import runtime
 
 CHECK_EVERY = 600        # 每 10 分钟看一次 hp/i
 FOOD_ITEMS = ("ye guo", "yeguo", "ganliang", "gunfu", "mantou", "jiaozi", "rou")

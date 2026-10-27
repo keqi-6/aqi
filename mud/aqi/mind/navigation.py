@@ -1,7 +1,7 @@
 """看地图的时机：当前地点满足不了需求时，才找地点 + 规划路线。
 路线用已知地图（BFS 只用于"去已知目的地"，不替她决定去哪）。
 """
-import sys, time
+import sys
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 

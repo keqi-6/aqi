@@ -1,5 +1,5 @@
 """稳定背景窗口：攒够 4 条新消息整批换，不每轮重排（Estrella 的做法）。"""
-import sys, time
+import sys
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 

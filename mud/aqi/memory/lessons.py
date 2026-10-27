@@ -1,7 +1,7 @@
 """教训：在哪、做什么、为什么不行。下次同地同类动作降权，并进上下文。
 只记游戏自己给出的拒绝理由，不猜。
 """
-import sys, json, time
+import sys, json
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
 

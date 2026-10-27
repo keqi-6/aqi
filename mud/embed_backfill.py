@@ -1,7 +1,7 @@
 """给库里还缺向量的文档补上嵌入（走本地 8765 服务）。分批、可中断、幂等。"""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import ROOT, MUD, DATA
+from aqi.core.paths import MUD
 import json, sys, time
 sys.path.insert(0, MUD + "")
 from aqi.core import store as S

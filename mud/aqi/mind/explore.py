@@ -3,7 +3,7 @@
 - 找到最近的"还有没走过出口"的房间
 - 判断当前是否"卡住"（缺东西且附近没有补给）
 """
-import sys, json, os, time
+import sys, json, os
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 

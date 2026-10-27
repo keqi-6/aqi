@@ -1,15 +1,14 @@
-"""linxi 更新后重打补丁：本地嵌入相关性门（幂等）。"""
+"""linxi 更新后重打补丁（幂等）：
+1) 相关性门（本地嵌入）
+2) 冷热插话因子 + 观察模式 + 主动限流
+3) 所有发送路径硬限流（含点名）
+配置快照见 patches/linxi_config.json。
+"""
 import os
 P = "/opt/astrbot/data/plugins/linxi/main.py"
 
-def main():
-    if not os.path.exists(P): print("缺 linxi main.py"); return
-    s = open(P, encoding="utf-8").read()
-    if "_relevance_factor" in s:
-        print("已是目标状态"); return
-    s = s.replace("    def _calc_dynamic_probability(self, group_id: str) -> float:",
-'''    def _relevance_factor(self, text: str) -> float:
-        """本地嵌入：这条消息跟她有多相关，乘进接话概率（不花钱、失败即 1.0）。"""
+REL = '''    def _relevance_factor(self, text: str) -> float:
+        """本地嵌入：这条消息跟她有多相关，乘进接话概率（失败即 1.0）。"""
         t = (text or "").strip()
         if not t:
             return 1.0
@@ -25,13 +24,9 @@ def main():
                 sys.path.insert(0, "/opt/qqbot/mud")
             from aqi.core import store as _S
             if getattr(self, "_interest_vecs", None) is None:
-                anchors = [
-                    "阿栖你现在在干嘛，游戏里怎么样",
-                    "你在江湖里饿不饿、渴不渴，有没有地方睡",
-                    "群里的聊天和记忆，你记得我们说过什么吗",
-                    "任务、拜师、挣钱、吃东西这些事",
-                    "柯祁和群友在聊什么，你怎么看",
-                ]
+                anchors = ["阿栖你现在在干嘛，游戏里怎么样", "你在江湖里饿不饿、渴不渴，有没有地方睡",
+                           "群里的聊天和记忆，你记得我们说过什么吗", "任务、拜师、挣钱、吃东西这些事",
+                           "柯祁和群友在聊什么，你怎么看"]
                 self._interest_vecs = [v for v in (_S.embed(a, timeout=1) for a in anchors) if v]
             v = _S.embed(t[:200], timeout=0.4)
             if not self._interest_vecs or not v:
@@ -40,16 +35,14 @@ def main():
             cos = 0.0
             for iv in self._interest_vecs:
                 na = math.sqrt(sum(a * a for a in iv))
-                c = sum(a * b for a, b in zip(iv, v)) / (na * nb + 1e-9)
-                cos = max(cos, c)
+                cos = max(cos, sum(a * b for a, b in zip(iv, v)) / (na * nb + 1e-9))
             f = max(0.6, min(1.6, 0.6 + 1.2 * cos))
             try:
                 import json as _j, os as _os, time as _t
                 _wp = "/opt/qqbot/mud/world.json"
                 if _t.time() - getattr(self, "_avail_at", 0) > 30:
                     self._avail_at = _t.time()
-                    self._avail = (_j.load(open(_wp, encoding="utf-8")).get("chat_availability") or 1.0) \
-                        if _os.path.exists(_wp) else 1.0
+                    self._avail = (_j.load(open(_wp, encoding="utf-8")).get("chat_availability") or 1.0) if _os.path.exists(_wp) else 1.0
                 f = max(0.4, min(1.6, f * float(getattr(self, "_avail", 1.0))))
             except Exception:
                 pass
@@ -59,13 +52,53 @@ def main():
         except Exception:
             return 1.0
 
-    def _calc_dynamic_probability(self, group_id: str, text: str = "") -> float:''')
-    s = s.replace("        prob = base_prob * energy_factor * timing_factor",
-                  "        rel = self._relevance_factor(text)\n        prob = base_prob * energy_factor * timing_factor * rel")
-    s = s.replace("        prob = self._calc_dynamic_probability(group_id) * user_prob",
-                  "        prob = self._calc_dynamic_probability(group_id, getattr(event, \"message_str\", \"\") or \"\") * user_prob")
+    def _calc_dynamic_probability(self, group_id: str, text: str = "") -> float:'''
+
+def main():
+    s = open(P, encoding="utf-8").read()
+    if "_relevance_factor" not in s:
+        s = s.replace("    def _calc_dynamic_probability(self, group_id: str) -> float:", REL)
+        s = s.replace("        prob = base_prob * energy_factor * timing_factor",
+                      "        rel = self._relevance_factor(text)\n        prob = base_prob * energy_factor * timing_factor * rel")
+        s = s.replace("        prob = self._calc_dynamic_probability(group_id) * user_prob",
+                      "        prob = self._calc_dynamic_probability(group_id, getattr(event, \"message_str\", \"\") or \"\") * user_prob")
+    if "qq_policy" not in s:
+        s = s.replace("    def _calc_dynamic_probability(self, group_id: str, text: str = \"\") -> float:",
+'''    def _calc_dynamic_probability(self, group_id: str, text: str = "") -> float:
+        try:
+            import sys as _sys
+            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            from aqi.social import qq_policy as _qp
+            _ok, _why = _qp.allow(group_id, proactive=True)
+            if not _ok:
+                self._debug(f"策略拦截 | 群={group_id} 原因={_why}")
+                return 0.0
+            self._interject_factor = _qp.interject_factor(group_id)
+        except Exception:
+            self._interject_factor = 1.0''')
+        s = s.replace("        return min(prob, 1.0)  # 上限为1",
+                      "        try:\n            prob *= float(getattr(self, \"_interject_factor\", 1.0))\n        except Exception:\n            pass\n        return min(prob, 1.0)")
+    if "限流拦截" not in s:
+        s = s.replace("        group_id = event.message_obj.group_id\n        if group_id and group_id in self._llm_running_groups:",
+'''        group_id = event.message_obj.group_id
+        try:
+            import sys as _s
+            if "/opt/qqbot/mud" not in _s.path: _s.path.insert(0, "/opt/qqbot/mud")
+            from aqi.social import qq_policy as _qp
+            if group_id:
+                _ok, _why = _qp.allow(group_id, proactive=False)
+                if _ok: _qp.mark_reply(group_id)
+                if not _ok:
+                    _r = event.get_result()
+                    if _r and _r.chain: _r.chain.clear()
+                    event.set_extra("smart_wakeup_suppressed", True)
+                    self._debug(f"限流拦截 | 群={group_id} 原因={_why}")
+                    return
+        except Exception:
+            pass
+        if group_id and group_id in self._llm_running_groups:''')
     open(P, "w", encoding="utf-8").write(s)
-    print("已打补丁: linxi 相关性门")
+    print("linxi 补丁已检查/应用")
 
 if __name__ == "__main__":
     main()

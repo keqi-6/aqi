@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """内心循环：每 60 秒更新一次想法，不调模型。"""
-import json, os, sys, time
+import os, sys, time
 sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.mind import inner
 from aqi.core import runtime

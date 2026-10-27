@@ -1,7 +1,7 @@
 """一次性、可验证的登录：不重试，失败就停，避免把账号试锁。"""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import ROOT, MUD, DATA
+from aqi.core.paths import MUD
 import json, os, signal, subprocess, sys, time
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"

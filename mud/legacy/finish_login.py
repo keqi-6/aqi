@@ -1,6 +1,6 @@
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import ROOT, MUD, DATA
+from aqi.core.paths import MUD
 import json, time
 LOG="/tmp/mud_session.log"; IN="/tmp/mud_in.txt"
 C=json.load(open(MUD + "_creds.json")); NAME=C["english"]; PWD=C["password"]

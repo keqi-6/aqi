@@ -1,7 +1,7 @@
 """效用仲裁：所有动作都用同一种"效用"打分（游戏 AI 的 Utility AI）。
 考虑项（consideration）各自 0~1，加权求和；习惯/意图/情绪/整备都只是不同的考虑项。
 """
-import re, time
+import time
 
 VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
          "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list",

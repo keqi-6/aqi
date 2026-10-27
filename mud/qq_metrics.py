@@ -1,7 +1,7 @@
 """QQ 侧可观测：延迟分位、回复率、近一小时活跃。"""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import ROOT, MUD, DATA
+from aqi.core.paths import MUD, DATA
 import json, time
 from pathlib import Path
 

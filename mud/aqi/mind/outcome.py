@@ -1,7 +1,7 @@
 """预期结果：做这个动作，世界大概会变成什么样；离目标更近多少。
 只用她学过的（喝一口涨多少、吃一口涨多少、走过的路），不查源码。
 """
-import sys, time
+import sys
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 

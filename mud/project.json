@@ -24,7 +24,8 @@
   "probe_worlds": "probe_worlds.py",
   "callgraph": "callgraph.py",
   "capgraph": "capgraph.py",
-  "qq_metrics": "qq_metrics.py"
+  "qq_metrics": "qq_metrics.py",
+  "inner_tick": "inner_tick.py"
  },
  "data": {
   "data/store.db": {

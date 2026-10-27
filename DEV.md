@@ -46,6 +46,14 @@ python3 mud/svc.py restart daemon
 - `mud_creds.json` 已被移出版本库；请勿提交。
 - 如果曾在旧提交里出现过，**建议更换游戏密码**。
 
+## 群聊策略（大群/小群共用）
+
+- `mud/qq_policy.json`：每群 `mode`（normal/observe）、`min_interval`、`per_min`、`per_hour`
+- 新群默认 observe：只应 @/点名；限流按“一轮回复”计，分段不重复吃额度
+- 冷热因子：她刚说过话 ×1.5；群沉默超过 10 分钟 ×0.4
+- 统一语域：现代口语骨架 + 旧词冷劲，不切两套
+- 补丁：`python3 patches/apply_linxi_fixes.py`（linxi 更新后重打；配置快照 `patches/linxi_config.json`）
+
 ## 初始化 / CI
 
 ```bash

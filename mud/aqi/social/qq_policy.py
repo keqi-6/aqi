@@ -10,6 +10,10 @@ DEFAULT_NEW = {"mode": "observe", "min_interval": 8, "per_min": 3, "per_hour": 2
 
 def policy(group):
     c = runtime.load("qq_policy", {})
+    if str(group).startswith("private:"):
+        p = dict(DEFAULT_GROUP); p["per_hour"] = 2
+        p.update(c.get("private") or {})
+        return p
     p = dict(DEFAULT_NEW if str(group) not in c else DEFAULT_GROUP)
     p.update(c.get(str(group)) or c.get("default") or {})
     return p
