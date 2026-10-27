@@ -76,6 +76,11 @@ def main():
         t = str(t).strip()
         if t and t not in traits:
             traits.append(t)
+    try:
+        with open("/opt/qqbot/mud/persona_history.jsonl", "a", encoding="utf-8") as _h:
+            _h.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M"), "old": old}, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
     state = {"recent": d["recent"], "mood": d.get("mood", ""),
              "traits": traits[-8:], "title": d.get("title", ""),
              "updated": time.strftime("%Y-%m-%d %H:%M")}

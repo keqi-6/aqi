@@ -1,4 +1,8 @@
 """一键体检：进程、端口、登录态、模型、磁盘；异常时告警到 QQ。"""
+import os as _os, time as _time
+_os.environ['TZ']='Asia/Shanghai'
+try: _time.tzset()
+except Exception: pass
 import json, os, socket, subprocess, time, urllib.request, hashlib
 
 OUT = "/opt/qqbot/status.json"
