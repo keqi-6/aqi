@@ -154,3 +154,12 @@ bash /opt/qqbot/ops.sh snapshot "改了什么"
 - `hp` 的食物/饮水档位来自 `cmds/usr/hp.c`（整数除法）：>90 正常、>10 缺食/缺水、≤10 饥饿/饥渴
 - `jq` 是游戏的任务提示命令，它会把该做的动作写在括号里
 - 物品英文 ID 区分大小写，必须小写
+
+## 向量记忆（2026-10-27）
+
+- 本地嵌入服务：`mud/emb_server.py` + `/opt/qqbot/emb`（venv），OpenAI 兼容 `POST /v1/embeddings`，端口 8765
+- 模型：`minishlab/potion-multilingual-128M`（256 维静态向量；实测单条 <1ms、批量 5 条 10ms、内存约 1.7G）
+- AstrBot 侧：`provider` 里的 `local_emb`（embedding_api_base=http://127.0.0.1:8765/v1，dimensions=256，mode=never）
+- LivingMemory：`provider_settings.embedding_provider_id = local_emb`
+- 备选：硅基流动免费 `BAAI/bge-m3`（1024 维，质量更好，需注册 key）
+- 保活脚本会顺带拉起嵌入服务
