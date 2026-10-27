@@ -206,6 +206,11 @@ def _refresh(st, world):
     except Exception:
         world["water_left"] = ""
     try:
+        from aqi.mind import mapview as _mv
+        world["mental_map"] = _mv.brief(st)
+    except Exception:
+        world["mental_map"] = ""
+    try:
         from aqi.mind import frontier as _fr
         world["agenda"] = _fr.agenda()
     except Exception:

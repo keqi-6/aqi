@@ -272,6 +272,11 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_mapview():
+    from aqi.mind import mapview
+    t = mapview.text({"location": "集镇小道"})
+    assert "集镇小道" in t and "杂货铺" in t
+
 def test_explore_no_bfs():
     from aqi.mind import utility as U
     st = {"location": "A", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}

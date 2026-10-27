@@ -118,6 +118,17 @@ def _b_card(state, world):
     score = 0.55 if (world.get("aims") or (drv.get("好奇") or 0) > 0.5) else 0.3
     return t, score
 
+def _b_map(state, world):
+    try:
+        from aqi.mind import mapview
+        t = mapview.text(state, 7)
+    except Exception:
+        t = ""
+    if not t: return "", 0.0
+    drv = world.get("drives") or {}
+    score = 0.55 if (world.get("aims") or (drv.get("好奇") or 0) > 0.5 or not (world.get("quest") or {}).get("has_task")) else 0.3
+    return t, score
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自我的认识": (180, _b_self),
@@ -130,6 +141,7 @@ BLOCKS = {
     "储备": (50, _b_stock),
     "整备": (50, _b_ready),
     "你现在的样子": (120, _b_card),
+    "走过的路": (150, _b_map),
 }
 
 def select(state, world, budget=320):
