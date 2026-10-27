@@ -5,7 +5,7 @@
 """
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import knowledge
+import knowledge, bus, attention, people
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -123,6 +123,25 @@ def parse_hp(text):
     }
     return {k: v for k, v in out.items() if v is not None}
 
+def parse_room(text):
+    """硬解析 look：房间名 / 出口 / 地上物品。"""
+    room = ""
+    for line in text.splitlines():
+        l = line.strip()
+        m = re.match(r"^([^\s\-]{2,14})\s*-\s*$", l)
+        if m: room = m.group(1)
+    exits = []
+    m = re.search(r"方向有\s*([^\n。]+)", text)
+    if m:
+        exits = re.findall(r"north|south|east|west|up|down|n|s|e|w|u|d", m.group(1))
+    items = []
+    for line in text.splitlines():
+        m = re.match(r"^\s*(?:[一二三四五六七八九十百]+|\d+)\s*(?:个|枚|件|把|张|块|只|本|条)?\s*[\u4e00-\u9fa5]{1,6}\(([A-Za-z][A-Za-z ]{1,16})\)", line)
+        if m:
+            en = m.group(1).strip()
+            if en and en not in items: items.append(en)
+    return {"room": room, "exits": exits, "items": items}
+
 def parse_inv(text):
     """从背包框里硬解析物品：中文名(英文ID)×数量"""
     got = []
@@ -138,6 +157,10 @@ def observe():
     inv_score = snap()
     raw = "[环境]\n" + env + "\n" + inv_score
     st = read_state(raw)
+    pr = parse_room(env)
+    if pr["room"]: st["location"] = pr["room"]
+    if pr["exits"]: st["exits"] = list(dict.fromkeys(st.get("exits", []) + pr["exits"]))
+    if pr["items"]: st["room_items"] = pr["items"]
     hp = parse_hp(raw.split("[状态]")[-1])
     if not hp:
         prev = jload(STATE, {}).get("last_state", {})
@@ -324,24 +347,25 @@ def main(steps):
     for i in range(steps):
         st, _ = observe()
         hn = st.get("hp_num", {})
-        w, f = hn.get("water"), hn.get("food")
-        if w is not None and w < 20:
+        _it = pop_intent()
+        cands = attention.candidates(st, world, bus.unread_qq(600), _it)
+        best, score, why = cands[0] if cands else ("四处看看", 0.2, "")
+        if best == "补水":
             task = {"type": "survive", "desc": "补水", "target": "hulu"}
-        elif f is not None and f < 20:
+        elif best == "进食":
             task = {"type": "survive", "desc": "进食", "target": "ye guo"}
+        elif best.startswith("去"):
+            task = {"type": "explore", "desc": best, "target": re.findall(r"去(\w+)看看", best)[0] if re.findall(r"去(\w+)看看", best) else ""}
+        elif best == "回应聊天":
+            task = {"type": "other", "desc": "回应聊天：" + why[:40]}
         else:
-            _it = pop_intent()
-            if _it:
-                task = {"type": "other", "desc": _it}
-            else:
-                task = curriculum(st, world)
-            unv = [d for d in st.get("exits", []) if d not in world.get("rooms", {}).get(st.get("location", ""), {}).get("walked", [])]
-            if task.get("type") == "explore" and not task.get("target") and unv:
-                task["target"] = unv[0]
+            task = {"type": "other", "desc": best}
+        world["attention"] = [{"what": n, "score": round(s,2), "why": w} for n, s, w in cands[:4]]
         ok, verdict, before = run_task(task, world, skills)
         room = before.get("room", "未知")
         if ok and task["type"] == "explore":
             world.setdefault("rooms", {}).setdefault(room, {}).setdefault("walked", []).append(task["target"])
+        bus.push("mud", "act", f"{task['desc']} -> {'ok' if ok else 'fail'}", before.get("location",""))
         world["last_state"] = before
         lst = world.setdefault("done_tasks" if ok else "failed_tasks", [])
         lst.append(task["desc"]); world["done_tasks" if ok else "failed_tasks"] = lst[-20:]
