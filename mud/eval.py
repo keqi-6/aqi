@@ -1,0 +1,44 @@
+"""评测：她能不能活。跑一段，记录关键指标，作为改动的对照基线。
+用法：python3 eval.py [steps]
+输出一行 JSON 到 /tmp/eval.jsonl，并打印摘要。
+"""
+import json, os, subprocess, sys, time
+
+WORLD = "/opt/qqbot/mud/world.json"
+
+def spend_today():
+    try:
+        out = subprocess.run([sys.executable, "/opt/qqbot/mud/budget.py"], capture_output=True, text=True, timeout=30).stdout
+        for line in out.splitlines():
+            if line.startswith("合计"): return line.split()[1]
+    except Exception:
+        pass
+    return "?"
+
+def main(steps=3):
+    t0 = time.time()
+    r = subprocess.run([sys.executable, "/opt/qqbot/mud/brain.py"], capture_output=True, text=True,
+                       timeout=max(120, steps * 150), env=dict(os.environ, STEPS=str(steps)))
+    try:
+        w = json.load(open(WORLD, encoding="utf-8"))
+    except Exception:
+        w = {}
+    st = w.get("last_state", {})
+    hp = st.get("hp_num") or {}
+    log = w.get("log", [])
+    ok = sum(1 for e in log if e.get("ok"))
+    rec = {"ts": time.strftime("%m-%d %H:%M"), "steps": steps,
+           "location": st.get("location"), "food": hp.get("food"), "water": hp.get("water"),
+           "tired": (w.get("drives") or {}).get("疲惫"), "thirst": (w.get("drives") or {}).get("口渴"),
+           "rooms": len(json.load(open("/opt/qqbot/mud/map.json", encoding="utf-8")).get("rooms", {})) if os.path.exists("/opt/qqbot/mud/map.json") else 0,
+           "ok_recent": ok, "deaths": bool(w.get("dead")),
+           "cand_used": w.get("cand_used"), "override": bool(w.get("cand_override")),
+           "spend_today": spend_today(), "secs": round(time.time() - t0)}
+    with open("/tmp/eval.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print("本轮:", json.dumps(rec, ensure_ascii=False))
+    print("输出尾部:", r.stdout.strip().splitlines()[-2:])
+    return rec
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 3)

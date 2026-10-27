@@ -112,6 +112,11 @@ def test_hook_signatures():
             names = list(inspect.signature(fn).parameters)
             assert names[:len(EXPECT[hook])] == EXPECT[hook], f"{p.name}.{hook} 参数顺序错: {names}"
 
+def test_consolidate():
+    import consolidate
+    assert consolidate.norm("在酒铺：north → look") == "north → look"
+    assert consolidate.norm("在集镇小道：12:30 走到这儿") == "走到这儿"
+
 def test_llm_single_entry():
     import glob, os
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

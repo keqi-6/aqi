@@ -5,9 +5,13 @@ def stage_retrieve(ctx, state, world):
     loc = state.get("location") or ""
     for d in (state.get("exits") or []):
         cands.append({"kind": "move", "cmd": d, "why": "出口", "need": "explore"})
+    CONTAINERS = ("hulu", "jiudai", "dai", "hu", "wan", "ping")
     for it in (state.get("inventory") or [])[:8]:
-        cands.append({"kind": "use", "cmd": f"eat {it}", "why": "背包里有", "need": "food"})
-        cands.append({"kind": "use", "cmd": f"drink {it}", "why": "背包里有", "need": "water"})
+        low = str(it).lower()
+        if any(c in low for c in CONTAINERS):
+            cands.append({"kind": "use", "cmd": f"drink {it}", "why": "容器", "need": "water"})
+        else:
+            cands.append({"kind": "use", "cmd": f"eat {it}", "why": "背包里有", "need": "food"})
     for s in (world.get("shop") or [])[:6]:
         cands.append({"kind": "buy", "cmd": f"buy {s['id']}", "why": f"货架：{s.get('price','')}", "need": "food"})
     for m in (world.get("means") or [])[:3]:

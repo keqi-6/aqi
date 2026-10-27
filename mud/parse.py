@@ -78,12 +78,15 @@ def shop(raw):
             out.append({"name": m.group(1), "id": m.group(2).strip(), "price": m.group(3).strip()})
     return out
 
+INV_NOISE = {"look", "river", "path", "air", "lake", "zhaopai", "gate", "say", "hp", "i"}
+
 def inventory(raw):
-    """背包框里的物品英文名。"""
+    """背包框里的物品英文名（过滤"你可以看看(look)"这类提示）。"""
     items = []
     for cn, en in re.findall(r"([\u4e00-\u9fa5]{1,6})\(([A-Za-z][A-Za-z ]{1,16})\)", raw or ""):
         en = en.strip()
-        if en and en not in items: items.append(en)
+        if not en or en.lower() in INV_NOISE: continue
+        if en not in items: items.append(en)
     return items
 
 if __name__ == "__main__":

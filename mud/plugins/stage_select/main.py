@@ -17,6 +17,8 @@ def stage_select(ctx, state, world):
     scored = []
     for p in plans:
         ok, fail = _history(p["cmd"])
+        if fail > ok and fail >= 2:
+            continue
         s = 0.5 + 0.5 * (ok / (ok + fail + 1))
         # 需求匹配：饿了优先吃的，渴了优先喝的
         c = p["cmd"].lower()

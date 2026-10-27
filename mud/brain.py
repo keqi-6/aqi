@@ -409,6 +409,14 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 continue
         clean.append(c)
     cmds = clean[:3]
+    hp = st.get("hp_num") or {}
+    cands = world.get("candidates") or []
+    survival = [c for c in cands if c["cmd"].startswith(("drink ", "eat ")) and c.get("score", 0) >= 0.7]
+    if survival and ((hp.get("food") or 999) < 20 or (hp.get("water") or 999) < 20):
+        if not any(c.startswith(("drink ", "eat ")) for c in cmds):
+            cmds = [survival[0]["cmd"]] + cmds[:2]
+            world["cand_override"] = True
+    world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
     if not cmds:
         return False, what, st, [], ""
     allout = ""
@@ -440,7 +448,13 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             pass
     try:
         prev = st.get("location") or ""
-        dirs = [str(x).lower() for x in cmds if str(x).lower() in canon.DIR_ALIAS]
+        dirs = []
+        for x in cmds:
+            x = str(x).lower()
+            if x in canon.DIR_ALIAS:
+                dirs.append(x)
+            elif x.startswith("climb"):
+                dirs.append("up" if "up" in x else "down")
         if prev and loc and prev != loc and len(dirs) == 1:
             m = worldmap.load(); worldmap.record_move(m, prev, dirs[0], loc, True); worldmap.save(m)
         world["last_dir"] = dirs[0] if dirs else ""
@@ -466,7 +480,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     try:
-        REG.dispatch("on_action", REG.ctx, {"cmd": what}, {"raw": allout or ""}, before, loc, ok)
+        REG.dispatch("on_action", REG.ctx,
+                     {"cmd": what, "pre": st.get("hp_num") or {},
+                      "post": before.get("hp_num") or {},
+                      "moved": bool(st.get("location") and loc and st.get("location") != loc)},
+                     {"raw": allout or ""}, before, loc, ok)
     except Exception:
         pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)
