@@ -99,6 +99,15 @@ def stage_retrieve(ctx, state, world):
     except Exception:
         pass
     try:
+        from aqi.mind import explore as _ex
+        if _ex.stuck(state, world) and not world.get("frontier"):
+            t = world.get("try_cmd")
+            if t: cands.append({"kind": "try", "cmd": f"help {t}", "why": f"试试没做过的事：{t}", "need": "curious"})
+            for n in (state.get("npcs") or [])[:1]:
+                cands.append({"kind": "ask", "cmd": f"ask {n} about 路", "why": "问问附近还有什么去处", "need": "curious"})
+    except Exception:
+        pass
+    try:
         from aqi.mind import frontier as _fr
         import json as _json, os as _os
         _m = _json.load(open(_os.path.join(_os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json")))

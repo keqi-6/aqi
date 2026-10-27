@@ -30,24 +30,6 @@ def unexplored(map_data, loc):
     known = {k.split("|", 1)[1] for k in edges if k.startswith(loc + "|")}
     return [d for d in exits if d not in known]
 
-def next_frontier(state, map_data):
-    """BFS：从当前房间走到最近一个"还有没走过出口"的房间，返回第一步方向。"""
-    start = state.get("location") or ""
-    if start and unexplored(map_data, start): return None  # 当前就有，不用走
-    edges = map_data.get("edges") or {}
-    adj = {}
-    for k, dst in edges.items():
-        a, d = k.split("|", 1); adj.setdefault(a, []).append((d, dst))
-    seen, q = {start}, [(start, None)]
-    while q:
-        cur, first = q.pop(0)
-        if cur != start and unexplored(map_data, cur):
-            return first
-        for d, dst in adj.get(cur, []):
-            if dst in seen: continue
-            seen.add(dst); q.append((dst, first or d))
-    return None
-
 def novel_direction(state, map_data):
     """没有未探索出口时：去最少去的相邻房间（新鲜感）。"""
     loc = state.get("location") or ""

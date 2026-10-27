@@ -33,6 +33,12 @@ def considerations(c, state, world, ctx):
         cons["饿"] = _hunger(world) * 1.0 + (0.3 if (_ratio(state,"food") or 1) < 0.35 else 0)
     if v == "sleep":
         cons["困"] = _tired(world)
+        try:
+            from aqi.memory import skills as _sk
+            _r = next((x for x in _sk._all() if x["cmd"] == "sleep"), None)
+            if _r and _r["fail"] > _r["ok"]: cons["困"] *= 0.3
+        except Exception:
+            pass
 
     # 整备：在补给点没满，补给优先；未满时少走
     r = world.get("readiness") or {}
@@ -74,15 +80,22 @@ def considerations(c, state, world, ctx):
     except Exception:
         pass
 
-    # 未知：卡住时，向没去过的地方走
+    # 未知：只给"这方向没走过/去得少"的信息，不替她算路
     try:
         from aqi.mind import explore as _ex
-        if _ex.stuck(state, world):
-            if kind == "move":
-                _m = _ex.load_map()
-                if v == _ex.novel_direction(state, _m): cons["未知"] = 0.7
-                elif v in _ex.unexplored(_m, state.get("location") or ""): cons["未知"] = 0.5
-            elif v in ("look", "ask"): cons["未知"] = 0.25
+        _m = _ex.load_map()
+        _here = state.get("location") or ""
+        _stuck = _ex.stuck(state, world)
+        if kind == "move":
+            if v in _ex.unexplored(_m, _here):
+                cons["未知"] = 0.6 + 0.3 * _curiosity(world)
+            else:
+                _dst = (_m.get("edges") or {}).get(f"{_here}|{v}")
+                if _dst and _ex.visits().get(_dst, 0) <= 1:
+                    cons["未知"] = 0.25
+            if _stuck: cons["未知"] = cons.get("未知", 0) + 0.15
+        elif v in ("look", "ask") and _stuck:
+            cons["未知"] = 0.3
     except Exception:
         pass
 

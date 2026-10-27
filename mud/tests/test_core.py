@@ -272,6 +272,14 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_explore_no_bfs():
+    from aqi.mind import utility as U
+    st = {"location": "A", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}
+    w = {"drives": {"好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}}
+    e = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
+    n = U.score({"cmd": "north", "kind": "move"}, st, w)[0]
+    assert e == n  # 没信息时不该偏爱某方向（BFS 已去掉）
+
 def test_explore():
     from aqi.mind import explore as e, card
     m = {"rooms": {"A": {"exits": ["east"]}}, "edges": {"A|east": "B"}}
