@@ -2,13 +2,14 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 89,
+   "visits": 91,
    "desc": "",
    "items": [
     "Ye guo",
     "Hulu"
    ],
    "npcs": [
+    "Bairuoyu",
     "Yumengheng"
    ],
    "exits": [
@@ -16,7 +17,7 @@
     "south",
     "west"
    ],
-   "last": "10-27 20:29"
+   "last": "10-27 20:30"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -46,20 +47,18 @@
   },
   "树林": {
    "first": "10-27 13:00",
-   "visits": 9,
+   "visits": 13,
    "desc": "",
    "items": [
     "Meihua lu"
    ],
    "npcs": [
-    "Yumengheng",
-    "Baotu",
-    "Jialong"
+    "Yumengheng"
    ],
    "exits": [
     "east"
    ],
-   "last": "10-27 19:32"
+   "last": "10-27 20:34"
   },
   "缓坡": {
    "first": "10-27 13:08",

@@ -9,6 +9,7 @@ LOG = "/tmp/token_usage.jsonl"
 CHAT_DB = "/opt/astrbot/data/data_v4.db"
 DSH_LOG = "/tmp/dsh_usage.jsonl"
 CAP_YUAN = float(os.environ.get("DAILY_CAP_YUAN", "1.0"))
+GAME_CAP = float(os.environ.get("GAME_CAP_YUAN", "0.95"))
 TZ = ZoneInfo("Asia/Shanghai")
 
 def is_peak(now=None):
@@ -98,6 +99,10 @@ if __name__ == "__main__":
         sys.exit(0)
     if "--check" in sys.argv:
         sys.exit(1 if spent >= CAP_YUAN else 0)
+    if "--check-game" in sys.argv:
+        gc = cost(g)
+        sys.exit(1 if gc >= GAME_CAP else 0)
+    print(f"游戏预算：{cost(g):.3f}/{GAME_CAP:.2f} 元（单独封顶）")
     print(f"游戏：{g['calls']} 次 | 入 {g['in']} 出 {g['out']} 命中 {g['hit']} | {cost(g):.3f} 元")
     print(f"聊天：{c['calls']} 次 | 入 {c['in']} 出 {c['out']} 命中 {c['hit']} | {cost(c):.3f} 元")
     print(f"试点：{d['calls']} 次 | 入 {d['in']} 出 {d['out']} 命中 {d['hit']} | {cost(d):.3f} 元")
