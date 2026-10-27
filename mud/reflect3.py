@@ -1,5 +1,9 @@
 """把经历变成人格：读 world/bus/objectives → 写 state.json（traits 生长）。
 对齐 projectBEA 的 dreamer（self_facts / people / carry_over）。"""
+import os as _os, time as _time
+_os.environ["TZ"] = "Asia/Shanghai"
+try: _time.tzset()
+except Exception: pass
 import json, os, sys, time, urllib.request
 
 sys.path.insert(0, "/opt/qqbot/mud")

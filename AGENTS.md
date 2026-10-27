@@ -130,3 +130,27 @@ bash /opt/qqbot/ops.sh snapshot "改了什么"
 1. 改完先跑 `python3 /opt/qqbot/healthcheck.py`
 2. 再 `bash /opt/qqbot/ops.sh snapshot "改了什么"`
 3. 重大改动更新本文件的「已知坑」和「当前状态」
+
+## 2026-10-27 架构变更（心智层）
+
+- `mud/drives.py`：六项需求（口渴/饥饿/疲惫/好奇/想说话/惦记事），随时间自然生长，**不是优先级常量**
+- `mud/mind.py`：统一决策，输出 think + action(mud/say/idle)，把决定权交给模型
+- `mud/brain.py`：主循环改为"需求驱动"；只有"有惦记的事且身体不难受"时才做任务，其余由她自己决定
+- `mud/spontaneous.py` + `spont.sh`：每 20 分钟检查一次，安静时段(0-7)与 3 小时间隔内不打扰
+- `mud/objectives.py`：模型从她的回复里提取"打算做的事"（不再用触发词）
+- `mud/attention.py` / `people.py` / `bus.py`：对齐 projectBEA 的排序式注意力、人物卡温度衰减、事件总线
+- `mud/reflect3.py`：反思管线接通，`traits` 开始生长（读 world/bus/objectives）
+- **时区**：容器是 UTC，她按 Asia/Shanghai 生活；所有脚本入口都设了 TZ
+
+## 参考项目（读源码得出，勿重复造轮子）
+
+- Voyager：任务内带 critique 重试、技能库、课程自问、Explain→Plan
+- Cradle：四阶段（信息收集→反思→任务推断→行动）、记忆分层
+- projectBEA：一条感知总线、注意力排序、人物卡温度衰减、objectives 表、主动开口
+- 游戏源码：`ly19811105/pkuxkx-utf8`（真正的北侠 lib，含 `d/newbie_lxsz/`）
+
+## 重要：游戏内的事实来源
+
+- `hp` 的食物/饮水档位来自 `cmds/usr/hp.c`（整数除法）：>90 正常、>10 缺食/缺水、≤10 饥饿/饥渴
+- `jq` 是游戏的任务提示命令，它会把该做的动作写在括号里
+- 物品英文 ID 区分大小写，必须小写

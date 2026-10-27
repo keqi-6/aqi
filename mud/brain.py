@@ -3,6 +3,10 @@
 不再用正则判断成功；所有状态判断与因果推理都交给模型，
 程序只负责持久化和检索。
 """
+import os as _os, time as _time
+_os.environ["TZ"] = "Asia/Shanghai"
+try: _time.tzset()
+except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind

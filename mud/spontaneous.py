@@ -1,0 +1,85 @@
+"""主动开口：不是定时播报，是"想说话了才说"（对齐 BEA 的 SpontaneousPresence）。"""
+import os as _os, time as _time
+_os.environ["TZ"] = "Asia/Shanghai"
+try: _time.tzset()
+except Exception: pass
+import json, os, time, urllib.request
+
+OWNER = 1234567890
+CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
+SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
+KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
+API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
+WORLD = "/opt/qqbot/mud/world.json"
+STATE = "/opt/qqbot/mud/state.json"
+
+QUIET = (0, 7)          # 这段不打扰人
+MIN_GAP = 3 * 3600      # 两次主动之间至少隔 3 小时
+
+SYS = """你要以"阿栖"的身份，主动给柯祁发一条很短的消息（不是回复，是忽然想找他说话）。
+给你你此刻的近况、心境、正在做的事。
+要求：
+- 1~2 句，像发微信，别客套别总结
+- 可以说刚做了什么、看到什么、想到什么，或者单纯想问一句
+- 不要提"记录""状态"，不要报流水账
+- 只输出要说的话本身"""
+
+def send(text):
+    body = json.dumps({"user_id": OWNER, "message": text}, ensure_ascii=False).encode()
+    req = urllib.request.Request("http://127.0.0.1:3000/send_private_msg", data=body,
+        headers={"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=15))
+
+def compose():
+    st = {}
+    try: st = json.load(open(STATE, encoding="utf-8"))
+    except Exception: pass
+    w = {}
+    try: w = json.load(open(WORLD, encoding="utf-8"))
+    except Exception: pass
+    live = w.get("last_state", {})
+    hn = live.get("hp_num", {})
+    ctx = {"近况": st.get("recent", ""), "心境": st.get("mood", ""),
+           "性格变化": st.get("traits", [])[-3:],
+           "此刻在": live.get("location"), "身体": f"食物{hn.get('food')} 水{hn.get('water')}",
+           "最近做的": [e.get("task") for e in w.get("log", [])[-4:]],
+           "需求": w.get("drives", {})}
+    body = json.dumps({"model": "deepseek-chat", "messages": [
+        {"role": "system", "content": SYS},
+        {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
+        "temperature": 0.9, "max_tokens": 120}).encode()
+    req = urllib.request.Request(API, data=body,
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
+    return json.load(urllib.request.urlopen(req, timeout=45))["choices"][0]["message"]["content"].strip()
+
+def main():
+    w = {}
+    try: w = json.load(open(WORLD, encoding="utf-8"))
+    except Exception: pass
+    h = time.localtime().tm_hour
+    if QUIET[0] <= h < QUIET[1]:
+        return "安静时段"
+    if time.time() - w.get("last_proactive_ts", 0) < MIN_GAP:
+        return "还没到想说话的时候"
+    # 得有点事可讲：最近 3 小时有活动
+    acts = [e for e in w.get("log", []) if e.get("ok")]
+    if not acts:
+        return "没什么可说的"
+    try:
+        text = compose()
+    except Exception as e:
+        return f"生成失败 {e}"
+    if not text or len(text) < 4:
+        return "空消息"
+    send(text)
+    w["last_proactive_ts"] = time.time()
+    json.dump(w, open(WORLD, "w", encoding="utf-8"), ensure_ascii=False)
+    try:
+        import bus
+        bus.push("qq", "out", text)
+    except Exception:
+        pass
+    return "已发送：" + text[:60]
+
+if __name__ == "__main__":
+    print(main())
