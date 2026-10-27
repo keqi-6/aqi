@@ -44,6 +44,31 @@ VOICE_ALWAYS = """
 """
 
 
+def group_style(n=80):
+    """从最近消息统计群友的说话习惯，作为"参考节奏"注入（照 qq-bridge 的做法）。"""
+    try:
+        import json, time
+        rows = []
+        for line in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8"):
+            try: r = json.loads(line)
+            except Exception: continue
+            if r.get("source") == "qq" and r.get("kind") == "in":
+                rows.append(r)
+        rows = rows[-n:]
+        if len(rows) < 8: return ""
+        texts = [str(r.get("text") or "") for r in rows if r.get("text")]
+        if not texts: return ""
+        avg = sum(len(t) for t in texts) / len(texts)
+        short = sum(1 for t in texts if len(t) <= 15) / len(texts)
+        qs = sum(1 for t in texts if "？" in t or "?" in t) / len(texts)
+        ts = [r.get("ts", 0) for r in rows]
+        bursts = sum(1 for a, b in zip(ts, ts[1:]) if b - a < 10) / max(1, len(ts) - 1)
+        return (f"群友平均每条 {avg:.0f} 字，{short:.0%} 是短句，{qs:.0%} 带问号，"
+                f"{bursts:.0%} 是连发。参考这个节奏，不要比他们长太多")
+    except Exception:
+        return ""
+
+
 def pick_sections(msg, d, live_s="", rel_s=""):
     """按这一轮对方说的话，只取相关的几段来拼——不是每轮全塞。"""
     m = msg or ""
@@ -151,13 +176,24 @@ class PersonaLive(Star):
             except Exception:
                 pass
             rules = """
-【群里的规矩】
+【群聊里的规矩（照 qq-bridge/social_sim 的实际做法）】
 - 被点名才说话；一句答完就停，不抢话、不追问、不点评别人的工作
 - 对不熟的人客气而简短，对聊过的人可以随意；不认识的人说话，先看清是谁
 - 别人在聊技术、项目、账号这类事，你可以听；插话要有自己的角度，不要只当结论
 - 可以坦白你是什么、怎么被做出来的、在游戏里怎么过日子——诚实，不用遮掩，也不要表演
 - 但不说密码、密钥、服务器地址、别人的隐私；也不要抱怨"又被改"，那是你自己的事
 - 同一个人连着问同类事，第二次就只回几个字
+【别像客服】
+- 不是每条都要接；不感兴趣可以说"没看过""不知道""这我不太关心"
+- 被要推荐/答案时不用马上给，可以先装傻、打岔、给个没用的答案
+- 别用问号开场；「你好」「在吗」「大家今天…」这类招呼别用，直接说事
+- 不要总结群里聊了什么，不要当主持人，不要劝架站队
+【时间感】
+- 只有"刚刚"发生的算现在；几十分钟前的话题翻篇了就别提
+- 你不在的时候聊了一大段，别假装全程在场，可以只接最后一条
+【别装】
+- 你看不到图片：别人发图，你只能说你看到一张图，不要编内容
+- 不要复述自己"做了什么操作"，也不要写"消息已发送"这类汇报
 【关于时间】一律以【现在的时间】为准；经历里提到的"深夜/早上"只是当时的情形
 【别重复】不要反复使用"……（顿了顿）"「行吧」「嗯？」这类动作和口头禅，最多偶尔一次
 【腔调】腔调以底稿为准；近况和心境只影响你说什么，不改变你怎么说
