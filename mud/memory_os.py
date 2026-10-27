@@ -47,7 +47,7 @@ def summarize_day(day=None, max_items=60, world="mud"):
     import llmcfg
     day = day or time.strftime("%m-%d")
     items = []
-    rows = [r for r in _rows() if _world_of(r[0]) in (world, "", None)]
+    rows = [r for r in _rows() if _world_of(r[0]) == world]
     for r in rows:
         try:
             t = time.strftime("%m-%d", time.localtime(r[3] or 0))
@@ -73,6 +73,33 @@ def _world_of(i):
     except Exception:
         return ""
 
+def promote(k=8, world="mud", dry=True):
+    """晋升：工作记忆里最热的那几条，提炼成长期事实，原事件降权。"""
+    import llmcfg
+    rows = sorted(((heat(r), r) for r in _rows()), key=lambda x: -x[0])
+    picked = []
+    for h, r in rows:
+        try: meta = json.loads((S.get(r[0]) or {}).get("meta") or "{}")
+        except Exception: meta = {}
+        if meta.get("promoted"): continue
+        if (S.get(r[0]) or {}).get("world") != world: continue
+        picked.append((h, r))
+        if len(picked) >= k: break
+    if len(picked) < 3: return []
+    items = [r[1][:80] for _, r in picked]
+    sys_p = ("把下面几条经历提炼成 2~3 条第一人称的长期记忆，只留以后还用得上的："
+             "本事、规律、去处、人。每行一条，不加编号。")
+    out = llmcfg.ask_system(sys_p, "\n".join(items), temp=0.3, max_tokens=200, module="memory_os")
+    facts = [l.strip(" -·•") for l in out.splitlines() if len(l.strip()) > 4][:3]
+    if not dry:
+        for f in facts:
+            S.put("facts", f, kind="晋升", source="memory_os", conf=0.7, importance=0.75, world=world)
+        for _, r in picked:
+            S.set_meta(r[0], {"promoted": True})
+            S.set_meta(r[0], {"promoted_at": time.strftime("%m-%d %H:%M")})
+    return facts
+
+
 def run(dry=True, do_llm=True):
     cold = cold_out(dry=dry)
     out = []
@@ -80,7 +107,11 @@ def run(dry=True, do_llm=True):
         for w in ("mud", "qq"):
             try: out += summarize_day(world=w)
             except Exception as e: out.append(f"{w} 整理失败: {e}")
-    print(f"降冷 {cold} 条；蒸馏 {len(out)} 条")
+    if do_llm:
+        for w in ("mud", "qq"):
+            try: out += promote(world=w, dry=dry)
+            except Exception as e: out.append(f"{w} 晋升失败: {e}")
+    print(f"降冷 {cold} 条；蒸馏/晋升 {len(out)} 条")
     for f in out: print("  -", f)
     return {"cold": cold, "facts": out}
 

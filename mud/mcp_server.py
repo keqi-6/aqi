@@ -21,6 +21,12 @@ TOOLS = [
     {"name": "memory_note", "description": "把一件事记进她的记忆",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "kind": {"type": "string"}},
                      "required": ["text"]}},
+    {"name": "memory_forget", "description": "让她忘掉一条记忆（按内容找最像的）",
+     "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "reason": {"type": "string"}},
+                     "required": ["text"]}},
+    {"name": "memory_related", "description": "找和某条记忆相关的其它记忆",
+     "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "k": {"type": "integer"}},
+                     "required": ["text"]}},
     {"name": "persona_get", "description": "取她此刻的人格与处境（聊天/决策前先读）",
      "inputSchema": {"type": "object", "properties": {}}},
 ]
@@ -48,6 +54,23 @@ def _note(text, kind="event"):
     import core.store as S
     i = S.put("events", text, kind=kind, importance=0.6)
     return {"ok": bool(i)}
+
+def _forget(text, reason=""):
+    import core.store as S
+    for ns in ("events", "facts", "notes"):
+        hits = S.query(ns, text, k=1)
+        if hits:
+            S.invalidate(hits[0]["id"], reason or "她说不想记这个")
+            return {"ok": True, "forgot": hits[0]["text"][:80]}
+    return {"ok": False, "error": "没找到相近的记忆"}
+
+def _related(text, k=3):
+    import core.store as S
+    for ns in ("facts", "events"):
+        hits = S.query(ns, text, k=1)
+        if hits:
+            return S.related(hits[0]["id"], k=int(k))
+    return []
 
 def _persona():
     import json, os
@@ -92,6 +115,8 @@ def handle(req):
             elif name == "memory_recall": out = _recall(str(args.get("query") or ""), args.get("k") or 5,
                                                          str(args.get("world") or "mud"))
             elif name == "memory_note":   out = _note(str(args.get("text") or ""), args.get("kind") or "event")
+            elif name == "memory_forget":  out = _forget(str(args.get("text") or ""), str(args.get("reason") or ""))
+            elif name == "memory_related": out = _related(str(args.get("text") or ""), args.get("k") or 3)
             elif name == "persona_get":   out = _persona()
             else: return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "unknown tool"}}
             return {"jsonrpc": "2.0", "id": rid,

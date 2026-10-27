@@ -157,6 +157,14 @@ def test_stock_quest():
     assert any(c == "jq" for c in cmds)
     assert any(c.startswith("sell") for c in cmds)
 
+def test_store_meta_related():
+    import core.store as S
+    i = S.put("facts", "她学会了先问人再找水", kind="测试", source="test", world="mud")
+    assert S.set_meta(i, {"promoted": True})
+    assert (S.get(i) or {}).get("meta", {}).get("promoted") is True
+    S.invalidate(i, "测试删除")
+    assert (S.get(i) or {}).get("status") == "invalid"
+
 def test_world_filter():
     import core.store as S
     S.put("events", "世界分区测试：在未明谷喝水", kind="event", world="mud")

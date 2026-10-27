@@ -143,6 +143,45 @@ def touch(i):
         c.commit()
     c.close()
 
+def set_meta(i, patch):
+    c = _conn()
+    row = c.execute("SELECT meta FROM docs WHERE id=?", (i,)).fetchone()
+    if not row:
+        c.close(); return False
+    try: m = json.loads(row[0] or "{}")
+    except Exception: m = {}
+    m.update(patch or {})
+    c.execute("UPDATE docs SET meta=? WHERE id=?", (json.dumps(m, ensure_ascii=False), i))
+    c.commit(); c.close(); return True
+
+def get(i):
+    c = _conn()
+    r = c.execute("SELECT id,ns,kind,text,meta,conf,importance,status,world FROM docs WHERE id=?", (i,)).fetchone()
+    c.close()
+    if not r: return None
+    return {"id": r[0], "ns": r[1], "kind": r[2], "text": r[3],
+            "meta": json.loads(r[4] or "{}"), "conf": r[5], "importance": r[6], "status": r[7], "world": r[8]}
+
+def related(i, k=2, min_sim=0.5):
+    """A-MEM 式关联：找语义相近的同类记忆。"""
+    base = get(i)
+    if not base: return []
+    c = _conn()
+    row = c.execute("SELECT embedding FROM docs WHERE id=?", (i,)).fetchone()
+    if not row or not row[0]: c.close(); return []
+    try: vec = json.loads(row[0])
+    except Exception: c.close(); return []
+    rows = c.execute("SELECT id,text,embedding FROM docs WHERE ns=? AND status='active' AND id!=?",
+                     (base["ns"], i)).fetchall()
+    c.close()
+    out = []
+    for rid, text, emb in rows:
+        try: sim = _cos(vec, json.loads(emb or "[]"))
+        except Exception: continue
+        if sim >= min_sim: out.append((sim, rid, text))
+    out.sort(reverse=True)
+    return [{"id": r, "text": t[:100], "sim": round(sm, 2)} for sm, r, t in out[:k]]
+
 def invalidate(i, reason="", superseded_by=None):
     c = _conn()
     c.execute("UPDATE docs SET status='invalid', meta=jsonb_set(coalesce(meta,'{}'),'$.reason',?) WHERE id=?",
