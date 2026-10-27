@@ -99,6 +99,13 @@ def stage_retrieve(ctx, state, world):
     except Exception:
         pass
     try:
+        from aqi.mind import frontier as _fr
+        import json as _json, os as _os
+        _m = _json.load(open(_os.path.join(_os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json")))
+        world["frontier"] = _fr.frontier(state, _m)
+    except Exception:
+        world["frontier"] = []
+    try:
         from aqi.mind import habits as _hb
         _stk = _hb.stock(state)
         world["stock"] = _stk

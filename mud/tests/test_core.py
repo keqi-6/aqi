@@ -272,6 +272,17 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_utility():
+    from aqi.mind import utility as U
+    st = {"location": "未明谷", "hp_num": {"water": 90, "max_water": 300, "food": 250, "max_food": 300}}
+    w = {"drives": {"口渴": 0.9, "好奇": 0.2}, "readiness": {"ready": False, "gate_ok": False},
+         "supply_here": "未明谷", "frontier": ["east"]}
+    drink = U.score({"cmd": "drink hulu"}, st, w)[0]
+    east = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
+    assert drink > east
+    w2 = {"drives": {"口渴": 0.1, "好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}, "frontier": ["east"]}
+    assert U.score({"cmd": "east", "kind": "move"}, st, w2)[0] > U.score({"cmd": "drink hulu"}, st, w2)[0]
+
 def test_card():
     from aqi.mind import card
     from aqi.core import runtime

@@ -1,0 +1,104 @@
+"""效用仲裁：所有动作都用同一种"效用"打分（游戏 AI 的 Utility AI）。
+考虑项（consideration）各自 0~1，加权求和；习惯/意图/情绪/整备都只是不同的考虑项。
+"""
+import re
+
+VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
+         "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list"}
+SURV = {"drink","fill","eat","get"}
+
+def _v(cmd): return str(cmd or "").split()[0].lower() if str(cmd or "").strip() else ""
+def _clamp(x): return max(0.0, min(1.0, x))
+def _ratio(state, k):
+    hp = state.get("hp_num") or {}
+    v, m = hp.get(k), hp.get("max_" + k)
+    return (v / m) if (v is not None and m) else None
+
+def _curiosity(world): return _clamp((world.get("drives") or {}).get("好奇", 0))
+def _thirst(world): return _clamp((world.get("drives") or {}).get("口渴", 0))
+def _hunger(world): return _clamp((world.get("drives") or {}).get("饥饿", 0))
+def _tired(world): return _clamp((world.get("drives") or {}).get("困", 0))
+def _social(world): return _clamp(max((world.get("drives") or {}).get("想说话", 0), (world.get("drives") or {}).get("关系", 0)))
+def _money(world): return _clamp((world.get("drives") or {}).get("想挣钱", 0))
+
+def considerations(c, state, world, ctx):
+    v = _v(c.get("cmd"))
+    kind = c.get("kind", "")
+    cons = {}
+
+    # 生存（权重最高）
+    if v in ("drink", "fill"):
+        cons["渴"] = _thirst(world) * 1.0 + (0.3 if ( _ratio(state,"water") or 1) < 0.35 else 0)
+    if v in ("eat",) or (v == "get" and "guo" in str(c.get("cmd")).lower()):
+        cons["饿"] = _hunger(world) * 1.0 + (0.3 if (_ratio(state,"food") or 1) < 0.35 else 0)
+    if v == "sleep":
+        cons["困"] = _tired(world)
+
+    # 整备：在补给点没满，补给优先；未满时少走
+    r = world.get("readiness") or {}
+    at_supply = bool(world.get("supply_here")) and world.get("supply_here") == (state.get("location") or "")
+    if r and not r.get("ready"):
+        if v in SURV:
+            cons["整备"] = 0.7 if at_supply else 0.1
+        elif v in VERBS and v not in SURV and kind == "move":
+            cons["整备"] = -0.5 if at_supply else -0.1
+
+    # 探索：没走过的出口、没试的事
+    un = set(world.get("frontier") or [])
+    if kind == "move" and v in un:
+        cons["探索"] = 0.4 + 0.6 * _curiosity(world)
+    elif v in ("look", "ask"):
+        cons["探索"] = 0.25 * _curiosity(world)
+
+    # 社交 / 钱 / 任务
+    if v == "ask": cons["社交"] = _social(world)
+    if v in ("buy", "sell", "jq"): cons["钱"] = _money(world)
+    q = world.get("quest") or {}
+    if v == "jq" or (q.get("has_task") and not q.get("finished") and c.get("why","").find("任务") >= 0):
+        cons["任务"] = 0.6 if q.get("has_task") else 0.4
+
+    # 意图承诺
+    try:
+        from aqi.mind import tasks as _tasks
+        _d, _s = _tasks.peek()
+        if _s and v == _v(_s): cons["意图"] = 0.6
+    except Exception:
+        pass
+
+    # 习惯（来自角色卡）
+    try:
+        from aqi.mind import card as _card
+        hab = " ".join((_card.load().get("grown") or {}).get("habits") or [])
+        if hab and any(k in hab for k in ("补满", "灌满")) and v in ("fill", "drink"):
+            cons["习惯"] = 0.3
+    except Exception:
+        pass
+
+    # 节奏
+    phase = (world.get("agenda") or {}).get("phase")
+    if phase == "白天" and (kind == "move" or v in ("ask", "jq", "buy")): cons["节奏"] = 0.1
+    if phase == "夜里" and v == "sleep": cons["节奏"] = 0.2
+
+    # 重复代价
+    recent = (world.get("recent_cmds") or [])[-6:]
+    if recent.count(c.get("cmd")) >= 2: cons["重复"] = -0.12 * min(3, recent.count(c.get("cmd")))
+
+    # 风险：见底时别做无关的事（睡觉/看状态不算无关）
+    if r and not r.get("gate_ok") and v not in SURV and v not in ("sleep", "hp", "i", "look"):
+        cons["风险"] = -0.4
+    return cons
+
+def score(c, state, world):
+    cons = considerations(c, state, world, None)
+    return round(sum(cons.values()), 3), cons
+
+def rank(cands, state, world, k=6):
+    out = []
+    for c in cands:
+        s, cons = score(c, state, world)
+        out.append((s, c, cons))
+    out.sort(key=lambda x: -x[0])
+    return out[:k]
+
+def explain(cons):
+    return "，".join(f"{k}{v:+.1f}" for k, v in sorted(cons.items(), key=lambda x: -abs(x[1]))[:3])
