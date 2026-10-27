@@ -5,8 +5,8 @@
   "fail": 4
  },
  "drink hulu": {
-  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
-  "ok": 8,
+  "effect": "drink hulu → look",
+  "ok": 9,
   "fail": 12
  },
  "jq": {
@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "west → look",
-  "ok": 37,
+  "effect": "drink hulu → look",
+  "ok": 38,
   "fail": 38
  },
  "get hulu": {
@@ -199,13 +199,13 @@
   "fail": 0
  },
  "north": {
-  "effect": "ask Lao han about 水 → no",
-  "ok": 11,
+  "effect": "list → north",
+  "ok": 12,
   "fail": 0
  },
  "list": {
-  "effect": "list → ask Lao han about",
-  "ok": 5,
+  "effect": "list → north",
+  "ok": 6,
   "fail": 0
  },
  "buy jiudai": {

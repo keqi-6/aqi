@@ -49,6 +49,14 @@ def test_notable():
     assert any("烧刀子" in x["text"] for x in f)
     assert any("对不起" in x["text"] for x in f)
 
+def test_chain():
+    import chain
+    w = {"last_state": {"hp_num": {"food": 0, "water": 0}, "inventory": ["Hulu"], "location": "酒铺"},
+         "broke": True, "shop": [{"name": "鸡腿", "id": "Jitui", "price": "三十文"}]}
+    food = chain.means("food", w)
+    assert any("挣" in m["how"] or "捡" in m["how"] or "问" in m["how"] for m in food)
+    assert chain.describe("water", w)
+
 def test_state_validate():
     st = state.validate({"location": None, "hp_num": None, "inventory": None})
     assert st["location"] == "" and st["hp_num"] == {} and st["inventory"] == []
