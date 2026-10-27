@@ -16,6 +16,10 @@ try:
     _ALL = open("/opt/qqbot/mud/commands_names.txt", encoding="utf-8").read().strip()
 except Exception:
     _ALL = ""
+try:
+    _COMMON = open("/opt/qqbot/mud/commonsense.md", encoding="utf-8").read().strip()[:600]
+except Exception:
+    _COMMON = ""
 
 SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人，也同时在 QQ 上和人聊天。
 现在没人给你下命令：这一刻做什么，你自己定。
@@ -84,6 +88,8 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "此刻最要紧": (world.get("aims") or [{}])[0].get("aim") or _urgent(state, world),
            "工作记忆": world.get("wm", []),
            "店里的东西": world.get("shop", []),
+           "值得注意": (world.get("notable") or [])[-3:],
+           "常识": _COMMON, 
            "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", ""),

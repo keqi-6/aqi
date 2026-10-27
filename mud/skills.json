@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "southeast → look",
-  "ok": 36,
+  "effect": "west → look",
+  "ok": 37,
   "fail": 38
  },
  "get hulu": {
@@ -96,7 +96,7 @@
   "fail": 5
  },
  "west": {
-  "effect": "buy jitui → eat jitui → ",
+  "effect": "west → look",
   "ok": 4,
   "fail": 1
  },
@@ -195,12 +195,12 @@
  },
  "southeast": {
   "effect": "southeast → look",
-  "ok": 3,
+  "ok": 2,
   "fail": 0
  },
  "north": {
-  "effect": "north → look",
-  "ok": 9,
+  "effect": "ask Lao han about 水 → no",
+  "ok": 11,
   "fail": 0
  },
  "list": {
@@ -219,8 +219,8 @@
   "fail": 0
  },
  "ask Lao han about 水": {
-  "effect": "list → ask Lao han about",
-  "ok": 1,
+  "effect": "ask Lao han about 水 → no",
+  "ok": 2,
   "fail": 0
  },
  "buy jitui": {
@@ -230,6 +230,11 @@
  },
  "eat jitui": {
   "effect": "buy jitui → eat jitui → ",
+  "ok": 1,
+  "fail": 0
+ },
+ "northwest": {
+  "effect": "northwest → look",
   "ok": 1,
   "fail": 0
  }

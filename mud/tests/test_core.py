@@ -42,6 +42,13 @@ def test_policy_broke():
     a = policy.aims({"hp_num": {"food": 10}}, {"困": 0.2}, {"broke": True})
     assert any(x["id"] == "broke" for x in a)
 
+def test_notable():
+    import notable
+    raw = "│烧刀子(Shaodaozi)   │九十文铜板 │\n老汉看了你一眼，说道：对不起。"
+    f = notable.extract(raw, "酒铺")
+    assert any("烧刀子" in x["text"] for x in f)
+    assert any("对不起" in x["text"] for x in f)
+
 def test_state_validate():
     st = state.validate({"location": None, "hp_num": None, "inventory": None})
     assert st["location"] == "" and st["hp_num"] == {} and st["inventory"] == []

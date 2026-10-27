@@ -234,6 +234,11 @@ class PersonaLive(Star):
                     parts.append("【你给自己写的本子】\n" + _mine[-800:])
             except Exception as _e:
                 logger.warning(f"[persona_live] 自我注入失败: {_e}")
+            try:
+                _cs = open("/opt/qqbot/mud/commonsense.md", encoding="utf-8").read().strip()
+                if _cs: parts.append("【常识】" + _cs.replace("# ", "").replace("\n- ", "；")[:400])
+            except Exception:
+                pass
             rules = """
 【群里的规矩】
 - 被点名才说话；一句答完就停，不抢话、不追问、不点评别人的工作

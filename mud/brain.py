@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody
+import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
@@ -582,6 +582,13 @@ def main(steps):
             pass
         try:
             world["last_out"] = (locals().get("_allout") or _all or "")[-400:]
+        except Exception:
+            pass
+        try:
+            _facts = notable.extract(_all or "", _loc or "")
+            if _facts:
+                notable.save(_facts, _loc or "")
+                world["notable"] = [f["text"][:60] for f in _facts][-4:]
         except Exception:
             pass
         try:
