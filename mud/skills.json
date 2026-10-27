@@ -15,9 +15,9 @@
   "fail": 3
  },
  "look": {
-  "effect": "进食",
-  "ok": 12,
-  "fail": 30
+  "effect": "查看当前所在位置和出口方向",
+  "ok": 13,
+  "fail": 33
  },
  "get hulu": {
   "effect": "补水",
@@ -70,14 +70,14 @@
   "fail": 0
  },
  "look south": {
-  "effect": "四处看看有什么可做的",
+  "effect": "去镇上看看有没有活接",
   "ok": 3,
-  "fail": 0
+  "fail": 2
  },
  "look west": {
-  "effect": "补水",
+  "effect": "去镇上看看有没有活接",
   "ok": 2,
-  "fail": 1
+  "fail": 2
  },
  "MACRO:四处看看有什么可做的": {
   "effect": "四处看看有什么可做的",
@@ -86,9 +86,9 @@
   "macro": "look ;; look west ;; look south"
  },
  "look east": {
-  "effect": "补水",
+  "effect": "去镇上看看有没有活接",
   "ok": 2,
-  "fail": 1
+  "fail": 3
  },
  "east": {
   "effect": "向东走，探索未明谷东侧区域，寻找水源或可饮水点。",
@@ -148,5 +148,10 @@
   "ok": 1,
   "fail": 0,
   "macro": "look ;; get ye guo ;; eat ye guo"
+ },
+ "go north": {
+  "effect": "去镇上看看有没有活接",
+  "ok": 0,
+  "fail": 1
  }
 }

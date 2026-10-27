@@ -5,7 +5,7 @@
 """
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import knowledge, bus, attention, people, objectives
+import knowledge, bus, attention, people, objectives, plan as planner
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -24,7 +24,13 @@ def load_commands():
 
 COMMANDS = load_commands()
 
+BUDGET = int(os.environ.get("LLM_BUDGET", "60"))
+_CALLS = {"n": 0}
+
 def llm(sys, user, temp=0.3, mx=500):
+    if _CALLS["n"] >= BUDGET:
+        raise RuntimeError("本轮模型调用预算用尽")
+    _CALLS["n"] += 1
     body = json.dumps({"model": MODEL, "messages": [
         {"role": "system", "content": sys}, {"role": "user", "content": user}],
         "temperature": temp, "max_tokens": mx}).encode()
@@ -305,6 +311,10 @@ def run_task(task, world, skills):
             transcript.append({"cmd": c, "out": send_wait(c)[-200:]})
 
         after, _ = observe()
+        _all = "\n".join(t["out"] for t in transcript)
+        if re.search(r"你死了|你已经死亡|鬼魂|昏迷不醒|眼前一黑", _all):
+            world["dead"] = True
+            bus.push("mud", "death", _all[-120:])
         verdict = judge(task.get("desc", ""), " / ".join(t["cmd"] for t in transcript),
                         before, after, "\n".join(t["out"] for t in transcript))
         world["critiques"] = (world.get("critiques", []) + [verdict.get("critique", "")])[-6:]
@@ -364,7 +374,24 @@ def main(steps):
         else:
             task = {"type": "other", "desc": best}
         world["attention"] = [{"what": n, "score": round(s,2), "why": w} for n, s, w in cands[:4]]
-        ok, verdict, before = run_task(task, world, skills)
+        try:
+            ok, verdict, before = run_task(task, world, skills)
+        except RuntimeError as _e:
+            print("停止：", _e); break
+        if not ok and not world.get("subgoals"):
+            try:
+                _subs = planner.decompose(task["desc"], before,
+                                          "；".join(knowledge.search(task["desc"])[0].get("text","") for _ in [0]) if knowledge.search(task["desc"]) else "")
+                if _subs:
+                    world["subgoals"] = _subs
+                    bus.push("mud", "plan", "拆解 " + task["desc"] + " -> " + " / ".join(_subs))
+            except Exception:
+                pass
+        if world.get("subgoals"):
+            task = {"type": "other", "desc": world["subgoals"][0]}
+            ok2, _v, _b = run_task(task, world, skills)
+            if ok2:
+                world["subgoals"].pop(0)
         room = before.get("room", "未知")
         if ok and task["type"] == "explore":
             world.setdefault("rooms", {}).setdefault(room, {}).setdefault("walked", []).append(task["target"])

@@ -1,0 +1,84 @@
+"""把经历变成人格：读 world/bus/objectives → 写 state.json（traits 生长）。
+对齐 projectBEA 的 dreamer（self_facts / people / carry_over）。"""
+import json, os, sys, time, urllib.request
+
+sys.path.insert(0, "/opt/qqbot/mud")
+import people, objectives
+
+CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
+SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
+KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
+API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
+STATE = "/opt/qqbot/mud/state.json"
+
+SYS = """你要给她写一份「这段时间的总结」，材料是她在游戏里和聊天里的真实经历。
+输出 JSON：
+{"title":"一句话概括这段时间",
+ "recent":"3-4 句近况，用她的口吻，别写流水账",
+ "mood":"此刻心境，8 个字以内",
+ "self_facts":["从这些经历里得出的、关于她自己的新认识，最多 2 条，没有就空数组"],
+ "people":[{"name":"人名","fact":"对他的新认识，一句话"}]}
+要求：
+- self_facts 必须是**从经历里推出来的**（比如"遇到饿会先去摘果子，不慌"），不要复述事件
+- 没有足够材料就留空，不要编"""
+
+def llm(user, mx=600):
+    body = json.dumps({"model": "deepseek-chat", "messages": [
+        {"role": "system", "content": SYS}, {"role": "user", "content": user}],
+        "temperature": 0.6, "max_tokens": mx}).encode()
+    req = urllib.request.Request(API, data=body,
+        headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
+    return json.load(urllib.request.urlopen(req, timeout=60))["choices"][0]["message"]["content"].strip()
+
+def gather():
+    w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+    st = w.get("last_state", {})
+    hn = st.get("hp_num", {})
+    lines = [f"位置：{st.get('location','未知')}；食物 {hn.get('food')}/300，饮水 {hn.get('water')}/300",
+             f"背包：{','.join(st.get('inventory', [])) or '空'}"]
+    log = w.get("log", [])[-12:]
+    if log:
+        lines.append("游戏里做的事：" + "；".join(f"{e.get('t')} {e.get('task')}({'成' if e.get('ok') else '败'})" for e in log))
+    qa = w.get("last_qa")
+    if qa:
+        lines.append("她自问自答：" + "；".join(f"{q}→{a}" for q, a in qa))
+    try:
+        bus = [json.loads(l) for l in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8")][-15:]
+    except Exception:
+        bus = []
+    qq = [b for b in bus if b.get("source") == "qq"]
+    if qq:
+        lines.append("聊天：" + "；".join(f"{b.get('who','')}:{b.get('text','')[:40]}" for b in qq[-6:]))
+    ob = objectives.load()[-5:]
+    if ob:
+        lines.append("她的目标：" + "；".join(f"{o['text']}({o['status']})" for o in ob))
+    return "\n".join(lines)
+
+def main():
+    old = {}
+    if os.path.exists(STATE):
+        try: old = json.load(open(STATE, encoding="utf-8"))
+        except Exception: old = {}
+    out = llm(gather())
+    try:
+        d = json.loads(out[out.find("{"):out.rfind("}") + 1])
+    except Exception:
+        print("反思解析失败，保留旧状态"); return
+    if not d.get("recent"):
+        print("反思为空，保留旧状态"); return
+    traits = [t for t in (old.get("traits") or []) if t]
+    for t in d.get("self_facts") or []:
+        t = str(t).strip()
+        if t and t not in traits:
+            traits.append(t)
+    state = {"recent": d["recent"], "mood": d.get("mood", ""),
+             "traits": traits[-8:], "title": d.get("title", ""),
+             "updated": time.strftime("%Y-%m-%d %H:%M")}
+    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    for p in d.get("people") or []:
+        try: people.touch(p.get("name", ""), p.get("name", ""), attitude=p.get("fact", "")[:60])
+        except Exception: pass
+    print("已更新：", state["mood"], "| 新认识：", len(traits))
+
+if __name__ == "__main__":
+    main()
