@@ -52,6 +52,13 @@ def stage_retrieve(ctx, state, world):
             low = str(it).lower()
             if not any(c in low for c in CONTAINERS + FOODS):
                 cands.append({"kind": "sell", "cmd": f"sell {it}", "why": "换点钱", "need": "money"})
+    try:
+        from aqi.memory import skills as _sk
+        _q = " ".join([state.get("location") or ""] + [a.get("id", "") for a in (world.get("aims") or [])])
+        for _c in _sk.retrieve(_q, k=2):
+            cands.append({"kind": "skill", "cmd": _c, "why": "以前这么做成过", "need": "goal"})
+    except Exception:
+        pass
     t = world.get("try_cmd")
     if t: cands.append({"kind": "learn", "cmd": f"help {t}", "why": "没试过的命令", "need": "curiosity"})
     world["candidates_raw"] = cands

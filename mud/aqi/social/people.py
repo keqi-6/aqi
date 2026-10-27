@@ -4,7 +4,7 @@
 - familiarity 熟悉：聊过多少（衰减很慢）
 - weight 分量：这个人对她有多重要（少数人高）
 """
-import json, time
+import time
 from aqi.core import runtime
 
 HALF = {"warmth": 7 * 86400.0, "trust": 14 * 86400.0, "familiarity": 60 * 86400.0, "weight": 90 * 86400.0}

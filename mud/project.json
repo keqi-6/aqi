@@ -9,7 +9,6 @@
   "smoke": "smoke.py",
   "svc": "svc.py",
   "embed_backfill": "embed_backfill.py",
-  "migrate_store": "migrate_store.py",
   "boot": "boot.sh",
   "login": "finish_login2.py",
   "budget": "budget.py",

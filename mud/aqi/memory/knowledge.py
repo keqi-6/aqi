@@ -1,5 +1,5 @@
 """知识层（统一存储的适配器）：对外 API 不变，底层写进 core.store 的 facts。"""
-import re, time
+import time
 from aqi.core import store as S
 
 def add(topic, text, source="推断", conf=None):
@@ -47,11 +47,3 @@ def invalidate(fact_id, reason="", new_text=None, source="实测"):
     return True
 
 
-def harvest(screen, room=""):
-    n = 0
-    for line in (screen or "").splitlines():
-        l = line.strip()
-        if len(l) < 10: continue
-        if re.search(r"你可以|请输入|帮助|说明|应该|需要|任务|提示|指令|用法", l):
-            if add(f"{room}·提示", l, "观察"): n += 1
-    return n

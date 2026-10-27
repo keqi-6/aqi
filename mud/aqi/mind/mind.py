@@ -115,7 +115,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:],
            "别人的话": heard[-300:],
-           "群里听说的（只是听说，他们不在你身边）": ([worlds.provenance_note("heard")] if heard_qq else []) + heard_qq}
+           "群里听说的（只是听说，他们不在你身边）": ([worlds.source_label("qq"), worlds.provenance_note("heard")] if heard_qq else []) + heard_qq}
     try:
         sys_model = worlds.context("mud")
     except Exception:

@@ -4,7 +4,7 @@ import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
 except Exception: pass
-import json, os, sys, time
+import json, sys, time
 
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.social import people

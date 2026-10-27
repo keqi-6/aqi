@@ -68,8 +68,8 @@ def report(world=None, state=None):
             pass
     except Exception: pass
     try:
-        import json
-        sk = json.load(open("/opt/qqbot/mud/skills.json", encoding="utf-8"))
+        from aqi.memory import skills as _sk
+        sk = {r["cmd"]: r for r in _sk._all()}
         out.append(f"学会的做法：{len(sk)} 条")
     except Exception: pass
     notes = lines()

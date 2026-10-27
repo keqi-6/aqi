@@ -1,7 +1,7 @@
 """自主性：没人安排的时候，她自己能想到做的事。
 不是任务清单，是"眼前可做的事"——探路、问人、试命令、看看、歇会儿。
 """
-import json, time
+import time
 from aqi.core import runtime
 
 INTENTS = "intents"

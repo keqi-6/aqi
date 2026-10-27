@@ -84,19 +84,7 @@ def best(effect):
             best, score = r["cmd"], r["ok"] - r["fail"]
     return best
 
-def remember_macro(name, effect, macro):
-    return S.put(NS, "MACRO:" + name[:12], kind=effect or "", world="mud",
-                 meta={"macro": macro, "ok": 1, "fail": 0, "effect": effect or ""}, importance=0.7)
 
-def macro_for(desc, k=1):
-    words = _tok(desc)
-    cands = []
-    for r in _all():
-        if not r["cmd"].startswith("MACRO:") or r["ok"] < 1: continue
-        n = len(words & _tok(r["cmd"] + " " + r["effect"]))
-        if n: cands.append((n, r["macro"]))
-    cands.sort(reverse=True)
-    return [x for s, m in cands[:k] for x in m.split(";;") if x.strip()] if cands else None
 
 def import_legacy():
     """把旧的 skills.json 一次性导进来（幂等）。"""

@@ -15,5 +15,3 @@ def run(reg, ctx, state, world, upto="stage_select"):
         if stage == upto: break
     return trace
 
-def learn(reg, ctx, state, world, action, result, ok):
-    return reg.dispatch("stage_learn", ctx, state, world, action, result, ok)

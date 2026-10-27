@@ -10,7 +10,7 @@ except Exception: pass
 import json, os, re, sys, time, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.body import canon
-from aqi.body import parse as gparse, effects, body as gbody
+from aqi.body import parse as gparse, body as gbody
 from aqi.social import affect
 from aqi.mind import wm, route, predict
 from aqi.memory import actions, skills as skills_module
@@ -373,6 +373,18 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             if world.get("dead"): affect.feel("panic", 0.4, "死过一次")
         except Exception:
             pass
+    except Exception:
+        pass
+    try:
+        if ok:
+            from aqi.mind import autonomy
+            _w = what or ""
+            for i in autonomy.intents():
+                t = i["text"]
+                if t[:4] and (t[:4] in _w or _w[:4] in t):
+                    autonomy.close_intent(t)
+                    bus.push("mud", "intent_done", t[:40])
+                    break
     except Exception:
         pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)
