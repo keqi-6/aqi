@@ -14,15 +14,25 @@ def _lines(path):
 def check():
     base = "/opt/qqbot/mud/"
     r = {}
-    r["技能库"] = {"ok": _lines(base+"skills.json") > 0 and _age_h(base+"skills.json") < 3,
-                   "detail": f"{len(json.load(open(base+'skills.json')))} 条，{_age_h(base+'skills.json'):.1f}h 前更新"}
+    try:
+        _sk = len(json.load(open(base + "skills.json", encoding="utf-8")))
+    except Exception:
+        _sk = 0
+    r["技能库"] = {"ok": _sk > 0 and _age_h(base+"skills.json") < 3,
+                   "detail": f"{_sk} 条，{_age_h(base+'skills.json'):.1f}h 前更新"}
     try:
         m = json.load(open(base+"map.json", encoding="utf-8"))
         r["世界地图"] = {"ok": len(m.get("rooms", {})) >= 3, "detail": f"{len(m.get('rooms',{}))} 个房间"}
     except Exception as e:
         r["世界地图"] = {"ok": False, "detail": str(e)}
-    r["知识库"] = {"ok": _lines(base+"knowledge.jsonl") > 10, "detail": f"{_lines(base+'knowledge.jsonl')} 条"}
-    r["记忆库"] = {"ok": _lines(base+"memories.jsonl") > 10, "detail": f"{_lines(base+'memories.jsonl')} 条"}
+    try:
+        import core.store as _S
+        _st = _S.stats()
+        _facts = sum(_st.get("facts", {}).values()); _ev = sum(_st.get("events", {}).values())
+        r["知识库"] = {"ok": _facts > 10, "detail": f"store.facts {_facts} 条"}
+        r["记忆库"] = {"ok": _ev > 10, "detail": f"store.events {_ev} 条"}
+    except Exception as e:
+        r["知识库"] = {"ok": False, "detail": str(e)}; r["记忆库"] = {"ok": False, "detail": str(e)}
     r["人格状态"] = {"ok": _age_h(base+"state.json") < 6, "detail": f"{_age_h(base+'state.json'):.1f}h 前反思"}
     r["游戏状态"] = {"ok": _age_h(base+"world.json") < 2, "detail": f"{_age_h(base+'world.json'):.1f}h 前活动"}
     try:

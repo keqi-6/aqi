@@ -40,6 +40,9 @@ while True:
 
     if os.path.exists(IN):
         with open(IN, "r", encoding="utf-8") as f:
+            _sz = os.path.getsize(IN)
+            if _sz < pos:      # 文件被重建/截断
+                pos = 0
             f.seek(pos)
             new = f.read()
             pos = f.tell()

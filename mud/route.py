@@ -8,8 +8,10 @@ def _graph():
     try: m = json.load(open("/opt/qqbot/mud/map.json", encoding="utf-8"))
     except Exception: return {}, {}
     edges, blocked = {}, set(m.get("blocked") or [])
+    _blocked = blocked
     for k, v in (m.get("edges") or {}).items():
         if "|" not in k: continue
+        if k in _blocked or k.split("|")[0] + "|" + k.split("|")[1] in _blocked: continue
         a, d = k.split("|", 1)
         edges.setdefault(a, {})[d] = v
     # 补反向边：MUD 里来回通常是对称的，单向记录也能走回去

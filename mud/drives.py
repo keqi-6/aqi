@@ -33,8 +33,10 @@ def compute(state, world, now=None):
     # 疲惫：精力/气血越低越累；饿了渴了会更累
     jl, mx = hp.get("jingli"), hp.get("max_jingli", 1) or 1
     qi, mq = hp.get("eff_qi", hp.get("qi")), hp.get("max_qi", 1) or 1
-    tired = 1.0 - _clamp((jl or mx) / max(mx, 1))
-    hurt = 1.0 - _clamp((qi or mq) / max(mq, 1))
+    jr = jl if jl is not None else mx
+    qr = qi if qi is not None else mq
+    tired = 1.0 - _clamp(jr / max(mx, 1))
+    hurt = 1.0 - _clamp(qr / max(mq, 1))
     out["疲惫"] = _clamp(0.6 * tired + 0.4 * hurt + 0.25 * max(out["饥饿"], out["口渴"]))
 
     # 好奇：多久没见过新房间；见过的房间越多，越不容易满足

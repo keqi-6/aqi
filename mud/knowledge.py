@@ -32,7 +32,7 @@ def contradict(keyword, evidence=""):
     import sqlite3
     c = sqlite3.connect(S.DB); n = 0
     for (i,) in c.execute("SELECT id FROM docs WHERE ns='facts' AND status='active' AND text LIKE ?", (f"%{keyword}%",)):
-        c.execute("UPDATE docs SET conf=max(0.0,conf-0.25), status=CASE WHEN conf<0.3 THEN 'suspect' ELSE status END WHERE id=?", (i,))
+        c.execute("UPDATE docs SET conf=max(0.0,conf-0.25), status=CASE WHEN conf-0.25<0.3 THEN 'suspect' ELSE status END WHERE id=?", (i,))
         n += 1
     c.commit(); c.close(); return n
 

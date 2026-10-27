@@ -29,7 +29,7 @@ def verdict(before, after, output=""):
         return {"success": True, "changes": ch, "evidence": json.dumps(ch, ensure_ascii=False)[:80]}
     if output and any(k in output for k in ("什么？", "你不能", "没有这样", "走不动", "一滴也不剩", "是空的", "没有地方")):
         return {"success": False, "changes": {}, "evidence": "没有产生任何变化，且游戏不认这个做法"}
-    return {"success": True, "changes": {}, "evidence": "无变化（中性）"}
+    return {"success": False, "changes": {}, "neutral": True, "evidence": "无变化（中性，不算成功）"}
 
 if __name__ == "__main__":
     b = {"location": "杂货铺", "hp_num": {"food": 0, "water": 10}, "inventory": ["Hulu"]}

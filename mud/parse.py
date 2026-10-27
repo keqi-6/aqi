@@ -55,6 +55,7 @@ def hp(raw):
         "max_qi": num(r"【气血】\s*-?\d+\s*/\s*(\d+)"),
         "jing": num(r"【精神】\s*(-?\d+)"),
         "jingli": num(r"【精力】\s*(-?\d+)"),
+        "max_jingli": num(r"【精力】\s*-?\d+\s*/\s*(\d+)"),
     }
     out = {k: v for k, v in out.items() if v is not None}
     m = re.search(r"【状态】\s*([^│\n]{0,40})", raw or "")

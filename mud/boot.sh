@@ -1,4 +1,6 @@
 #!/bin/bash
+exec 9>/tmp/mud_boot.lock
+flock -n 9 || { echo "另一个 boot 正在进行"; exit 0; }
 # 连接并登录 MUD；带冷却，避免频繁重连被服务器限流
 LOCK=/tmp/mud_boot.ts
 now=$(date +%s)

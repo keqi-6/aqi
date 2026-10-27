@@ -91,6 +91,27 @@ def test_loop():
     cmds = [c["cmd"] for c in w["candidates"]]
     assert any("buy" not in c for c in cmds)
 
+def test_hook_signatures():
+    import inspect
+    from core.registry import Registry, HOOKS
+    EXPECT = {
+        "on_observe": ["ctx", "state", "world"],
+        "on_tick": ["ctx", "world", "state"],
+        "on_action": ["ctx", "action", "result", "state", "room", "ok"],
+        "stage_retrieve": ["ctx", "state", "world"],
+        "stage_propose": ["ctx", "state", "world"],
+        "stage_select": ["ctx", "state", "world"],
+        "stage_learn": ["ctx", "state", "world", "action", "result", "ok"],
+    }
+    r = Registry().load({})
+    for p in r.plugins:
+        for hook in (p.manifest.get("hooks") or []):
+            if hook not in EXPECT: continue
+            fn = getattr(p.module, hook, None)
+            assert fn, f"{p.name} 声明了 {hook} 但没实现"
+            names = list(inspect.signature(fn).parameters)
+            assert names[:len(EXPECT[hook])] == EXPECT[hook], f"{p.name}.{hook} 参数顺序错: {names}"
+
 def test_actions():
     import actions
     actions.note("look", True, "看到酒铺")

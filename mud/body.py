@@ -83,7 +83,8 @@ class Body:
         st.update(hp_p)
         if inv_p: st["inventory"] = inv_p
         st["hp_num"] = {k: v for k, v in hp_p.items()
-                        if k in ("food","max_food","water","max_water","qi","max_qi","jing","jingli")}
+                        if k in ("food","max_food","water","max_water","qi","max_qi","eff_qi","jing","jingli","max_jingli")}
+        st["room_items"] = st.get("items") or []
         st["screen"] = look_raw[-600:]
         st["raw"] = look_raw + "\n" + hp_raw + ("\n" + inv_raw if inv_raw else "")
         st = gstate.validate(st)

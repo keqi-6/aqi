@@ -58,6 +58,8 @@ def start(name):
 if __name__ == "__main__":
     action = sys.argv[1] if len(sys.argv) > 1 else "status"
     name = sys.argv[2] if len(sys.argv) > 2 else None
+    if action in ("stop", "start", "restart") and not name:
+        print("用法: python3 svc.py {status|stop|start|restart} <名字>"); sys.exit(2)
     if action == "status": status(name)
     elif action == "stop": stop(name)
     elif action == "start": start(name)
