@@ -7,6 +7,8 @@ import json, os, re, time
 import capture
 import parse as gparse
 import effects
+import canon
+import state as gstate
 
 LOG = "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
@@ -40,7 +42,10 @@ class Body:
 
     # ---------- 动作 ----------
     def act(self, cmd, timeout=12, settle=0.0):
-        """发一条命令，返回原始回显（不做任何裁剪）。"""
+        """唯一收口：所有命令先归一化，再发；返回原始回显。"""
+        cmd = canon.canon(cmd)
+        if not cmd:
+            return {"cmd": "", "raw": "", "ts": time.time(), "skipped": True}
         pos = _mark()
         with open(IN, "a", encoding="utf-8") as f:
             f.write(cmd + "\n")
@@ -81,6 +86,7 @@ class Body:
                         if k in ("food","max_food","water","max_water","qi","max_qi","jing","jingli")}
         st["screen"] = look_raw[-600:]
         st["raw"] = look_raw + "\n" + hp_raw + ("\n" + inv_raw if inv_raw else "")
+        st = gstate.validate(st)
         st["changes"] = effects.diff(self.last, st) if self.last else {}
         self.last = st
         return st

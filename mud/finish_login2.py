@@ -18,6 +18,8 @@ def alive():
 def send(s,w):
     open(IN,"a").write(s+"\n"); time.sleep(w)
 
+try: os.remove(IN)
+except FileNotFoundError: pass
 if not alive():
     subprocess.Popen(["setsid","python3","/opt/qqbot/mud/session.py"],
                      stdout=open("/tmp/mud_daemon.err","w"), stderr=subprocess.STDOUT)

@@ -3,24 +3,28 @@ import json, os
 
 PATH = "/opt/qqbot/mud/policy.json"
 
-def _val(state, drv, key):
+def _val(state, drv, key, world=None):
+    if key == "broke":
+        return True if (world or {}).get("broke") else None
     if key.endswith("_lt") or key.endswith("_gt"):
         base, op = key.rsplit("_", 1)
         if base in ("food", "water"):
             return (state.get("hp_num") or {}).get(base)
         if base == "tired":
             return (drv or {}).get("困")
+        if base == "broke":
+            return True if (world or {}).get("broke") else None
         return None
     return None
 
-def aims(state, drv):
+def aims(state, drv, world=None):
     try: rules = json.load(open(PATH, encoding="utf-8"))
     except Exception: return []
     out = []
     for r in rules:
         ok = True
         for k, v in (r.get("when") or {}).items():
-            cur = _val(state, drv, k)
+            cur = _val(state, drv, k, world)
             if cur is None: ok = False; break
             if k.endswith("_lt") and not cur < v: ok = False; break
             if k.endswith("_gt") and not cur > v: ok = False; break

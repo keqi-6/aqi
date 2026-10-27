@@ -82,17 +82,12 @@ def since(p):
         return ""
 def send(c): open(IN, "a", encoding="utf-8").write(c + "\n")
 
+BODY = gbody.Body()
+
+
 def send_wait(cmd, timeout=12):
     """发命令并等提示符 '>' 出现，确保拿到完整一帧。"""
-    pos = mark(); send(cmd)
-    end = time.time() + timeout
-    buf = ""
-    while time.time() < end:
-        time.sleep(0.45)
-        buf = since(pos)
-        if re.search(r"\n>\s*$", buf.rstrip() + "\n"):
-            break
-    return buf
+    return BODY.act(cmd, timeout)["raw"]
 
 STATE_SYS = """读这段中文 MUD 屏幕（含[背包]和[状态]两段），输出结构化状态 JSON：
 {"location":"房间名",
@@ -203,9 +198,6 @@ def parse_inv(text):
     return got
 
 _OBS_N = {"n": 0}
-
-BODY = gbody.Body()
-
 
 def _seg(cmd, wait=5):
     """发一条命令，取它自己那一段输出（capture 层的边界由 >>> 标记决定）。"""
@@ -430,7 +422,7 @@ def main(steps):
         except Exception:
             st["untried_exits"] = []
         drv = drives.compute(st, world)
-        world["aims"] = policy.aims(st, drv)
+        world["aims"] = policy.aims(st, drv, world)
         try:
             _notes = anomaly.detect(world, st)
             if _notes:
@@ -590,6 +582,13 @@ def main(steps):
             pass
         try:
             world["last_out"] = (locals().get("_allout") or _all or "")[-400:]
+        except Exception:
+            pass
+        try:
+            _mf = gparse.money_flags(_all or "")
+            if _mf.get("broke"):
+                world["broke"] = True
+                world.setdefault("facts_learned", []).append("买东西被告知穷光蛋（没钱）")
         except Exception:
             pass
         try:

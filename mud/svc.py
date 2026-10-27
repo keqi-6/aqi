@@ -1,0 +1,64 @@
+"""进程管理：按 /proc 精确匹配，不靠 pkill -f（它会把调用者自己也算进去）。
+用法：python3 svc.py status|stop|start <名字>
+"""
+import os, signal, subprocess, sys, time
+
+SERVICES = {
+    "keepalive": ["bash", "/opt/qqbot/mud/keepalive.sh"],
+    "spont":     ["bash", "/opt/qqbot/mud/spont.sh"],
+    "daemon":    ["bash", "/opt/qqbot/mud/daemon.sh"],
+    "emb":       ["/opt/qqbot/emb/bin/python", "-m", "uvicorn", "mud.emb_server:app",
+                  "--host", "127.0.0.1", "--port", "8765"],
+    "panel":     ["python3", "/opt/qqbot/panel.py"],
+}
+
+def procs():
+    out = {}
+    me = os.getpid()
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit() or int(pid) == me: continue
+        try:
+            argv = [a.decode(errors="ignore") for a in open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0") if a]
+        except OSError:
+            continue
+        if argv: out[int(pid)] = argv
+    return out
+
+def find(name):
+    target = " ".join(SERVICES.get(name, [name]))
+    key = target.split("/")[-1]
+    hits = []
+    for pid, argv in procs().items():
+        line = " ".join(argv)
+        if "svc.py" in line: continue
+        if target in line or (key and key in line and name in line):
+            hits.append(pid)
+    return hits
+
+def status(name=None):
+    names = [name] if name else list(SERVICES)
+    for n in names:
+        ps = find(n)
+        print(f"{n:10s} {'运行 ' + str(ps) if ps else '未运行'}")
+
+def stop(name):
+    for pid in find(name):
+        try: os.kill(pid, signal.SIGTERM)
+        except OSError: pass
+    time.sleep(1)
+
+def start(name):
+    cmd = SERVICES[name]
+    subprocess.Popen(cmd, start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     cwd="/opt/qqbot")
+    time.sleep(2)
+    print("started:", name, find(name))
+
+if __name__ == "__main__":
+    action = sys.argv[1] if len(sys.argv) > 1 else "status"
+    name = sys.argv[2] if len(sys.argv) > 2 else None
+    if action == "status": status(name)
+    elif action == "stop": stop(name)
+    elif action == "start": start(name)
+    elif action == "restart": stop(name); start(name)

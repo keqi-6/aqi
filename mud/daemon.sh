@@ -16,6 +16,7 @@ while true; do
   else
     echo "[$(date +%H:%M)] 今日游戏预算已用完，跳过" >> /tmp/mud_cycle.log
   fi
+  python3 /opt/qqbot/mud/smoke.py >> /tmp/smoke.log 2>&1 || echo "[$(date +%H:%M)] 冒烟有红灯" >> /tmp/mud_cycle.log
   echo "[$(date +%H:%M)] cycle done" >> /tmp/mud_cycle.log
   sleep 1800
 done

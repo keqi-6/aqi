@@ -61,6 +61,13 @@ def hp(raw):
     if m: out["status_text"] = m.group(1).strip()
     return out
 
+def money_flags(raw):
+    """从回显里识别"没钱"这类状态。"""
+    flags = {}
+    if "穷光蛋" in (raw or "") or "没有钱" in (raw or "") or "钱不够" in (raw or ""):
+        flags["broke"] = True
+    return flags
+
 def shop(raw):
     """解析商店货架：| │烧刀子(Shaodaozi) │九十文铜板 │"""
     out = []

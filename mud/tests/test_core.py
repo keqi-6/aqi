@@ -1,0 +1,63 @@
+"""回归测试：每次提交前跑，防止老 bug 复发。"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import canon, parse, effects, state
+
+def test_canon():
+    assert canon.canon("Eat Ye guo") == "eat ye guo"
+    assert canon.canon(" N ") == "north"
+    assert canon.canon("buy Jitui") == "buy jitui"
+    assert canon.canon("look RIVER") == "look river"
+
+def test_parse_look():
+    raw = "集镇小道 - \n   这里明显的方向有 north、west。\n    二个葫芦(Hulu)\n"
+    r = parse.look(raw)
+    assert r.get("room") == "集镇小道"
+    assert sorted(r.get("exits")) == ["north", "west"]
+    assert "Hulu" in r.get("items")
+
+def test_parse_exits_only_one():
+    raw = "酒铺 - \n   这里唯一的出口有 west。\n"
+    assert parse.look(raw).get("exits") == ["west"]
+
+def test_parse_hp():
+    raw = "│【食物】 0      / 300      [饥饿]    │\n│【饮水】 12     / 300      [饥渴]    │\n│【状态】 健康、极度疲倦 │"
+    h = parse.hp(raw)
+    assert h["food"] == 0 and h["water"] == 12
+    assert "疲倦" in h["status_text"]
+
+def test_effects_diff():
+    b = {"location": "a", "hp_num": {"food": 0}, "inventory": []}
+    a = {"location": "b", "hp_num": {"food": 100}, "inventory": ["Hulu"]}
+    ch = effects.diff(b, a)
+    assert ch["location"] == ("a", "b") and ch["food"] == (0, 100) and ch["gained"] == ["Hulu"]
+
+def test_money_flags():
+    assert parse.money_flags("穷光蛋，一边呆着去！").get("broke") is True
+    assert parse.money_flags("你买下了鸡腿").get("broke") is None
+
+def test_policy_broke():
+    import policy
+    a = policy.aims({"hp_num": {"food": 10}}, {"困": 0.2}, {"broke": True})
+    assert any(x["id"] == "broke" for x in a)
+
+def test_state_validate():
+    st = state.validate({"location": None, "hp_num": None, "inventory": None})
+    assert st["location"] == "" and st["hp_num"] == {} and st["inventory"] == []
+
+def test_shop():
+    raw = "│烧刀子(Shaodaozi)    │九十文铜板 │\n│烤鸡腿(Jitui)    │三十文铜板 │"
+    s = parse.shop(raw)
+    assert len(s) == 2 and s[0]["id"] == "Shaodaozi"
+
+if __name__ == "__main__":
+    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    ok = 0
+    for f in fns:
+        try:
+            f(); ok += 1; print("PASS", f.__name__)
+        except Exception as e:
+            print("FAIL", f.__name__, e)
+    print(f"{ok}/{len(fns)} 通过")
+    sys.exit(0 if ok == len(fns) else 1)
