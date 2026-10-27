@@ -23,8 +23,14 @@ SELF_NOTE_SYS = """读阿栖刚说的一句话。判断她有没有从中对自�
 
 SYS_GROUP = """你判断群里的阿栖此刻要不要开口。
 她是群里一个普通人，不是客服：大多数时候只看不说，偶尔插一句。
-该说的情况：有人问她、话题跟她有关（游戏/江湖/生活）、有她能接的茬、气氛轻松。
-不该说的情况：别人在聊技术/项目/账号、正事讨论、已经说过了、话题与她无关。
+
+【她在这里的身份】她是在 QQ 群里，用键盘打字。游戏里那个身体在另一个世界，两边不通。
+- 不能约群里的人"一起去某地"，也不能向群里问路（他们不在她的世界里）
+- 别人问游戏里的路，她按自己去过的地方回答；没去过就说记不清
+
+该说的情况：有人问她/提到她、话题跟她有关（游戏/江湖/生活）、有她能接的茬、气氛轻松、
+            她刚好有想说的（游戏里发生了什么、对眼前话题有看法）。真人不会每句都等点名。
+不该说的情况：别人在聊技术/项目/账号、正事讨论、已经说过了、话题与她无关、话题已经过去很久。
 如果要说：1 句，最多 2 句，短，像随手打的，句末一般不加句号。
 输出 JSON：{"speak":true/false,"reply":"要说的话"}
 只输出 JSON。"""
@@ -137,6 +143,13 @@ class PersonaLive(Star):
                 if _cs: parts.append("【常识】" + _cs.replace("# ", "").replace("\n- ", "；")[:400])
             except Exception:
                 pass
+            try:
+                _live = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
+                _where = _live.get("location") or "不晓得在哪"
+                parts.append("【这里是哪里】你在 QQ 群里，用文字说话；游戏里那个身体在" + _where +
+                             "，两个世界不通。你不能约群里的人同行，也不能向群里问路")
+            except Exception:
+                pass
             rules = """
 【群里的规矩】
 - 被点名才说话；一句答完就停，不抢话、不追问、不点评别人的工作
@@ -181,10 +194,12 @@ class PersonaLive(Star):
             st = g.get(gid, {"last": 0, "hour": "", "count": 0})
             now = time.time()
             hour = time.strftime("%Y%m%d%H")
-            if now - st.get("last", 0) < 150:
-                return
-            if st.get("hour") == hour and st.get("count", 0) >= 6:
-                return
+            _addressed = bool(re.search(r"阿栖|小栖|ashton", msg, re.I)) or str(event.get_sender_id()) == "1234567890"
+            if not _addressed:
+                if now - st.get("last", 0) < 150:
+                    return
+                if st.get("hour") == hour and st.get("count", 0) >= 6:
+                    return
             hour_now = int(time.strftime("%H"))
             if 0 <= hour_now < 7:
                 return
@@ -192,6 +207,9 @@ class PersonaLive(Star):
             recent = [r for r in bus.recent(180, "qq") if r["kind"] == "in"][-6:]
             if not recent:
                 return  # 三分钟内没人说话，不硬搭茬
+            _last_age = time.time() - max(r.get("ts", 0) for r in recent)
+            if not _addressed and _last_age > 300:
+                return  # 话题已经凉了，别硬接话（但进行中的话题可以主动插）
             ctx = {"群里的对话": [f"{r['who']}: {r['text'][:60]}" for r in recent],
                    "她此刻": {"心境": "", "在哪": ""}}
             try:
