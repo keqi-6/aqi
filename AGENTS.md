@@ -171,3 +171,12 @@ bash /opt/qqbot/ops.sh snapshot "改了什么"
 - 群/私聊命令：`自省` 看自己现在的样子；`记下 <一句话>` 写进本子
 - 自动：每轮回复后有 20% 概率自省一次，产出"对自己的新认识"并写入本子
 - L3（改规则）/L4（改代码）未做：参考 Gödel Agent / DGM 的做法——分支 + 基准分 + 回滚，基准用"她在群里的表现" + 柯祁满意度
+
+## 只读上网（2026-10-27）
+
+- 用现成插件 `astrbot_plugin_deepseek_search`（作者 Fantasality），不自己造轮子
+- 底层是 DeepSeek 官方接口：`POST /v1/tools/search`、`POST /v1/tools/fetch`
+- 注册的 LLM 工具：`web_search_deepseek`（联网检索）、`deepseek_fetch_web_page`（抓网页转 Markdown）
+- 人工命令：`/dsearch 关键词`、`/dfetch https://...`
+- 密钥：插件配置里直接填了现有 DeepSeek key（`fallback_to_astrbot_key` 也可以，但实测没识别到，故直填）
+- 定位：**只读**——查资料、看攻略、了解世界；不发帖、不登录、不交易
