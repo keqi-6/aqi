@@ -2,13 +2,14 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 71,
+   "visits": 73,
    "desc": "",
    "items": [
     "Ye guo",
     "Hulu"
    ],
    "npcs": [
+    "jsload",
     "Yumengheng"
    ],
    "exits": [
@@ -16,7 +17,7 @@
     "south",
     "west"
    ],
-   "last": "10-27 19:50"
+   "last": "10-27 19:53"
   },
   "乱石阵": {
    "first": "10-27 12:52",

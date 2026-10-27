@@ -115,7 +115,7 @@ def main():
     except Exception:
         pass
     for p in d.get("people") or []:
-        try: people.touch(p.get("name", ""), p.get("name", ""), attitude=p.get("fact", "")[:60])
+        try: people.touch(p.get("name", ""), p.get("name", ""), trust=0.02, note=p.get("fact", "")[:60])
         except Exception: pass
     print("已更新：", state["mood"], "| 新认识：", len(traits))
 

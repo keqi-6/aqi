@@ -136,6 +136,13 @@ def test_llm_single_entry():
         if "provider_sources" in src: bad.append(os.path.basename(f))
     assert not bad, f"这些文件绕过了 llmcfg: {bad}"
 
+def test_people_v2():
+    from aqi.social import people
+    p = people.touch("900001", "测试人", warmth=0.6, trust=0.5, weight=0.7)
+    assert p["trust"] >= 0.5 and p["familiarity"] > 0
+    assert "信" in people.tier(p) or "亲近" in people.tier(p)
+    assert "测试人" in people.describe("900001")
+
 def test_affect_systems():
     from aqi.social import affect
     before = affect.current()
