@@ -20,6 +20,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 规则：
 - 需求大的事更容易让你分心，但你不必总是先满足它——人可以忍着渴先看热闹
 - 可以做的：看(look/look X)、走(n/s/e/w)、拿(get X)、喝(drink X)、装(fill X)、吃(eat X)、查(jq/hp/i)、说话(say)
+- 有人在场可以打听：ask <人物英文名> about <事情>；人物英文名在"周围的人"里
 - 不想动就 idle，写一句 why
 - 别重复你刚刚做过且没结果的事"""
 
@@ -28,6 +29,8 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "身上": state.get("inventory", []), "地上": state.get("room_items", []),
            "出口": state.get("exits", []), "内在需求": drv,
            "最近": world.get("log", [])[-5:], "惦记": memory,
+           "周围的人": state.get("npcs", []),
+           "现在": __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Asia/Shanghai")).strftime("%H:%M"),
            "刚发生": recent[-300:], "别人的话": heard[-300:]}
     body = json.dumps({"model": "deepseek-chat", "messages": [
         {"role": "system", "content": SYS},

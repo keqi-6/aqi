@@ -31,6 +31,15 @@ def compute(state, world, now=None):
     last_talk = world.get("last_talk_ts", 0)
     out["想说话"] = _clamp((now - last_talk) / 2400.0) if last_talk else 0.5
 
+    # 困：按她的作息（上海时间），深夜自然犯困
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    hour = datetime.now(ZoneInfo("Asia/Shanghai")).hour
+    if 23 <= hour or hour < 6:
+        out["困"] = 0.85 if (hour >= 1 and hour < 5) else 0.6
+    else:
+        out["困"] = 0.1
+
     # 惦记：她自己说要做的、还没做的
     out["惦记事"] = 0.7 if world.get("objectives_pending") else 0.0
     return {k: round(v, 2) for k, v in out.items()}

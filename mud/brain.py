@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind
+import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -152,6 +152,15 @@ def parse_room(text):
             if en and en not in items: items.append(en)
     return {"room": room, "exits": exits, "items": items}
 
+def parse_npcs(text):
+    """地上/周围的人：中文名(English id)"""
+    out = []
+    for line in text.splitlines():
+        for cn, en in re.findall(r"([\u4e00-\u9fa5]{2,8})\(([A-Za-z][A-Za-z ]{1,14})\)", line):
+            if en.strip() and en.strip() not in out and not re.search(r"[一二三四五六七八九十]+", line[:4]):
+                out.append(en.strip())
+    return out[:6]
+
 def parse_inv(text):
     """从背包框里硬解析物品：中文名(英文ID)×数量"""
     got = []
@@ -161,16 +170,25 @@ def parse_inv(text):
             got.append(en)
     return got
 
-def observe():
+_OBS_N = {"n": 0}
+
+def observe(full=None):
     """环境 + 背包 + 属性 → 结构化状态。背包/属性单独成段，避免被边框淹没。"""
+    _OBS_N["n"] += 1
+    if full is None:
+        full = (_OBS_N["n"] % 3 == 1)
     env = send_wait("look")
-    inv_score = snap()
+    if full:
+        inv_score = snap()
+    else:
+        inv_score = "[背包]\n" + "、".join(jload(STATE, {}).get("last_state", {}).get("inventory", [])) + "\n[状态]\n" + send_wait("hp")
     raw = "[环境]\n" + env + "\n" + inv_score
     st = read_state(raw)
     pr = parse_room(env)
     if pr["room"]: st["location"] = pr["room"]
     if pr["exits"]: st["exits"] = list(dict.fromkeys(st.get("exits", []) + pr["exits"]))
     if pr["items"]: st["room_items"] = pr["items"]
+    st["npcs"] = parse_npcs(env)
     hp = parse_hp(raw.split("[状态]")[-1])
     if not hp:
         prev = jload(STATE, {}).get("last_state", {})
@@ -318,6 +336,7 @@ def run_task(task, world, skills):
         _all = "\n".join(t["out"] for t in transcript)
         if re.search(r"你死了|你已经死亡|鬼魂|昏迷不醒|眼前一黑", _all):
             world["dead"] = True
+            world["dead_ts"] = time.time()
             bus.push("mud", "death", _all[-120:])
         verdict = judge(task.get("desc", ""), " / ".join(t["cmd"] for t in transcript),
                         before, after, "\n".join(t["out"] for t in transcript))
@@ -372,6 +391,12 @@ def main(steps):
     world = jload(STATE, {})
     skills = Skills()
     for i in range(steps):
+        if world.get("dead") and time.time() - world.get("dead_ts", 0) < 150:
+            time.sleep(60)
+            continue
+        elif world.get("dead"):
+            world["dead"] = False
+            bus.push("mud", "revive", "应该已经投胎回来了")
         st, _ = observe()
         hn = st.get("hp_num", {})
         st["status_words"] = gstatus.snapshot(hn)
@@ -400,9 +425,12 @@ def main(steps):
                     world["last_talk_ts"] = time.time()
                     ok, before = True, st
                 elif act == "mud" and d.get("cmd"):
-                    send_wait(str(d["cmd"])[:40])
-                    before, _ = observe()
-                    ok = True
+                    _o = str(d["cmd"])[:40]
+                    _out = send_wait(_o)
+                    before, _ = observe(full=True)
+                    _room_now = before.get("room") or before.get("location")
+                    ok = (_room_now != st.get("room", st.get("location"))) or (_o.split()[0] in _out) \
+                         or not re.search(r"什么？|你不能|没有这样", _out)
                 else:
                     bus.push("mud", "idle", d.get("think", "")[:60])
                     ok, before = False, st
@@ -414,6 +442,11 @@ def main(steps):
                 if _o["text"][:8] in what or what[:8] in _o["text"]:
                     objectives.close(_o["id"], "做完了")
         bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", before.get("location", ""))
+        try:
+            if ok and what:
+                memories.remember(f"在{before.get('location','')}：{what}", 0.4 if ok else 0.2)
+        except Exception:
+            pass
         world["last_state"] = before
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                         "task": what, "ok": ok}])[-40:]
