@@ -72,6 +72,15 @@ def stage_select(ctx, state, world):
         if c.startswith("sell") and world.get("broke"): s += 0.2
         try:
             s += _surv.multiplier(_urg.get("level", 0), p["cmd"])
+            from aqi.mind import readiness as _rd
+            _r = world.get("readiness") or {}
+            _loc = state.get("location") or ""
+            _at_supply = bool(world.get("supply_here")) and world.get("supply_here") == _loc
+            if _r and not _r.get("ready"):
+                if p.get("kind") == "move": s -= 0.2 if _at_supply else 0.05
+                if p.get("need") in ("ready", "water", "food", "stock"): s += 0.2 if _at_supply else 0.05
+        except Exception:
+            pass
         except Exception:
             pass
         scored.append((round(s, 2), p))

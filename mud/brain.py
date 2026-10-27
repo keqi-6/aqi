@@ -271,6 +271,29 @@ def _refresh(st, world):
     return hint, pending, heard
 
 
+def _supply_routine(st, world):
+    """在补给点又没满：这是游侠的执拗——一次补到满再走。"""
+    hp = (st.get("hp_num") or {})
+    inv = [str(x) for x in (st.get("inventory") or [])]
+    items = [str(x) for x in (st.get("room_items") or [])]
+    try:
+        from aqi.body import containers as _ct
+        left, cname, level = _ct.best()
+    except Exception:
+        left, cname, level = 0, "", ""
+    cmds = []
+    water = hp.get("water") or 0
+    food = hp.get("food") or 0
+    if water < 290:
+        if cname and left:
+            cmds += [f"drink {cname}"] * min(4, max(1, int((300 - water) / 40)))
+        elif any("Hulu" in x for x in inv):
+            cmds += ["fill hulu", "drink hulu", "drink hulu"]
+    if food < 290:
+        if any("ye guo" in x.lower() for x in inv): cmds += ["eat ye guo", "eat ye guo"]
+        elif any("ye guo" in x.lower() for x in items): cmds += ["get ye guo", "eat ye guo"]
+    return cmds[:5]
+
 def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
     try:
@@ -311,6 +334,21 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     except Exception:
         world["wm"] = []
 
+    try:
+        from aqi.mind import readiness as _rd
+        _r = _rd.state(st)
+        _loc = st.get("location") or ""
+        if not _r.get("ready") and world.get("supply_here") == _loc:
+            _routine = _supply_routine(st, world)
+            if _routine:
+                world["habit_supply"] = True
+                _out = ""
+                for _c in _routine: _out += send_wait(_c[:40])
+                _before, _ = observe(full=True)
+                _ok = not re.search(r"什么？|你不能|没有这样", _out)
+                return _ok, "整备 → " + " → ".join(_routine), _before, _routine, _out
+    except Exception:
+        pass
     d = mind.decide(st, world, drv,
                     memory=(hint or "") + ("\n" + pathmem if pathmem else ""),
                     recent=world.get("last_out", ""), heard=heard)
@@ -412,6 +450,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     try:
         world["recent_cmds"] = (world.get("recent_cmds") or [])[-8:] + list(cmds or [])
+    except Exception:
+        pass
+    try:
+        _pre, _post = st.get("hp_num") or {}, before.get("hp_num") or {}
+        if (_post.get("water") or 0) > (_pre.get("water") or 0) or (_post.get("food") or 0) > (_pre.get("food") or 0):
+            world["supply_here"] = before.get("location") or st.get("location")
     except Exception:
         pass
     try:

@@ -208,6 +208,12 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
+                from aqi.mind import card as _card
+                _cs = _card.summary(2)
+                if _cs: parts.append("【你现在的样子】" + _cs.replace("\n", "；"))
+            except Exception:
+                pass
+            try:
                 from aqi.social import style as _sty
                 _ex = _sty.block(2)
                 if _ex: parts.append("【你平时说话的口气】" + _ex)

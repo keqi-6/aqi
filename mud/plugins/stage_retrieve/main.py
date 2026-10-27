@@ -85,6 +85,20 @@ def stage_retrieve(ctx, state, world):
     except Exception:
         pass
     try:
+        from aqi.mind import readiness as _rd
+        _r = _rd.state(state)
+        world["readiness"] = _r
+        _loc = state.get("location") or ""
+        _at_supply = bool(world.get("supply_here")) and world.get("supply_here") == _loc
+        if not _r["ready"]:
+            cands.append({"kind": "ready", "cmd": "hp", "why": "整备：" + _rd.summary(state), "need": "ready"})
+            if _at_supply:
+                cands.append({"kind": "ready", "cmd": "drink hulu", "why": "这里能补，喝到不能再喝", "need": "ready"})
+                cands.append({"kind": "ready", "cmd": "fill hulu", "why": "灌满再走", "need": "ready"})
+                cands.append({"kind": "ready", "cmd": "eat ye guo", "why": "吃到饱再走", "need": "ready"})
+    except Exception:
+        pass
+    try:
         from aqi.mind import habits as _hb
         _stk = _hb.stock(state)
         world["stock"] = _stk

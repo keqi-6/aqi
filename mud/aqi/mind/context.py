@@ -97,6 +97,27 @@ def _b_stock(state, world):
     txt = f"水 {s['water']:.0%}、食物 {s['food']:.0%}；果子 {s.get('food_items',0)} 个、容器 {s.get('containers',0)} 个"
     return txt, (0.65 if need else 0.2)
 
+def _b_ready(state, world):
+    r = world.get("readiness") or {}
+    if not r: return "", 0.0
+    try:
+        from aqi.mind import readiness as _rd
+        txt = _rd.summary(state)
+    except Exception:
+        txt = ""
+    return (txt, 0.7) if not r.get("ready") else ("水粮已满", 0.15)
+
+def _b_card(state, world):
+    try:
+        from aqi.mind import card as _c
+        t = _c.summary(3)
+    except Exception:
+        t = ""
+    if not t: return "", 0.0
+    drv = world.get("drives") or {}
+    score = 0.55 if (world.get("aims") or (drv.get("好奇") or 0) > 0.5) else 0.3
+    return t, score
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自我的认识": (180, _b_self),
@@ -107,6 +128,8 @@ BLOCKS = {
     "会做的配方": (90, _b_recipes),
     "通知": (60, _b_notices),
     "储备": (50, _b_stock),
+    "整备": (50, _b_ready),
+    "你现在的样子": (120, _b_card),
 }
 
 def select(state, world, budget=320):

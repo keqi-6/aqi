@@ -272,6 +272,25 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_card():
+    from aqi.mind import card
+    from aqi.core import runtime
+    old = runtime.load("card", None)
+    card.save(dict(card.DEFAULT))
+    card.merge_delta({"habits": ["测试习惯"], "rules": ["测试规矩"]})
+    t = card.summary()
+    assert "测试习惯" in t
+    assert "测试规矩" in t
+    if old: runtime.save("card", old)
+    else: card.save(dict(card.DEFAULT))
+
+def test_readiness():
+    from aqi.mind import readiness as r
+    a = r.state({"hp_num": {"water": 120, "max_water": 300, "food": 200, "max_food": 300}})
+    assert not a["ready"] and not a["gate_ok"]
+    b = r.state({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}})
+    assert b["ready"] and b["gate_ok"]
+
 def test_habits():
     from aqi.mind import habits as h
     st = h.stock({"hp_num": {"water": 100, "max_water": 300, "food": 250, "max_food": 300},
