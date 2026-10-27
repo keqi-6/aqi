@@ -112,6 +112,14 @@ def test_hook_signatures():
             names = list(inspect.signature(fn).parameters)
             assert names[:len(EXPECT[hook])] == EXPECT[hook], f"{p.name}.{hook} 参数顺序错: {names}"
 
+def test_drives():
+    import drives
+    d = drives.compute({"hp_num": {"food": 0, "water": 0, "jingli": 883, "max_jingli": 1000},
+                        "status_text": "健康、极度疲倦"}, {})
+    assert d["饥饿"] == 1.0 and d["口渴"] == 1.0 and d["疲惫"] >= 0.6
+    d2 = drives.compute({"hp_num": {"food": 240, "water": 240, "jingli": 1000, "max_jingli": 1000}}, {})
+    assert d2["饥饿"] < 0.3 and d2["口渴"] < 0.3
+
 def test_consolidate():
     import consolidate
     assert consolidate.norm("在酒铺：north → look") == "north → look"
