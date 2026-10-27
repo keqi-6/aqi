@@ -2,21 +2,23 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 127,
+   "visits": 133,
    "desc": "",
    "items": [
     "Ye guo",
     "Hulu"
    ],
    "npcs": [
-    "Cctvcc"
+    "zhulong",
+    "zhulongg",
+    "Jingyuan"
    ],
    "exits": [
     "east",
     "south",
     "west"
    ],
-   "last": "10-27 22:39"
+   "last": "10-27 22:54"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -79,11 +81,11 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 50,
+   "visits": 52,
    "desc": "",
    "items": [],
    "npcs": [
-    "Bairuoyu"
+    "xinyipopo"
    ],
    "exits": [
     "northeast",
@@ -93,7 +95,7 @@
     "north",
     "east"
    ],
-   "last": "10-27 22:42"
+   "last": "10-27 22:52"
   },
   "杂货铺": {
    "first": "10-27 13:29",

@@ -255,6 +255,14 @@ def test_recipes():
     assert recipes.steps_for("测试配方") or True
     c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text='测试配方'"); c.commit(); c.close()
 
+def test_quest():
+    from aqi.mind import quest as q
+    a = q.parse("你的任务是杀了『野狗』。")
+    b = q.parse("你已经杀了『野狗』,赶快回去复命吧。")
+    assert a["has_task"] and not a["finished"]
+    assert q.completed(a, b)
+    assert not q.completed(b, b)
+
 def test_recipe_exec():
     from aqi.memory import recipes
     import sqlite3

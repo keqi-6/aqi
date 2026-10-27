@@ -52,7 +52,8 @@ def compute(state, world, now=None):
         from aqi.memory import skills as _sk
         rows = [r for r in _sk._all() if r["ok"] + r["fail"] >= 2]
         ratio = (sum(r["ok"] for r in rows) / max(1, sum(r["ok"] + r["fail"] for r in rows))) if rows else 0.5
-        out["胜任"] = _clamp(0.2 + 0.8 * ratio)
+        _qd = int(world.get("quest_done") or 0)
+        out["胜任"] = _clamp(0.2 + 0.8 * ratio + (0.15 if _qd else 0))
     except Exception:
         out["胜任"] = 0.4
     # 关系：最近有没有和人打交道

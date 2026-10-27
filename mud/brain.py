@@ -114,10 +114,13 @@ def read_jq():
     """游戏自己的任务提示（它会把该做的事写在括号里）。"""
     try:
         out = send_wait("jq", timeout=8)
+        keep = []
         for l in out.splitlines():
             t = l.strip()
-            if len(t) > 8 and ">" not in t and "【" not in t and "】" not in t and not t.startswith(">>>"):
-                return t
+            if not t or t.startswith(">>>"): continue
+            if "任务" in t or "复命" in t or "未接受" in t or "完成" in t:
+                keep.append(t)
+        if keep: return " ".join(keep)[:300]
     except Exception:
         pass
     return ""
@@ -226,6 +229,24 @@ def _refresh(st, world):
         hint = read_jq()
         if hint:
             world["jq_hint"] = hint; world["jq_ts"] = time.time()
+        try:
+            from aqi.mind import quest as _quest
+            _q = _quest.parse(hint)
+            _prev = world.get("quest") or {}
+            if _quest.completed(_prev, _q):
+                world["quest_done"] = int(world.get("quest_done") or 0) + 1
+                world.setdefault("notices", []).append(f"任务做完了：{_q.get('name')}，可以回去复命")
+                try:
+                    from aqi.social import affect as _af
+                    _af.feel("play", 0.08, "任务做完了"); _af.feel("seeking", 0.05, "任务做完了")
+                except Exception: pass
+                try:
+                    memories.remember(f"完成了一次任务：{_q.get('name')}", 0.75)
+                except Exception: pass
+                bus.push("mud", "quest_done", _q.get("name", ""))
+            world["quest"] = _q
+        except Exception:
+            pass
     else:
         hint = world.get("jq_hint") or ""
     if hint:
