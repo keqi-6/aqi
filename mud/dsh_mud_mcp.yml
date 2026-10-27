@@ -1,0 +1,9 @@
+- insert:
+    - name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        transport: stdio
+        serverName: aqi-mud
+        command: python3
+        args:
+          - /opt/qqbot/mud/mcp_server.py
+        toolCallTimeoutMs: 30000

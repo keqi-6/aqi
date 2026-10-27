@@ -337,5 +337,15 @@
   "effect": "",
   "ok": 1,
   "fail": 0
+ },
+ "drink hulu → fill hulu → drink hulu": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "fill Hulu → west → look": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
  }
 }

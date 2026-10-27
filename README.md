@@ -74,3 +74,14 @@ python3 smoke.py                                    # 能力体检
 | 4 | 退役 `brain.py` 与 AstrBot 双管线 | 待做 |
 
 阶段 3 的代价：常驻 agent 每轮带全套上下文，成本高于现在的分管线，需要先做预算与裁剪。
+
+## 阶段 3 试点：让外部 DSH agent 驱动她
+
+```bash
+KEY=$(python3 -c "import json;c=json.load(open('/opt/astrbot/data/cmd_config.json',encoding='utf-8-sig'));print({x['id']:x for x in c['provider_sources']}['deepseek_source']['key'][0])")
+DEEPSEEK_API_KEY="$KEY" dsh headless --patch /opt/qqbot/mud/dsh_mud_mcp.yml \
+  "用 aqi-mud 的 mud_perceive 看一眼阿栖在哪、缺什么"
+```
+
+`mud/dsh_mud_mcp.yml` 只挂 MUD MCP（不含 QQ），是受控试点。
+已验证：外部 agent 能调用 `mud_perceive` / `mud_act`，读到房间、出口、数值并正确复述。
