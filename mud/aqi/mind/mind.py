@@ -2,8 +2,7 @@
 不是 if-else 优先级表，是她自己的判断。
 """
 import json
-import llmcfg as _llmcfg
-
+from aqi.core import llmcfg as _llmcfg
 try:
     _CMDS = open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()
 except Exception:

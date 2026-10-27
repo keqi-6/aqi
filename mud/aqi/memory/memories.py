@@ -1,6 +1,6 @@
 """情景记忆（统一存储的适配器）：写 events，读 events。"""
 import time
-import core.store as S
+from aqi.core import store as S
 
 def remember(text, importance=0.5, kind="event", world="mud"):
     return S.put("events", text, kind=kind, importance=importance, world=world)

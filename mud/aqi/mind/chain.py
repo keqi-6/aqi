@@ -9,7 +9,7 @@ def _map():
 
 def _kb(q, k=3):
     try:
-        import knowledge
+        from aqi.memory import knowledge
         return [r["text"] for r in knowledge.search(q, k=k)]
     except Exception: return []
 

@@ -26,7 +26,7 @@ def check():
     except Exception as e:
         r["世界地图"] = {"ok": False, "detail": str(e)}
     try:
-        import core.store as _S
+        from aqi.core import store as _S
         _st = _S.stats()
         _facts = sum(_st.get("facts", {}).values()); _ev = sum(_st.get("events", {}).values())
         r["知识库"] = {"ok": _facts > 10, "detail": f"store.facts {_facts} 条"}
@@ -36,7 +36,7 @@ def check():
     r["人格状态"] = {"ok": _age_h(base+"state.json") < 6, "detail": f"{_age_h(base+'state.json'):.1f}h 前反思"}
     r["游戏状态"] = {"ok": _age_h(base+"world.json") < 2, "detail": f"{_age_h(base+'world.json'):.1f}h 前活动"}
     try:
-        import capture
+        from aqi.body import capture
         segs = capture.segments()
         r["会话捕获"] = {"ok": len(segs) > 0, "detail": f"最近 {len(segs)} 段"}
     except Exception as e:

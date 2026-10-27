@@ -7,8 +7,9 @@ except Exception: pass
 import json, os, sys, time
 
 sys.path.insert(0, "/opt/qqbot/mud")
-import people, objectives
-import llmcfg
+from aqi.social import people
+from aqi.mind import objectives
+from aqi.core import llmcfg
 STATE = "/opt/qqbot/mud/state.json"
 
 SYS = """你要给她写一份「这段时间的总结」，材料是她在游戏里和聊天里的真实经历。
@@ -49,7 +50,7 @@ def gather():
     if qq:
         lines.append("聊天：" + "；".join(f"{b.get('who','')}:{b.get('text','')[:40]}" for b in qq[-6:]))
     try:
-        import core.store as S
+        from aqi.core import store as S
         evs = S.query("events", "最近 做了什么 说了什么", k=12)
         if evs:
             lines.append("最近的记忆：" + "；".join(e["text"][:40] for e in evs[:8]))
@@ -90,7 +91,7 @@ def main():
              "updated": time.strftime("%Y-%m-%d %H:%M")}
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     try:
-        import core.store as S
+        from aqi.core import store as S
         S.put("self", state.get("recent", ""), kind="state",
               meta={"mood": state.get("mood", ""), "traits": state.get("traits", [])},
               importance=0.8)
@@ -101,7 +102,7 @@ def main():
     except Exception:
         pass
     try:
-        import selfmodel
+        from aqi.memory import selfmodel
         for n in (d.get("self_notes") or [])[:1]:
             if n: selfmodel.add(str(n)[:60], "我想改的地方")
     except Exception:

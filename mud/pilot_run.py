@@ -10,7 +10,7 @@ LOG = "/tmp/pilot.log"
 CFG = "/opt/astrbot/data/cmd_config.json"
 
 def _key():
-    import llmcfg
+    from aqi.core import llmcfg
     c = llmcfg.creds()
     return c["key"] if c else ""
 

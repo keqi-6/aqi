@@ -4,12 +4,11 @@
 """
 import fcntl, os, re, time
 
-import capture
-import parse as gparse
-import effects
-import canon
-import state as gstate
-
+from aqi.body import capture
+from aqi.body import parse as gparse
+from aqi.body import effects
+from aqi.body import canon
+from aqi.body import state as gstate
 LOCK = "/tmp/aqi_body.lock"
 LOG = "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"

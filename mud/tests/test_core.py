@@ -2,7 +2,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import canon, parse, effects, state
+from aqi.body import canon, parse, effects, state
 
 def test_canon():
     assert canon.canon("Eat Ye guo") == "eat ye guo"
@@ -38,19 +38,19 @@ def test_money_flags():
     assert parse.money_flags("你买下了鸡腿").get("broke") is None
 
 def test_policy_broke():
-    import policy
+    from aqi.mind import policy
     a = policy.aims({"hp_num": {"food": 10}}, {"困": 0.2}, {"broke": True})
     assert any(x["id"] == "broke" for x in a)
 
 def test_notable():
-    import notable
+    from aqi.social import notable
     raw = "│烧刀子(Shaodaozi)   │九十文铜板 │\n老汉看了你一眼，说道：对不起。"
     f = notable.extract(raw, "酒铺")
     assert any("烧刀子" in x["text"] for x in f)
     assert any("对不起" in x["text"] for x in f)
 
 def test_chain():
-    import chain
+    from aqi.mind import chain
     w = {"last_state": {"hp_num": {"food": 0, "water": 0}, "inventory": ["Hulu"], "location": "酒铺"},
          "broke": True, "shop": [{"name": "鸡腿", "id": "Jitui", "price": "三十文"}]}
     food = chain.means("food", w)
@@ -58,14 +58,14 @@ def test_chain():
     assert chain.describe("water", w)
 
 def test_registry():
-    from core.registry import Registry
+    from aqi.core.registry import Registry
     r = Registry().load({"store": None})
     assert any(p.name == "notable_facts" for p in r.plugins)
     out = r.dispatch("on_action", {}, {"cmd": "look"}, {"raw": "老汉说道：不错"}, {}, "酒铺", True)
     assert isinstance(out, list)
 
 def test_plugins_all_load():
-    from core.registry import Registry
+    from aqi.core.registry import Registry
     r = Registry().load({"skills": None})
     names = {p.name for p in r.plugins}
     for n in ("notable_facts", "drives_policy", "worldmap_memory", "skills_memory",
@@ -73,15 +73,15 @@ def test_plugins_all_load():
         assert n in names, n
 
 def test_store():
-    import core.store as S
+    from aqi.core import store as S
     i = S.put("facts", "测试：集镇的酒铺卖酒", kind="测试", source="test", conf=0.8)
     assert i
     hits = S.query("facts", "酒铺 卖酒")
     assert any("酒铺" in h["text"] for h in hits)
 
 def test_loop():
-    from core.registry import Registry
-    import core.loop as L
+    from aqi.core.registry import Registry
+    from aqi.core import loop as L
     r = Registry().load({})
     st = {"location": "酒铺", "exits": ["northwest"], "inventory": ["Hulu"],
           "hp_num": {"food": 0, "water": 0}, "shop": [{"id": "shaodaozi", "price": "九十文"}]}
@@ -93,7 +93,7 @@ def test_loop():
 
 def test_hook_signatures():
     import inspect
-    from core.registry import Registry, HOOKS
+    from aqi.core.registry import Registry, HOOKS
     EXPECT = {
         "on_observe": ["ctx", "state", "world"],
         "on_tick": ["ctx", "world", "state"],
@@ -113,7 +113,7 @@ def test_hook_signatures():
             assert names[:len(EXPECT[hook])] == EXPECT[hook], f"{p.name}.{hook} 参数顺序错: {names}"
 
 def test_drives():
-    import drives
+    from aqi.mind import drives
     d = drives.compute({"hp_num": {"food": 0, "water": 0, "jingli": 883, "max_jingli": 1000},
                         "status_text": "健康、极度疲倦"}, {})
     assert d["饥饿"] == 1.0 and d["口渴"] == 1.0 and d["疲惫"] >= 0.6
@@ -121,9 +121,9 @@ def test_drives():
     assert d2["饥饿"] < 0.3 and d2["口渴"] < 0.3
 
 def test_consolidate():
-    import consolidate
-    assert consolidate.norm("在酒铺：north → look") == "north → look"
-    assert consolidate.norm("在集镇小道：12:30 走到这儿") == "走到这儿"
+    from aqi.memory.consolidate import norm as _norm
+    assert _norm("在酒铺：north → look") == "north → look"
+    assert _norm("在集镇小道：12:30 走到这儿") == "走到这儿"
 
 def test_llm_single_entry():
     import glob, os
@@ -158,17 +158,18 @@ def test_stock_quest():
     assert any(c.startswith("sell") for c in cmds)
 
 def test_store_related():
-    import core.store as S
+    from aqi.core import store as S
     import time as _t
     tag = str(_t.time_ns())
-    a = S.put("tests_related", f"溪水在未明谷{tag}", kind="测试", source="test", world="mud")
-    b = S.put("tests_related", f"渴了去溪边{tag}", kind="测试", source="test", world="mud")
+    ns = f"tests_related_{tag}"   # 每次独立命名空间，避免历史测试互相干扰
+    a = S.put(ns, f"溪水在未明谷{tag}", kind="测试", source="test", world="mud")
+    b = S.put(ns, f"渴了去溪边{tag}", kind="测试", source="test", world="mud")
     S.set_embedding(a, [1.0, 0.0, 0.0]); S.set_embedding(b, [0.9, 0.1, 0.0])
     rel = S.related(a, k=5, min_sim=0.5)
     assert any(r["id"] == b for r in rel)
 
 def test_store_meta_related():
-    import core.store as S
+    from aqi.core import store as S
     i = S.put("facts", "她学会了先问人再找水", kind="测试", source="test", world="mud")
     assert S.set_meta(i, {"promoted": True})
     assert (S.get(i) or {}).get("meta", {}).get("promoted") is True
@@ -176,7 +177,7 @@ def test_store_meta_related():
     assert (S.get(i) or {}).get("status") == "invalid"
 
 def test_world_filter():
-    import core.store as S
+    from aqi.core import store as S
     import time as _t
     tag = str(_t.time_ns())
     S.put("events", f"世界分区测试{tag}：在未明谷喝水", kind="event", world="mud")
@@ -186,7 +187,7 @@ def test_world_filter():
     assert not any("群里" in t for t in mud)
 
 def test_memory_heat():
-    import memory_os as m
+    from aqi.memory import memory_os as m
     now = 1_800_000_000
     hot = (1, "x", 0.9, now - 3600, '[1,2,3,4,5]')
     cold = (2, "y", 0.2, now - 30 * 86400, '[]')
@@ -195,7 +196,7 @@ def test_memory_heat():
     assert m.heat(cold, now) < 0.6
 
 def test_actions():
-    import actions
+    from aqi.memory import actions
     actions.note("look", True, "看到酒铺")
     actions.note("look", False, "什么？")
     known = [h["text"] for h in actions.known()]

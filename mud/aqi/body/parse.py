@@ -90,7 +90,7 @@ def inventory(raw):
     return items
 
 if __name__ == "__main__":
-    import capture
+    from aqi.body import capture
     for cmd in ("look", "hp", "i"):
         raw = capture.for_cmd(cmd)
         fn = {"look": look, "hp": hp, "i": inventory}[cmd]

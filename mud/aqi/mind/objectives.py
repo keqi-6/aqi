@@ -2,8 +2,7 @@
 写入者是模型：给她一段自己的回复，问「你答应/打算做什么」，只接受结构化结果。
 """
 import json, time
-import llmcfg
-
+from aqi.core import llmcfg
 PATH = "/opt/qqbot/mud/objectives.json"
 EXTRACT_SYS = """你在读一个角色刚说出口的话。判断她在这段话里有没有**承诺或打算去做一件具体的事**（比如去看某处、去找某人、去试试什么）。
 只输出 JSON：

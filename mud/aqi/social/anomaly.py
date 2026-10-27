@@ -29,7 +29,7 @@ def detect(world, state):
 
 def record(notes):
     """写进她的本子（去重），返回新写入的条数。"""
-    import selfmodel
+    from aqi.memory import selfmodel
     n = 0
     for x in notes:
         if selfmodel.add(x["note"], "我想改的地方"):

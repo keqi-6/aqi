@@ -1,6 +1,6 @@
 """知识层（统一存储的适配器）：对外 API 不变，底层写进 core.store 的 facts。"""
 import re, time
-import core.store as S
+from aqi.core import store as S
 
 def add(topic, text, source="推断", conf=None):
     conf = conf if conf is not None else (0.85 if any(k in str(source) for k in ("源码","实测","pkuxkx","xkx","观察")) else 0.5)

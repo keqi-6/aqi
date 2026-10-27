@@ -1,7 +1,6 @@
 """任务分解：把大目标拆成有序子目标（对齐 Voyager 的 decompose_task）。"""
 import json
-import llmcfg
-
+from aqi.core import llmcfg
 SYS = """把一个大目标拆成按顺序能完成的子目标。
 输出 JSON 数组：["子目标1", "子目标2", ...]
 要求：

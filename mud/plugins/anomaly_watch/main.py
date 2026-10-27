@@ -1,4 +1,4 @@
-import anomaly, affect
+from aqi.social import anomaly, affect
 
 def on_tick(ctx, world, state):
     notes = anomaly.detect(world, state)

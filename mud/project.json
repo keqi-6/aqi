@@ -81,5 +81,13 @@
  "archived": [
   "archive/",
   "legacy/"
- ]
+ ],
+ "packages": {
+  "aqi.core": "存储/注册/回路/模型入口",
+  "aqi.body": "感知与动作",
+  "aqi.memory": "记忆",
+  "aqi.mind": "认知",
+  "aqi.social": "社交与自我感知",
+  "plugins": "可插拔行为"
+ }
 }

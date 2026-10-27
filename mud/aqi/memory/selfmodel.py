@@ -43,7 +43,7 @@ def add(text, section="关于我这个人"):
         d = HEADER + "\n" + d
     open(PATH, "w", encoding="utf-8").write(d)
     try:
-        import core.store as S
+        from aqi.core import store as S
         S.put("self", text, kind="note", meta={"section": section}, importance=0.7)
     except Exception:
         pass

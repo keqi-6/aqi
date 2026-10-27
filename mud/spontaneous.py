@@ -6,7 +6,7 @@ except Exception: pass
 import json, time, urllib.request
 
 OWNER = 1234567890
-import llmcfg
+from aqi.core import llmcfg
 WORLD = "/opt/qqbot/mud/world.json"
 STATE = "/opt/qqbot/mud/state.json"
 
@@ -54,7 +54,7 @@ def main():
     if time.time() - w.get("last_proactive_ts", 0) < MIN_GAP:
         return "还没到想说话的时候"
     try:
-        import affect
+        from aqi.social import affect
         if affect.current()["valence"] < -0.35:
             return "心情不太好，不想说话"
     except Exception:

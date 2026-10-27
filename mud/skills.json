@@ -330,7 +330,7 @@
  },
  "fill hulu → drink hulu → drink hulu": {
   "effect": "",
-  "ok": 2,
+  "ok": 3,
   "fail": 0
  },
  "eat ye guo → eat ye guo → look path": {
@@ -354,6 +354,11 @@
   "fail": 0
  },
  "fill Hulu → south → look": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "fill Hulu → get ye guo → get ye guo": {
   "effect": "",
   "ok": 1,
   "fail": 0

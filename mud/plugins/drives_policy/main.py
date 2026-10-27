@@ -1,4 +1,4 @@
-import drives, policy, chain
+from aqi.mind import drives, policy, chain
 
 def on_observe(ctx, state, world):
     d = drives.compute(state, world)

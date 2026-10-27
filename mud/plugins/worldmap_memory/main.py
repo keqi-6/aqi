@@ -1,5 +1,4 @@
-import worldmap
-
+from aqi.mind import worldmap
 def on_observe(ctx, state, world):
     m = worldmap.load()
     prev = (world.get("last_state") or {}).get("location")

@@ -96,3 +96,19 @@ DEEPSEEK_API_KEY="$KEY" dsh headless --patch /opt/qqbot/mud/dsh_mud_mcp.yml \
 
 用量：试点会话约 14k 输入 / 765 输出，**约 ¥0.011 一次**（空闲价）。
 记账：`python3 mud/pilot_usage.py` 后运行 `python3 mud/budget.py`（试点单独一栏）。
+
+## 代码结构（2026-10-27 重构）
+
+```
+mud/
+├── aqi/core/     存储(store)、插件注册(registry)、认知回路(loop)、模型入口(llmcfg)
+├── aqi/body/     身体：canon 归一化 / capture 切段 / parse 解析 / state 契约 / effects 判效 / body 接口
+├── aqi/memory/   记忆：knowledge / memories / selfmodel / actions / memory_os / consolidate
+├── aqi/mind/     心智：drives / policy / chain / route / wm / attention / objectives / plan / status / mind / worldmap
+├── aqi/social/   社交：people / affect / anomaly / notable
+├── plugins/      可插拔行为（钩子由 core.registry 调度）
+├── tests/        回归测试（入口只测 aqi.*）
+└── *.py          入口与工具（brain / 守护脚本用 / MCP / 评测），不放业务逻辑
+```
+
+原则：**入口薄、域内聚、跨域只走 aqi 包路径**；新增能力先建插件，再考虑改内核。

@@ -40,7 +40,7 @@ def save(facts, room=""):
     if not facts: return 0
     n = 0
     try:
-        import core.store as S
+        from aqi.core import store as S
         for x in facts:
             S.put("notes", x["text"], kind=x["kind"], importance=x.get("value", 0.5),
                   meta={"room": room}, world="mud")

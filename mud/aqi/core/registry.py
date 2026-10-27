@@ -84,5 +84,5 @@ class Registry:
                  "errors": p.errors} for p in self.plugins]
 
 if __name__ == "__main__":
-    r = Registry().load({"store": __import__("core.store", fromlist=["x"])})
+    r = Registry().load({"store": __import__("aqi.core.store", fromlist=["x"])})
     print(json.dumps(r.status(), ensure_ascii=False, indent=1))

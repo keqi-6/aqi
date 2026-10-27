@@ -1,5 +1,4 @@
-import actions
-
+from aqi.memory import actions
 def _history(cmd):
     """从动作库里查这个命令的成功率。"""
     base = cmd.split()[0].lower()

@@ -4,7 +4,7 @@
 - 没试过的命令 = 未知；未知才会触发好奇
 """
 import json
-import core.store as S
+from aqi.core import store as S
 
 NS = "actions"
 

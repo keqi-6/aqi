@@ -1,5 +1,4 @@
-import affect
-
+from aqi.social import affect
 def _d(pre, post, k):
     try: return (post.get(k) or 0) - (pre.get(k) or 0)
     except Exception: return 0

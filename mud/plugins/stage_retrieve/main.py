@@ -1,4 +1,4 @@
-import knowledge
+from aqi.memory import knowledge
 import re
 
 def stage_retrieve(ctx, state, world):

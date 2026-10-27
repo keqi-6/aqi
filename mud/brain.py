@@ -9,18 +9,22 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import canon
-import parse as gparse, effects, affect, wm, body as gbody, route, actions
-import core.loop as cogloop
-import memory_os
-from core.registry import Registry
-import knowledge, bus, attention, objectives, status as gstatus, plan as planner, mind, memories, worldmap
+from aqi.body import canon
+from aqi.body import parse as gparse, effects, body as gbody
+from aqi.social import affect
+from aqi.mind import wm, route
+from aqi.memory import actions
+from aqi.core import loop as cogloop
+from aqi.memory import memory_os
+from aqi.core.registry import Registry
+import bus
+from aqi.memory import knowledge, memories
+from aqi.mind import attention, objectives, status as gstatus, plan as planner, mind, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
 BLOG = "/tmp/brain.log"
-import llmcfg
-
+from aqi.core import llmcfg
 def load_commands():
     try:
         return open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()

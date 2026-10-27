@@ -4,8 +4,7 @@
 import json, sys
 
 sys.path.insert(0, "/opt/qqbot/mud")
-import body as gbody
-
+from aqi.body import body as gbody
 B = gbody.Body()
 TOOLS = [
     {"name": "mud_perceive", "description": "看她当前的处境（房间/出口/背包/数值/原始屏幕）",
@@ -43,7 +42,7 @@ def _act(cmd):
     return {"cmd": r.get("cmd"), "raw": (r.get("raw") or "")[-600:]}
 
 def _recall(query, k=5, world="mud"):
-    import core.store as S
+    from aqi.core import store as S
     out = []
     for ns in ("facts", "events", "self"):
         for h in S.query(ns, query, k=int(k), world=world or None):
@@ -51,12 +50,12 @@ def _recall(query, k=5, world="mud"):
     return out[:int(k) * 2]
 
 def _note(text, kind="event"):
-    import core.store as S
+    from aqi.core import store as S
     i = S.put("events", text, kind=kind, importance=0.6)
     return {"ok": bool(i)}
 
 def _forget(text, reason=""):
-    import core.store as S
+    from aqi.core import store as S
     for ns in ("events", "facts", "notes"):
         hits = S.query(ns, text, k=1)
         if hits:
@@ -65,7 +64,7 @@ def _forget(text, reason=""):
     return {"ok": False, "error": "没找到相近的记忆"}
 
 def _related(text, k=3):
-    import core.store as S
+    from aqi.core import store as S
     for ns in ("facts", "events"):
         hits = S.query(ns, text, k=1)
         if hits:
@@ -90,7 +89,7 @@ def _persona():
         import affect; out.append("【情绪】" + affect.tone())
     except Exception: pass
     try:
-        import memory_os
+        from aqi.memory import memory_os
         m = [x["text"][:60] for x in memory_os.working(3, world="mud")]
         q = [x["text"][:60] for x in memory_os.working(3, world="qq")]
         if m: out.append("【记得的事】" + "；".join(m))
@@ -99,7 +98,7 @@ def _persona():
     return "\n".join(out)
 
 def _recent(n=5):
-    import core.store as S
+    from aqi.core import store as S
     return [h["text"] for h in S.query("events", "最近", k=int(n))]
 
 def handle(req):
