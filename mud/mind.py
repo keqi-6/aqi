@@ -1,12 +1,8 @@
 """一个脑子：把所有处境交给同一个模型，由她决定这一刻做什么。
 不是 if-else 优先级表，是她自己的判断。
 """
-import json, urllib.request
-
-CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
-SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
-KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
-API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
+import json
+import llmcfg as _llmcfg
 
 try:
     _CMDS = open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()
@@ -103,32 +99,10 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:], "别人的话": heard[-300:]}
-    body = json.dumps({"model": "deepseek-chat", "messages": [
+    out = _llmcfg.chat([
         {"role": "system", "content": SYS + ("\n\n【能用的命令（带说明的常用项）】\n" + _CMDS if _CMDS else "") + ("\n\n【游戏里存在的全部命令】\n" + _ALL if _ALL else "")},
         {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
-        "temperature": 0.8, "max_tokens": 220}).encode()
-    req = urllib.request.Request(API, data=body,
-        headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
-    import time as _t
-    last = None
-    for _i in range(3):
-        try:
-            _r = json.load(urllib.request.urlopen(req, timeout=45))
-            try:
-                u = _r.get("usage") or {}
-                with open("/tmp/token_usage.jsonl", "a", encoding="utf-8") as f:
-                    import json as _j, time as _t
-                    f.write(_j.dumps({"t": _t.strftime("%m-%d %H:%M"), "mod": "mind",
-                                      "in": u.get("prompt_tokens",0), "out": u.get("completion_tokens",0),
-                                      "hit": (u.get("prompt_cache_hit_tokens") or 0)}) + "\n")
-            except Exception:
-                pass
-            out = _r["choices"][0]["message"]["content"].strip()
-            break
-        except Exception as e:
-            last = e; _t.sleep(2 + _i * 2)
-    else:
-        raise last
+        temp=0.8, max_tokens=220, module="mind", timeout=45)
     try:
         d = json.loads(out[out.find("{"):out.rfind("}") + 1])
     except Exception:

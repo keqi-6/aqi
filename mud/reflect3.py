@@ -8,11 +8,7 @@ import json, os, sys, time, urllib.request
 
 sys.path.insert(0, "/opt/qqbot/mud")
 import people, objectives
-
-CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
-SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
-KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
-API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
+import llmcfg
 STATE = "/opt/qqbot/mud/state.json"
 
 SYS = """你要给她写一份「这段时间的总结」，材料是她在游戏里和聊天里的真实经历。
@@ -29,12 +25,7 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
 - 没有足够材料就留空，不要编"""
 
 def llm(user, mx=600):
-    body = json.dumps({"model": "deepseek-chat", "messages": [
-        {"role": "system", "content": SYS}, {"role": "user", "content": user}],
-        "temperature": 0.6, "max_tokens": mx}).encode()
-    req = urllib.request.Request(API, data=body,
-        headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
-    return json.load(urllib.request.urlopen(req, timeout=60))["choices"][0]["message"]["content"].strip()
+    return llmcfg.ask_system(SYS, user, temp=0.6, max_tokens=mx, module="reflect3", timeout=60)
 
 def gather():
     w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))

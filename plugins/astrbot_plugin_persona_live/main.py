@@ -5,16 +5,16 @@ from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star
+import sys as _sys
+if "/opt/qqbot/mud" not in _sys.path:
+    _sys.path.insert(0, "/opt/qqbot/mud")
 
 STATE = "/opt/qqbot/mud/state.json"
 JOURNAL = "/opt/qqbot/legacy/journal.jsonl"
 AGENT = "/opt/qqbot/mud/brain.py"
 
 
-_CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
-_SRC = {x["id"]: x for x in _CFG["provider_sources"]}["deepseek_source"]
-API_KEY = _SRC["key"][0] if isinstance(_SRC["key"], list) else _SRC["key"]
-API_URL = (_SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
+import llmcfg
 
 SELF_NOTE_SYS = """读阿栖刚说的一句话。判断她有没有从中对自己产生新的认识——
 关于她怎么说话、在群里怎么跟人相处、喜欢或不喜欢什么、想变成什么样。
@@ -28,6 +28,40 @@ SYS_GROUP = """你判断群里的阿栖此刻要不要开口。
 如果要说：1 句，最多 2 句，短，像随手打的，句末一般不加句号。
 输出 JSON：{"speak":true/false,"reply":"要说的话"}
 只输出 JSON。"""
+
+
+VOICE_ALWAYS = """
+【你说话的底线（每轮都要）】
+- 短句，惜字；句末一般不加句号
+- 不要反复用同一个动作描写或口头禅
+- 不编造没经历过的细节；记不清就说记不清
+"""
+
+
+def pick_sections(msg, d, live_s="", rel_s=""):
+    """按这一轮对方说的话，只取相关的几段来拼——不是每轮全塞。"""
+    m = msg or ""
+    game_words = ("游戏", "江湖", "谷", "镇上", "副本", "怪", "任务", "饿了", "渴", "在干嘛", "打到", "跑图", "睡觉")
+    self_words = ("你", "自己", "为什么", "怎么想", "累", "困", "喜欢", "性格", "变")
+    parts = []
+    if any(w in m for w in game_words):
+        if live_s:
+            parts.append("【实况】" + live_s)
+        if d.get("recent"):
+            parts.append("【近况】" + d["recent"])
+    elif any(w in m for w in self_words):
+        if d.get("mood"):
+            parts.append("【心境】" + d["mood"])
+        if d.get("traits"):
+            parts.append("【性格变化】" + "；".join((d.get("traits") or [])[-3:]))
+    else:
+        if d.get("mood"):
+            parts.append("【心境】" + d["mood"])
+        if d.get("traits"):
+            parts.append("【性格变化】" + "；".join((d.get("traits") or [])[-3:]))
+    if rel_s:
+        parts.append("【关系】" + rel_s)
+    return parts
 
 
 class PersonaLive(Star):
@@ -54,7 +88,6 @@ class PersonaLive(Star):
             rel_s = ""
             try:
                 import people as _people
-                _people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.02)
                 _p = _people.get(event.get_sender_id()) or {}
                 _w = _p.get("warmth", 0.0)
                 if _w > 0.5:   _tone = "很亲近：话可以少，别客套"
@@ -78,14 +111,12 @@ class PersonaLive(Star):
                 import sys as _s2
                 if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
                 import affect as _af
-                parts.append("【你此刻的情绪】" + _af.tone())
                 _m = event.message_str or ""
                 if any(w in _m for w in ("厉害", "好看", "喜欢你", "真好", "不错")):
                     _af.apply(0.08, 0.03, "被夸")
                 elif any(w in _m for w in ("笨", "蠢", "滚", "烦", "闭嘴")):
                     _af.apply(-0.1, 0.05, "被冒犯")
-                else:
-                    _af.apply(0.01, 0.0, "")
+                parts.append("【你此刻的情绪】" + _af.tone())
             except Exception as _e:
                 logger.warning(f"[persona_live] 情绪注入失败: {_e}")
             if d.get("mem"):
@@ -137,8 +168,6 @@ class PersonaLive(Star):
                 _sys.path.insert(0, "/opt/qqbot/mud")
             import bus, people
             gid = str(event.get_group_id())
-            bus.push("qq", "group", msg, event.get_sender_id())
-            people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.01)
 
             # 被点名就让正常链路去回，避免双份
             if re.search(r"阿栖|小栖|ashton", msg, re.I):
@@ -158,7 +187,7 @@ class PersonaLive(Star):
             if 0 <= hour_now < 7:
                 return
 
-            recent = [r for r in bus.recent(900, "qq") if r["kind"] == "group"][-6:]
+            recent = [r for r in bus.recent(900, "qq") if r["kind"] == "in"][-6:]
             ctx = {"群里的对话": [f"{r['who']}: {r['text'][:60]}" for r in recent],
                    "她此刻": {"心境": "", "在哪": ""}}
             try:
@@ -168,13 +197,8 @@ class PersonaLive(Star):
                 pass
 
             def _ask():
-                body = json.dumps({"model": "deepseek-chat", "messages": [
-                    {"role": "system", "content": SYS_GROUP},
-                    {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
-                    "temperature": 0.9, "max_tokens": 160}).encode()
-                req = urllib.request.Request(API_URL, data=body,
-                    headers={"Content-Type": "application/json", "Authorization": "Bearer " + API_KEY})
-                return json.load(urllib.request.urlopen(req, timeout=40))["choices"][0]["message"]["content"]
+                return llmcfg.ask_system(SYS_GROUP, json.dumps(ctx, ensure_ascii=False),
+                                         temp=0.9, max_tokens=160, module="group_live", timeout=40)
 
             out = await asyncio.to_thread(_ask)
             try:
@@ -233,13 +257,8 @@ class PersonaLive(Star):
                 def _reflect(t=text):
                     try:
                         import selfmodel as sm
-                        body = json.dumps({"model": "deepseek-chat", "messages": [
-                            {"role": "system", "content": SELF_NOTE_SYS},
-                            {"role": "user", "content": t[:400]}],
-                            "temperature": 0.8, "max_tokens": 80}).encode()
-                        req = urllib.request.Request(API_URL, data=body,
-                            headers={"Content-Type": "application/json", "Authorization": "Bearer " + API_KEY})
-                        out = json.load(urllib.request.urlopen(req, timeout=30))["choices"][0]["message"]["content"].strip()
+                        out = llmcfg.ask_system(SELF_NOTE_SYS, t[:400], temp=0.8,
+                                                max_tokens=80, module="self_note", timeout=30)
                         out = out.strip('"“” ')
                         if 6 < len(out) < 80 and "没有" not in out[:4]:
                             sm.add(out, "关于我这个人")
@@ -279,7 +298,16 @@ class PersonaLive(Star):
 
     @filter.command("去转转")
     async def wander(self, event: AstrMessageEvent):
-        """让她自己去江湖走几步"""
+        """让她自己去江湖走几步（同一时间只允许一个进程）"""
+        try:
+            import fcntl
+            _lk = open("/tmp/aqi_wander.lock", "w")
+            fcntl.flock(_lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            yield event.plain_result("已经出去走了")
+            return
+        except Exception:
+            _lk = None
         yield event.plain_result("嗯，我去走走。")
 
         def run():
@@ -303,3 +331,8 @@ class PersonaLive(Star):
         except Exception as e:
             logger.warning(f"[persona_live] 走江湖失败: {e}")
             yield event.plain_result("路不太顺，回来再说。")
+        finally:
+            try:
+                if _lk: fcntl.flock(_lk, fcntl.LOCK_UN); _lk.close()
+            except Exception:
+                pass

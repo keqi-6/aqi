@@ -112,6 +112,16 @@ def test_hook_signatures():
             names = list(inspect.signature(fn).parameters)
             assert names[:len(EXPECT[hook])] == EXPECT[hook], f"{p.name}.{hook} 参数顺序错: {names}"
 
+def test_llm_single_entry():
+    import glob, os
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    bad = []
+    for f in glob.glob(base + "/*.py"):
+        if os.path.basename(f) == "llmcfg.py": continue
+        src = open(f, encoding="utf-8").read()
+        if "provider_sources" in src: bad.append(os.path.basename(f))
+    assert not bad, f"这些文件绕过了 llmcfg: {bad}"
+
 def test_actions():
     import actions
     actions.note("look", True, "看到酒铺")

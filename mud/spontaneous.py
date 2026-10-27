@@ -6,10 +6,7 @@ except Exception: pass
 import json, os, time, urllib.request
 
 OWNER = 1234567890
-CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
-SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
-KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
-API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
+import llmcfg
 WORLD = "/opt/qqbot/mud/world.json"
 STATE = "/opt/qqbot/mud/state.json"
 
@@ -44,13 +41,8 @@ def compose():
            "此刻在": live.get("location"), "身体": f"食物{hn.get('food')} 水{hn.get('water')}",
            "最近做的": [e.get("task") for e in w.get("log", [])[-4:]],
            "需求": w.get("drives", {}), "情绪": (lambda: __import__("affect").tone())()}
-    body = json.dumps({"model": "deepseek-chat", "messages": [
-        {"role": "system", "content": SYS},
-        {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
-        "temperature": 0.9, "max_tokens": 120}).encode()
-    req = urllib.request.Request(API, data=body,
-        headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
-    return json.load(urllib.request.urlopen(req, timeout=45))["choices"][0]["message"]["content"].strip()
+    return llmcfg.ask_system(SYS, json.dumps(ctx, ensure_ascii=False),
+                             temp=0.9, max_tokens=120, module="spontaneous", timeout=45)
 
 def main():
     w = {}

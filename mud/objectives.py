@@ -1,14 +1,10 @@
 """目标表：她打算做的事（对齐 projectBEA 的 objectives 表）。
 写入者是模型：给她一段自己的回复，问「你答应/打算做什么」，只接受结构化结果。
 """
-import json, os, time, urllib.request
+import json, os, time
+import llmcfg
 
 PATH = "/opt/qqbot/mud/objectives.json"
-CFG = json.load(open("/opt/astrbot/data/cmd_config.json", encoding="utf-8-sig"))
-SRC = {x["id"]: x for x in CFG["provider_sources"]}["deepseek_source"]
-KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
-API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
-
 EXTRACT_SYS = """你在读一个角色刚说出口的话。判断她在这段话里有没有**承诺或打算去做一件具体的事**（比如去看某处、去找某人、去试试什么）。
 只输出 JSON：
 {"plan": null}  或  {"plan": {"text": "一句具体的打算", "kind": "explore|quest|social|survive|other"}}
@@ -18,12 +14,7 @@ EXTRACT_SYS = """你在读一个角色刚说出口的话。判断她在这段话
 - 拿不准就输出 null"""
 
 def _llm(sys, user, mx=120):
-    body = json.dumps({"model": "deepseek-chat", "messages": [
-        {"role": "system", "content": sys}, {"role": "user", "content": user}],
-        "temperature": 0.2, "max_tokens": mx}).encode()
-    req = urllib.request.Request(API, data=body,
-        headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
-    return json.load(urllib.request.urlopen(req, timeout=30))["choices"][0]["message"]["content"].strip()
+    return llmcfg.ask_system(sys, user, temp=0.2, max_tokens=mx, module="objectives", timeout=30)
 
 def load():
     try: return json.load(open(PATH, encoding="utf-8"))

@@ -234,8 +234,8 @@
   "fail": 0
  },
  "northwest": {
-  "effect": "northwest → look",
-  "ok": 1,
+  "effect": "",
+  "ok": 2,
   "fail": 0
  },
  "buy jiuhu": {
@@ -245,6 +245,11 @@
  },
  "drink jiuhu": {
   "effect": "list → buy jiuhu → drink",
+  "ok": 1,
+  "fail": 0
+ },
+ "south → look": {
+  "effect": "",
   "ok": 1,
   "fail": 0
  }
