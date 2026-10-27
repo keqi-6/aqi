@@ -369,11 +369,36 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "location": "乱石阵",
+  "room": "未明谷",
+  "exits": [
+   "west",
+   "east",
+   "south"
+  ],
+  "items": [
+   "Ye guo"
+  ],
+  "npcs": [
+   "Jialong"
+  ],
+  "location": "未明谷",
+  "food": 292,
+  "max_food": 300,
+  "water": 57,
+  "max_water": 300,
+  "qi": 100,
+  "max_qi": 100,
+  "jing": 125,
+  "jingli": 883,
+  "max_jingli": 100,
+  "status_text": "健康、极度疲倦、大快朵颐",
+  "inventory": [
+   "Hulu"
+  ],
   "hp_num": {
-   "food": 193,
+   "food": 292,
    "max_food": 300,
-   "water": 79,
+   "water": 57,
    "max_water": 300,
    "qi": 100,
    "max_qi": 100,
@@ -381,53 +406,28 @@
    "jingli": 883,
    "max_jingli": 100
   },
-  "room_items": [],
-  "screen": "",
-  "raw": "\n",
-  "exits": [
-   "west"
-  ],
-  "items": [
-   "Hulu"
-  ],
-  "npcs": [
-   "word"
-  ],
-  "inventory": [
-   "Hulu",
+  "room_items": [
    "Ye guo"
   ],
-  "status_text": "健康、极度疲倦、大快朵颐",
+  "screen": "\n>>> look\n                    树林----未明谷----乱石阵    \n                              ｜     \n                           青石桥头             \n未明谷 - \n    山谷中绿树成荫，却不见有多么明媚的花开于此，但你仍能闻见了远远飘来的花香。\n耳边听到了溪水叮咚的声音，原来不远处有一条蜿蜒的小溪(river)，岸边似乎散落了一些\n物什。在山谷的北侧有条陡峭的山坡(path)隐隐可以通向外界。\n    你可以看看(look):river，path，〈air〉。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里明显的方向有 west、east 和 south。\n\n    二枚野果(Ye guo)\n    葫芦(Hulu)\n    普通百姓 韦捷(Jialong) \n> ",
+  "raw": "\n>>> look\n                    树林----未明谷----乱石阵    \n                              ｜     \n                           青石桥头             \n未明谷 - \n    山谷中绿树成荫，却不见有多么明媚的花开于此，但你仍能闻见了远远飘来的花香。\n耳边听到了溪水叮咚的声音，原来不远处有一条蜿蜒的小溪(river)，岸边似乎散落了一些\n物什。在山谷的北侧有条陡峭的山坡(path)隐隐可以通向外界。\n    你可以看看(look):river，path，〈air〉。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里明显的方向有 west、east 和 south。\n\n    二枚野果(Ye guo)\n    葫芦(Hulu)\n    普通百姓 韦捷(Jialong) \n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 883     / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 60%                [正常]  │\n│【食物】 292     / 300      [正常]    │【潜能】 3218                       │\n│【饮水】 57      / 300      [缺水]    │【经验】 100                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、极度疲倦、大快朵颐                                           │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十三件器物，负重约二十二斤，接近一成。                            │\n├─────────────────[装  备]───────────────[2;37;0m──┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲[1;30m] --                       │\n│          天青小袂   (+3) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│葫芦(Hulu)×20                                                              │\n└─────────────────────────────北大侠客行────┘\n\n> 请注意，你的活跃度已经偏低。exp 5M以前，你可以使用fullme每15分钟补满全部状态，double内力。\n5M后长时间不使用fullme，会被系统判定为机器人。\n【北侠QQ群】龌龊（北侠最霉之人）(1036306221): 仆人送给陈江河一根护心镇魂丹。 \n",
   "changes": {
-   "exits": true,
    "lost": [
-    "Hulu",
     "Ye guo"
-   ]
+   ],
+   "food": [
+    93,
+    292
+   ],
+   "water": [
+    58,
+    57
+   ],
+   "status": "健康、极度疲倦、大快朵颐"
   },
-  "inventory_count": 2
+  "inventory_count": 1
  },
  "log": [
-  {
-   "t": "16:44",
-   "task": "south → look",
-   "ok": true
-  },
-  {
-   "t": "16:46",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "16:57",
-   "task": "drink hulu → south → look",
-   "ok": true
-  },
-  {
-   "t": "16:59",
-   "task": "south → look",
-   "ok": true
-  },
   {
    "t": "17:00",
    "task": "south → look",
@@ -607,6 +607,26 @@
    "t": "18:21",
    "task": "west",
    "ok": true
+  },
+  {
+   "t": "18:47",
+   "task": "drink hulu → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "18:47",
+   "task": "west",
+   "ok": true
+  },
+  {
+   "t": "18:48",
+   "task": "fill hulu → drink hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "18:49",
+   "task": "eat ye guo → eat ye guo → look path",
+   "ok": true
   }
  ],
  "critiques": [
@@ -671,41 +691,48 @@
    "权重": 0.9
   },
   {
+   "想": "进食",
+   "权重": 0.75
+  },
+  {
    "想": "去west看看",
    "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.83,
-  "饥饿": 0.08,
+  "口渴": 0.89,
+  "饥饿": 0.58,
+  "想挣钱": 0.1,
   "疲惫": 0.6,
-  "好奇": 0.3,
-  "想说话": 0.15,
+  "好奇": 0.46,
+  "想说话": 0.3,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得不行，得找张床睡一觉，先往西走找路回柳秀山庄厢房。",
+ "think": "渴刚喝过，可肚子还空着，困劲也上来了——先啃个野果垫垫，再琢磨去哪儿找张床。",
  "last_proactive_ts": 1793093768.277854,
- "last_known_location": "乱石阵",
+ "last_known_location": "未明谷",
  "last_new_room_ts": 1793094236.7677739,
  "last_status_text": "健康、极度疲倦、大快朵颐",
- "last_out": "",
+ "last_out": "\n>>> eat ye guo\n你拿起野果咬了几口。\n> \n>>> eat ye guo\n你将剩下的野果吃得干干净净。\n> \n>>> look path\n这是一段陡峭的山坡，应该可以向上攀爬出去。(climb up)\n> ",
  "last_talk_ts": 1793095023.0335166,
  "kb_hints": [
-  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
   "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
-  "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。"
+  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
+  "fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。"
  ],
  "last_plan": [
-  "west"
+  "eat ye guo",
+  "eat ye guo",
+  "look path"
  ],
  "plan_hist": [
+  "drink hulu eat ye guo",
   "west",
-  "west drink hulu jq",
-  "west",
-  "west"
+  "fill hulu drink hulu drink hulu",
+  "eat ye guo eat ye guo look path"
  ],
  "aims": [
   {
@@ -722,7 +749,7 @@
    "ready": true
   }
  ],
- "last_dir": "west",
+ "last_dir": "",
  "route": "",
  "candidates_raw": [
   {
@@ -732,8 +759,20 @@
    "need": "explore"
   },
   {
+   "kind": "move",
+   "cmd": "south",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "east",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
    "kind": "get",
-   "cmd": "get Hulu",
+   "cmd": "get Ye guo",
    "why": "地上有",
    "need": "food"
   },
@@ -762,6 +801,12 @@
    "need": "food"
   },
   {
+   "kind": "ask",
+   "cmd": "ask Jialong about 水",
+   "why": "渴死了，问人",
+   "need": "water"
+  },
+  {
    "kind": "mean",
    "cmd": "",
    "why": "找客栈/厢房睡",
@@ -769,10 +814,28 @@
    "need": "goal"
   },
   {
+   "kind": "stock",
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "need": "stock"
+  },
+  {
    "kind": "sleep",
    "cmd": "sleep",
    "why": "困了，找床",
    "need": "sleep"
+  },
+  {
+   "kind": "know",
+   "cmd": "fill 只在有水源的房间有效",
+   "why": "记得这儿能这么走",
+   "need": "goal"
+  },
+  {
+   "kind": "know",
+   "cmd": "sleep",
+   "why": "记得这儿能这么走",
+   "need": "goal"
   }
  ],
  "plans_draft": [
@@ -783,7 +846,19 @@
    "need": "explore"
   },
   {
-   "cmd": "get Hulu",
+   "cmd": "south",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "east",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "get Ye guo",
    "why": "地上有",
    "kind": "get",
    "need": "food"
@@ -813,48 +888,70 @@
    "need": "food"
   },
   {
+   "cmd": "ask Jialong about 水",
+   "why": "渴死了，问人",
+   "kind": "ask",
+   "need": "water"
+  },
+  {
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "kind": "stock",
+   "need": "stock"
+  },
+  {
    "cmd": "sleep",
    "why": "困了，找床",
    "kind": "sleep",
    "need": "sleep"
+  },
+  {
+   "cmd": "fill 只在有水源的房间有效",
+   "why": "记得这儿能这么走",
+   "kind": "know",
+   "need": "goal"
+  },
+  {
+   "cmd": "sleep",
+   "why": "记得这儿能这么走",
+   "kind": "know",
+   "need": "goal"
   }
  ],
  "candidates": [
+  {
+   "cmd": "drink Hulu",
+   "why": "容器",
+   "score": 0.75
+  },
+  {
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
+   "score": 0.75
+  },
   {
    "cmd": "sleep",
    "why": "困了，找床",
    "score": 0.75
   },
   {
-   "cmd": "west",
-   "why": "出口",
-   "score": 0.5
+   "cmd": "sleep",
+   "why": "记得这儿能这么走",
+   "score": 0.75
   },
   {
-   "cmd": "get Hulu",
-   "why": "地上有",
-   "score": 0.5
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "score": 0.62
   },
   {
-   "cmd": "drink Hulu",
-   "why": "容器",
-   "score": 0.5
-  },
-  {
-   "cmd": "eat Ye guo",
-   "why": "看着能吃",
-   "score": 0.5
-  },
-  {
-   "cmd": "buy Shaodaozi",
-   "why": "货架：九十文铜板",
-   "score": 0.5
+   "cmd": "fill 只在有水源的房间有效",
+   "why": "记得这儿能这么走",
+   "score": 0.62
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
- "cand_used": [
-  "west"
- ],
+ "cand_used": [],
  "bad_dir": "这间房没有 south 这个方向，能走的是 ['northwest']",
  "shop": [
   {
@@ -867,5 +964,10 @@
    "id": "Jitui",
    "price": "三十文铜板"
   }
+ ],
+ "focal": [
+  "找水源",
+  "去镇上接活",
+  "被当观察对象"
  ]
 }

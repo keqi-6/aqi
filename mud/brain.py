@@ -333,11 +333,12 @@ def _stock_first(st, world, cmds):
     if not moving: return None
     loc = st.get("location") or ""
     try:
-        near_water = any(("水" in h["text"] or "溪" in h["text"] or "fill" in h["text"])
-                         for h in knowledge.search(loc, k=3)) if loc else False
+        facts = knowledge.search(f"{loc} 水 溪 fill 装水", k=6) if loc else []
+        near_water = any((loc in h["text"]) and ("水" in h["text"] or "溪" in h["text"] or "fill" in h["text"].lower())
+                         for h in facts)
     except Exception:
         near_water = False
-    if (hp.get("water") or 0) < 150 and near_water:
+    if (hp.get("water") or 0) < 250 and near_water:
         cont = [i for i in (st.get("inventory") or [])
                 if any(x in str(i).lower() for x in ("hulu", "jiudai", "dai"))]
         if cont: return f"fill {cont[0]}"
