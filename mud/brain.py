@@ -29,12 +29,16 @@ def jload(p, d):
     except Exception: return d
 def jsave(p, o): json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 def tail(n=2400):
+    if not os.path.exists(LOG): return ""
     with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
         s = os.path.getsize(LOG); f.seek(max(0, s - n)); return f.read()
 def mark(): return os.path.getsize(LOG)
 def since(p):
-    with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
-        f.seek(p); return f.read()[-900:]
+    try:
+        with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
+            f.seek(p); return f.read()[-900:]
+    except FileNotFoundError:
+        return ""
 def send(c): open(IN, "a", encoding="utf-8").write(c + "\n")
 
 def send_wait(cmd, timeout=12):
@@ -69,6 +73,15 @@ JUDGE_SYS = """你在判断一个动作有没有产生预期效果。
 
 EFFECT_SYS = """根据目标和动作，用一个词概括这个动作想要达成的效果（例如 解渴、充饥、移动到新房间、拾取物品、打听消息）。
 只输出这个效果词，不要其他内容。"""
+
+CURRICULUM_SYS = """先自问三个问题（我在哪？我缺什么？下一步最该做什么？），再给出一个任务。
+输出 JSON：
+{"qa":[["问题","回答"],["问题","回答"],["问题","回答"]],
+ "type":"explore|survive|quest|other",
+ "desc":"一句人话任务",
+ "target":"方向或物品英文名，没有就空",
+ "verify":"怎么算完成"}
+要求：任务要具体、单个、当步可做；不要重复「已完成」里的；避开「失败过」里做过的事。"""
 
 ACT_SYS = """你要先解释、再计划、最后给命令。
 输出 JSON：{"explain":"上一轮为什么失败/现在缺什么（一句话）","plan":["命令1","命令2"]}
@@ -115,6 +128,9 @@ def observe():
     raw = "[环境]\n" + env + "\n" + inv_score
     st = read_state(raw)
     hp = parse_hp(raw.split("[状态]")[-1])
+    if not hp:
+        prev = jload(STATE, {}).get("last_state", {})
+        if prev.get("hp_num"): st["hp_num"] = prev["hp_num"]
     if hp:
         st["hp_num"] = hp
         if hp.get("water") is not None: st["thirst"] = "渴" if hp["water"] < 5 else "不渴"
@@ -186,6 +202,29 @@ class Skills:
         r["ok" if ok else "fail"] = r.get("ok" if ok else "fail", 0) + 1
         jsave(SKILLS, self.d)
 
+INTENT = "/opt/qqbot/mud/intent.json"
+
+def pop_intent():
+    """读取聊天里她答应要做的事。"""
+    if not os.path.exists(INTENT): return None
+    try:
+        d = json.load(open(INTENT, encoding="utf-8"))
+        os.remove(INTENT)
+        return (d.get("text") or "").strip() or None
+    except Exception:
+        return None
+
+def macro_for(desc, skills):
+    """优先复用成功的多步宏。"""
+    words = set(re.findall(r"[\w\u4e00-\u9fa5]+", desc))
+    for k, v in skills.d.items():
+        if not k.startswith("MACRO:"): continue
+        if v.get("ok", 0) < 1: continue
+        kw = set(re.findall(r"[\w\u4e00-\u9fa5]+", k + " " + str(v.get("effect",""))))
+        if words & kw:
+            return [x.strip() for x in v.get("macro","").split(";;") if x.strip()]
+    return None
+
 def run_task(task, world, skills):
     """Voyager 式任务循环：计划→执行→判定→带 critique 重试。"""
     history = []
@@ -196,6 +235,19 @@ def run_task(task, world, skills):
             for line in open("/opt/qqbot/mud/knowledge.jsonl", encoding="utf-8"):
                 try: kb.append(json.loads(line)["text"])
                 except Exception: pass
+        macro = macro_for(task.get("desc", ""), skills)
+        if macro:
+            plan = macro
+            transcript = []
+            for c in plan[:3]:
+                m2 = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
+                if m2: c = m2.group(1).lower() + " " + m2.group(2).lower()
+                transcript.append({"cmd": c, "out": send_wait(c)[-200:]})
+            after, _ = observe()
+            ok, _ = judge(task.get("desc",""), " / ".join(t["cmd"] for t in transcript),
+                          before, after, "\n".join(t["out"] for t in transcript)), None
+            if ok:
+                return True, {}, before
         ctx = {"任务": task, "状态": before, "可用技能": skills.retrieve(task.get("desc", "")),
                "已知规则": kb[:6], "上一次尝试": history[-1] if history else None}
         out = llm(ACT_SYS, json.dumps(ctx, ensure_ascii=False), 0.5, 300)
@@ -239,6 +291,22 @@ def run_task(task, world, skills):
     return False, history[-1] if history else {}, before
 
 
+def curriculum(st, world):
+    ctx = {"位置": st.get("location"), "状态": st.get("hp_num"),
+           "出口": st.get("exits"), "背包": st.get("inventory"),
+           "已完成的任务": world.get("done_tasks", [])[-5:],
+           "失败过的任务": world.get("failed_tasks", [])[-5:],
+           "最近的教训": world.get("critiques", [])[-3:]}
+    out = llm(CURRICULUM_SYS, json.dumps(ctx, ensure_ascii=False), 0.7, 400)
+    m = re.search(r"\{.*\}", out, re.S)
+    try: d = json.loads(m.group(0)) if m else {}
+    except Exception: d = {}
+    if d.get("qa"):
+        world["last_qa"] = d["qa"]
+    if not d.get("desc"):
+        d = {"type": "explore", "desc": "四处看看", "target": ""}
+    return d
+
 def main(steps):
     world = jload(STATE, {})
     skills = Skills()
@@ -246,19 +314,26 @@ def main(steps):
         st, _ = observe()
         hn = st.get("hp_num", {})
         w, f = hn.get("water"), hn.get("food")
-        if w is not None and w < 30:
+        if w is not None and w < 20:
             task = {"type": "survive", "desc": "补水", "target": "hulu"}
-        elif f is not None and f < 30:
+        elif f is not None and f < 20:
             task = {"type": "survive", "desc": "进食", "target": "ye guo"}
         else:
+            _it = pop_intent()
+            if _it:
+                task = {"type": "other", "desc": _it}
+            else:
+                task = curriculum(st, world)
             unv = [d for d in st.get("exits", []) if d not in world.get("rooms", {}).get(st.get("location", ""), {}).get("walked", [])]
-            task = ({"type": "explore", "desc": f"往{unv[0]}走", "target": unv[0]} if unv
-                    else {"type": "other", "desc": "四处看看有什么可做的"})
+            if task.get("type") == "explore" and not task.get("target") and unv:
+                task["target"] = unv[0]
         ok, verdict, before = run_task(task, world, skills)
         room = before.get("room", "未知")
         if ok and task["type"] == "explore":
             world.setdefault("rooms", {}).setdefault(room, {}).setdefault("walked", []).append(task["target"])
         world["last_state"] = before
+        lst = world.setdefault("done_tasks" if ok else "failed_tasks", [])
+        lst.append(task["desc"]); world["done_tasks" if ok else "failed_tasks"] = lst[-20:]
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                         "task": task["desc"], "ok": ok}])[-40:]
         jsave(STATE, world)

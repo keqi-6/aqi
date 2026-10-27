@@ -5,9 +5,9 @@
   "fail": 4
  },
  "drink hulu": {
-  "effect": "补水",
-  "ok": 3,
-  "fail": 3
+  "effect": "在未明谷附近找水源或野果补水。",
+  "ok": 5,
+  "fail": 4
  },
  "jq": {
   "effect": "无",
@@ -15,14 +15,14 @@
   "fail": 3
  },
  "look": {
-  "effect": "四处看看有什么可做的",
-  "ok": 8,
-  "fail": 18
+  "effect": "在未明谷附近找水源或野果补水。",
+  "ok": 11,
+  "fail": 24
  },
  "get hulu": {
-  "effect": "四处看看有什么可做的",
+  "effect": "在未明谷附近找水源或野果补水。",
   "ok": 1,
-  "fail": 2
+  "fail": 4
  },
  "get ye guo": {
   "effect": "进食（current -1）",
@@ -45,13 +45,13 @@
   "fail": 0
  },
  "inventory": {
-  "effect": "无",
+  "effect": "在未明谷附近找水源或野果补水。",
   "ok": 0,
-  "fail": 1
+  "fail": 2
  },
  "fill hulu": {
-  "effect": "四处看看有什么可做的",
-  "ok": 4,
+  "effect": "去镇上转转，看看有没有活接",
+  "ok": 5,
   "fail": 18
  },
  "eat Ye guo": {
@@ -66,7 +66,7 @@
  },
  "eat ye guo": {
   "effect": "进食",
-  "ok": 2,
+  "ok": 3,
   "fail": 0
  },
  "look south": {
@@ -75,8 +75,8 @@
   "fail": 0
  },
  "look west": {
-  "effect": "四处看看有什么可做的",
-  "ok": 1,
+  "effect": "四处看看",
+  "ok": 2,
   "fail": 0
  },
  "MACRO:四处看看有什么可做的": {
@@ -86,18 +86,41 @@
   "macro": "look ;; look west ;; look south"
  },
  "look east": {
-  "effect": "四处看看有什么可做的",
-  "ok": 1,
+  "effect": "四处看看",
+  "ok": 2,
   "fail": 0
  },
  "east": {
-  "effect": "四处看看有什么可做的",
+  "effect": "在未明谷附近找水源或野果补水。",
   "ok": 0,
-  "fail": 1
+  "fail": 2
  },
  "west": {
   "effect": "四处看看有什么可做的",
   "ok": 0,
   "fail": 1
+ },
+ "MACRO:补水": {
+  "effect": "补水",
+  "ok": 1,
+  "fail": 0,
+  "macro": "look ;; drink hulu"
+ },
+ "MACRO:四处看看": {
+  "effect": "四处看看",
+  "ok": 1,
+  "fail": 0,
+  "macro": "look ;; look west ;; look east"
+ },
+ "go west": {
+  "effect": "去镇上转转，看看有没有活接",
+  "ok": 0,
+  "fail": 1
+ },
+ "MACRO:去镇上转转，看看有没有活": {
+  "effect": "去镇上转转，看看有没有活接",
+  "ok": 1,
+  "fail": 0,
+  "macro": "look ;; fill hulu ;; drink hulu"
  }
 }
