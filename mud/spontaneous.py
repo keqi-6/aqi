@@ -19,16 +19,23 @@ MIN_GAP = 3 * 3600      # 两次主动之间至少隔 3 小时
 SYS = """你要以"阿栖"的身份，主动给柯祁发一条很短的消息（不是回复，是忽然想找他说话）。
 给你你此刻的近况、心境、正在做的事。
 要求：
-- 1~2 句，像发微信，别客套别总结
+- 1~2 句，短，像随手发的一条
 - 可以说刚做了什么、看到什么、想到什么，或者单纯想问一句
 - 不要提"记录""状态"，不要报流水账
-- 只输出要说的话本身"""
+- 只输出要说的话本身""".replace("{voice}", "")
 
 def send(text):
     body = json.dumps({"user_id": OWNER, "message": text}, ensure_ascii=False).encode()
     req = urllib.request.Request("http://127.0.0.1:3000/send_private_msg", data=body,
         headers={"Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=15))
+
+def _voice():
+    try:
+        from aqi.mind import card
+        return card.register() + "。比如：" + card.examples()
+    except Exception:
+        return ""
 
 def compose():
     st = {}
@@ -37,13 +44,19 @@ def compose():
     w = {}
     try: w = json.load(open(WORLD, encoding="utf-8"))
     except Exception: pass
+    try:
+        from aqi.mind import selfstate
+        selfstate.tick(w, w.get("last_state") or {})
+        _sb = selfstate.brief()
+    except Exception:
+        _sb = ""
     live = w.get("last_state", {})
     hn = live.get("hp_num", {})
     ctx = {"近况": st.get("recent", ""), "心境": st.get("mood", ""),
            "性格变化": st.get("traits", [])[-3:],
            "此刻在": live.get("location"), "身体": f"食物{hn.get('food')} 水{hn.get('water')}",
            "最近做的": [e.get("task") for e in w.get("log", [])[-4:]],
-           "需求": w.get("drives", {}), "情绪": (lambda: __import__("affect").tone())()}
+           "需求": w.get("drives", {}), "此刻": _sb, "说话风格": _voice()}
     return llmcfg.ask_system(SYS, json.dumps(ctx, ensure_ascii=False),
                              temp=0.9, max_tokens=120, module="spontaneous", timeout=45)
 
@@ -56,6 +69,7 @@ def main():
     if time.time() - w.get("last_proactive_ts", 0) < MIN_GAP:
         return "还没到想说话的时候"
     try:
+        from aqi.social import affect
         from aqi.social import affect
         if affect.current()["valence"] < -0.35:
             return "心情不太好，不想说话"
@@ -71,7 +85,14 @@ def main():
         return f"生成失败 {e}"
     if not text or len(text) < 4:
         return "空消息"
-    send(text)
+    try:
+        from aqi.social import qq_policy as _qp
+        _k = "private:" + str(OWNER)
+        _ok, _why = _qp.allow(_k, proactive=True)
+        if not _ok: return "私聊限流：" + _why
+        send(text); _qp.record(_k)
+    except Exception:
+        send(text)
     runtime.update("world", lambda x: {**x, "last_proactive_ts": time.time()})
     try:
         import bus

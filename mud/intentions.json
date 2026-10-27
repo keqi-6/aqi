@@ -52,18 +52,18 @@
   "goal": "回头再找老汉问问镇上怎么走",
   "why": "self",
   "next": "",
-  "progress": 0.3179166666666666,
+  "progress": 0.39675,
   "status": "active",
   "created": 1793116564.9797027,
-  "last": 1793118706.336984,
+  "last": 1793119441.529519,
   "ttl": 259200,
   "notes": [
-   "做了 south → look",
-   "做了 ask Qianjin about 客栈 → north",
-   "做了 fill hulu → drink hulu → drink hulu",
-   "做了 west → look",
    "做了 east → look",
-   "做了 south → look"
+   "做了 south → look",
+   "做了 eat ye guo → north",
+   "做了 fill hulu → drink hulu → drink hulu →",
+   "做了 north → jq",
+   "做了 fill hulu → drink hulu → drink hulu →"
   ]
  },
  {
