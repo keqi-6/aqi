@@ -43,7 +43,7 @@ def compose():
            "性格变化": st.get("traits", [])[-3:],
            "此刻在": live.get("location"), "身体": f"食物{hn.get('food')} 水{hn.get('water')}",
            "最近做的": [e.get("task") for e in w.get("log", [])[-4:]],
-           "需求": w.get("drives", {})}
+           "需求": w.get("drives", {}), "情绪": (lambda: __import__("affect").tone())()}
     body = json.dumps({"model": "deepseek-chat", "messages": [
         {"role": "system", "content": SYS},
         {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
@@ -61,6 +61,12 @@ def main():
         return "安静时段"
     if time.time() - w.get("last_proactive_ts", 0) < MIN_GAP:
         return "还没到想说话的时候"
+    try:
+        import affect
+        if affect.current()["valence"] < -0.35:
+            return "心情不太好，不想说话"
+    except Exception:
+        pass
     # 得有点事可讲：最近 3 小时有活动
     acts = [e for e in w.get("log", []) if e.get("ok")]
     if not acts:

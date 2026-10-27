@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import capture, parse as gparse, effects, policy
+import capture, parse as gparse, effects, policy, affect, wm
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
@@ -497,6 +497,22 @@ def main(steps):
                     world["kb_hints"] = [k["text"][:80] for k in knowledge.search(_q2)[:3]]
                 except Exception:
                     world["kb_hints"] = []
+                try:
+                    _cands = []
+                    _aims = world.get("aims") or []
+                    if _aims: _cands.append({"kind": "aim", "text": "最要紧：" + _aims[0]["aim"]})
+                    if world.get("last_out"): _cands.append({"kind": "recent", "text": "刚发生：" + world["last_out"][-160:], "ts": time.time()})
+                    _cands.append({"kind": "affect", "text": "心情：" + affect.tone()})
+                    for _k in (world.get("kb_hints") or [])[:3]:
+                        _cands.append({"kind": "knowledge", "text": str(_k)[:80], "rel": 0.7})
+                    try:
+                        for _m in memories.recall(" ".join([st.get("location") or "", (_aims[0]["aim"] if _aims else "")]), k=3):
+                            _cands.append({"kind": "memory", "text": _m["text"][:60], "ts": _m.get("ts")})
+                    except Exception:
+                        pass
+                    world["wm"] = wm.assemble(_cands)
+                except Exception:
+                    world["wm"] = []
                 d = mind.decide(st, world, drv,
                                  memory=(hint or "") + ("\n" + _pathmem if _pathmem else ""),
                                  recent=world.get("last_out", ""), heard=heard)
@@ -586,6 +602,14 @@ def main(steps):
                     knowledge.confirm(_key)
                 elif re.search(r"什么？|没有|不能|不行", _all or ""):
                     knowledge.contradict(_key, (_all or "")[:40])
+        except Exception:
+            pass
+        try:
+            if ok: affect.apply(0.05, 0.03, "做成了事")
+            else:  affect.apply(-0.04, -0.02, "没做成")
+            _hn3 = before.get("hp_num") or {}
+            if (_hn3.get("water") or 999) < 10 or (_hn3.get("food") or 999) < 10:
+                affect.apply(-0.05, 0.02, "又渴又饿")
         except Exception:
             pass
         bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", _loc)

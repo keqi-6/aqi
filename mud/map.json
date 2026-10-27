@@ -118,14 +118,11 @@
   },
   "酒铺": {
    "first": "10-27 15:07",
-   "visits": 11,
+   "visits": 13,
    "desc": "",
    "items": [],
    "npcs": [
-    "Lao han",
-    "iknowalot",
-    "wjl",
-    "Foolish"
+    "Lao han"
    ],
    "exits": [
     "north",
@@ -133,7 +130,7 @@
     "east",
     "south"
    ],
-   "last": "10-27 15:17"
+   "last": "10-27 15:21"
   },
   "杏子林": {
    "first": "10-27 15:09",

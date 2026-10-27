@@ -209,6 +209,20 @@ class PersonaLive(Star):
             except Exception:
                 pass
             parts = pick_sections(event.message_str or "", d, live_s, rel_s)
+            try:
+                import sys as _s2
+                if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
+                import affect as _af
+                parts.append("【你此刻的情绪】" + _af.tone())
+                _m = event.message_str or ""
+                if any(w in _m for w in ("厉害", "好看", "喜欢你", "真好", "不错")):
+                    _af.apply(0.08, 0.03, "被夸")
+                elif any(w in _m for w in ("笨", "蠢", "滚", "烦", "闭嘴")):
+                    _af.apply(-0.1, 0.05, "被冒犯")
+                else:
+                    _af.apply(0.01, 0.0, "")
+            except Exception as _e:
+                logger.warning(f"[persona_live] 情绪注入失败: {_e}")
             if d.get("mem"):
                 parts.append("【你记得的事】" + "；".join(d["mem"][-2:]))
             if not parts:

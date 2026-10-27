@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "west → look",
-  "ok": 30,
+  "effect": "look → fill hulu",
+  "ok": 31,
   "fail": 38
  },
  "get hulu": {
@@ -50,8 +50,8 @@
   "fail": 2
  },
  "fill hulu": {
-  "effect": "north → look → fill hulu",
-  "ok": 6,
+  "effect": "look → fill hulu",
+  "ok": 7,
   "fail": 19
  },
  "eat Ye guo": {
@@ -205,17 +205,17 @@
  },
  "list": {
   "effect": "list → buy jiudai → drin",
-  "ok": 1,
+  "ok": 2,
   "fail": 0
  },
  "buy jiudai": {
   "effect": "list → buy jiudai → drin",
-  "ok": 1,
+  "ok": 2,
   "fail": 0
  },
  "drink jiudai": {
   "effect": "list → buy jiudai → drin",
-  "ok": 1,
+  "ok": 2,
   "fail": 0
  }
 }

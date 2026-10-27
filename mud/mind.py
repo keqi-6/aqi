@@ -82,6 +82,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "身体的限制": world.get("body_blocked", ""),
            "出门还差": _gap_text(state),
            "此刻最要紧": (world.get("aims") or [{}])[0].get("aim") or _urgent(state, world),
+           "工作记忆": world.get("wm", []),
            "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", ""),
