@@ -305,22 +305,22 @@
   "hunger": "不饿",
   "hp": "满",
   "inventory": [
+   "Ye guo",
    "Hulu"
   ],
-  "inventory_count": 1,
+  "inventory_count": 2,
   "exits": [
-   "east",
    "south",
+   "east",
    "west"
   ],
   "room_items": [
-   "Hulu",
-   "Ye guo"
+   "Hulu"
   ],
   "hp_num": {
-   "food": 116,
+   "food": 98,
    "max_food": 300,
-   "water": 125,
+   "water": 137,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
@@ -329,27 +329,6 @@
   }
  },
  "log": [
-  {
-   "t": "01:06",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look",
-   "ok": true,
-   "why": "屏幕文字新增了可查看的 river、path、air 以及人物昆仑侠、暴徒等信息"
-  },
-  {
-   "t": "01:07",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look south",
-   "ok": true,
-   "why": "屏幕文字从原地点变为“青石桥头”，且描述新场景与唯一出口north，说明已向南移"
-  },
-  {
-   "t": "01:07",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look",
-   "ok": true,
-   "why": "屏幕文字新增了可查看对象（river、path、air）及在场人物信息，说明lo"
-  },
   {
    "t": "01:15",
    "task": "补水",
@@ -534,6 +513,21 @@
    "t": "02:53",
    "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
    "ok": true
+  },
+  {
+   "t": "02:54",
+   "task": "地上还掉着一颗野果，肚子也在叫，先捡起来吃了再说。",
+   "ok": true
+  },
+  {
+   "t": "02:55",
+   "task": "肚子还饿着，可这谷里到底有什么，我更想知道。",
+   "ok": true
+  },
+  {
+   "t": "02:56",
+   "task": "肚子还饿着，可这谷里到底有什么，我更想先四处看看。",
+   "ok": true
   }
  ],
  "critiques": [
@@ -610,5 +604,15 @@
    "why": "待了太久，该走走了"
   }
  ],
- "subgoals": []
+ "subgoals": [],
+ "drives": {
+  "口渴": 0.53,
+  "饥饿": 0.66,
+  "疲惫": 0.25,
+  "好奇": 0.84,
+  "想说话": 0.5,
+  "惦记事": 0.7
+ },
+ "objectives_pending": true,
+ "think": "肚子还饿着，可这谷里到底有什么，我更想先四处看看。"
 }

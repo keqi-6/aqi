@@ -5,7 +5,7 @@
 """
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, newbie
+import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -351,80 +351,73 @@ def curriculum(st, world):
         d = {"type": "explore", "desc": "四处看看", "target": ""}
     return d
 
+def read_jq():
+    """游戏自己的任务提示（它会把该做的事写在括号里）。"""
+    try:
+        out = send_wait("jq", timeout=8)
+        for l in out.splitlines():
+            t = l.strip()
+            if len(t) > 8 and ">" not in t and "【" not in t and "】" not in t and not t.startswith(">>>"):
+                return t
+    except Exception:
+        pass
+    return ""
+
+
 def main(steps):
     world = jload(STATE, {})
     skills = Skills()
     for i in range(steps):
         st, _ = observe()
         hn = st.get("hp_num", {})
-        _it = pop_intent()
-        _q = ""
+        st["status_words"] = gstatus.snapshot(hn)
+        drv = drives.compute(st, world)
+        world["drives"] = drv
+        hint = read_jq()
+        if hint:
+            knowledge.add("当前任务", hint, "jq")
+        pending = ([{"id": 0, "text": hint, "status": "todo"}] if hint else []) + objectives.pending()
+        world["objectives_pending"] = bool(pending)
+        heard = " / ".join((m.get("text") or "")[:40] for m in bus.unread_qq(900)[-3:])
+
         try:
-            _q = send_wait("jq", timeout=8)
-            m = re.search(r"([^\n>]*quest[^\n>]*)", _q, re.I)
-            _qtexts = [l.strip() for l in _q.splitlines()
-                       if len(l.strip()) > 8 and ">" not in l
-                       and "【" not in l and "】" not in l
-                       and not l.strip().startswith(">>>")]
-            _q = _qtexts[-1] if _qtexts else ""
-            if _q:
-                knowledge.add("当前任务", _q, "jq")
-        except Exception:
-            pass
-        _obj = objectives.pending()
-        if _q:
-            _obj = [{"id": 0, "text": _q, "status": "todo"}] + list(_obj)
-        _hs = gstatus.snapshot(hn)
-        st["status_words"] = _hs
-        cands = attention.candidates(st, world, bus.unread_qq(600), _it, objectives=_obj, hp_status=_hs)
-        best, score, why = cands[0] if cands else ("四处看看", 0.2, "")
-        if best == "补水":
-            task = {"type": "survive", "desc": "补水", "target": "hulu"}
-        elif best == "进食":
-            task = {"type": "survive", "desc": "进食", "target": "ye guo"}
-        elif best.startswith("去"):
-            task = {"type": "explore", "desc": best, "target": re.findall(r"去(\w+)看看", best)[0] if re.findall(r"去(\w+)看看", best) else ""}
-        elif best.startswith("objective:"):
-            task = {"type": "other", "desc": best.split(":", 1)[1]}
-        elif best == "回应聊天":
-            task = {"type": "other", "desc": "回应聊天：" + why[:40]}
-        else:
-            task = {"type": "other", "desc": best}
-        world["attention"] = [{"what": n, "score": round(s,2), "why": w} for n, s, w in cands[:4]]
-        try:
-            ok, verdict, before = run_task(task, world, skills)
+            # 有明确惦记的事、身体又没到难忍时，就去做那件事；否则由她自己决定这一刻
+            if pending and max(drv.values()) < 0.7:
+                task = {"type": "other", "desc": pending[0]["text"]}
+                ok, verdict, before = run_task(task, world, skills)
+                what = task["desc"]
+            else:
+                d = mind.decide(st, world, drv, memory=hint, heard=heard)
+                world["think"] = d.get("think", "")
+                act = d.get("action")
+                what = d.get("think", "")[:40] or str(d.get("cmd", ""))[:30]
+                if act == "say" and d.get("text"):
+                    send_wait("say " + str(d["text"])[:80])
+                    world["last_talk_ts"] = time.time()
+                    ok, before = True, st
+                elif act == "mud" and d.get("cmd"):
+                    send_wait(str(d["cmd"])[:40])
+                    before, _ = observe()
+                    ok = True
+                else:
+                    bus.push("mud", "idle", d.get("think", "")[:60])
+                    ok, before = False, st
         except RuntimeError as _e:
             print("停止：", _e); break
-        if not ok and not world.get("subgoals"):
-            try:
-                _subs = planner.decompose(task["desc"], before,
-                                          "；".join(knowledge.search(task["desc"])[0].get("text","") for _ in [0]) if knowledge.search(task["desc"]) else "")
-                if _subs:
-                    world["subgoals"] = _subs
-                    bus.push("mud", "plan", "拆解 " + task["desc"] + " -> " + " / ".join(_subs))
-            except Exception:
-                pass
-        if world.get("subgoals"):
-            task = {"type": "other", "desc": world["subgoals"][0]}
-            ok2, _v, _b = run_task(task, world, skills)
-            if ok2:
-                world["subgoals"].pop(0)
-        room = before.get("room", "未知")
-        if ok and task["type"] == "explore":
-            world.setdefault("rooms", {}).setdefault(room, {}).setdefault("walked", []).append(task["target"])
-        if ok:
+
+        if ok and pending:
             for _o in objectives.pending():
-                if _o["text"][:8] in task["desc"] or task["desc"][:8] in _o["text"]:
-                    objectives.close(_o["id"], "在游戏里做完了")
-        bus.push("mud", "act", f"{task['desc']} -> {'ok' if ok else 'fail'}", before.get("location",""))
+                if _o["text"][:8] in what or what[:8] in _o["text"]:
+                    objectives.close(_o["id"], "做完了")
+        bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", before.get("location", ""))
         world["last_state"] = before
-        lst = world.setdefault("done_tasks" if ok else "failed_tasks", [])
-        lst.append(task["desc"]); world["done_tasks" if ok else "failed_tasks"] = lst[-20:]
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
-                        "task": task["desc"], "ok": ok}])[-40:]
+                        "task": what, "ok": ok}])[-40:]
         jsave(STATE, world)
-        print(f"[{i}] {task['desc']} -> {'OK' if ok else 'FAIL'}  (食物 {hn.get('food')} 水 {hn.get('water')})")
-        open(BLOG, "a", encoding="utf-8").write(f"{datetime.datetime.now():%H:%M} {task['desc']} ok={ok}\n")
+        d0 = world.get("drives", {})
+        print(f"[{i}] {what[:36]} | ok={ok} | 需求 {d0}")
+        open(BLOG, "a", encoding="utf-8").write(f"{datetime.datetime.now():%H:%M} {what} ok={ok} {d0}\n")
+
 
 if __name__ == "__main__":
     if any(k in tail(220) for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
