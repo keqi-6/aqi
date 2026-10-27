@@ -41,6 +41,23 @@ def compute(state, world, now=None):
     broke = bool(world.get("broke"))
     safe = (rf > 0.6 and rw > 0.5)
     out["想挣钱"] = _clamp(0.7 if (broke and safe) else (0.35 if broke else 0.1))
+    # —— 内在需要（自我决定论：自主 / 胜任 / 关系）——
+    now2 = now or time.time()
+    # 自主：最近有没有按自己的意愿做事（跟随自己的打算/闲逛）
+    last_choice = world.get("self_choice_ts", 0)
+    out["自主"] = _clamp(0.35 + 0.5 * math.exp(-(now2 - last_choice) / 3600.0)) if last_choice else 0.35
+    # 胜任：最近做成的比例（来自技能库）
+    try:
+        from aqi.memory import skills as _sk
+        rows = [r for r in _sk._all() if r["ok"] + r["fail"] >= 2]
+        ratio = (sum(r["ok"] for r in rows) / max(1, sum(r["ok"] + r["fail"] for r in rows))) if rows else 0.5
+        out["胜任"] = _clamp(0.2 + 0.8 * ratio)
+    except Exception:
+        out["胜任"] = 0.4
+    # 关系：最近有没有和人打交道
+    last_talk = world.get("last_talk_ts", 0)
+    out["关系"] = _clamp(0.2 + 0.6 * math.exp(-(now2 - last_talk) / 7200.0)) if last_talk else 0.3
+
     out["疲惫"] = _clamp(0.6 * tired + 0.4 * hurt + 0.25 * max(out["饥饿"], out["口渴"]))
     # 数值不可靠时以游戏状态文字为准（hp 框里的"疲倦"是她真实感受）
     if "疲倦" in (state.get("status_text") or ""):

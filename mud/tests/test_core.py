@@ -119,6 +119,7 @@ def test_drives():
     assert d["饥饿"] == 1.0 and d["口渴"] == 1.0 and d["疲惫"] >= 0.6
     d2 = drives.compute({"hp_num": {"food": 240, "water": 240, "jingli": 1000, "max_jingli": 1000}}, {})
     assert d2["饥饿"] < 0.3 and d2["口渴"] < 0.3
+    assert all(k in d2 for k in ("自主", "胜任", "关系"))
 
 def test_consolidate():
     from aqi.memory.consolidate import norm as _norm

@@ -340,6 +340,14 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     world["think"] = d.get("think", "")
     act = d.get("action")
     what = d.get("think", "")[:40] or str(d.get("cmd", ""))[:30]
+    try:
+        _chosen = world.get("opportunities") or []
+        if any((o.get("cmd") and o["cmd"] in (d.get("plan") or [])) or
+               (o.get("kind") in ("intent", "explore", "talk", "try") and any(o.get("text", "")[:8] in (what + str(d.get("think", ""))) for o in _chosen))
+               for o in _chosen):
+            world["self_choice_ts"] = time.time()
+    except Exception:
+        pass
     if act == "say" and d.get("text"):
         send_wait("say " + str(d["text"])[:80])
         world["last_talk_ts"] = time.time()

@@ -86,6 +86,7 @@ def main():
     focal = [str(x)[:20] for x in (d.get("focal") or []) if str(x).strip()][:3]
     insights = [i for i in (d.get("insights") or []) if isinstance(i, dict) and i.get("thought")][:3]
     state = {"recent": d["recent"], "mood": d.get("mood", ""),
+             "chapter": d.get("chapter", ""),
              "traits": traits[-8:], "title": d.get("title", ""),
              "focal": focal, "insights": insights,
              "updated": time.strftime("%Y-%m-%d %H:%M")}
