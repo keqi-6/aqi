@@ -254,3 +254,10 @@ AstrBot / MUD 会话 / keepalive / spont / daemon(brain+reflect3) / 面板 8770 
 待补：
 - **工作记忆容量**：按显著度竞争进入上下文，而不是"按条件塞段落"
 - **情绪状态**（valence/arousal）作为独立变量，影响决策与语气
+
+## 情绪与工作记忆（2026-10-27）
+
+- `affect.py`：效价 valence / 唤醒 arousal，事件驱动、45 分钟半衰；`tone()` 翻译成语气；成败/被夸被骂/饥渴都会施加冲量
+- `wm.py`：工作记忆容量 9 条 / 1600 字，候选按 `类别权重 × 相关 × 新近` 竞争进入
+- 接入点：brain 决策上下文（wm）、聊天注入（affect.tone）、主动开口（心情差就不说）
+- 参考项目：CoALA（记忆四分类）、ACT-R（激活公式）、hermescraft（游戏内陪伴体：每个角色自己的 SOUL/记忆/身体接口）、Project Sid（并发认知模块）
