@@ -15,6 +15,35 @@ JSON
   echo "⚠ 请复制 mud_creds.json.example 为 mud_creds.json（不会被提交）"
 fi
 python3 -m pip install -q -r "$ROOT/requirements.txt" 2>/dev/null || echo "依赖安装跳过（可能无网络）"
+
+# AstrBot 配置（只在缺失时复制，避免覆盖线上配置）
+ASTRBOT="${ASTRBOT_DIR:-/opt/astrbot}"
+if [ -d "$ASTRBOT" ]; then
+  mkdir -p "$ASTRBOT/data/config"
+  for f in "$ROOT"/configs/astrbot/*.json; do
+    [ -e "$f" ] || continue
+    base=$(basename "$f")
+    [ "$base" = "cmd_config.template.json" ] && continue
+    [ -f "$ASTRBOT/data/config/$base" ] || { cp "$f" "$ASTRBOT/data/config/$base"; echo "配置: $base"; }
+  done
+  if [ ! -f "$ASTRBOT/data/cmd_config.json" ] && [ -f "$ROOT/configs/astrbot/cmd_config.template.json" ]; then
+    if [ -n "${DEEPSEEK_API_KEY:-}" ]; then
+      sed "s/__DEEPSEEK_API_KEY__/$DEEPSEEK_API_KEY/" "$ROOT/configs/astrbot/cmd_config.template.json" > "$ASTRBOT/data/cmd_config.json"
+      echo "已生成 cmd_config.json"
+    else
+      echo "⚠ 缺 DEEPSEEK_API_KEY，未生成 cmd_config.json"
+    fi
+  fi
+  # 我们的插件
+  for d in "$ROOT"/plugins/*/; do
+    name=$(basename "$d")
+    [ -d "$ASTRBOT/data/plugins/$name" ] || cp -r "$d" "$ASTRBOT/data/plugins/$name"
+  done
+fi
+
+echo "== 外部组件检查 =="
+for c in astrbot Xvfb ffmpeg; do command -v "$c" >/dev/null && echo "✅ $c" || echo "❌ 缺 $c"; done
+echo "需要手动：DEEPSEEK_API_KEY（环境变量）、mud_creds.json、QQ/NapCat 登录"
 echo "== 自检 =="
 cd "$AQI_MUD"
 AQI_EMBED_DISABLED=1 python3 tests/test_core.py

@@ -1,0 +1,7 @@
+﻿{
+    "enabled": true,
+    "include_qq": true,
+    "tag_private_chat": false,
+    "max_name_len": 0,
+    "separator": ": "
+}

@@ -1,0 +1,18 @@
+{
+  "api_key": "__DEEPSEEK_API_KEY__",
+  "fallback_to_astrbot_key": true,
+  "base_url": "https://api.deepseek.com",
+  "enable_search_tool": true,
+  "enable_fetch_tool": true,
+  "default_count": 10,
+  "need_content": false,
+  "min_rerank_score": 0.0,
+  "max_results_to_llm": 8,
+  "summary_max_chars": 800,
+  "content_max_chars": 2000,
+  "fetch_max_chars": 6000,
+  "timeout_seconds": 30,
+  "max_retries": 2,
+  "enable_llm_hint": true,
+  "command_reply_style": "detail"
+}
