@@ -68,10 +68,14 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 7,
+   "visits": 10,
    "desc": "",
    "items": [],
-   "npcs": [],
+   "npcs": [
+    "xinyipopo",
+    "Luzhang ke",
+    "Luoji"
+   ],
    "exits": [
     "northeast",
     "southeast",
@@ -80,20 +84,23 @@
     "north",
     "east"
    ],
-   "last": "10-27 13:29"
+   "last": "10-27 14:21"
   },
   "杂货铺": {
    "first": "10-27 13:29",
-   "visits": 4,
+   "visits": 17,
    "desc": "",
    "items": [],
    "npcs": [
     "Yang yongfu"
    ],
    "exits": [
-    "west"
+    "west",
+    "south",
+    "north",
+    "east"
    ],
-   "last": "10-27 13:30"
+   "last": "10-27 14:22"
   }
  },
  "edges": {

@@ -19,14 +19,15 @@ def get(uid):
     return p
 
 def touch(uid, name="", warmth=0.0, attitude=None):
-    d = _load(); p = d.setdefault(str(uid), {"name": name, "warmth": 0.0,
+    d = _load(); p = d.setdefault(str(uid), {"name": (name or ""), "warmth": 0.0,
                                             "attitude": "", "warmth_at": time.time(),
                                             "count": 0})
     p["warmth"] = p.get("warmth", 0.0) * (0.5 ** ((time.time() - p.get("warmth_at", time.time())) / HALF_LIFE)) + warmth
     p["warmth"] = max(-1.0, min(1.0, p["warmth"]))
     p["warmth_at"] = time.time()
     p["count"] = p.get("count", 0) + 1
-    if name: p["name"] = name
+    if name and str(name).strip():
+        p["name"] = str(name).strip()
     if attitude: p["attitude"] = attitude
     _save(d)
     return p

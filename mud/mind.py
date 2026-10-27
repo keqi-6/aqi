@@ -12,6 +12,10 @@ try:
     _CMDS = open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()
 except Exception:
     _CMDS = ""
+try:
+    _ALL = open("/opt/qqbot/mud/commands_names.txt", encoding="utf-8").read().strip()
+except Exception:
+    _ALL = ""
 
 SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人，也同时在 QQ 上和人聊天。
 现在没人给你下命令：这一刻做什么，你自己定。
@@ -28,6 +32,8 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 游戏提示里括号中的英文，就是可以原样输入的命令：比如看到「(climb up)」就输入 climb up
 - 如果「出门还差」里还有缺口，这就是此刻最要紧的事：先把缺口补满（可以连着喝几口、吃几个）
 - 已经有了的东西别再 get 一遍，浪费一步
+- 不要重复「上一步做过」的事；说了一次没人应，就换一种做法
+- 在商店里：先 list 看有什么，再 buy <物品>；对着老板 say 不会成交
 - 困了就睡觉：`sleep` 只能在有床的地方用（客栈、厢房这类），野地里睡不了；睡一觉精力才会回来
 - `jq` 是游戏给的任务提示：不知道下一步该干什么时，先打 jq 看看它让你做什么
 - 只能走"出口"里列出的方向；不在列表里的方向走不通
@@ -63,10 +69,13 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "出门还差": _gap_text(state),
            "此刻最要紧": ("先把「出门还差」补满" if "还差" in (_gap_text(state) or "") else ""),
            "此刻可能想做的事": world.get("attention", []),
+           "已知规则": world.get("kb_hints", [])[:3],
+           "命令提示": world.get("unknown_cmd", ""),
+           "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:], "别人的话": heard[-300:]}
     body = json.dumps({"model": "deepseek-chat", "messages": [
-        {"role": "system", "content": SYS + ("\n\n【这个游戏里能用的命令】\n" + _CMDS if _CMDS else "")},
+        {"role": "system", "content": SYS + ("\n\n【能用的命令（带说明的常用项）】\n" + _CMDS if _CMDS else "") + ("\n\n【游戏里存在的全部命令】\n" + _ALL if _ALL else "")},
         {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
         "temperature": 0.8, "max_tokens": 220}).encode()
     req = urllib.request.Request(API, data=body,

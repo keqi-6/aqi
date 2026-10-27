@@ -381,6 +381,10 @@ def run_task(task, world, skills):
 
         after, _ = observe()
         _all = "\n".join(t["out"] for t in transcript)
+        if re.search(r"什么？|没有这个指令", _all or ""):
+            world["unknown_cmd"] = "上一条命令游戏不认，先用 help <命令名> 查，或换一种说法"
+        else:
+            world.pop("unknown_cmd", None)
         if "走不动" in _all or "浑身无力" in _all:
             world["body_blocked"] = "身体还没吃饱喝足，动不了"
         elif ok:
@@ -508,6 +512,11 @@ def main(steps):
                     world["attention"] = [{"想": n, "权重": round(sc, 2)} for n, sc, _ in _cands[:4]]
                 except Exception:
                     world["attention"] = []
+                try:
+                    _q2 = (st.get("location") or "") + " " + (world.get("body_blocked") or "") + " 商店 睡觉 出门"
+                    world["kb_hints"] = [k["text"][:80] for k in knowledge.search(_q2)[:3]]
+                except Exception:
+                    world["kb_hints"] = []
                 d = mind.decide(st, world, drv,
                                  memory=(hint or "") + ("\n" + _pathmem if _pathmem else ""),
                                  recent=world.get("last_out", ""), heard=heard)
@@ -573,6 +582,7 @@ def main(steps):
         if before.get("status_text"):
             world["last_status_text"] = before["status_text"]
         world["last_state"] = before
+        world["last_plan"] = locals().get("_cmds") or ([what] if what else [])
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                         "task": what, "ok": ok}])[-40:]
         jsave(STATE, world)

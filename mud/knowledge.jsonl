@@ -29,3 +29,16 @@
 {"sig": "f60c063920ad", "topic": "当前任务", "text": "用east(或e)、west(或w)、south(或s)等方向命令来探索未明谷周围的三块地方，并回到未明谷", "source": "jq", "ts": "10-27 12:51", "hits": 0}
 {"sig": "1ad08ba82446", "topic": "当前任务", "text": "使用look path命令，根据提示离开未明谷", "source": "jq", "ts": "10-27 13:00", "hits": 0}
 {"sig": "61ff0204c004", "topic": "当前任务", "text": "拿着刻有“柳秀山庄”的葫芦去柳秀山庄一问究竟", "source": "jq", "ts": "10-27 13:08", "hits": 0}
+{"sig": "商店交易", "topic": "商店交易", "text": "商店由老板经营：输入 list 看货，buy <物品> [数量] 买，sell <物品> 卖。对老板 say 不会成交。", "source": "pkuxkx:feature/dealer.c do_list/do_buy", "ts": "10-27 06:02", "hits": 0}
+{"sig": "问 NPC", "topic": "问 NPC", "text": "和 NPC 打交道用 ask <英文名> about <事情>；英文名在 look 里的小括号中，比如 杂货铺老板 杨永福(Yang yongfu)。", "source": "pkuxkx:cmds/std/ask.c", "ts": "10-27 06:02", "hits": 0}
+{"sig": "查指令表", "topic": "查指令表", "text": "游戏内自带帮助：输入 help 列出帮助分类；help list 是全部帮助文件（会分页，按 q 退出，别在自动流程里用）；help <命令> 查某条命令用法。", "source": "pkuxkx:cmds/usr/help.c + doc/help/topics", "ts": "10-27 06:13", "hits": 0}
+{"sig": "跟NPC说话", "topic": "跟NPC说话", "text": "用 ask <英文名> about <事情> 向 NPC 打听；英文名在 look 结果的括号里（如 杂货铺老板 杨永福(Yang yongfu)）。say 只是自言自语，NPC 不会回答。", "source": "pkuxkx:cmds/std/ask.c", "ts": "10-27 06:13", "hits": 0}
+{"sig": "在商店买东西", "topic": "在商店买东西", "text": "list 看货；buy <物品> [数量] 买；sell <物品> 卖（这些由店主提供，不在标准命令表里）", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "想睡觉休息", "topic": "想睡觉休息", "text": "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "打架与危险", "topic": "打架与危险", "text": "kill <id> 动手；fight <id> 切磋；halt 停手；hit 偷袭<sb> 主动开始攻击一个人物，并且试图杀死对方。如果对方是 NPC 的话，  他们也会同样对你使用 kill。", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "组队同行", "topic": "组队同行", "text": "team <id> 组队；follow <id> 跟随<sb> 组织队伍", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "打听消息", "topic": "打听消息", "text": "ask <id> about <事>；tell <id> <话>；say <话>；whisper 耳语<sb> about <sth>    向别人打探某件事情，<sb> 是指别人的  在解谜时很重要，通常需要ask才能获得进一步的信息", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "学功夫练功", "topic": "学功夫练功", "text": "learn/study/practice/dazuo/exercise/exert| xue <技能> <次数>  向别人请教有关某一种技能的疑难问题，你请教的对象在这项技能上的 造诣必须比你高，而你经由这种方式学习得来的技能也不可能高於你所 请教的人，请教需要消耗自己的潜能。此外学习也需要消", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "看地图找路", "topic": "看地图找路", "text": "maphere 看附近地图；locate 定位显示附件的地图", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "接任务", "topic": "接任务", "text": "quest / jq 看当前任务；task 任务相关显示自己现在需要完成的任务", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
+{"sig": "eb30e2a209c9", "topic": "当前任务", "text": "[2;37;0m (+1) │", "source": "jq", "ts": "10-27 14:22", "hits": 0}

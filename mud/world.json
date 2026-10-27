@@ -335,16 +335,12 @@
  ],
  "goal_obj": null,
  "last_state": {
+  "screen": "\n>>> look\n                集镇小道----杂货铺              \n杂货铺 - \n    这是一家小小的杂货铺，大箱小箱堆满了一地，都是一些日常用品。杨掌柜懒洋洋地\n躺在一只躺椅上，招呼着过往行人。据说私底下他也卖一些贵重的东西。摊上立着一块招\n牌(zhaopai)。\n    你可以看看(look):zhaopai。\n\n    这里唯一的出口有 west。\n\n    杂货铺老板 杨永福(Yang yongfu)\n> ",
   "location": "杂货铺",
-  "thirst": "不渴",
-  "hunger": "不饿",
-  "hp": "满",
-  "inventory": [
-   "Hulu",
-   "Ye guo"
-  ],
-  "inventory_count": 2,
   "exits": [
+   "south",
+   "north",
+   "east",
    "west"
   ],
   "room_items": [],
@@ -353,76 +349,24 @@
   ],
   "status_text": "健康、极度疲倦",
   "hp_num": {
-   "food": 132,
+   "food": 0,
    "max_food": 300,
-   "water": 146,
+   "water": 80,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
    "jing": 125,
    "jingli": 883
   },
-  "status_words": {
-   "food": "正常",
-   "water": "正常",
-   "fatigue": "unknown",
-   "actions": []
-  },
-  "untried_exits": [
-   "west"
-  ]
+  "thirst": "不渴",
+  "hunger": "饿",
+  "inventory": [
+   "Hulu",
+   "Ye guo"
+  ],
+  "inventory_count": 2
  },
  "log": [
-  {
-   "t": "12:47",
-   "task": "look river → fill hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:47",
-   "task": "get hulu → fill hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:47",
-   "task": "get hulu → fill hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:48",
-   "task": "get hulu → fill hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:49",
-   "task": "get hulu → fill hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:49",
-   "task": "fill hulu → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:51",
-   "task": "fill hulu → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:51",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "12:52",
-   "task": "west → look",
-   "ok": true
-  },
-  {
-   "t": "12:52",
-   "task": "drink hulu → drink hulu",
-   "ok": true
-  },
   {
    "t": "12:55",
    "task": "get ye guo → eat ye guo → eat ye guo",
@@ -572,6 +516,56 @@
    "t": "13:30",
    "task": "困得眼睛都睁不开了，可这铺子里没床，出门又还差那么多食水。先跟杨掌柜打听打听便宜",
    "ok": true
+  },
+  {
+   "t": "13:59",
+   "task": "drink hulu → eat ye guo → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "14:01",
+   "task": "困得眼睛都睁不开了，可这铺子里没床；出门还差那么多食水，先跟杨掌柜打听打听有没有",
+   "ok": true
+  },
+  {
+   "t": "14:03",
+   "task": "困得眼睛都睁不开，可这铺子没床，出门还差食水；先跟杨掌柜打听有没有便宜吃食，再往",
+   "ok": true
+  },
+  {
+   "t": "14:03",
+   "task": "困得眼睛都睁不开，可这铺子没床，出门还差食水一大截；先问问杨掌柜有没有便宜吃食，",
+   "ok": true
+  },
+  {
+   "t": "14:05",
+   "task": "困得不行，可这里没床，出门还差不少食水；先问杨掌柜买点干粮，再找地方睡。",
+   "ok": true
+  },
+  {
+   "t": "14:06",
+   "task": "list → west",
+   "ok": true
+  },
+  {
+   "t": "14:15",
+   "task": "east → list",
+   "ok": true
+  },
+  {
+   "t": "14:17",
+   "task": "drink hulu → eat Ye guo → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "14:22",
+   "task": "east → list",
+   "ok": true
+  },
+  {
+   "t": "14:23",
+   "task": "drink hulu → eat Ye guo → drink hulu",
+   "ok": true
   }
  ],
  "critiques": [
@@ -628,30 +622,46 @@
  ],
  "attention": [
   {
+   "想": "补水",
+   "权重": 1.0
+  },
+  {
+   "想": "进食",
+   "权重": 0.95
+  },
+  {
    "想": "objective:去镇上看看有没有活接",
    "权重": 0.9
   },
   {
-   "想": "去west看看",
+   "想": "去south看看",
    "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.42,
-  "饥饿": 0.32,
-  "疲惫": 0.11,
-  "好奇": 0.36,
-  "想说话": 0.0,
+  "口渴": 0.96,
+  "饥饿": 1.0,
+  "疲惫": 0.25,
+  "好奇": 0.75,
+  "想说话": 0.12,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得眼睛都睁不开了，可这铺子里没床，出门又还差那么多食水。先跟杨掌柜打听打听便宜吃食，顺便问问哪有床睡。",
- "last_proactive_ts": 1793070017.9909394,
+ "think": "渴得厉害也饿得慌，身上有葫芦和野果，先把这两样解决了再说，别急着出门。",
+ "last_proactive_ts": 1793080830.7086382,
  "last_known_location": "杂货铺",
  "last_new_room_ts": 1793078985.7647755,
  "last_status_text": "健康、极度疲倦",
- "last_out": "\n>>> east\n                集镇小道----杂货铺              \n杂货铺 - \n    这是一家小小的杂货铺，大箱小箱堆满了一地，都是一些日常用品。杨掌柜懒洋洋地\n躺在一只躺椅上，招呼着过往行人。据说私底下他也卖一些贵重的东西。摊上立着一块招\n牌(zhaopai)。\n\n    这里唯一的出口有 west。\n\n    杂货铺老板 杨永福(Yang yongfu)\n> ",
- "last_talk_ts": 1793079040.819246
+ "last_out": "\n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> \n>>> eat Ye guo\n你身上没有Ye guo这种食物。\n> \n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> ",
+ "last_talk_ts": 1793081104.9505477,
+ "kb_hints": [
+  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。"
+ ],
+ "last_plan": [
+  "drink hulu",
+  "eat Ye guo",
+  "drink hulu"
+ ]
 }
