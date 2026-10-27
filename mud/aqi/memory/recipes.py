@@ -68,6 +68,7 @@ def compile_from_plans(min_times=2, days=7):
         for meta, _ in rows:
             try: m = json.loads(meta or "{}")
             except Exception: continue
+            if m.get("source") != "task": continue
             steps = tuple(m.get("steps") or [])
             if 2 <= len(steps) <= 4 and builtins.all(str(x).split()[0].lower() in ok_verbs for x in steps):
                 groups[steps].append(m.get("goal", ""))

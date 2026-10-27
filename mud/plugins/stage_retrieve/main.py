@@ -84,6 +84,22 @@ def stage_retrieve(ctx, state, world):
             cands.append({"cmd": _step, "why": f"继续任务：{_desc}", "need": "intention"})
     except Exception:
         pass
+    _hp = (state.get("hp_num") or {})
+    if (_hp.get("water") or 999) < 250:
+        try:
+            from aqi.body import containers as _ct
+            _n, _name, _lvl = _ct.best()
+        except Exception:
+            _n, _name = 0, ""
+        if _n > 0:
+            cands.append({"kind": "use", "cmd": f"drink {_name}", "why": f"葫芦里还有 {_n} 口，先喝这个", "need": "water"})
+        else:
+            if (state.get("inventory") or []) and any("Hulu" in str(x) for x in (state.get("inventory") or [])):
+                cands.append({"cmd": "look hulu", "why": "先看看壶里还剩多少", "need": "water"})
+            else:
+                cands.append({"cmd": "fill hulu", "why": "灌满再走", "need": "water"})
+    if (_hp.get("food") or 999) < 200:
+        cands.append({"cmd": "get ye guo", "why": "多摘几颗带着，别只吃一口", "need": "food"})
     if not (world.get("quest") or {}).get("has_task"):
         cands.append({"cmd": "jq", "why": "还没接任务，先看看有什么活", "need": "money"})
     try:

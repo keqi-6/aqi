@@ -21,7 +21,12 @@ def stage_select(ctx, state, world):
         _urg = {"level": 0}
     for p in plans:
         ok, fail = _history(p["cmd"])
-        if fail > ok and fail >= 2:
+        try:
+            from aqi.mind import survival as _sv0
+            _is_surv = _sv0.is_survival(p["cmd"])
+        except Exception:
+            _is_surv = False
+        if fail > ok and fail >= 2 and not _is_surv:
             continue
         s = 0.5 + 0.5 * (ok / (ok + fail + 1))
         # 需求匹配：饿了优先吃的，渴了优先喝的

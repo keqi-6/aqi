@@ -77,6 +77,13 @@ def finish(tid, status="done", result=""):
     for t in ts:
         if t["id"] == tid:
             t["status"] = status; t["result"].append(result[:120])
+            if status == "done":
+                try:
+                    from aqi.core import store as _S
+                    _S.put("plans", t["desc"] + "|" + " ;; ".join(t["steps"]), kind="plan",
+                           meta={"goal": t["desc"], "steps": t["steps"], "source": "task"}, importance=0.6, world="mud")
+                except Exception:
+                    pass
 
             runtime.save(KEY, ts)
             return t

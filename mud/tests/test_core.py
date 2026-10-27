@@ -262,7 +262,7 @@ def test_compile_recipes():
     c = sqlite3.connect(S.DB)
     for i in range(2):
         c.execute("INSERT INTO docs(ns,text,kind,meta,importance,world,status,updated) VALUES(?,?,?,?,?,?,?,?)",
-                  ("plans", f"测试编译{i}", "plan", json.dumps({"goal": "去溪边喝水", "steps": ["fill hulu", "drink hulu"]}),
+                  ("plans", f"测试编译{i}", "plan", json.dumps({"goal": "去溪边喝水", "steps": ["fill hulu", "drink hulu"], "source": "task"}),
                    0.5, "mud", "active", time.time()))
     c.commit(); c.close()
     out = recipes.compile_from_plans(2, 1)
@@ -271,6 +271,17 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='recipes' AND text='去溪边喝水'")
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
+
+def test_containers():
+    from aqi.body import containers as c
+    from aqi.core import runtime
+    _old = runtime.load("containers", {})
+    c.from_look("里面装满了清水。")
+    assert c.peek("hulu")["level"] == "满"
+    c.on_drink("hulu")
+    assert c.peek("hulu")["sips"] == 1
+    assert c.best()[1] == "hulu"
+    runtime.save("containers", _old)
 
 def test_survival():
     from aqi.mind import survival as sv

@@ -201,6 +201,11 @@ def _refresh(st, world):
     except Exception:
         world["chat_availability"] = 1.0
     try:
+        from aqi.body import containers as _ct
+        world["water_left"] = _ct.describe() if _ct.best()[1] else ""
+    except Exception:
+        world["water_left"] = ""
+    try:
         from aqi.mind import frontier as _fr
         world["agenda"] = _fr.agenda()
     except Exception:
@@ -353,7 +358,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     if _rec and clean and clean[0].lower() == str(_rec[0]).lower():
         rest = [c for c in clean[1:] if c.lower() not in [x.lower() for x in _rec]]
         clean = [str(x) for x in _rec[:3]] + rest
-    cmds = clean[:3]
+    cmds = clean[:5]
     cands = world.get("candidates") or []
     world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
     if not cmds:
@@ -368,6 +373,14 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     allout = ""
     for c in cmds:
         allout += send_wait(c[:40])
+        try:
+            from aqi.body import containers as _ct
+            _w = c.split()[0].lower()
+            if _w in ("fill", "zhuang") and len(c.split()) > 1: _ct.on_fill(c.split()[1], allout)
+            elif _w in ("drink", "he") and len(c.split()) > 1: _ct.on_drink(c.split()[1], allout)
+            _ct.from_look(allout)
+        except Exception:
+            pass
         if c.lower().startswith("help "):
             try: actions.learn_help(c.split()[1], allout)
             except Exception: pass
@@ -385,7 +398,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             from aqi.core import store as _S
             _goal = str(world.get("think") or (world.get("aims") or [{}])[0].get("aim") or "")[:40]
             _S.put("plans", _goal + "|" + " ;; ".join(cmds), kind="plan",
-                   meta={"goal": _goal, "steps": cmds}, importance=0.5, world="mud")
+                   meta={"goal": _goal, "steps": cmds, "source": "trace"}, importance=0.5, world="mud")
     except Exception:
         pass
     if ok and pending:
@@ -394,6 +407,14 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                 objectives.close(o["id"], "做完了")
     try:
         world["recent_cmds"] = (world.get("recent_cmds") or [])[-8:] + list(cmds or [])
+    except Exception:
+        pass
+    try:
+        _drinks = sum(1 for c in (cmds or []) if c.lower().startswith(("drink ", "he ")))
+        if _drinks and ok:
+            from aqi.body import containers as _ct
+            _g = _ct.learn_sip_gain(st.get("hp_num"), before.get("hp_num"), _drinks)
+            if _g: world["sip_gain"] = _g
     except Exception:
         pass
     loc = before.get("location") or before.get("room") or ""
