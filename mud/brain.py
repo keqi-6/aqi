@@ -226,8 +226,16 @@ def _refresh(st, world):
             _o = _adv["options"][0]
             _goal = {"sleep": "去睡一觉", "water": "去补水", "food": "去找吃的", "shop": "去镇上找活"}[_adv["need"]]
             _goal = _goal + "（" + _o["room"] + "）"
-            if not any(_goal == i.get("goal") for i in _I.all() if i.get("status") == "active"):
+            _existed = any(_goal == i.get("goal") for i in _I.all() if i.get("status") == "active")
+            if not _existed:
                 _I.add(_goal, why=world["nav_text"], next_step=_o.get("first", ""))
+            try:
+                from aqi.mind import tasks as _T
+                _steps = _o.get("steps") or []
+                if _steps and not _T.active():
+                    _T.submit(_goal, _steps[:6])
+            except Exception:
+                pass
     except Exception:
         world["nav"] = None; world["nav_text"] = ""
     try:

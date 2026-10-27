@@ -80,6 +80,13 @@ def summary(group_id):
     if ppl: parts.append("最近说话：" + "、".join(k for k, _ in ppl[:3]))
     if g.get("mood"): parts.append("气氛：" + g["mood"])
     if g.get("her"): parts.append("你上回说：" + g["her"][-1]["text"][:30])
+    try:
+        from aqi.social import group_memory as _gm
+        _b = _gm.get(group_id)
+        if _b and _b.get("summary"):
+            parts.append("前情：" + _b["summary"][:60])
+    except Exception:
+        pass
     return "；".join(parts)
 
 if __name__ == "__main__":

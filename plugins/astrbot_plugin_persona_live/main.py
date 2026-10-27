@@ -192,12 +192,6 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.social import group_memory as _gm
-                _blk = _gm.get(event.get_group_id())
-                if _blk: parts.append("【这个群最近】" + _blk["summary"])
-            except Exception:
-                pass
-            try:
                 from aqi.mind import autonomy
                 _its = [i["text"] for i in autonomy.intents()[:2]]
                 if _its: parts.append("【你自己想做的】" + "；".join(_its))

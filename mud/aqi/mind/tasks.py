@@ -79,6 +79,13 @@ def finish(tid, status="done", result=""):
             t["status"] = status; t["result"].append(result[:120])
             if status == "done":
                 try:
+                    from aqi.mind import intentions as _I
+                    for _it in _I.all():
+                        if _it.get("status") == "active" and _it.get("goal") == t["desc"]:
+                            _I.complete(_it["id"], "任务做完了"); break
+                except Exception:
+                    pass
+                try:
                     from aqi.core import store as _S
                     _S.put("plans", t["desc"] + "|" + " ;; ".join(t["steps"]), kind="plan",
                            meta={"goal": t["desc"], "steps": t["steps"], "source": "task"}, importance=0.6, world="mud")
