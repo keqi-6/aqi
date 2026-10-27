@@ -157,6 +157,15 @@ def test_stock_quest():
     assert any(c == "jq" for c in cmds)
     assert any(c.startswith("sell") for c in cmds)
 
+def test_memory_heat():
+    import memory_os as m
+    now = 1_800_000_000
+    hot = (1, "x", 0.9, now - 3600, '[1,2,3,4,5]')
+    cold = (2, "y", 0.2, now - 30 * 86400, '[]')
+    assert m.heat(hot, now) > m.heat(cold, now)
+    # 太老的流水会被判冷
+    assert m.heat(cold, now) < 0.6
+
 def test_actions():
     import actions
     actions.note("look", True, "看到酒铺")

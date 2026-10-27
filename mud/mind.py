@@ -87,6 +87,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "值得注意": (world.get("notable") or [])[-3:],
            "路线": world.get("route", ""),
            "最近琢磨": (world.get("focal") or []),
+           "要紧的记忆": world.get("hot_memory", []),
            "候选动作（按经验排序）": world.get("candidates", []),
            "可以试试": (f"试一下 {world.get('try_cmd')}（不确定就先 help {world.get('try_cmd')}）"
                         if world.get("try_cmd") else ""),

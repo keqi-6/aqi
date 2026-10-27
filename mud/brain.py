@@ -12,6 +12,7 @@ sys.path.insert(0, "/opt/qqbot/mud")
 import canon
 import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain, route, actions
 import core.loop as cogloop
+import memory_os
 from core.registry import Registry
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
