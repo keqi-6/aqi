@@ -1,4 +1,5 @@
 #!/bin/bash
+export TZ=Asia/Shanghai
 # 她的游戏循环：15 分钟一轮 4 步；每天游戏预算封顶 0.75 元（聊天另算）
 cd /opt/qqbot/mud
 n=0

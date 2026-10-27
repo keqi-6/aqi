@@ -1,0 +1,61 @@
+{
+  "analyzer_model": "deepseek",
+  "image_caption_provider_id": "",
+  "is_reasoning_model": false,
+  "timing": {
+    "waiting_time": 20,
+    "assistant_debounce_time": 1.0,
+    "secretary_debounce_time": 20,
+    "accelerate_debounce_time": 1.0,
+    "observation_timeout": 120
+  },
+  "energy": {
+    "initial_energy": 100.0,
+    "max_energy": 100.0,
+    "min_energy": -100.0,
+    "recovery_per_second": 0.8,
+    "base_reply_cost": 12.0,
+    "reply_cost_per_character": 0.1
+  },
+  "reply_length": {
+    "focus_instructions": "分析 总结 好好想想 为什么 到底",
+    "normal_reply_max_chars": 26,
+    "focus_reply_max_chars": 200
+  },
+  "leave_reply": {
+    "leave_echo_reply": false,
+    "leave_dense_reply": false,
+    "echo_detection_threshold": 3,
+    "echo_detection_window": 30,
+    "dense_conversation_threshold": 30,
+    "dense_conversation_window": 600,
+    "min_participant_count": 5,
+    "familiarity_cooldown_duration": 1800
+  },
+  "wake_interaction": {
+    "enter_on_mention_only": false,
+    "force_reply_when_summoned": true,
+    "reply_even_not_questioned": true,
+    "block_unapproved_wake_non_command": false,
+    "alias": "阿栖|小栖|k Ashton",
+    "slap_words": "闭嘴",
+    "speak_words": "张嘴",
+    "silence_duration": 600
+  },
+  "access_control": {
+    "whitelist_enabled": false,
+    "chat_ids": [],
+    "group_chat_enhancement": true,
+    "takeover_private_chat_context": false
+  },
+  "context_compression": {
+    "max_conversation_tokens": 100000,
+    "content_retain_tokens": 10000,
+    "tool_retain_tokens": 10000,
+    "forgetting_timeout": 86400
+  },
+  "output_rewrite": {
+    "strip_markdown_enabled": true,
+    "strip_period_before_newline": false
+  }
+}

@@ -44,6 +44,10 @@ def check():
         r["会话捕获"] = {"ok": False, "detail": str(e)}
     # 情绪/自省
     r["情绪"] = {"ok": os.path.exists(base+"affect.json"), "detail": "有" if os.path.exists(base+"affect.json") else "缺失"}
+    import glob
+    _bk = sorted(glob.glob("/opt/qqbot/data/backup/store-*.jsonl"))
+    _age = _age_h(_bk[-1]) if _bk else 999
+    r["备份"] = {"ok": _age < 48, "detail": f"{len(_bk)} 份，最新 {_age:.1f}h 前" if _bk else "无备份"}
     r["自我本子"] = {"ok": _lines(base+"self.md") >= 3, "detail": f"{_lines(base+'self.md')} 行"}
     return r
 

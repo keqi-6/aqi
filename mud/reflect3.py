@@ -58,6 +58,13 @@ def gather():
             lines.append("最近的记忆：" + "；".join(e["text"][:40] for e in evs[:8]))
     except Exception:
         pass
+    try:
+        from aqi.memory import skills
+        rows = [r for r in skills._all() if r["ok"] > r["fail"]]
+        if rows:
+            lines.append("学会的做法：" + "；".join(r["cmd"] for r in rows[:5]))
+    except Exception:
+        pass
     ob = objectives.load()[-5:]
     if ob:
         lines.append("她的目标：" + "；".join(f"{o['text']}({o['status']})" for o in ob))
@@ -86,7 +93,7 @@ def main():
     focal = [str(x)[:20] for x in (d.get("focal") or []) if str(x).strip()][:3]
     insights = [i for i in (d.get("insights") or []) if isinstance(i, dict) and i.get("thought")][:3]
     state = {"recent": d["recent"], "mood": d.get("mood", ""),
-             "chapter": d.get("chapter", ""),
+             "chapter": (d.get("chapter") or d.get("title") or "")[:16],
              "traits": traits[-8:], "title": d.get("title", ""),
              "focal": focal, "insights": insights,
              "updated": time.strftime("%Y-%m-%d %H:%M")}
@@ -106,6 +113,9 @@ def main():
         from aqi.memory import selfmodel
         for n in (d.get("self_notes") or [])[:1]:
             if n: selfmodel.add(str(n)[:60], "我想改的地方")
+        for ins in insights[:2]:
+            t = str(ins.get("thought") or "").strip()
+            if t: selfmodel.add(t[:60], "我想明白的事")
     except Exception:
         pass
     try:

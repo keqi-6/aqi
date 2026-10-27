@@ -210,7 +210,10 @@ def test_world_filter():
     assert any("未明谷" in t for t in mud)
     assert not any("群里" in t for t in mud)
     import sqlite3
-    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns LIKE 'tests_%'"); c.commit(); c.close()
+    c = sqlite3.connect(S.DB)
+    c.execute("DELETE FROM docs WHERE ns LIKE 'tests_%'")
+    c.execute("DELETE FROM docs WHERE text LIKE '世界分区测试%'")
+    c.commit(); c.close()
 
 def test_memory_heat():
     from aqi.memory import memory_os as m
@@ -238,10 +241,31 @@ def test_surface():
     assert surface.asking_group_for_directions("酒铺怎么走", "游戏里")
     assert surface.note("酒铺怎么走", "游戏里") is True
 
+def test_context():
+    from aqi.mind import context as c
+    ctx, chosen = c.select({"npcs": ["Lao han"], "location": "酒铺"},
+                           {"drives": {"关系": 0.3, "想说话": 0.8}})
+    assert isinstance(chosen, list)
+    assert "在意的人" in ctx or "记下的零碎" in ctx
+    # 预算约束：不会把所有块都塞进来
+    assert sum(c.BLOCKS[n][0] for n in chosen) <= 260
+
+def test_group_style():
+    from aqi.social import group_style as gs
+    st = gs.ingest()
+    assert st and st["avg"] > 0 and "people" in st
+    assert "平均" in gs.block()
+
+def test_humanize():
+    from aqi.social import humanize as h
+    assert h.score("首先，其次，总之") >= 2
+    assert h.clean("总的来说，这趟值了") == "这趟值了"
+    assert h.score("桥头看鱼，水凉") <= 1
+
 def test_persona_sections():
     src = open("/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py", encoding="utf-8").read()
     for key in ("【游戏里最近】", "【刚才群里】", "【本群语感】", "【你自己想做的】",
-                "【你记得的事】", "【常识】", "【关系】", "worlds.context"):
+                "【你记得的事】", "【关系】", "你只有一个自己"):
         assert key in src, key
     from aqi.core import worlds
     assert "你只有一个" in worlds.context("qq")
@@ -263,7 +287,8 @@ def test_mind_ctx():
     mind.decide(st, w, {"口渴": 0.3})
     import json
     ctx = json.loads(seen["user"])
-    for k in ("眼前可以做的事", "刚才的意外", "群里听说的（只是听说，他们不在你身边）"):
+    for k in ("眼前可以做的事", "刚才的意外", "群里听说的（只是听说，他们不在你身边）",
+              "你此刻的情绪", "你对自己的了解", "你在意的人"):
         assert k in ctx, k
     assert "你只有一个「自己」" in seen["sys"]
 
@@ -288,10 +313,13 @@ def test_action_words():
 
 def test_skills_store():
     from aqi.memory import skills
+    from aqi.core import store as S
     before = len(skills._all())
     skills.record("testcmd", "测试", True)
     assert len(skills._all()) >= before
     assert any(r["cmd"] == "testcmd" for r in skills._all())
+    import sqlite3 as _sq
+    _c = _sq.connect(S.DB); _c.execute("DELETE FROM docs WHERE ns='skills' AND text='testcmd'"); _c.commit(); _c.close()
 
 def test_actions():
     from aqi.memory import actions

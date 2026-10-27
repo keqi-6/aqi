@@ -118,3 +118,13 @@ mud/
 - `aqi/core/runtime.py`：world / state / map / affect / objectives 的**原子读写**（tmp+rename+文件锁）
 - 技能已并入 `store.skills`；旧的 `skills.json` 已归档到 `mud/archive/`
 - 状态写入统一走 runtime，避免 brain / 插件 / 试点并发写坏文件
+
+## AngelHeart 补丁
+
+第三方群聊插件更新会覆盖本地修复。重装后运行：
+
+```bash
+python3 /opt/qqbot/patches/apply_angel_heart_fixes.py
+```
+
+包含：秘书调用 45s 超时、秘书锁 90s 自愈、工作账本 90s 超时；配置快照在 `patches/angel_heart_config.json`。

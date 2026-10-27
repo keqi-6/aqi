@@ -54,6 +54,15 @@ def tier(p):
     if w < -0.2: return "不太对付"
     return "一般"
 
+def top(n=2):
+    d = _load()
+    items = []
+    for uid in d:
+        p = get(uid)
+        if p and p.get("warmth", 0) > 0.1:
+            items.append(f"{p.get('name') or uid}（{tier(p)}）")
+    return items[:n]
+
 def describe(uid):
     p = get(uid)
     if not p: return ""

@@ -13,6 +13,8 @@ FILES = {
     "objectives": "objectives.json",
     "people": "people.json",
     "intents": "intents.json",
+    "group_memory": "group_memory.json",
+    "group_style": "group_style.json",
 }
 
 def path(name):

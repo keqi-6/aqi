@@ -1,0 +1,32 @@
+"""QQ 侧可观测：延迟分位、回复率、近一小时活跃。"""
+import json, time
+from pathlib import Path
+
+LAT = Path("/opt/qqbot/data/qq_latency.jsonl")
+BUS = Path("/opt/qqbot/mud/bus.jsonl")
+
+def pct(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(len(xs) * p))] if xs else 0
+
+def main():
+    now = time.time()
+    lats = []
+    if LAT.exists():
+        for line in LAT.read_text(encoding="utf-8").splitlines():
+            try: r = json.loads(line)
+            except: continue
+            if now - r.get("ts", 0) < 86400: lats.append(r.get("lat", 0))
+    ins = outs = 0
+    if BUS.exists():
+        for line in BUS.read_text(encoding="utf-8").splitlines():
+            try: r = json.loads(line)
+            except: continue
+            if r.get("source") == "qq" and now - r.get("ts", 0) < 3600:
+                if r.get("kind") == "in": ins += 1
+                elif r.get("kind") == "out": outs += 1
+    print(f"回复样本(24h): {len(lats)} | p50 {pct(lats,0.5):.1f}s | p95 {pct(lats,0.95):.1f}s | max {max(lats) if lats else 0:.1f}s")
+    print(f"近1小时: 收到 {ins} 条, 她说 {outs} 条 (比例 {outs/max(1,ins):.2f})")
+
+if __name__ == "__main__":
+    main()

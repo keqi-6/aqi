@@ -21,7 +21,10 @@
   "fetch_history": "fetch_history.py",
   "deadcode": "deadcode.py",
   "memory_os": "memory_os.py",
-  "probe_worlds": "probe_worlds.py"
+  "probe_worlds": "probe_worlds.py",
+  "callgraph": "callgraph.py",
+  "capgraph": "capgraph.py",
+  "qq_metrics": "qq_metrics.py"
  },
  "data": {
   "data/store.db": {

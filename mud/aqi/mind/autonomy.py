@@ -20,15 +20,26 @@ def _similar(a, b):
 def intents():
     return runtime.load(INTENTS, [])
 
+def _cos_dup(a, b):
+    try:
+        from aqi.core import store as S
+        va, vb = S.embed(a, timeout=0.6), S.embed(b, timeout=0.6)
+        if not va or not vb: return False
+        dot = sum(x * y for x, y in zip(va, vb))
+        na = sum(x * x for x in va) ** 0.5; nb = sum(y * y for y in vb) ** 0.5
+        return dot / (na * nb + 1e-9) > 0.72
+    except Exception:
+        return False
+
 def add_intent(text, ttl_hours=48, source="self"):
     items = intents()
     t = str(text).strip()
     # 近似去重：前缀相同或互相包含，就不再写一条
     for i in items:
-        if _similar(i.get("text", ""), t):
+        if _similar(i.get("text", ""), t) or _cos_dup(i.get("text", ""), t):
             return None
     items.append({"text": t[:80], "ts": time.time(), "ttl": ttl_hours * 3600, "source": source})
-    runtime.save(INTENTS, items[-6:])
+    runtime.save(INTENTS, items[-4:])
     return text
 
 def expire_intents():

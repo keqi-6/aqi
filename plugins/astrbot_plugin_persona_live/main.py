@@ -92,28 +92,21 @@ def recent_group_block(minutes=10, limit=5):
 
 
 def group_style(n=80):
-    """从最近消息统计群友的说话习惯，作为"参考节奏"注入（照 qq-bridge 的做法）。"""
+    """群友说话节奏/口癖/样例（来自 aqi.social.group_style，跨会话）。"""
     try:
-        import json, time
-        rows = []
-        for line in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8"):
-            try: r = json.loads(line)
-            except Exception: continue
-            if r.get("source") == "qq" and r.get("kind") == "in":
-                rows.append(r)
-        rows = rows[-n:]
-        if len(rows) < 8: return ""
-        texts = [str(r.get("text") or "") for r in rows if r.get("text")]
-        if not texts: return ""
-        avg = sum(len(t) for t in texts) / len(texts)
-        short = sum(1 for t in texts if len(t) <= 15) / len(texts)
-        qs = sum(1 for t in texts if "？" in t or "?" in t) / len(texts)
-        ts = [r.get("ts", 0) for r in rows]
-        bursts = sum(1 for a, b in zip(ts, ts[1:]) if b - a < 10) / max(1, len(ts) - 1)
-        return (f"群友平均每条 {avg:.0f} 字，{short:.0%} 是短句，{qs:.0%} 带问号，"
-                f"{bursts:.0%} 是连发。参考这个节奏，不要比他们长太多")
+        from aqi.social import group_style as _gs
+        return _gs.block()
     except Exception:
         return ""
+
+
+def group_tics(n=120, top=6):
+    """群友常用词（已含在 group_style.block 里，这里保留兼容）。"""
+    try:
+        from aqi.social import group_style as _gs
+        return (_gs.load() or {}).get("phrases") or []
+    except Exception:
+        return []
 
 
 def pick_sections(msg, d, live_s="", rel_s=""):
@@ -157,6 +150,7 @@ class PersonaLive(Star):
 
     @filter.on_llm_request()
     async def inject(self, event: AstrMessageEvent, req: ProviderRequest):
+        _t0 = time.time()
         try:
             if not os.path.exists(STATE):
                 return
@@ -186,15 +180,14 @@ class PersonaLive(Star):
             # 记忆：只取最相关的 2 条
             try:
                 from aqi.memory import memories as _mem
-                _hits = await asyncio.to_thread(_mem.recall, event.message_str or "", k=2, world="qq")
+                _hits = await asyncio.to_thread(_mem.recall, event.message_str or "", k=1, world="qq")
                 _hits = [h for h in _hits if h["text"][:10] not in (req.system_prompt or "")][:2]
                 for h in _hits:
                     d.setdefault("mem", []).append(h["text"][:50])
             except Exception:
                 pass
             try:
-                from aqi.core import worlds
-                parts = ["【你在哪】\n" + worlds.context("qq")]
+                parts = ["【你在哪】你只有一个自己，同时活在 QQ 群和江湖两个不连通的地方；群里的人不在你身边，路得自己走。"]
             except Exception:
                 parts = []
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
@@ -204,6 +197,28 @@ class PersonaLive(Star):
                 if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:60])
             except Exception:
                 pass
+
+            try:
+                from aqi.social import humanize as _hz
+                parts.append("【说话方式】" + _hz.hint())
+                import bus as _b
+                _human = [str(m.get("text"))[:24] for m in _b.recent(2*86400, "qq")
+                          if m.get("kind") == "in" and 2 <= len(str(m.get("text") or "")) <= 24][-2:]
+                if _human: parts.append("【群里人这么说话】" + "；".join(f"「{x}」" for x in _human))
+            except Exception:
+                pass
+            try:
+                from aqi.social import style as _sty
+                _ex = _sty.block(2)
+                if _ex: parts.append("【你平时说话的口气】" + _ex)
+            except Exception:
+                pass
+            try:
+                from aqi.social import group_memory as _gm
+                _blk = _gm.get(event.get_group_id())
+                if _blk: parts.append("【这个群最近】" + _blk["summary"])
+            except Exception:
+                pass
             try:
                 from aqi.mind import autonomy
                 _its = [i["text"] for i in autonomy.intents()[:2]]
@@ -211,15 +226,26 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
+                from aqi.memory import memories as _mem3
+                _mud = await asyncio.to_thread(_mem3.latest, world="mud", n=1)
+                if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:50])
+            except Exception:
+                pass
+            try:
                 _gs = await asyncio.to_thread(group_style)
                 if _gs: parts.append("【本群语感】" + _gs)
-                _tics = await asyncio.to_thread(group_tics)
-                if _tics: parts.append("【群里常说的词？别硬用】" + "、".join(_tics))
-                _rg = await asyncio.to_thread(recent_group_block)
-                if _rg:
-                    parts.append("【刚才群里】\n" + _rg + "\n（只有标「刚刚」的算现在；更早的已经翻篇）")
-            except Exception as _e:
-                logger.warning(f"[persona_live] 群语境注入失败: {_e}")
+
+            except Exception:
+                pass
+            try:
+                import bus as _bus
+                from aqi.core import runtime
+                rows = [m for m in _bus.recent(1800, "qq") if m.get("kind") in ("in", "out")][-6:]
+                if rows:
+                    _txt = "\n".join(f"{m.get('who') or '我'}: {str(m.get('text'))[:50]}" for m in rows)
+                    parts.append("【刚才群里】\n" + _txt)
+            except Exception:
+                pass
             try:
                 import sys as _s2
                 if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
@@ -245,11 +271,7 @@ class PersonaLive(Star):
                     parts.append("【你给自己写的本子】\n" + _mine[-800:])
             except Exception as _e:
                 logger.warning(f"[persona_live] 自我注入失败: {_e}")
-            try:
-                _cs = open("/opt/qqbot/mud/commonsense.md", encoding="utf-8").read().strip()
-                if _cs: parts.append("【常识】" + _cs.replace("# ", "").replace("\n- ", "；")[:400])
-            except Exception:
-                pass
+
             try:
                 _live = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
                 _where = _live.get("location") or "不晓得在哪"
@@ -286,6 +308,7 @@ class PersonaLive(Star):
                 "【实况】那段是唯一可靠的事实：没写到的细节不要编（没去过的地方、没见过的人就说记不清或者没留意），"
                 "尤其不要编造路上发生的事。")
             req.system_prompt = (req.system_prompt or "") + block
+            logger.info(f"[persona_live] 注入耗时 {int((time.time()-_t0)*1000)}ms")
         except Exception as e:
             logger.warning(f"[persona_live] 注入失败: {e}")
 
@@ -313,9 +336,49 @@ class PersonaLive(Star):
 
     @filter.on_llm_response()
     async def fix_period(self, event: AstrMessageEvent, resp):
-        """句末去句号；顺便拦住"在群里问游戏里的路"。"""
+        """句末去句号；顺手记录端到端延迟。"""
         try:
+            try:
+                _ts = getattr(getattr(event, "message_obj", None), "timestamp", 0) or 0
+                if _ts:
+                    _lat = time.time() - _ts
+                    logger.info(f"[persona_live] 端到端延迟 {int(_lat)}s")
+                    try:
+                        import json as _json
+                        with open("/opt/qqbot/data/qq_latency.jsonl", "a", encoding="utf-8") as _f:
+                            _f.write(_json.dumps({"ts": time.time(), "lat": round(_lat, 2),
+                                                  "chars": len(getattr(resp, "completion_text", "") or "")}, ensure_ascii=False) + "\n")
+                    except Exception:
+                        pass
+            except Exception:
+                pass
             t = getattr(resp, "completion_text", "") or ""
+            try:
+                from aqi.social import humanize as _hz
+                _sc = _hz.score(t)
+                t = _hz.clean(t) or t
+                if _sc >= 2:
+                    from aqi.core import llmcfg
+                    _ex = ""
+                    try:
+                        from aqi.social import style as _sty
+                        _ex = _sty.block(2)
+                    except Exception:
+                        pass
+                    _out = await asyncio.wait_for(
+                        asyncio.to_thread(
+                            llmcfg.ask_system,
+                            "把这句话改成阿栖在群里随口说的一句中文：更短、口语、可以没头没尾；"
+                            "不许用首先/其次/总之/值得一提的是，不许排比，不许括号解释，不许句末总结。"
+                            "只输出改写后的一句话。" + ("她平时这样说：" + _ex if _ex else ""),
+                            t, temp=0.6, max_tokens=80, module="humanize"),
+                        timeout=4)
+                    _out = (_hz.clean(_out or "") or "").strip()
+                    if _out and len(_out) <= max(12, len(t)):
+                        logger.info(f"[persona_live] 去AI味重写 {t[:20]!r} -> {_out[:20]!r}")
+                        t = _out
+            except Exception:
+                pass
             if t.endswith("。") and "。" not in t[:-1]:
                 t = t[:-1]
             try:
@@ -336,10 +399,13 @@ class PersonaLive(Star):
                 return
             try:
                 import bus as _bus
+                from aqi.memory import memories as _memout
                 _bus.push("qq", "out", text)
+                _memout.remember("我在群里说：" + text, 0.3, kind="chat", world="qq")
             except Exception:
                 pass
-            import threading, objectives as _obj
+            import threading
+            from aqi.mind import objectives as _obj
             threading.Thread(target=_obj.extract, args=(text,), daemon=True).start()
             if __import__("random").random() < 0.2:
                 from aqi.memory import selfmodel as _self

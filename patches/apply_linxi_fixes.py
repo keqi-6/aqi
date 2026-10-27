@@ -1,0 +1,71 @@
+"""linxi 更新后重打补丁：本地嵌入相关性门（幂等）。"""
+import os
+P = "/opt/astrbot/data/plugins/linxi/main.py"
+
+def main():
+    if not os.path.exists(P): print("缺 linxi main.py"); return
+    s = open(P, encoding="utf-8").read()
+    if "_relevance_factor" in s:
+        print("已是目标状态"); return
+    s = s.replace("    def _calc_dynamic_probability(self, group_id: str) -> float:",
+'''    def _relevance_factor(self, text: str) -> float:
+        """本地嵌入：这条消息跟她有多相关，乘进接话概率（不花钱、失败即 1.0）。"""
+        t = (text or "").strip()
+        if not t:
+            return 1.0
+        cache = getattr(self, "_rel_cache", None)
+        if cache is None:
+            self._rel_cache = {}
+            cache = self._rel_cache
+        if t in cache:
+            return cache[t]
+        try:
+            import sys, math
+            if "/opt/qqbot/mud" not in sys.path:
+                sys.path.insert(0, "/opt/qqbot/mud")
+            from aqi.core import store as _S
+            if getattr(self, "_interest_vecs", None) is None:
+                anchors = [
+                    "阿栖你现在在干嘛，游戏里怎么样",
+                    "你在江湖里饿不饿、渴不渴，有没有地方睡",
+                    "群里的聊天和记忆，你记得我们说过什么吗",
+                    "任务、拜师、挣钱、吃东西这些事",
+                    "柯祁和群友在聊什么，你怎么看",
+                ]
+                self._interest_vecs = [v for v in (_S.embed(a, timeout=1) for a in anchors) if v]
+            v = _S.embed(t[:200], timeout=0.4)
+            if not self._interest_vecs or not v:
+                cache[t] = 1.0; return 1.0
+            nb = math.sqrt(sum(b * b for b in v))
+            cos = 0.0
+            for iv in self._interest_vecs:
+                na = math.sqrt(sum(a * a for a in iv))
+                c = sum(a * b for a, b in zip(iv, v)) / (na * nb + 1e-9)
+                cos = max(cos, c)
+            f = max(0.6, min(1.6, 0.6 + 1.2 * cos))
+            try:
+                import json as _j, os as _os, time as _t
+                _wp = "/opt/qqbot/mud/world.json"
+                if _t.time() - getattr(self, "_avail_at", 0) > 30:
+                    self._avail_at = _t.time()
+                    self._avail = (_j.load(open(_wp, encoding="utf-8")).get("chat_availability") or 1.0) \
+                        if _os.path.exists(_wp) else 1.0
+                f = max(0.4, min(1.6, f * float(getattr(self, "_avail", 1.0))))
+            except Exception:
+                pass
+            if len(cache) > 200: cache.clear()
+            cache[t] = f
+            return f
+        except Exception:
+            return 1.0
+
+    def _calc_dynamic_probability(self, group_id: str, text: str = "") -> float:''')
+    s = s.replace("        prob = base_prob * energy_factor * timing_factor",
+                  "        rel = self._relevance_factor(text)\n        prob = base_prob * energy_factor * timing_factor * rel")
+    s = s.replace("        prob = self._calc_dynamic_probability(group_id) * user_prob",
+                  "        prob = self._calc_dynamic_probability(group_id, getattr(event, \"message_str\", \"\") or \"\") * user_prob")
+    open(P, "w", encoding="utf-8").write(s)
+    print("已打补丁: linxi 相关性门")
+
+if __name__ == "__main__":
+    main()

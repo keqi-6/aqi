@@ -79,6 +79,12 @@ def _gap_text(state):
 
 def decide(state, world, drv, memory="", recent="", heard=""):
     from aqi.core import worlds
+    try:
+        from aqi.mind import context as _ctxmod
+        _ctx, _chosen = _ctxmod.select(state, world)
+        world["ctx_blocks"] = _chosen
+    except Exception:
+        _ctx = {}
     heard_qq = world.get("heard_qq") or []
     ctx = {"眼前的景象": (state.get("screen") or "")[-600:],
            "身体": state.get("status_words") or state.get("status_text", ""),
@@ -87,6 +93,11 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "地上": state.get("room_items", []),
            "出口": state.get("exits", []),
            "内在需求": drv,
+           "你此刻的情绪": _ctx.get("情绪", ""),
+           "你对自己的了解": _ctx.get("对自己的了解", ""),
+           "你在意的人": _ctx.get("在意的人", []),
+           "你学会的做法": _ctx.get("学会的做法", []),
+           "你记下的零碎": _ctx.get("记下的零碎", []),
            "最近": world.get("log", [])[-5:],
            "惦记": memory,
            "周围的人": state.get("npcs", []),

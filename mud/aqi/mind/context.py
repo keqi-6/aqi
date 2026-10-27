@@ -1,0 +1,98 @@
+"""当下判断的上下文调度：不是把所有模块都塞进去，而是按显著性+预算选块。
+参考 LIDA 的 codelet 竞争 / CoALA 的工作记忆。
+"""
+ALWAYS = {"身体": 1.0}
+
+def _b_affect(state, world):
+    try:
+        from aqi.social import affect
+        k, v = affect.dominant()
+        return (affect.tone(), 0.9) if v >= 0.45 else ("", 0.0)
+    except Exception:
+        return "", 0.0
+
+def _b_self(state, world):
+    st = world.get("last_state") or state or {}
+    drv = world.get("drives") or {}
+    score = 0.0
+    if world.get("loop_warn"): score = max(score, 0.7)
+    if (drv.get("困") or 0) > 0.85: score = max(score, 0.5)
+    if not world.get("candidates"): score = max(score, 0.4)
+    if score < 0.35: return "", 0.0
+    try:
+        from aqi.memory import selfmodel
+        t = (selfmodel.load() or "").strip()
+        return (t[-180:], score) if t else ("", 0.0)
+    except Exception:
+        return "", 0.0
+
+def _b_people(state, world):
+    drv = world.get("drives") or {}
+    npcs = state.get("npcs") or []
+    score = 0.0
+    if npcs: score = 0.6
+    if (drv.get("关系") or 0) < 0.4 or (drv.get("想说话") or 0) > 0.6: score = max(score, 0.5)
+    if score < 0.35: return [], 0.0
+    try:
+        from aqi.social import people
+        return people.top(2), score
+    except Exception:
+        return [], 0.0
+
+def _b_skills(state, world):
+    drv = world.get("drives") or {}
+    score = 0.0
+    if world.get("route") or world.get("aims"): score = 0.5
+    if (drv.get("好奇") or 0) > 0.6 and not world.get("route"): score = max(score, 0.5)
+    if score < 0.35: return [], 0.0
+    try:
+        from aqi.memory import skills
+        rows = [r for r in skills._all() if r["ok"] > r["fail"] and "→" not in r["cmd"]]
+        rows.sort(key=lambda r: r["ok"], reverse=True)
+        return [r["cmd"] for r in rows[:3]], score
+    except Exception:
+        return [], 0.0
+
+def _b_notes(state, world):
+    loc = str(state.get("location") or "")
+    score = 0.5 if any(k in loc for k in ("镇", "铺", "店", "集", "街")) else 0.0
+    if world.get("shop"): score = max(score, 0.5)
+    if score < 0.35: return [], 0.0
+    try:
+        import sqlite3
+        from aqi.core import store as S
+        c = sqlite3.connect(S.DB)
+        rows = c.execute("SELECT text FROM docs WHERE ns='notes' AND status='active' ORDER BY updated DESC LIMIT 2").fetchall()
+        c.close()
+        return [r[0] for r in rows if r[0]], score
+    except Exception:
+        return [], 0.0
+
+BLOCKS = {
+    "情绪": (40, _b_affect),
+    "对自我的认识": (180, _b_self),
+    "在意的人": (60, _b_people),
+    "学会的做法": (60, _b_skills),
+    "记下的零碎": (60, _b_notes),
+}
+
+def select(state, world, budget=260):
+    """返回 (ctx, chosen)。按分数降序填预算。"""
+    scored = []
+    for name, (cost, fn) in BLOCKS.items():
+        try:
+            val, score = fn(state, world)
+        except Exception:
+            continue
+        if score > 0 and (val or val == 0):
+            scored.append((score, name, val, cost))
+    scored.sort(key=lambda x: -x[0])
+    ctx, chosen, used = {}, [], 0
+    for score, name, val, cost in scored:
+        if used + cost > budget: continue
+        ctx[name] = val; used += cost; chosen.append(name)
+    return ctx, chosen
+
+def build(state, world):
+    """兼容旧接口。"""
+    return select(state, world)[0]

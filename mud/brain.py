@@ -186,6 +186,15 @@ def _refresh(st, world):
     except Exception:
         pass
     try:
+        _hp2 = st.get("hp_num") or {}
+        _sw = st.get("status_words") or st.get("status_text") or ""
+        _av = 1.0
+        if (_hp2.get("food") or 999) < 25 or (_hp2.get("water") or 999) < 25: _av = 0.7
+        if any(w in _sw for w in ("战斗", "昏迷", "不能动", "重伤")): _av = 0.45
+        world["chat_availability"] = _av
+    except Exception:
+        world["chat_availability"] = 1.0
+    try:
         from aqi.mind import autonomy
         world["opportunities"] = autonomy.opportunities(st, world)
     except Exception:
@@ -359,6 +368,15 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                       "post": before.get("hp_num") or {},
                       "moved": bool(st.get("location") and loc and st.get("location") != loc)},
                      {"raw": allout or ""}, before, loc, ok)
+    except Exception:
+        pass
+    try:
+        _cmd0 = (cmds[0] if cmds else "").strip()
+        if ok and _cmd0.lower().startswith("ask "):
+            _npc = _cmd0.split()[1] if len(_cmd0.split()) > 1 else ""
+            if _npc:
+                from aqi.social import people as _pp
+                _pp.touch(_npc, _npc, warmth=0.015, trust=0.01, note=f"问过{_npc}")
     except Exception:
         pass
     try:
