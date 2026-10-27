@@ -136,6 +136,15 @@ def test_llm_single_entry():
         if "provider_sources" in src: bad.append(os.path.basename(f))
     assert not bad, f"这些文件绕过了 llmcfg: {bad}"
 
+def test_affect_systems():
+    from aqi.social import affect
+    before = affect.current()
+    affect.feel("play", 0.3, "测试")
+    after = affect.current()
+    assert after["play"] >= before["play"]
+    assert set(["seeking", "play", "care", "panic", "fear", "rage"]).issubset(after.keys())
+    assert isinstance(affect.tone(), str)
+
 def test_predict():
     from aqi.mind import predict
     b = {"location": "a", "hp_num": {"food": 10}}

@@ -220,9 +220,11 @@ class PersonaLive(Star):
                 from aqi.social import affect as _af
                 _m = event.message_str or ""
                 if any(w in _m for w in ("厉害", "好看", "喜欢你", "真好", "不错")):
-                    _af.apply(0.08, 0.03, "被夸")
+                    _af.apply(0.08, 0.03, "被夸"); _af.feel("play", 0.15, "被夸"); _af.feel("care", 0.10, "被夸")
                 elif any(w in _m for w in ("笨", "蠢", "滚", "烦", "闭嘴")):
-                    _af.apply(-0.1, 0.05, "被冒犯")
+                    _af.apply(-0.1, 0.05, "被冒犯"); _af.feel("rage", 0.2, "被冒犯")
+                else:
+                    _af.feel("seeking", 0.02, "聊了两句")
                 parts.append("【你此刻的情绪】" + _af.tone())
             except Exception as _e:
                 logger.warning(f"[persona_live] 情绪注入失败: {_e}")

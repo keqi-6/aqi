@@ -452,6 +452,19 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         _cmd = cmds[0] if cmds else what
         predict.update(world, _cmd, st, before)
+        try:
+            _hp = (before.get("hp_num") or {})
+            _sur = float(world.get("last_surprise") or 0)
+            _moved = bool(st.get("location") and loc and st.get("location") != loc)
+            if _moved: affect.feel("seeking", 0.10, "去了新地方")
+            if ok and not _moved: affect.feel("seeking", 0.03, "做成了点事")
+            if not ok: affect.feel("seeking", -0.04, "没做成")
+            if _sur >= 0.4: affect.feel("seeking", 0.06, "出了意外")
+            if (_hp.get("food") or 999) < 15 or (_hp.get("water") or 999) < 15:
+                affect.feel("fear", 0.10, "身体撑不住")
+            if world.get("dead"): affect.feel("panic", 0.4, "死过一次")
+        except Exception:
+            pass
     except Exception:
         pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)
