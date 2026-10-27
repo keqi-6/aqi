@@ -326,6 +326,28 @@ def _refresh(st, world):
     return hint, pending, heard
 
 
+def _stock_first(st, world, cmds):
+    """要走之前，先把能带的水/吃的补上（别空手离开水边）。"""
+    hp = st.get("hp_num") or {}
+    moving = any((c.lower() in canon.DIR_ALIAS) or c.lower().startswith("climb") for c in cmds)
+    if not moving: return None
+    loc = st.get("location") or ""
+    try:
+        near_water = any(("水" in h["text"] or "溪" in h["text"] or "fill" in h["text"])
+                         for h in knowledge.search(loc, k=3)) if loc else False
+    except Exception:
+        near_water = False
+    if (hp.get("water") or 0) < 150 and near_water:
+        cont = [i for i in (st.get("inventory") or [])
+                if any(x in str(i).lower() for x in ("hulu", "jiudai", "dai"))]
+        if cont: return f"fill {cont[0]}"
+    if (hp.get("food") or 0) < 150:
+        food = [i for i in (st.get("room_items") or [])
+                if any(x in str(i).lower() for x in ("guo", "jitui", "rou", "bao"))]
+        if food: return f"get {food[0]}"
+    return None
+
+
 def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
     if pending and max(drv.values(), default=0) < 0.7:
@@ -416,6 +438,10 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 continue
         clean.append(c)
     cmds = clean[:3]
+    _stock = _stock_first(st, world, cmds)
+    if _stock and _stock not in cmds:
+        cmds = [_stock] + cmds[:2]
+        world["stocked"] = _stock
     hp = st.get("hp_num") or {}
     cands = world.get("candidates") or []
     survival = [c for c in cands if c["cmd"].startswith(("drink ", "eat ")) and c.get("score", 0) >= 0.7]
