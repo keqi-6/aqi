@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 LOG = "/tmp/token_usage.jsonl"
 CHAT_DB = "/opt/astrbot/data/data_v4.db"
+DSH_LOG = "/tmp/dsh_usage.jsonl"
 CAP_YUAN = float(os.environ.get("DAILY_CAP_YUAN", "1.0"))
 TZ = ZoneInfo("Asia/Shanghai")
 
@@ -50,6 +51,18 @@ def chat_usage():
         pass
     return a
 
+def dsh_usage():
+    a = {"in": 0, "out": 0, "hit": 0, "calls": 0}
+    if not os.path.exists(DSH_LOG): return a
+    day = datetime.now(TZ).strftime("%m-%d")
+    for line in open(DSH_LOG, encoding="utf-8"):
+        try: r = json.loads(line)
+        except Exception: continue
+        if not str(r.get("t", "")).startswith(day): continue
+        a["in"] += r.get("in", 0); a["hit"] += r.get("hit", 0); a["out"] += r.get("out", 0)
+        a["calls"] += 1
+    return a
+
 def cost(a, peak=None):
     """人民币；deepseek-flash 价。命中/未命中/输出。"""
     peak = is_peak() if peak is None else peak
@@ -60,13 +73,14 @@ def cost(a, peak=None):
     return (a["hit"] * p_hit + miss * p_miss + a["out"] * p_out) / 1_000_000
 
 def total():
-    g, c = game_usage(), chat_usage()
-    return g, c, cost(g) + cost(c)
+    g, c, d = game_usage(), chat_usage(), dsh_usage()
+    return g, c, d, cost(g) + cost(c) + cost(d)
 
 if __name__ == "__main__":
-    g, c, spent = total()
+    g, c, d, spent = total()
     if "--check" in sys.argv:
         sys.exit(1 if spent >= CAP_YUAN else 0)
     print(f"游戏：{g['calls']} 次 | 入 {g['in']} 出 {g['out']} 命中 {g['hit']} | {cost(g):.3f} 元")
     print(f"聊天：{c['calls']} 次 | 入 {c['in']} 出 {c['out']} 命中 {c['hit']} | {cost(c):.3f} 元")
+    print(f"试点：{d['calls']} 次 | 入 {d['in']} 出 {d['out']} 命中 {d['hit']} | {cost(d):.3f} 元")
     print(f"合计 {spent:.3f} 元 ({'高峰' if is_peak() else '空闲'}) | 预算 {CAP_YUAN} 元 | 余 {CAP_YUAN - spent:.3f} 元")

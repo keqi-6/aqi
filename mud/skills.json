@@ -199,8 +199,8 @@
   "fail": 0
  },
  "north": {
-  "effect": "north → look",
-  "ok": 13,
+  "effect": "",
+  "ok": 14,
   "fail": 0
  },
  "list": {
@@ -344,6 +344,16 @@
   "fail": 0
  },
  "fill Hulu → west → look": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "fill Hulu → east": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "fill Hulu → south → look": {
   "effect": "",
   "ok": 1,
   "fail": 0

@@ -2,7 +2,7 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 43,
+   "visits": 45,
    "desc": "",
    "items": [
     "Ye guo"
@@ -15,7 +15,7 @@
     "south",
     "west"
    ],
-   "last": "10-27 18:52"
+   "last": "10-27 18:53"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -32,27 +32,31 @@
   },
   "青石桥头": {
    "first": "10-27 12:56",
-   "visits": 4,
+   "visits": 6,
    "desc": "",
    "items": [],
-   "npcs": [],
+   "npcs": [
+    "Jialong"
+   ],
    "exits": [
     "north"
    ],
-   "last": "10-27 13:07"
+   "last": "10-27 18:54"
   },
   "树林": {
    "first": "10-27 13:00",
-   "visits": 1,
+   "visits": 3,
    "desc": "",
    "items": [
     "Meihua lu"
    ],
-   "npcs": [],
+   "npcs": [
+    "Jialong"
+   ],
    "exits": [
     "east"
    ],
-   "last": "10-27 13:00"
+   "last": "10-27 18:52"
   },
   "缓坡": {
    "first": "10-27 13:08",

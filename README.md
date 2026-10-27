@@ -85,3 +85,14 @@ DEEPSEEK_API_KEY="$KEY" dsh headless --patch /opt/qqbot/mud/dsh_mud_mcp.yml \
 
 `mud/dsh_mud_mcp.yml` 只挂 MUD MCP（不含 QQ），是受控试点。
 已验证：外部 agent 能调用 `mud_perceive` / `mud_act`，读到房间、出口、数值并正确复述。
+
+### 双世界试点（MUD + QQ）
+
+`mud/dsh_both_mcp.yml` 同时挂 `aqi-mud` 和 `aqi-qq`。实测任务：
+
+> 读群 + 看她处境 + 判断该不该说话（不发消息）
+
+产出判断：「此刻不该说话，群里在围观她；她水只剩 80/300、极度疲倦，先喝水备粮再进镇找活」。
+
+用量：试点会话约 14k 输入 / 765 输出，**约 ¥0.011 一次**（空闲价）。
+记账：`python3 mud/pilot_usage.py` 后运行 `python3 mud/budget.py`（试点单独一栏）。
