@@ -35,6 +35,14 @@ def llm(sys, user, temp=0.3, mx=500):
     if _CALLS["n"] >= BUDGET:
         raise RuntimeError("本轮模型调用预算用尽")
     _CALLS["n"] += 1
+    last = None
+    for _try in range(3):
+        try:
+            return _llm_once(sys, user, temp, mx)
+        except Exception as e:
+            last = e; time.sleep(2 + _try * 2)
+    raise last
+def _llm_once(sys, user, temp, mx):
     body = json.dumps({"model": MODEL, "messages": [
         {"role": "system", "content": sys}, {"role": "user", "content": user}],
         "temperature": temp, "max_tokens": mx}).encode()
@@ -152,13 +160,22 @@ def parse_room(text):
             if en and en not in items: items.append(en)
     return {"room": room, "exits": exits, "items": items}
 
+NOISE_IDS = {"river", "path", "look", "air", "lake", "hulu", "ye guo", "guo", "shui"}
+
 def parse_npcs(text):
-    """地上/周围的人：中文名(English id)"""
+    """在场的人：中文名(English id)，并且该行不是物品/描述。"""
     out = []
     for line in text.splitlines():
-        for cn, en in re.findall(r"([\u4e00-\u9fa5]{2,8})\(([A-Za-z][A-Za-z ]{1,14})\)", line):
-            if en.strip() and en.strip() not in out and not re.search(r"[一二三四五六七八九十]+", line[:4]):
-                out.append(en.strip())
+        l = line.strip()
+        if not l or l.startswith(("你可以", "这里", "耳边", "山谷")):
+            continue
+        if re.match(r"^\s*[一二三四五六七八九十\d]+", l):   # 物品行
+            continue
+        for cn, en in re.findall(r"([\u4e00-\u9fa5]{2,8})\(([A-Za-z][A-Za-z ]{1,14})\)", l):
+            en = en.strip()
+            if en.lower() in NOISE_IDS or en in out:
+                continue
+            out.append(en)
     return out[:6]
 
 def parse_inv(text):
@@ -185,6 +202,8 @@ def observe(full=None):
     raw = "[环境]\n" + env + "\n" + inv_score
     st = read_state(raw)
     pr = parse_room(env)
+    if not pr.get("room"):
+        pr = parse_room(tail(1500))
     if pr["room"]: st["location"] = pr["room"]
     if pr["exits"]: st["exits"] = list(dict.fromkeys(st.get("exits", []) + pr["exits"]))
     if pr["items"]: st["room_items"] = pr["items"]
@@ -310,7 +329,9 @@ def run_task(task, world, skills):
                        before, after, "\n".join(t["out"] for t in transcript)).get("success", False)
             if ok:
                 return True, {}, before
-        ctx = {"任务": task, "状态": before, "可用技能": skills.retrieve(task.get("desc", "")),
+        ctx = {"任务": task, "状态": before,
+               "警告": ("身体快撑不住了，再不吃不喝会倒下" if (before.get("hp_num", {}).get("food", 999) < 30
+                        or before.get("hp_num", {}).get("water", 999) < 30) else ""), "可用技能": skills.retrieve(task.get("desc", "")),
                "已知规则": kb[:6], "上一次尝试": history[-1] if history else None}
         out = llm(ACT_SYS, json.dumps(ctx, ensure_ascii=False), 0.5, 300)
         m = re.search(r"\{.*\}", out, re.S)
@@ -398,6 +419,10 @@ def main(steps):
             world["dead"] = False
             bus.push("mud", "revive", "应该已经投胎回来了")
         st, _ = observe()
+        if st.get("location") in (None, "", "未知"):
+            st["location"] = world.get("last_known_location") or "未知"
+        else:
+            world["last_known_location"] = st["location"]
         hn = st.get("hp_num", {})
         st["status_words"] = gstatus.snapshot(hn)
         drv = drives.compute(st, world)
@@ -424,13 +449,17 @@ def main(steps):
                     send_wait("say " + str(d["text"])[:80])
                     world["last_talk_ts"] = time.time()
                     ok, before = True, st
-                elif act == "mud" and d.get("cmd"):
-                    _o = str(d["cmd"])[:40]
-                    _out = send_wait(_o)
+                elif act == "mud" and (d.get("plan") or d.get("cmd")):
+                    _cmds = d.get("plan") or [d.get("cmd")]
+                    _cmds = [str(c).strip() for c in _cmds if str(c).strip()][:3]
+                    _allout = ""
+                    for _o in _cmds:
+                        _allout += send_wait(_o[:40])
                     before, _ = observe(full=True)
                     _room_now = before.get("room") or before.get("location")
-                    ok = (_room_now != st.get("room", st.get("location"))) or (_o.split()[0] in _out) \
-                         or not re.search(r"什么？|你不能|没有这样", _out)
+                    ok = (_room_now != st.get("room", st.get("location"))) or (_cmds[0].split()[0] in _allout) \
+                         or not re.search(r"什么？|你不能|没有这样", _allout)
+                    what = " → ".join(_cmds)
                 else:
                     bus.push("mud", "idle", d.get("think", "")[:60])
                     ok, before = False, st
@@ -441,7 +470,15 @@ def main(steps):
             for _o in objectives.pending():
                 if _o["text"][:8] in what or what[:8] in _o["text"]:
                     objectives.close(_o["id"], "做完了")
-        bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", before.get("location", ""))
+        _loc = before.get("location") or before.get("room") or ""
+        if _loc and _loc != "未知":
+            rooms = world.setdefault("rooms", {})
+            if _loc not in rooms:
+                rooms[_loc] = {"exits": before.get("exits", []), "walked": []}
+                world["last_new_room_ts"] = time.time()
+            if st.get("location") and _loc != st.get("location"):
+                world["last_new_room_ts"] = time.time()
+        bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", _loc)
         try:
             if ok and what:
                 memories.remember(f"在{before.get('location','')}：{what}", 0.4 if ok else 0.2)

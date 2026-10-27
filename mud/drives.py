@@ -1,7 +1,15 @@
-"""她的内在驱动：不是优先级常量，而是会随时间自然生长的需求。
-每一项 0~1，越接近 1 越难忽视。人类的注意力就是被这些拉走的。
+"""她的内在需求：曲线按"人的感受"设计，不是线性。
+- 饥渴：低于约三成才真正难受，越低越陡（饿到 0 会恐慌）
+- 口渴比饥饿来得快
+- 疲惫看精力/气血，而不是只看"饿着"
+- 好奇随"多久没见过新地方"涨，进新房间就回落
 """
-import time
+import math, time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+def _logistic(x, mid, k=0.12):
+    return 1.0 / (1.0 + math.exp((x - mid) / k))
 
 def _clamp(x): return max(0.0, min(1.0, x))
 
@@ -10,37 +18,42 @@ def compute(state, world, now=None):
     hp = state.get("hp_num", {}) or {}
     out = {}
 
-    # 饥渴：由数值直接决定（源码：food<1 或 water<1 就不再恢复精/气）
     f, mf = hp.get("food"), hp.get("max_food")
     w, mw = hp.get("water"), hp.get("max_water")
-    out["口渴"] = _clamp(1.0 - (w / mw if w is not None and mw else 1.0))
-    out["饥饿"] = _clamp(1.0 - (f / mf if f is not None and mf else 1.0))
+    rf = (f / mf) if (f is not None and mf) else 1.0
+    rw = (w / mw) if (w is not None and mw) else 1.0
 
-    # 疲倦：食物或饮水见底时，身体恢复受阻，累会累积
-    blocked = (f is not None and f < 1) or (w is not None and w < 1)
-    out["疲惫"] = 0.9 if blocked else 0.25
+    # 口渴来得比饥饿早（mid 0.45 vs 0.35）
+    out["口渴"] = _clamp(_logistic(rw, 0.45))
+    out["饥饿"] = _clamp(_logistic(rf, 0.35))
+    # 见底时恐慌感额外拉高
+    if f is not None and f < 1: out["饥饿"] = 1.0
+    if w is not None and w < 1: out["口渴"] = 1.0
 
-    # 好奇：多久没去过新的房间
-    seen = world.get("rooms", {})
-    known = len([r for r in seen if r != "未知"])
+    # 疲惫：精力/气血越低越累；饿了渴了会更累
+    jl, mx = hp.get("jingli"), hp.get("max_jingli", 1) or 1
+    qi, mq = hp.get("eff_qi", hp.get("qi")), hp.get("max_qi", 1) or 1
+    tired = 1.0 - _clamp((jl or mx) / max(mx, 1))
+    hurt = 1.0 - _clamp((qi or mq) / max(mq, 1))
+    out["疲惫"] = _clamp(0.6 * tired + 0.4 * hurt + 0.25 * max(out["饥饿"], out["口渴"]))
+
+    # 好奇：多久没见过新房间；见过的房间越多，越不容易满足
     last_new = world.get("last_new_room_ts", 0)
-    out["好奇"] = _clamp((now - last_new) / 1800.0) if last_new else 0.6
-    out["好奇"] = min(1.0, out["好奇"] + max(0.0, 0.3 - known * 0.03))
+    hours = (now - last_new) / 3600.0 if last_new else 3.0
+    out["好奇"] = _clamp(1 - math.exp(-hours / 1.5)) * 0.9
 
-    # 社交：多久没跟人说话（游戏内或聊天）
-    last_talk = world.get("last_talk_ts", 0)
-    out["想说话"] = _clamp((now - last_talk) / 2400.0) if last_talk else 0.5
+    # 想说话：多久没跟人打交道（游戏里或聊天都算）
+    last_talk = world.get("last_talk_ts", 0) or world.get("last_chat_ts", 0)
+    hrs_talk = (now - last_talk) / 3600.0 if last_talk else 2.0
+    out["想说话"] = _clamp(1 - math.exp(-hrs_talk / 2.0)) * 0.85
 
-    # 困：按她的作息（上海时间），深夜自然犯困
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
+    # 困：身体钟
     hour = datetime.now(ZoneInfo("Asia/Shanghai")).hour
     if 23 <= hour or hour < 6:
-        out["困"] = 0.85 if (hour >= 1 and hour < 5) else 0.6
+        out["困"] = 0.9 if 1 <= hour < 5 else 0.65
     else:
-        out["困"] = 0.1
+        out["困"] = 0.05
 
-    # 惦记：她自己说要做的、还没做的
     out["惦记事"] = 0.7 if world.get("objectives_pending") else 0.0
     return {k: round(v, 2) for k, v in out.items()}
 

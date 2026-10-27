@@ -301,35 +301,25 @@
  "goal_obj": null,
  "last_state": {
   "location": "未明谷",
-  "thirst": "不渴",
-  "hunger": "不饿",
-  "hp": "满",
-  "inventory": [
-   "Ye guo",
-   "Hulu"
-  ],
-  "inventory_count": 2,
+  "thirst": "未知",
+  "hunger": "未知",
+  "hp": "未知",
+  "inventory": [],
+  "inventory_count": 0,
   "exits": [
-   "east",
+   "west",
    "south",
-   "west"
+   "east"
   ],
   "room_items": [
    "Ye guo",
    "Hulu"
   ],
-  "npcs": [
-   "river",
-   "path",
-   "look",
-   "Ye guo",
-   "Hulu",
-   "Wenshan"
-  ],
+  "npcs": [],
   "hp_num": {
-   "food": 46,
+   "food": 70,
    "max_food": 300,
-   "water": 85,
+   "water": 59,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
@@ -338,46 +328,6 @@
   }
  },
  "log": [
-  {
-   "t": "01:18",
-   "task": "四处看看有什么可做的",
-   "ok": true
-  },
-  {
-   "t": "01:19",
-   "task": "四处看看有什么可做的",
-   "ok": true
-  },
-  {
-   "t": "01:21",
-   "task": "四处看看有什么可做的",
-   "ok": true
-  },
-  {
-   "t": "01:35",
-   "task": "补水",
-   "ok": true
-  },
-  {
-   "t": "01:36",
-   "task": "补水",
-   "ok": true
-  },
-  {
-   "t": "01:38",
-   "task": "进食",
-   "ok": true
-  },
-  {
-   "t": "01:38",
-   "task": "四处看看",
-   "ok": true
-  },
-  {
-   "t": "01:40",
-   "task": "去镇上转转，看看有没有活接",
-   "ok": true
-  },
   {
    "t": "01:42",
    "task": "在未明谷附近找水源或野果补水。",
@@ -537,6 +487,46 @@
    "t": "11:05",
    "task": "肚子饿得慌，惦记的事也是先填饱肚子，河就在旁边，先喝口水再捡野果吃。",
    "ok": true
+  },
+  {
+   "t": "11:46",
+   "task": "渴得嗓子冒烟，野果就在脚边，先抓起来吃了再说。",
+   "ok": true
+  },
+  {
+   "t": "11:52",
+   "task": "fill hulu → drink hulu → get ye guo",
+   "ok": true
+  },
+  {
+   "t": "11:53",
+   "task": "get ye guo → eat ye guo → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "11:55",
+   "task": "look",
+   "ok": true
+  },
+  {
+   "t": "11:59",
+   "task": "look",
+   "ok": true
+  },
+  {
+   "t": "12:01",
+   "task": "look → n",
+   "ok": true
+  },
+  {
+   "t": "12:04",
+   "task": "look → get hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "12:06",
+   "task": "east",
+   "ok": true
   }
  ],
  "critiques": [
@@ -615,15 +605,16 @@
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.71,
-  "饥饿": 0.84,
-  "疲惫": 0.25,
-  "好奇": 0.84,
-  "想说话": 0.5,
-  "困": 0.1,
+  "口渴": 0.89,
+  "饥饿": 0.73,
+  "疲惫": 0.22,
+  "好奇": 0.78,
+  "想说话": 0.54,
+  "困": 0.05,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "肚子饿得慌，惦记的事也是先填饱肚子，河就在旁边，先喝口水再捡野果吃。",
- "last_proactive_ts": 1793070017.9909394
+ "think": "刚吃完果子喝完水，口渴和饥饿都缓过了，谷里没人，不如往东走走看看有什么。",
+ "last_proactive_ts": 1793070017.9909394,
+ "last_known_location": "未明谷"
 }

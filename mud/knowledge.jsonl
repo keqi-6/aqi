@@ -21,3 +21,4 @@
 {"sig": "游戏提示语法", "topic": "游戏提示语法", "text": "游戏给的提示里，括号中的英文就是可以原样输入的命令，例如 look path 会显示“(climb up)”，直接输入 climb up 就能往上爬。", "source": "pkuxkx d/newbie_lxsz/weiminggu.c", "ts": "10-27 02:35", "hits": 0}
 {"sig": "新手村任务", "topic": "新手村任务", "text": "未明谷里输入 quest 查看当前该做什么，任务文本会告诉你需要走哪些方向、用什么命令。", "source": "pkuxkx", "ts": "10-27 02:35", "hits": 0}
 {"sig": "04c43055c9c5", "topic": "当前任务", "text": "【北侠QQ群】青城派-静人师太(wjl)(2100443138): 没时间 @('_')@", "source": "quest", "ts": "10-27 02:36", "hits": 0}
+{"sig": "41c2fedb62f3", "topic": "当前任务", "text": "你舔了舔干裂的嘴唇，看来是很久没有喝水了。", "source": "jq", "ts": "10-27 11:52", "hits": 0}

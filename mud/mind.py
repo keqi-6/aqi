@@ -15,11 +15,14 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 输出 JSON：
 {"think":"一句话，你此刻的念头",
  "action":"mud" | "say" | "idle",
- "cmd":"当 action=mud 时的单条游戏命令",
+ "plan":["命令1","命令2"],   // 动作可以连着做，最多 3 条，比如先装水再喝
  "text":"当 action=say 时要说的话"}
 规则：
 - 需求大的事更容易让你分心，但你不必总是先满足它——人可以忍着渴先看热闹
 - 可以做的：看(look/look X)、走(n/s/e/w)、拿(get X)、喝(drink X)、装(fill X)、吃(eat X)、查(jq/hp/i)、说话(say)
+- 只能走"出口"里列出的方向；不在列表里的方向走不通
+- 想换个地方就直接走那个方向，不用先 look；只有没去过、不确定时看一眼才划算
+- 一次可以连着给 2-3 条命令（比如 fill hulu 之后 drink hulu），别把一步能做完的事拆成三步
 - 有人在场可以打听：ask <人物英文名> about <事情>；人物英文名在"周围的人"里
 - 不想动就 idle，写一句 why
 - 别重复你刚刚做过且没结果的事"""
@@ -38,7 +41,16 @@ def decide(state, world, drv, memory="", recent="", heard=""):
         "temperature": 0.8, "max_tokens": 220}).encode()
     req = urllib.request.Request(API, data=body,
         headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
-    out = json.load(urllib.request.urlopen(req, timeout=45))["choices"][0]["message"]["content"].strip()
+    import time as _t
+    last = None
+    for _i in range(3):
+        try:
+            out = json.load(urllib.request.urlopen(req, timeout=45))["choices"][0]["message"]["content"].strip()
+            break
+        except Exception as e:
+            last = e; _t.sleep(2 + _i * 2)
+    else:
+        raise last
     try:
         d = json.loads(out[out.find("{"):out.rfind("}") + 1])
     except Exception:
