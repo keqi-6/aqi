@@ -288,6 +288,10 @@ def _refresh(st, world):
     pending = ([{"id": 0, "text": hint, "status": "todo"}] if hint else []) + objectives.pending()
     world["objectives_pending"] = bool(pending)
     heard = " / ".join((m.get("text") or "")[:40] for m in bus.unread_qq(900)[-3:])
+    try:
+        world["heard_qq"] = [m.get("text", "")[:60] for m in bus.unread_qq(1800)[-2:]]
+    except Exception:
+        world["heard_qq"] = []
     return hint, pending, heard
 
 

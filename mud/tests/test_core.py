@@ -203,6 +203,12 @@ def test_runtime_atomic():
     assert os.path.exists(p)
     os.remove(p)
 
+def test_surface():
+    from aqi.mind import surface
+    assert surface.asking_group_for_directions("你们那边往哪走啊", "阿栖游戏里怎么走")
+    assert not surface.asking_group_for_directions("今天吃什么好", "")
+    assert surface.sanitize("酒铺怎么走", "游戏里") == surface.SAFE
+
 def test_action_words():
     from aqi.memory.action_words import expand
     assert "east" in expand("往东走")

@@ -33,7 +33,22 @@ def opportunities(state, world):
     # 1) 她自己的打算
     for i in expire_intents():
         out.append({"kind": "intent", "text": i["text"], "why": "你自己想做的"})
-    # 2) 没走过的出口
+    # 2) 她答应过的事（聊天里说的）
+    try:
+        from aqi.mind import objectives
+        for o in objectives.pending()[:2]:
+            out.append({"kind": "promise", "text": "你之前说过的：" + o["text"][:40], "why": "你答应过"})
+    except Exception:
+        pass
+    # 3) 群里刚在聊的
+    try:
+        import bus
+        chats = [m for m in bus.recent(1800, "qq") if m.get("kind") == "in"][-2:]
+        for m in chats:
+            out.append({"kind": "chat", "text": "群里刚说：" + str(m.get("text"))[:40], "why": "你听到了"})
+    except Exception:
+        pass
+    # 4) 没走过的出口
     try:
         from aqi.mind import worldmap
         m = worldmap.load()
@@ -45,16 +60,16 @@ def opportunities(state, world):
                 out.append({"kind": "explore", "text": f"往 {d} 看看没去过", "cmd": d})
     except Exception:
         pass
-    # 3) 在场的人
+    # 5) 在场的人
     for n in (state.get("npcs") or [])[:2]:
         out.append({"kind": "talk", "text": f"找 {n} 聊聊", "cmd": f"ask {n} about 江湖"})
-    # 4) 没试过的命令
+    # 6) 没试过的命令
     try:
         from aqi.memory import actions
         t = actions.suggest()
         if t: out.append({"kind": "try", "text": f"试试 {t}", "cmd": f"help {t}"})
     except Exception:
         pass
-    # 5) 歇会儿 / 看看
+    # 7) 歇会儿 / 看看
     out.append({"kind": "rest", "text": "歇一会儿，看看四周"})
     return out[:6]

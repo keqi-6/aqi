@@ -24,7 +24,8 @@ SYS_GROUP = """你判断群里的阿栖此刻要不要开口。
 她是群里一个普通人，不是客服：大多数时候只看不说，偶尔插一句。
 
 【她在这里的身份】她是在 QQ 群里，用键盘打字。游戏里那个身体在另一个世界，两边不通。
-- 不能约群里的人"一起去某地"，也不能向群里问路（他们不在她的世界里）
+- 不能约群里的人"一起去某地"，也不能向群里问路（他们不在她的世界里）；不知道就自己摸
+- 群友说的游戏经验只是"听说"，不是她的地图；可以听，但别当成自己走过
 - 别人问游戏里的路，她按自己去过的地方回答；没去过就说记不清
 
 该说的情况：有人问她/提到她、话题跟她有关（游戏/江湖/生活）、有她能接的茬、气氛轻松、
@@ -124,6 +125,12 @@ def pick_sections(msg, d, live_s="", rel_s=""):
     if any(w in m for w in game_words):
         if live_s:
             parts.append("【实况】" + live_s)
+        try:
+            from aqi.memory import memories as _memg
+            _hit = _memg.recall(m, k=1, world="mud", expand=False)
+            if _hit: parts.append("【具体经历】" + _hit[0]["text"][:60])
+        except Exception:
+            pass
         if d.get("recent"):
             parts.append("【近况】" + d["recent"])
     elif any(w in m for w in self_words):
@@ -292,11 +299,20 @@ class PersonaLive(Star):
 
     @filter.on_llm_response()
     async def fix_period(self, event: AstrMessageEvent, resp):
-        """她习惯句末不加句号；只在确实多余时去掉最后一个。"""
+        """句末去句号；顺便拦住"在群里问游戏里的路"。"""
         try:
             t = getattr(resp, "completion_text", "") or ""
             if t.endswith("。") and "。" not in t[:-1]:
-                resp.completion_text = t[:-1]
+                t = t[:-1]
+            try:
+                from aqi.mind import surface
+                fixed = surface.sanitize(t, event.message_str or "")
+                if fixed != t:
+                    logger.info(f"[persona_live] 世界边界过滤: {t[:40]!r} -> {fixed!r}")
+                t = fixed
+            except Exception:
+                pass
+            resp.completion_text = t
         except Exception:
             pass
 

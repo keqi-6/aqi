@@ -5,6 +5,11 @@ from aqi.core import store as S
 def remember(text, importance=0.5, kind="event", world="mud"):
     return S.put("events", text, kind=kind, importance=importance, world=world)
 
+def latest(world="mud", n=1):
+    """最近的事件（跨世界取）。"""
+    rows = S.query("events", "最近", k=n * 3, min_conf=0.0, world=world)
+    return rows[:n]
+
 def recall(query, k=3, min_conf=0.0, world="mud", expand=True):
     rows = S.query("events", query, k=k, min_conf=0.0, world=world)
     if expand and rows:
