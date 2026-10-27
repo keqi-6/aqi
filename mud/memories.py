@@ -10,11 +10,20 @@ def _tok(s):
 def remember(text, importance=0.5, kind="event"):
     text = re.sub(r"\s+", " ", str(text)).strip()[:200]
     if len(text) < 6: return
-    rec = {"ts": time.time(), "text": text, "imp": float(importance), "kind": kind}
+    rec = {"ts": time.time(), "text": text, "imp": float(importance), "kind": kind, "access": [time.time()]}
     with open(PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 DEV_WORDS = ("优化", "改造", "测试", "仓库", "人设卡", "代码", "部署", "开源", "prompt")
+
+ACT_D = 0.5
+
+def _activation(ts_list):
+    import math
+    now = time.time(); s = 0.0
+    for t in (ts_list or [])[-20:]:
+        s += max(1.0, now - float(t)) ** (-ACT_D)
+    return max(0.0, min(1.0, (math.log(max(s, 1e-9)) + 6.0) / 6.0))
 
 def recall(query, k=3, half_life=86400.0):
     if not os.path.exists(PATH): return []
@@ -25,11 +34,29 @@ def recall(query, k=3, half_life=86400.0):
         if any(w in r["text"] for w in DEV_WORDS):
             continue
         rel = len(q & _tok(r["text"])) / (len(q) + 1) if q else 0
-        rec = 0.5 ** ((now - r["ts"]) / half_life)
-        score = 0.5 * rel + 0.3 * rec + 0.2 * r.get("imp", 0.5)
+        act = _activation(r.get("access") or [r.get("ts", 0)])
+        score = 0.5 * rel + 0.3 * act + 0.2 * r.get("imp", 0.5)
         scored.append((score, r))
     scored.sort(key=lambda x: -x[0])
-    return [r for _, r in scored[:k]]
+    top = [r for _, r in scored[:k]]
+    if top:
+        _touch([r.get("text") for r in top])
+    return top
+
+def _touch(texts):
+    """被想起一次 = 一次激活（ACT-R）。"""
+    if not os.path.exists(PATH): return
+    lines = open(PATH, encoding="utf-8").read().splitlines()
+    out = []
+    for line in lines:
+        try: r = json.loads(line)
+        except Exception:
+            out.append(line); continue
+        if r.get("text") in texts:
+            r.setdefault("access", []).append(time.time())
+            r["access"] = r["access"][-30:]
+        out.append(json.dumps(r, ensure_ascii=False))
+    open(PATH, "w", encoding="utf-8").write("\n".join(out) + "\n")
 
 if __name__ == "__main__":
     import sys

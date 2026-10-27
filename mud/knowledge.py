@@ -30,15 +30,28 @@ def _tok(s):
                 if bg not in STOP: out.add(bg)
     return out
 
-HALF_LIFE_H = 24 * 7   # 一周没被确认，置信度减半
+# ACT-R 基础激活：B = ln( Σ t_j^-d )，t_j 是第 j 次被用到距今的秒数，d≈0.5
+# 同时包含"最近用过"和"用过多少次"两个因素，比单纯半衰期更接近人脑
+ACT_D = 0.5
+
+def _activation(r):
+    times = r.get("access") or []
+    if not times:
+        t0 = r.get("updated_ts") or time.time()
+        times = [t0]
+    now = time.time()
+    s = 0.0
+    for t in times[-20:]:
+        age = max(1.0, now - float(t))
+        s += age ** (-ACT_D)
+    import math
+    b = math.log(max(s, 1e-9))
+    # 归一到 0~1（B 大约在 -6..0 之间）
+    return max(0.0, min(1.0, (b + 6.0) / 6.0))
 
 def _eff_conf(r):
-    """有效置信度 = 置信度 × 时间衰减（基于 updated_ts；缺失则视为刚更新）。"""
-    ts = r.get("updated_ts")
-    if not ts:
-        return float(r.get("conf", 0.5))
-    age_h = max(0.0, (time.time() - float(ts)) / 3600.0)
-    return float(r.get("conf", 0.5)) * (0.5 ** (age_h / HALF_LIFE_H))
+    """有效置信度 = 置信度 × 激活度（ACT-R 式：越常用越牢，久不用会淡）。"""
+    return float(r.get("conf", 0.5)) * (0.35 + 0.65 * _activation(r))
 
 def invalidate(fact_id, reason="", new_text=None, source="实测"):
     """Graphiti 式：旧事实作废，可选地由新事实接替（顺应）。"""
@@ -77,6 +90,7 @@ def _load():
             r.setdefault("conf", _base_conf(r.get("source", "")))
             r.setdefault("status", "active")
             r.setdefault("hits", 0); r.setdefault("miss", 0)
+            r.setdefault("access", [r.get("updated_ts") or time.time()])
             if not r.get("updated_ts"):
                 r["updated_ts"] = time.time()
             r.setdefault("id", hashlib.md5((r.get("topic","")+r.get("text","")).encode()).hexdigest()[:10])
@@ -100,6 +114,7 @@ def add(topic, text, source="推断", conf=None):
     rec = {"id": hashlib.md5((topic+text).encode()).hexdigest()[:10], "topic": topic[:40],
            "text": text, "source": source, "conf": conf if conf is not None else _base_conf(source),
            "status": "active", "hits": 0, "miss": 0, "updated_ts": time.time(),
+           "access": [time.time()],
            "ts": time.strftime("%m-%d %H:%M"),
            "updated": time.strftime("%m-%d %H:%M")}
     items.append(rec); _save(items); return rec
@@ -128,6 +143,8 @@ def confirm(keyword):
         if keyword and keyword in r["text"] and r.get("status") != "retired":
             r["conf"] = min(1.0, r.get("conf", 0.5) + 0.1)
             r["updated_ts"] = time.time()
+            r.setdefault("access", []).append(time.time())
+            r["access"] = r["access"][-30:]
             r["hits"] = r.get("hits", 0) + 1
             if r["status"] == "suspect" and r["conf"] > 0.5: r["status"] = "active"
             r["updated"] = time.strftime("%m-%d %H:%M")

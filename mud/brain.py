@@ -516,7 +516,18 @@ def main(steps):
                         _m = re.match(r"^(get|drink|eat|fill)\s+(.+)$", _c, re.I)
                         if _m: _c = _m.group(1).lower() + " " + _m.group(2).lower()
                         _cmds.append(_c)
-                    _cmds = _cmds[:3]
+                    _allowed = set(st.get("exits") or [])
+                    _clean = []
+                    for _c in _cmds:
+                        _w = _c.split()[0].lower()
+                        if _w in ("n","s","e","w","north","south","east","west","up","down","u","d") and _allowed:
+                            _map = {"n":"north","s":"south","e":"east","w":"west","u":"up","d":"down"}
+                            _full = _map.get(_w, _w)
+                            if _full not in _allowed:
+                                world["bad_dir"] = f"这间房没有 {_w} 这个方向，能走的是 {sorted(_allowed)}"
+                                continue
+                        _clean.append(_c)
+                    _cmds = _clean[:3]
                     _allout = ""
                     for _o in _cmds:
                         _allout += send_wait(_o[:40])

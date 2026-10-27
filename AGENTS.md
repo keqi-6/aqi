@@ -240,3 +240,17 @@ AstrBot / MUD 会话 / keepalive / spont / daemon(brain+reflect3) / 面板 8770 
 - **被现实检验**：`confirm()` 命中加 0.1；`contradict()` 命中减 0.25，低于 0.3 标 `suspect`
 - 检索自动排除 invalid/retired；suspect 仍可召回但置信度低
 - 中文检索用字符二元组，否则"装水"匹配不到"装水机制"
+
+## 认知架构参考（2026-10-27）
+
+参考 CoALA（工作记忆 + 情景/语义/程序性记忆）、ACT-R 基础激活、Project Sid 的 PIANO 并发认知模块。
+
+已采用：
+- **ACT-R 基础激活**：`B = ln(Σ t_j^-0.5)`，同时体现"最近用过"和"用过多少次"
+  - 知识：`conf × (0.35 + 0.65×激活)`，`confirm()` 会追加一次 access
+  - 记忆：召回打分改为 `0.5×相关 + 0.3×激活 + 0.2×重要性`，被想起一次就追加 access（复习效应）
+- 记忆四分类已齐：工作记忆（决策上下文）/ 情景（memories.jsonl）/ 语义（knowledge.jsonl）/ 程序性（skills.json）
+
+待补：
+- **工作记忆容量**：按显著度竞争进入上下文，而不是"按条件塞段落"
+- **情绪状态**（valence/arousal）作为独立变量，影响决策与语气

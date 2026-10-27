@@ -85,7 +85,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", ""),
-           "注意": world.get("loop_warn", ""),
+           "注意": (world.get("loop_warn", "") + " " + world.get("bad_dir", "")).strip(),
            "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:], "别人的话": heard[-300:]}
