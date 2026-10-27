@@ -312,6 +312,14 @@ def test_mapview():
     t = mapview.text({"location": "集镇小道"})
     assert "集镇小道" in t and "杂货铺" in t
 
+def test_stuck_need_aware():
+    from aqi.mind import explore
+    st = {"location": "水点", "hp_num": {"water": 300, "food": 300}}
+    w = {"water_here": "水点", "food_here": "水点", "drives": {"困": 0.95}, "quest": {"has_task": True}}
+    assert explore.stuck(st, w)          # 水足、有任务，但困且没床 → 该探索
+    w2 = {"water_here": "水点", "food_here": "水点", "drives": {"困": 0.2}, "quest": {"has_task": True}}
+    assert not explore.stuck(st, w2)
+
 def test_explore_no_bfs():
     from aqi.mind import utility as U
     from aqi.core import runtime

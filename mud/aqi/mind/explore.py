@@ -43,12 +43,15 @@ def novel_direction(state, map_data):
     return opts[0][1] if opts else None
 
 def stuck(state, world):
-    """已知解决不了：缺得厉害，或没有活干，且当前不在补给点。"""
+    """已知解决不了：按缺少的东西分别判断，不能被另一个补给点掩盖。"""
     hp = state.get("hp_num") or {}
     drv = world.get("drives") or {}
-    at_supply = world.get("supply_here") == (state.get("location") or "")
-    if at_supply: return False
-    low = (hp.get("water") or 999) < 120 or (hp.get("food") or 999) < 120
-    tired = (drv.get("困") or 0) > 0.9
+    loc = state.get("location") or ""
+    water_ok = world.get("water_here") == loc
+    food_ok = world.get("food_here") == loc
+    bed_ok = any(k in loc for k in ("客栈", "厢房", "客房", "旅店"))
+    water_low = (hp.get("water") or 999) < 150 and not water_ok
+    food_low = (hp.get("food") or 999) < 150 and not food_ok
+    tired = (drv.get("困") or 0) > 0.85 and not bed_ok
     no_task = not (world.get("quest") or {}).get("has_task")
-    return bool(low or tired or no_task)
+    return bool(water_low or food_low or tired or no_task)

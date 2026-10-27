@@ -31,8 +31,11 @@
   "progress": 0.0,
   "status": "active",
   "created": 1793117995.4620378,
-  "last": 1793117995.462038,
+  "last": 1793120287.7285018,
   "ttl": 259200,
-  "notes": []
+  "notes": [
+   "做了 north → look",
+   "做了 north → look"
+  ]
  }
 ]

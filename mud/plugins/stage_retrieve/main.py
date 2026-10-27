@@ -118,6 +118,12 @@ def stage_retrieve(ctx, state, world):
         pass
     try:
         from aqi.mind import explore as _ex
+        if _ex.stuck(state, world):
+            for d in (world.get("frontier") or [])[:3]:
+                cands.append({"kind": "move", "cmd": d, "why": "这方向没走过，去看看", "need": "curious"})
+            if world.get("nav") and world["nav"].get("unknown"):
+                for n in (state.get("npcs") or [])[:1]:
+                    cands.append({"kind": "ask", "cmd": f"ask {n} about 客栈", "why": "问问哪里有床/客栈", "need": "sleep"})
         if _ex.stuck(state, world) and not world.get("frontier"):
             t = world.get("try_cmd")
             if t: cands.append({"kind": "try", "cmd": f"help {t}", "why": f"试试没做过的事：{t}", "need": "curious"})

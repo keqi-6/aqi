@@ -115,12 +115,14 @@ def considerations(c, state, world, ctx):
         _stuck = _ex.stuck(state, world)
         if kind == "move":
             if v in _ex.unexplored(_m, _here):
-                cons["未知"] = 0.6 + 0.3 * _curiosity(world)
+                cons["未知"] = 0.7 + 0.3 * _curiosity(world)
             else:
                 _dst = (_m.get("edges") or {}).get(f"{_here}|{v}")
                 if _dst and _ex.visits().get(_dst, 0) <= 1:
-                    cons["未知"] = 0.25
-            if _stuck: cons["未知"] = cons.get("未知", 0) + 0.15
+                    cons["未知"] = 0.35
+                elif _stuck:
+                    cons["未知"] = 0.2
+            if _stuck: cons["未知"] = cons.get("未知", 0) + 0.2
         elif v in ("look", "ask") and _stuck:
             cons["未知"] = 0.3
     except Exception:
