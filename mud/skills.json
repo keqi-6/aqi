@@ -5,8 +5,8 @@
   "fail": 4
  },
  "drink hulu": {
-  "effect": "drink hulu → south → loo",
-  "ok": 10,
+  "effect": "drink hulu → drink hulu ",
+  "ok": 13,
   "fail": 12
  },
  "jq": {
@@ -204,8 +204,8 @@
   "fail": 0
  },
  "list": {
-  "effect": "southeast → list",
-  "ok": 8,
+  "effect": "list",
+  "ok": 9,
   "fail": 0
  },
  "buy jiudai": {

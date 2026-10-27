@@ -38,6 +38,9 @@ def compute(state, world, now=None):
     tired = 1.0 - _clamp(jr / max(mx, 1))
     hurt = 1.0 - _clamp(qr / max(mq, 1))
     out["疲惫"] = _clamp(0.6 * tired + 0.4 * hurt + 0.25 * max(out["饥饿"], out["口渴"]))
+    # 数值不可靠时以游戏状态文字为准（hp 框里的"疲倦"是她真实感受）
+    if "疲倦" in (state.get("status_text") or ""):
+        out["疲惫"] = max(out["疲惫"], 0.6)
 
     # 好奇：多久没见过新房间；见过的房间越多，越不容易满足
     # 这间房里还有没试过的出口 → "那边是什么"的拉力
