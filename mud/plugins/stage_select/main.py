@@ -29,6 +29,10 @@ def stage_select(ctx, state, world):
         drv = world.get("drives") or {}
         if c.startswith("sleep") and (drv.get("困") or 0) > 0.85: s += 0.25
         if c.startswith("get") and (hp.get("food") or 999) < 80: s += 0.15
+        if c.startswith("fill") and (hp.get("water") or 999) < 200: s += 0.12
+        if c == "jq" and not (world.get("objectives_pending")):
+            s += 0.25 if (drv.get("想挣钱") or 0) > 0.5 else 0.1
+        if c.startswith("sell") and world.get("broke"): s += 0.2
         scored.append((round(s, 2), p))
     scored.sort(key=lambda x: -x[0])
     world["candidates"] = [{"cmd": p["cmd"], "why": p.get("why", ""), "score": s} for s, p in scored[:6]]

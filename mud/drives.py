@@ -37,6 +37,10 @@ def compute(state, world, now=None):
     qr = qi if qi is not None else mq
     tired = 1.0 - _clamp(jr / max(mx, 1))
     hurt = 1.0 - _clamp(qr / max(mq, 1))
+    # 想挣钱：生存稳了、身上没钱时，市场才会"对她存在"
+    broke = bool(world.get("broke"))
+    safe = (rf > 0.6 and rw > 0.5)
+    out["想挣钱"] = _clamp(0.7 if (broke and safe) else (0.35 if broke else 0.1))
     out["疲惫"] = _clamp(0.6 * tired + 0.4 * hurt + 0.25 * max(out["饥饿"], out["口渴"]))
     # 数值不可靠时以游戏状态文字为准（hp 框里的"疲倦"是她真实感受）
     if "疲倦" in (state.get("status_text") or ""):

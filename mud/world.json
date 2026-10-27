@@ -409,21 +409,6 @@
  },
  "log": [
   {
-   "t": "16:36",
-   "task": "southeast → list",
-   "ok": true
-  },
-  {
-   "t": "16:38",
-   "task": "buy shaodaozi → drink shaodaozi → northwest",
-   "ok": true
-  },
-  {
-   "t": "16:40",
-   "task": "west → look",
-   "ok": true
-  },
-  {
    "t": "16:42",
    "task": "east → look",
    "ok": true
@@ -607,6 +592,21 @@
    "t": "18:15",
    "task": "west",
    "ok": true
+  },
+  {
+   "t": "18:16",
+   "task": "west",
+   "ok": true
+  },
+  {
+   "t": "18:19",
+   "task": "west → look",
+   "ok": true
+  },
+  {
+   "t": "18:21",
+   "task": "west → look",
+   "ok": true
   }
  ],
  "critiques": [
@@ -680,18 +680,18 @@
   "口渴": 0.83,
   "饥饿": 0.08,
   "疲惫": 0.6,
-  "好奇": 0.26,
-  "想说话": 0.11,
+  "好奇": 0.3,
+  "想说话": 0.15,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得不行了，可这乱石阵连张床都没有，得先找到柳秀山庄的厢房才能睡。往西是未明谷，但山庄应该在谷外……先走一步看看路。",
+ "think": "困得不行了，可未明谷里没有床，得先往西走出乱石阵再找柳秀山庄的厢房。",
  "last_proactive_ts": 1793093768.277854,
  "last_known_location": "乱石阵",
  "last_new_room_ts": 1793094236.7677739,
  "last_status_text": "健康、极度疲倦、大快朵颐",
- "last_out": "",
+ "last_out": "\n>>> west\nIDѴڣ룺\n>>> look\n\n\nʺregisterעѾǣ밴\nhttps://pkuxkx.net/wiki/pkuxkx/account\nСMUDһءֵĲһ롣\n",
  "last_talk_ts": 1793095023.0335166,
  "kb_hints": [
   "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
@@ -699,13 +699,14 @@
   "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。"
  ],
  "last_plan": [
-  "west"
+  "west",
+  "look"
  ],
  "plan_hist": [
   "west",
   "west",
-  "west",
-  "west"
+  "west look",
+  "west look"
  ],
  "aims": [
   {
@@ -769,10 +770,22 @@
    "need": "goal"
   },
   {
+   "kind": "stock",
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "need": "stock"
+  },
+  {
    "kind": "sleep",
    "cmd": "sleep",
    "why": "困了，找床",
    "need": "sleep"
+  },
+  {
+   "kind": "quest",
+   "cmd": "jq",
+   "why": "看看有没有活接",
+   "need": "quest"
   }
  ],
  "plans_draft": [
@@ -813,10 +826,22 @@
    "need": "food"
   },
   {
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "kind": "stock",
+   "need": "stock"
+  },
+  {
    "cmd": "sleep",
    "why": "困了，找床",
    "kind": "sleep",
    "need": "sleep"
+  },
+  {
+   "cmd": "jq",
+   "why": "看看有没有活接",
+   "kind": "quest",
+   "need": "quest"
   }
  ],
  "candidates": [
@@ -824,6 +849,11 @@
    "cmd": "sleep",
    "why": "困了，找床",
    "score": 0.75
+  },
+  {
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "score": 0.62
   },
   {
    "cmd": "west",
@@ -844,11 +874,6 @@
    "cmd": "eat Ye guo",
    "why": "看着能吃",
    "score": 0.5
-  },
-  {
-   "cmd": "buy Shaodaozi",
-   "why": "货架：九十文铜板",
-   "score": 0.5
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
@@ -867,5 +892,10 @@
    "id": "Jitui",
    "price": "三十文铜板"
   }
+ ],
+ "focal": [
+  "找水源",
+  "往西探路",
+  "接活攒铜板"
  ]
 }

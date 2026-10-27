@@ -135,6 +135,21 @@ def test_llm_single_entry():
         if "provider_sources" in src: bad.append(os.path.basename(f))
     assert not bad, f"这些文件绕过了 llmcfg: {bad}"
 
+def test_stock_quest():
+    import importlib.util, json
+    def load(name, path):
+        sp = importlib.util.spec_from_file_location(name, path)
+        m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+    R = load("r", "/opt/qqbot/mud/plugins/stage_retrieve/main.py")
+    st = {"location": "未明谷", "exits": ["west"], "inventory": ["Hulu", "Sword"],
+          "hp_num": {"food": 50, "water": 30}, "npcs": []}
+    w = {"broke": True, "drives": {"困": 0.2}, "shop": [], "means": []}
+    R.stage_retrieve({}, st, w)
+    cmds = [c["cmd"] for c in w["candidates_raw"]]
+    assert any(c.startswith("fill") for c in cmds)
+    assert any(c == "jq" for c in cmds)
+    assert any(c.startswith("sell") for c in cmds)
+
 def test_actions():
     import actions
     actions.note("look", True, "看到酒铺")

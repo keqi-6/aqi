@@ -29,6 +29,12 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "ask", "cmd": f"ask {n} about 吃的", "why": "饿，问人", "need": "food"})
     for m in (world.get("means") or [])[:3]:
         cands.append({"kind": "mean", "cmd": "", "why": m.get("how", ""), "where": m.get("where", ""), "need": "goal"})
+    # 储备：渴不渴都把空容器装满（这地方可能有水源）
+    for it in (state.get("inventory") or [])[:6]:
+        low = str(it).lower()
+        if any(c in low for c in CONTAINERS):
+            cands.append({"kind": "stock", "cmd": f"fill {it}", "why": "先灌满带走", "need": "stock"})
+            break
     drv = world.get("drives") or {}
     if (drv.get("困") or 0) > 0.85 or (drv.get("疲惫") or 0) > 0.8:
         cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，找床", "need": "sleep"})
@@ -40,6 +46,13 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"kind": "know", "cmd": cmd.lower(), "why": "记得这儿能这么走", "need": "goal"})
     except Exception:
         pass
+    if not any((c.get("kind") == "ask") for c in cands):
+        cands.append({"kind": "quest", "cmd": "jq", "why": "看看有没有活接", "need": "quest"})
+    if world.get("broke"):
+        for it in (state.get("inventory") or [])[:5]:
+            low = str(it).lower()
+            if not any(c in low for c in CONTAINERS + FOODS):
+                cands.append({"kind": "sell", "cmd": f"sell {it}", "why": "换点钱", "need": "money"})
     t = world.get("try_cmd")
     if t: cands.append({"kind": "learn", "cmd": f"help {t}", "why": "没试过的命令", "need": "curiosity"})
     world["candidates_raw"] = cands
