@@ -2,23 +2,21 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 197,
+   "visits": 203,
    "desc": "",
    "items": [
     "Hulu",
     "Ye guo"
    ],
    "npcs": [
-    "Gunfu",
-    "iknowalot",
-    "Canoe"
+    "Qianjin"
    ],
    "exits": [
     "east",
     "south",
     "west"
    ],
-   "last": "10-28 00:19"
+   "last": "10-28 00:31"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -51,19 +49,18 @@
   },
   "树林": {
    "first": "10-27 13:00",
-   "visits": 29,
+   "visits": 31,
    "desc": "",
    "items": [
     "Meihua lu"
    ],
    "npcs": [
-    "xhrhgp",
-    "ncpeth"
+    "Qianjin"
    ],
    "exits": [
     "east"
    ],
-   "last": "10-27 23:46"
+   "last": "10-28 00:31"
   },
   "缓坡": {
    "first": "10-27 13:08",

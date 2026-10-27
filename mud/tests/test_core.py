@@ -442,6 +442,15 @@ def test_group_style():
     assert st and st["avg"] > 0 and "people" in st
     assert "平均" in gs.block()
 
+def test_qq_policy():
+    from aqi.social import qq_policy as P
+    from aqi.core import runtime
+    runtime.save("qq_sent", {})
+    assert P.allow("987654321")[0]
+    assert not P.allow("brand_new_group")[0]
+    P.record("987654321")
+    assert not P.allow("987654321")[0]
+
 def test_social_bridge():
     from aqi.core import runtime
     from aqi.mind import drives

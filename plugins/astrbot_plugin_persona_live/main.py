@@ -278,10 +278,10 @@ class PersonaLive(Star):
             try:
                 import bus as _bus
                 from aqi.core import runtime
-                rows = [m for m in _bus.recent(1800, "qq") if m.get("kind") in ("in", "out")][-6:]
+                from aqi.social import ambient as _amb
+                rows = _amb.pick(event.get_group_id(), window=10, batch=4)
                 if rows:
-                    _txt = "\n".join(f"{m.get('who') or '我'}: {str(m.get('text'))[:50]}" for m in rows)
-                    parts.append("【刚才群里】\n" + _txt)
+                    parts.append("【刚才群里】\n" + "\n".join(rows))
             except Exception:
                 pass
             try:
@@ -367,6 +367,11 @@ class PersonaLive(Star):
             if not (event.message_str or "").strip():
                 return
             bus.push("qq", "in", event.message_str, event.get_sender_id())
+            try:
+                from aqi.social import qq_policy as _qp
+                _qp.mark_msg(event.get_group_id())
+            except Exception:
+                pass
             try:
                 from aqi.core import runtime as _rt
                 _qa = _rt.load("qq_activity", {})
