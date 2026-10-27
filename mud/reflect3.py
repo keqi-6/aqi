@@ -62,10 +62,8 @@ def gather():
     return "\n".join(lines)
 
 def main():
-    old = {}
-    if os.path.exists(STATE):
-        try: old = json.load(open(STATE, encoding="utf-8"))
-        except Exception: old = {}
+    from aqi.core import runtime
+    old = runtime.load("state", {})
     out = llm(gather())
     try:
         d = json.loads(out[out.find("{"):out.rfind("}") + 1])
@@ -89,7 +87,7 @@ def main():
              "traits": traits[-8:], "title": d.get("title", ""),
              "focal": focal, "insights": insights,
              "updated": time.strftime("%Y-%m-%d %H:%M")}
-    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    runtime.save("state", state)
     try:
         from aqi.core import store as S
         S.put("self", state.get("recent", ""), kind="state",

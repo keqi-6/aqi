@@ -2,13 +2,14 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 51,
+   "visits": 53,
    "desc": "",
    "items": [
-    "Hulu",
-    "Ye guo"
+    "Hulu"
    ],
    "npcs": [
+    "wjl",
+    "Baotu",
     "Jialong"
    ],
    "exits": [
@@ -16,7 +17,7 @@
     "south",
     "west"
    ],
-   "last": "10-27 19:20"
+   "last": "10-27 19:24"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -33,7 +34,7 @@
   },
   "青石桥头": {
    "first": "10-27 12:56",
-   "visits": 6,
+   "visits": 12,
    "desc": "",
    "items": [],
    "npcs": [
@@ -42,7 +43,7 @@
    "exits": [
     "north"
    ],
-   "last": "10-27 18:54"
+   "last": "10-27 19:25"
   },
   "树林": {
    "first": "10-27 13:00",

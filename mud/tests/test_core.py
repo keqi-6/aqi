@@ -195,6 +195,23 @@ def test_memory_heat():
     # 太老的流水会被判冷
     assert m.heat(cold, now) < 0.6
 
+def test_runtime_atomic():
+    from aqi.core import runtime
+    obj = {"a": 1, "b": "两"}
+    runtime.save("test_tmp", obj)
+    assert runtime.load("test_tmp") == obj
+    import os
+    p = runtime.path("test_tmp")
+    assert os.path.exists(p)
+    os.remove(p)
+
+def test_skills_store():
+    from aqi.memory import skills
+    before = len(skills._all())
+    skills.record("testcmd", "测试", True)
+    assert len(skills._all()) >= before
+    assert any(r["cmd"] == "testcmd" for r in skills._all())
+
 def test_actions():
     from aqi.memory import actions
     actions.note("look", True, "看到酒铺")

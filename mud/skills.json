@@ -200,7 +200,7 @@
  },
  "north": {
   "effect": "",
-  "ok": 14,
+  "ok": 16,
   "fail": 0
  },
  "list": {
@@ -359,6 +359,11 @@
   "fail": 0
  },
  "fill Hulu → get ye guo → get ye guo": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "fill Hulu → eat ye guo → south": {
   "effect": "",
   "ok": 1,
   "fail": 0

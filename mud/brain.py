@@ -13,17 +13,17 @@ from aqi.body import canon
 from aqi.body import parse as gparse, effects, body as gbody
 from aqi.social import affect
 from aqi.mind import wm, route
-from aqi.memory import actions
+from aqi.memory import actions, skills as skills_module
 from aqi.core import loop as cogloop
 from aqi.memory import memory_os
 from aqi.core.registry import Registry
+from aqi.core import runtime
 import bus
 from aqi.memory import knowledge, memories
 from aqi.mind import attention, objectives, status as gstatus, plan as planner, mind, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
-STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
-BLOG = "/tmp/brain.log"
+STATE = "/opt/qqbot/mud/world.json"; BLOG = "/tmp/brain.log"
 from aqi.core import llmcfg
 def load_commands():
     try:
@@ -54,9 +54,13 @@ def _log_usage(mod, u):
         pass
 
 def jload(p, d):
+    if p == STATE: return runtime.load("world", d)
     try: return json.load(open(p, encoding="utf-8"))
     except Exception: return d
-def jsave(p, o): json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+def jsave(p, o):
+    if p == STATE: return runtime.save("world", o)
+    json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 def tail(n=2400):
     if not os.path.exists(LOG): return ""
     with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
@@ -82,12 +86,12 @@ ACT_SYS = """你要先解释、再计划、最后给命令。
 def observe(full=None):
     """观察走 body 接口：raw 全保留，parsed 是视图；缺字段才回退上次。"""
     st = BODY.snapshot(full)
-    prev = jload(STATE, {}).get("last_state", {}) or {}
+    prev = runtime.load("world", {}).get("last_state", {}) or {}
     for k in ("location", "exits", "items", "npcs", "inventory", "status_text"):
         if not st.get(k):
             st[k] = prev.get(k)
     if not st.get("location"):
-        st["location"] = jload(STATE, {}).get("last_known_location") or "未知"
+        st["location"] = runtime.load("world", {}).get("last_known_location") or "未知"
     st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})
     st["inventory_count"] = len(st.get("inventory") or [])
     return st, st.get("raw", "")
@@ -98,41 +102,25 @@ def judge(goal, cmd, before, after, delta):
 
 
 class Skills:
-    def __init__(self): self.d = jload(SKILLS, {})
+    """技能库外观（真实数据在 aqi.memory.skills / store）。"""
+
     def retrieve(self, desc, k=3):
-        words = set(re.findall(r"[\w\u4e00-\u9fa5]+", desc))
-        scored = []
-        for action, rec in self.d.items():
-            if rec.get("ok", 0) <= rec.get("fail", 0): continue
-            sw = set(re.findall(r"[\w\u4e00-\u9fa5]+", action + str(rec.get("effect", ""))))
-            n = len(words & sw)
-            if n: scored.append((n, action))
-        scored.sort(reverse=True)
-        return [a for _, a in scored[:k]]
+        return skills_module.retrieve(desc, k)
 
     def best(self, effect):
-        best, score = None, 0
-        for action, rec in self.d.items():
-            if rec.get("effect") == effect:
-                s = rec.get("ok", 0) - rec.get("fail", 0)
-                if s > score: best, score = action, s
-        return best
+        return skills_module.best(effect)
+
     def record(self, action, effect, ok):
-        r = self.d.setdefault(action, {"effect": effect, "ok": 0, "fail": 0})
-        r["effect"] = effect
-        r["ok" if ok else "fail"] = r.get("ok" if ok else "fail", 0) + 1
-        jsave(SKILLS, self.d)
+        return skills_module.record(action, effect, ok)
+
+    @property
+    def d(self):
+        return {r["cmd"]: r for r in skills_module._all()}
+
 
 def macro_for(desc, skills):
     """优先复用成功的多步宏。"""
-    words = set(re.findall(r"[\w\u4e00-\u9fa5]+", desc))
-    for k, v in skills.d.items():
-        if not k.startswith("MACRO:"): continue
-        if v.get("ok", 0) < 1: continue
-        kw = set(re.findall(r"[\w\u4e00-\u9fa5]+", k + " " + str(v.get("effect",""))))
-        if words & kw:
-            return [x.strip() for x in v.get("macro","").split(";;") if x.strip()]
-    return None
+    return skills_module.macro_for(desc)
 
 def run_task(task, world, skills):
     """Voyager 式任务循环：计划→执行→判定→带 critique 重试。"""
@@ -203,9 +191,7 @@ def run_task(task, world, skills):
             for t in transcript: skills.record(t["cmd"], task.get("desc", ""), True)
             if len(transcript) > 1:
                 macro = " ;; ".join(t["cmd"] for t in transcript)
-                skills.d.setdefault("MACRO:" + task.get("desc", "")[:12],
-                                    {"effect": task.get("desc", ""), "ok": 1, "fail": 0, "macro": macro})
-                jsave(SKILLS, skills.d)
+                skills_module.remember_macro(task.get("desc", ""), task.get("desc", ""), macro)
             knowledge.harvest("\n".join(t["out"] for t in transcript), before.get("room", ""))
             return True, verdict, before
         for t in transcript:
@@ -528,7 +514,7 @@ def main(steps):
             world["dead"] = False
             bus.push("mud", "revive", "应该已经投胎回来了")
         try:
-            world["focal"] = (jload("/opt/qqbot/mud/state.json", {}) or {}).get("focal") or []
+            world["focal"] = (runtime.load("state", {}) or {}).get("focal") or []
         except Exception:
             world["focal"] = []
         st = _observe_ctx(world, skills)

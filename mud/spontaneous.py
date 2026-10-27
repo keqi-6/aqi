@@ -45,9 +45,8 @@ def compose():
                              temp=0.9, max_tokens=120, module="spontaneous", timeout=45)
 
 def main():
-    w = {}
-    try: w = json.load(open(WORLD, encoding="utf-8"))
-    except Exception: pass
+    from aqi.core import runtime
+    w = runtime.load("world", {})
     h = time.localtime().tm_hour
     if QUIET[0] <= h < QUIET[1]:
         return "安静时段"
@@ -70,8 +69,7 @@ def main():
     if not text or len(text) < 4:
         return "空消息"
     send(text)
-    w["last_proactive_ts"] = time.time()
-    json.dump(w, open(WORLD, "w", encoding="utf-8"), ensure_ascii=False)
+    runtime.update("world", lambda x: {**x, "last_proactive_ts": time.time()})
     try:
         import bus
         bus.push("qq", "out", text)

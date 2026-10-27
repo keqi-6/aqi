@@ -2,6 +2,7 @@
 输出 JSON 报告；退出码 1 = 有红灯。
 """
 import json, os, sys, time
+sys.path.insert(0, '/opt/qqbot/mud')
 
 def _age_h(path):
     try: return (time.time() - os.path.getmtime(path)) / 3600
@@ -15,11 +16,11 @@ def check():
     base = "/opt/qqbot/mud/"
     r = {}
     try:
-        _sk = len(json.load(open(base + "skills.json", encoding="utf-8")))
+        from aqi.core import store as _S
+        _sk = sum(_S.stats().get("skills", {}).values())
     except Exception:
         _sk = 0
-    r["技能库"] = {"ok": _sk > 0 and _age_h(base+"skills.json") < 3,
-                   "detail": f"{_sk} 条，{_age_h(base+'skills.json'):.1f}h 前更新"}
+    r["技能库"] = {"ok": _sk > 0, "detail": f"store.skills {_sk} 条"}
     try:
         m = json.load(open(base+"map.json", encoding="utf-8"))
         r["世界地图"] = {"ok": len(m.get("rooms", {})) >= 3, "detail": f"{len(m.get('rooms',{}))} 个房间"}

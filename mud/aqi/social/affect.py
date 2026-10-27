@@ -8,10 +8,8 @@ HALF_LIFE_MIN = 45.0     # 情绪半衰期约 45 分钟
 NEUTRAL = 0.0
 
 def _load():
-    try:
-        d = json.load(open(PATH, encoding="utf-8"))
-    except Exception:
-        d = {}
+    from aqi.core import runtime
+    d = runtime.load("affect", {})
     return {"valence": d.get("valence", 0.0), "arousal": d.get("arousal", 0.3),
             "ts": d.get("ts", time.time()), "why": d.get("why", "")}
 

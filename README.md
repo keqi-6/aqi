@@ -112,3 +112,9 @@ mud/
 ```
 
 原则：**入口薄、域内聚、跨域只走 aqi 包路径**；新增能力先建插件，再考虑改内核。
+
+## 运行态与技能
+
+- `aqi/core/runtime.py`：world / state / map / affect / objectives 的**原子读写**（tmp+rename+文件锁）
+- 技能已并入 `store.skills`；旧的 `skills.json` 已归档到 `mud/archive/`
+- 状态写入统一走 runtime，避免 brain / 插件 / 试点并发写坏文件

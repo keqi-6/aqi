@@ -25,9 +25,9 @@
  },
  "data": {
   "data/store.db": {
-   "owner": "core/store.py",
+   "owner": "aqi/core/store.py",
    "canonical": true,
-   "desc": "唯一记忆库"
+   "desc": "唯一记忆库（facts/events/skills/self/actions/notes）"
   },
   "world.json": {
    "owner": "brain.py",
@@ -36,10 +36,6 @@
   "map.json": {
    "owner": "worldmap.py",
    "desc": "她自建的地图"
-  },
-  "skills.json": {
-   "owner": "skills.py",
-   "desc": "技能库（镜像进 store.skills）"
   },
   "objectives.json": {
    "owner": "objectives.py",
@@ -76,6 +72,10 @@
   "policies": {
    "owner": "policy.py",
    "desc": "规则数据"
+  },
+  "aqi/core/runtime.py": {
+   "owner": "aqi.core.runtime",
+   "desc": "world/state/map/affect 原子读写"
   }
  },
  "archived": [

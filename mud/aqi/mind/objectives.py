@@ -16,11 +16,12 @@ def _llm(sys, user, mx=120):
     return llmcfg.ask_system(sys, user, temp=0.2, max_tokens=mx, module="objectives", timeout=30)
 
 def load():
-    try: return json.load(open(PATH, encoding="utf-8"))
-    except Exception: return []
+    from aqi.core import runtime
+    return runtime.load("objectives", [])
 
 def save(items):
-    json.dump(items[-50:], open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    from aqi.core import runtime
+    runtime.save("objectives", items[-50:])
 
 def add(text, kind="other", source="chat"):
     items = load()
