@@ -16,6 +16,14 @@ KEY = SRC["key"][0] if isinstance(SRC["key"], list) else SRC["key"]
 API = (SRC.get("api_base") or "https://api.deepseek.com/v1").rstrip("/") + "/chat/completions"
 MODEL = "deepseek-chat"
 
+def load_commands():
+    try:
+        return open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()
+    except Exception:
+        return ""
+
+COMMANDS = load_commands()
+
 def llm(sys, user, temp=0.3, mx=500):
     body = json.dumps({"model": MODEL, "messages": [
         {"role": "system", "content": sys}, {"role": "user", "content": user}],
@@ -87,7 +95,10 @@ ACT_SYS = """你要先解释、再计划、最后给命令。
 输出 JSON：{"explain":"上一轮为什么失败/现在缺什么（一句话）","plan":["命令1","命令2"]}
 命令：look / 方向(n s e w) / get <英文名> / fill <容器> / drink <容器> / eat <食物> / ask <人> about <事> / jq
 如果给了「学过的经验」，优先照它做。
-「这些做法已经失败过」里的命令绝对不要再用，必须换一种做法（比如先找容器、先装水）。"""
+「这些做法已经失败过」里的命令绝对不要再用，必须换一种做法。
+不确定某条命令怎么用时，先 help <命令> 查。
+【可用命令（来自游戏源码）】
+""" + COMMANDS
 
 def snap():
     """主动采集：背包 + 气血/饥渴。"""
@@ -244,8 +255,8 @@ def run_task(task, world, skills):
                 if m2: c = m2.group(1).lower() + " " + m2.group(2).lower()
                 transcript.append({"cmd": c, "out": send_wait(c)[-200:]})
             after, _ = observe()
-            ok, _ = judge(task.get("desc",""), " / ".join(t["cmd"] for t in transcript),
-                          before, after, "\n".join(t["out"] for t in transcript)), None
+            ok = judge(task.get("desc",""), " / ".join(t["cmd"] for t in transcript),
+                       before, after, "\n".join(t["out"] for t in transcript)).get("success", False)
             if ok:
                 return True, {}, before
         ctx = {"任务": task, "状态": before, "可用技能": skills.retrieve(task.get("desc", "")),
