@@ -40,8 +40,10 @@ def _locked():
         f.close(); return None
 
 PROMpt = ("先调 persona_get 读她的人格和处境，再调 qq_recent 看最近三分钟群里在聊什么，"
-          "调 mud_perceive 看她在游戏里缺什么。判断她此刻该不该在群里说话、该说什么，"
-          "如果该说，把要说的一两句话写出来；如果该沉默，说明理由。不要真的发送消息。")
+          "调 mud_perceive 看她在游戏里缺什么。\n"
+          "如果游戏里确实缺、而且一步能解决（fill/drink/get/eat），用 mud_act 做一到两步，别多做；\n"
+          "然后判断她此刻该不该在群里说话、该说什么：该说就写一两句，该沉默给理由。\n"
+          "绝对不要发送 QQ 消息。")
 
 def main(force=False):
     f = _locked()
@@ -53,15 +55,29 @@ def main(force=False):
         if not _budget_ok():
             print("超预算，跳过"); return
         env = dict(os.environ, DEEPSEEK_API_KEY=_key())
-        r = subprocess.run(["dsh", "headless", "--patch", PATCH, PROMpt],
+        r = subprocess.run(["dsh", "--profile", "headless", "--patch", PATCH, "--json", PROMpt],
                            capture_output=True, text=True, timeout=240, cwd="/tmp", env=env)
-        out = (r.stdout or "") + (r.stderr or "")
+        final, usage, acts = "", None, 0
+        for line in (r.stdout or "").splitlines():
+            try: ev = json.loads(line)
+            except Exception: continue
+            if ev.get("type") == "final": final = ev.get("text") or final
+            if ev.get("type") == "status" and ev.get("phase") == "step_end":
+                u = ev.get("usage") or {}
+                usage = {"in": int(u.get("inputTokens") or 0) + int(u.get("cacheReadTokens") or 0),
+                         "hit": int(u.get("cacheReadTokens") or 0),
+                         "out": int(u.get("outputTokens") or 0)}
+            if ev.get("type") == "tool" or ev.get("type") == "tool_call": acts += 1
         with open(LOG, "a", encoding="utf-8") as fp:
-            fp.write(f"\n===== {time.strftime('%m-%d %H:%M')} =====\n{out[-1500:]}\n")
+            fp.write(f"\n===== {time.strftime('%m-%d %H:%M')} =====\n{final[:1200]}\n")
         subprocess.run([sys.executable, "/opt/qqbot/mud/pilot_usage.py"], capture_output=True)
-        print(out.strip().splitlines()[-6:] if out.strip() else "空输出")
+        print((final or "空输出")[:600])
     finally:
-        import fcntl; fcntl.flock(f, fcntl.LOCK_UN); f.close()
+        import fcntl
+        try: fcntl.flock(f, fcntl.LOCK_UN)
+        except Exception: pass
+        try: f.close()
+        except Exception: pass
 
 if __name__ == "__main__":
     main(force="--force" in sys.argv)

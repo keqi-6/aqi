@@ -2,7 +2,7 @@
 原则：**无损** —— 原始屏幕永远保留，解析只是附加视图。
 上层（drives/mind/wm）只依赖这里的方法，不再碰日志格式。
 """
-import json, os, re, time
+import fcntl, json, os, re, time
 
 import capture
 import parse as gparse
@@ -10,6 +10,7 @@ import effects
 import canon
 import state as gstate
 
+LOCK = "/tmp/aqi_body.lock"
 LOG = "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"
@@ -42,7 +43,25 @@ class Body:
 
     # ---------- 动作 ----------
     def act(self, cmd, timeout=12, settle=0.0):
-        """唯一收口：所有命令先归一化，再发；返回原始回显。"""
+        """唯一收口：归一化 + 身体互斥（同一时刻只有一个驱动者）。"""
+        lk = open(LOCK, "w")
+        got = False
+        for _ in range(10):
+            try:
+                fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB); got = True; break
+            except OSError:
+                time.sleep(0.3)
+        if not got:
+            lk.close()
+            return {"cmd": cmd, "raw": "", "ts": time.time(), "busy": True}
+        try:
+            return self._act_locked(cmd, timeout, settle)
+        finally:
+            try: fcntl.flock(lk, fcntl.LOCK_UN)
+            except Exception: pass
+            lk.close()
+
+    def _act_locked(self, cmd, timeout=12, settle=0.0):
         cmd = canon.canon(cmd)
         if not cmd:
             return {"cmd": "", "raw": "", "ts": time.time(), "skipped": True}
@@ -76,6 +95,8 @@ class Body:
         inv_raw, inv_p = ("", [])
         if full:
             inv_raw, inv_p = self.inventory()
+            if not inv_p:                       # 捕获窗口偶尔在背包框前截断，重试一次
+                inv_raw, inv_p = self.inventory()
 
         st = {}
         st.update(look_p)
