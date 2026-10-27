@@ -205,6 +205,12 @@ def test_runtime_atomic():
     assert os.path.exists(p)
     os.remove(p)
 
+def test_action_words():
+    from aqi.memory.action_words import expand
+    assert "east" in expand("往东走")
+    assert {"drink", "fill"} & expand("找水喝")
+    assert "get" in expand("捡果子")
+
 def test_skills_store():
     from aqi.memory import skills
     before = len(skills._all())

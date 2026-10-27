@@ -1,6 +1,7 @@
 """程序性记忆：命令 → 效果与成败，存进 unified store 的 skills 命名空间。"""
 import json, os, re, sqlite3, time
 from aqi.core import store as S
+from aqi.memory.action_words import expand
 
 NS = "skills"
 LEGACY = "/opt/qqbot/mud/skills.json"
@@ -41,14 +42,40 @@ def record(action, effect, ok):
 def _tok(s):
     return set(re.findall(r"[\w\u4e00-\u9fa5]{2,}", str(s)))
 
+def embed_all():
+    """给技能补向量（本地嵌入），用于跨语言/同义检索。"""
+    c = sqlite3.connect(S.DB)
+    rows = c.execute("SELECT id,text FROM docs WHERE ns=? AND (embedding IS NULL OR embedding='')", (NS,)).fetchall()
+    c.close()
+    n = 0
+    for i, text in rows:
+        v = S.embed(text)
+        if v:
+            S.set_embedding(i, v); n += 1
+    return n
+
 def retrieve(desc, k=3):
-    words = _tok(desc); scored = []
-    for r in _all():
-        if r["ok"] <= r["fail"]: continue
-        n = len(words & _tok(r["cmd"] + " " + r["effect"]))
-        if n: scored.append((n, r["cmd"]))
-    scored.sort(reverse=True)
-    return [a for _, a in scored[:k]]
+    """混合检索：关键词 + 向量（本地嵌入），过滤掉失败多于成功的。"""
+    out, seen = [], set()
+    try:
+        for h in S.query(NS, desc, k=k * 3, min_conf=0.0, world="mud"):
+            d = S.get(h["id"]) or {}
+            meta = d.get("meta") or {}
+            ok, fail = int(meta.get("ok", 0)), int(meta.get("fail", 0))
+            if ok < 1 or ok / max(1, ok + fail) < 0.3: continue
+            if h["text"] in seen: continue
+            seen.add(h["text"]); out.append(h["text"])
+    except Exception:
+        pass
+    if len(out) < k:  # 词面 + 动作词表兜底
+        words = _tok(desc) | expand(desc); scored = []
+        for r in _all():
+            if r["ok"] <= r["fail"] or r["cmd"] in seen: continue
+            n = len(words & _tok(r["cmd"] + " " + r["effect"]))
+            if n: scored.append((n, r["cmd"]))
+        scored.sort(reverse=True)
+        out += [a for _, a in scored[: k - len(out)]]
+    return out[:k]
 
 def best(effect):
     best, score = None, 0
