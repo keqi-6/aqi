@@ -593,6 +593,12 @@ def main(steps):
         except Exception:
             pass
         try:
+            _shop = gparse.shop(_all or "")
+            if _shop:
+                world["shop"] = _shop
+        except Exception:
+            pass
+        try:
             _hint = (world.get("kb_hints") or [None])[0]
             if _hint:
                 _key = str(_hint)[:14]

@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "north → look",
-  "ok": 32,
+  "effect": "west → look",
+  "ok": 34,
   "fail": 38
  },
  "get hulu": {
@@ -97,7 +97,7 @@
  },
  "west": {
   "effect": "west → look",
-  "ok": 2,
+  "ok": 3,
   "fail": 1
  },
  "MACRO:补水": {
@@ -200,7 +200,7 @@
  },
  "north": {
   "effect": "north → look",
-  "ok": 7,
+  "ok": 8,
   "fail": 0
  },
  "list": {

@@ -11,6 +11,8 @@ open(LOG, "w").close()
 open(IN, "w").close()
 pos = 0
 last = time.time()
+last_send = time.time()
+waiting = False
 
 def clean(b):
     t = b.decode("utf-8", errors="ignore")
@@ -23,6 +25,7 @@ while True:
     if r:
         try:
             data = s.recv(8192)
+            waiting = False
             if not data: break
             txt = clean(data)
             with open(LOG, "a", encoding="utf-8") as f:
@@ -31,8 +34,8 @@ while True:
         except Exception:
             break
 
-    # 心跳：长时间收不到任何数据，说明连接已死（半开），退出让保活重连
-    if time.time() - last > 150:
+    # 心跳：只有"发了命令却长时间没回音"才算断线；安静没数据是正常的
+    if waiting and time.time() - last_send > 40:
         sys.exit(2)
 
     if os.path.exists(IN):
@@ -50,6 +53,8 @@ while True:
                 if line.startswith("SLEEP "):
                     time.sleep(float(line.split()[1])); continue
                 s.sendall((line + "\n").encode("utf-8"))
+                last_send = time.time()
+                waiting = True
                 with open(LOG, "a", encoding="utf-8") as f:
                     f.write(f"\n>>> {line}\n")
             except Exception:

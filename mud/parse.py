@@ -61,6 +61,15 @@ def hp(raw):
     if m: out["status_text"] = m.group(1).strip()
     return out
 
+def shop(raw):
+    """解析商店货架：| │烧刀子(Shaodaozi) │九十文铜板 │"""
+    out = []
+    for line in (raw or "").splitlines():
+        m = re.search(r"([\u4e00-\u9fa5]{1,10})\(([A-Za-z][A-Za-z ]{1,16})\)\s*[│|]\s*([^│|]{2,20})", line)
+        if m:
+            out.append({"name": m.group(1), "id": m.group(2).strip(), "price": m.group(3).strip()})
+    return out
+
 def inventory(raw):
     """背包框里的物品英文名。"""
     items = []
