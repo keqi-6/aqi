@@ -30,14 +30,27 @@ def _conn():
         meta TEXT DEFAULT '{}', source TEXT DEFAULT '',
         conf REAL DEFAULT 0.6, importance REAL DEFAULT 0.5,
         created REAL, updated REAL, access TEXT DEFAULT '[]',
-        status TEXT DEFAULT 'active', supersedes INTEGER DEFAULT 0)""")
+        status TEXT DEFAULT 'active', supersedes INTEGER DEFAULT 0,
+        embedding TEXT DEFAULT '')""")
     c.execute("CREATE INDEX IF NOT EXISTS idx_docs_ns ON docs(ns, status)")
+    # 结构迁移：老库补 embedding 列
+    cols = [r[1] for r in c.execute("PRAGMA table_info(docs)")]
+    if "embedding" not in cols:
+        c.execute("ALTER TABLE docs ADD COLUMN embedding TEXT DEFAULT ''")
     return c
+
+def _ts(v):
+    if isinstance(v, (int, float)): return float(v)
+    if isinstance(v, str):
+        for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%m-%d %H:%M"):
+            try: return time.mktime(time.strptime(v[:26], fmt))
+            except Exception: continue
+    return time.time()
 
 def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=None):
     text = re.sub(r"\s+", " ", str(text)).strip()
     if len(text) < 2: return None
-    now = ts or time.time()
+    now = _ts(ts) if ts else time.time()
     c = _conn()
     row = c.execute("SELECT id FROM docs WHERE ns=? AND text=?", (ns, text)).fetchone()
     if row:
@@ -50,26 +63,60 @@ def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=N
                      conf if conf is not None else 0.6, importance, now, now, json.dumps([now])))
     c.commit(); i = cur.lastrowid; c.close(); return i
 
+def _cos(a, b):
+    if not a or not b or len(a) != len(b): return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a)); nb = math.sqrt(sum(y * y for y in b))
+    return dot / (na * nb) if na and nb else 0.0
+
+def embed(text, timeout=10):
+    """调本地嵌入服务（OpenAI 兼容）。失败返回 None，不影响主流程。"""
+    try:
+        import urllib.request
+        body = json.dumps({"input": [text], "model": "potion-multilingual-128M"}).encode()
+        req = urllib.request.Request("http://127.0.0.1:8765/v1/embeddings", data=body,
+                                     headers={"Content-Type": "application/json"})
+        r = json.load(urllib.request.urlopen(req, timeout=timeout))
+        return r["data"][0]["embedding"]
+    except Exception:
+        return None
+
+def set_embedding(i, vec):
+    c = _conn(); c.execute("UPDATE docs SET embedding=? WHERE id=?", (json.dumps(vec), i)); c.commit(); c.close()
+
 def _activation(access):
     try: ts = json.loads(access or "[]")
     except Exception: ts = []
     if not ts: return 0.3
-    now = time.time(); s = sum(max(1.0, now - float(t)) ** (-ACT_D) for t in ts[-20:])
+    now = time.time()
+    vals = []
+    for t in ts[-20:]:
+        try: vals.append(float(t))
+        except Exception:
+            try: vals.append(_ts(t))
+            except Exception: pass
+    if not vals: return 0.3
+    s = sum(max(1.0, now - v) ** (-ACT_D) for v in vals)
     return max(0.0, min(1.0, (math.log(max(s, 1e-9)) + 6) / 6))
 
 def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect")):
     qt = _tok(q)
     c = _conn()
-    rows = c.execute("SELECT id,kind,text,conf,importance,access,status,source,created FROM docs WHERE ns=?", (ns,)).fetchall()
+    rows = c.execute("SELECT id,kind,text,conf,importance,access,status,source,created,embedding FROM docs WHERE ns=?", (ns,)).fetchall()
     c.close()
+    qv = embed(q) if q else None
     scored = []
     for r in rows:
         if r[6] not in include: continue
         if r[3] < min_conf: continue
         rel = len(qt & _tok(r[2])) / (len(qt) + 1) if qt else 0
-        if rel <= 0: continue
+        vec = 0.0
+        if qv:
+            try: vec = max(0.0, _cos(qv, json.loads(r[9] or "[]")))
+            except Exception: vec = 0.0
+        if rel <= 0 and vec < 0.35: continue
         act = _activation(r[5])
-        scored.append((rel * 0.55 + act * 0.25 + float(r[4]) * 0.2, r))
+        scored.append((rel * 0.35 + vec * 0.35 + act * 0.15 + float(r[4]) * 0.15, r))
     scored.sort(key=lambda x: -x[0])
     out = []
     for sc, r in scored[:k]:

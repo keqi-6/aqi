@@ -158,15 +158,7 @@ class PersonaLive(Star):
                             f"，库内 {_db_doc_count()} 条，offset={_load_off()}")
             _aio.get_event_loop().create_task(_selfcheck())
 
-            async def _merger():
-                await _aio.sleep(30)
-                while True:
-                    try:
-                        await _merge_memories("mud")
-                    except Exception as e:
-                        logger.warning(f"[persona_live] 定时合并出错: {e}")
-                    await _aio.sleep(300)
-            _aio.get_event_loop().create_task(_merger())
+            # 记忆已统一进 core.store（含向量），不再往 LivingMemory 双写
         except Exception:
             pass
 

@@ -21,10 +21,16 @@
 | `events` | 情景记忆（做过什么） | memories.jsonl / notes.jsonl |
 | `skills` | 程序性记忆（命令与成败） | skills.json |
 | `notes` | 观察到的价格/货物/对话 | notes.jsonl |
+| `self` | 自省笔记 / 性格 / 人格状态 | self.md / state.json |
 
 每条记录带：`conf`（置信度）、`importance`（重要性）、`access`（访问时间列表）、`status`（active/suspect/invalid）、`supersedes`（被谁取代）。
 
-查询排序：`0.55×相关 + 0.25×激活 + 0.20×重要性`，中文用字符二元组。
+查询排序（**混合检索**）：`0.35×关键词相关 + 0.35×向量相似 + 0.15×激活 + 0.15×重要性`
+
+- 向量：本地嵌入服务（127.0.0.1:8765，potion-multilingual-128M，256 维）
+- 老库自动补列（`ALTER TABLE ... ADD COLUMN embedding`）
+- 补向量脚本：`embed_backfill.py`（分批、幂等）
+- LivingMemory 的历史记忆已并入 `events`（232 条）
 
 **规则：以后任何"要记住的东西"都必须进 core.store，不许再新建 JSONL。**
 
