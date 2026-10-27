@@ -369,28 +369,32 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "room": "酒铺",
+  "room": "乱石阵",
   "exits": [
-   "northwest"
+   "west"
   ],
   "npcs": [
-   "Lao han"
+   "word"
   ],
-  "location": "酒铺",
-  "food": 0,
+  "location": "乱石阵",
+  "food": 193,
   "max_food": 300,
-  "water": 0,
+  "water": 79,
   "max_water": 300,
   "qi": 100,
   "max_qi": 100,
   "jing": 125,
   "jingli": 883,
   "max_jingli": 100,
-  "status_text": "健康、极度疲倦",
+  "status_text": "健康、极度疲倦、大快朵颐",
+  "inventory": [
+   "Hulu",
+   "Ye guo"
+  ],
   "hp_num": {
-   "food": 0,
+   "food": 193,
    "max_food": 300,
-   "water": 0,
+   "water": 79,
    "max_water": 300,
    "qi": 100,
    "max_qi": 100,
@@ -399,76 +403,30 @@
    "max_jingli": 100
   },
   "room_items": [],
-  "screen": "\n>>> look\n                集镇小道                        \n                         ＼          \n                             酒铺               \n酒铺 - \n    酒铺的老板是一名老汉，酒铺用几根竹竿和一块旧布搭起来，竹竿上还挂着一个牌子\n(paizi)，如果下雨，老汉还要将仅有的一块油布搭在顶上。若是起风了，老汉还要将那块\n油布撑起来挡风。若是大雨挟着大风，那这酒铺就得暂时收摊了。还好这是个平静的集镇\n，狂风暴雨几乎不曾见。所以酒客也就很安稳地在这喝酒了。老汉坐在长凳上，一只胳膊\n倚在桌上，呆愣愣地望向西边的那片杏子林。\n    你可以看看(look):paizi。\n\n    这里唯一的出口有 northwest。\n\n    老汉(Lao han)\n> ",
-  "raw": "\n>>> look\n                集镇小道                        \n                         ＼          \n                             酒铺               \n酒铺 - \n    酒铺的老板是一名老汉，酒铺用几根竹竿和一块旧布搭起来，竹竿上还挂着一个牌子\n(paizi)，如果下雨，老汉还要将仅有的一块油布搭在顶上。若是起风了，老汉还要将那块\n油布撑起来挡风。若是大雨挟着大风，那这酒铺就得暂时收摊了。还好这是个平静的集镇\n，狂风暴雨几乎不曾见。所以酒客也就很安稳地在这喝酒了。老汉坐在长凳上，一只胳膊\n倚在桌上，呆愣愣地望向西边的那片杏子林。\n    你可以看看(look):paizi。\n\n    这里唯一的出口有 northwest。\n\n    老汉(Lao han)\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 883     / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 60%                [正常]  │\n│【食物】 0       / 300      [饥饿]    │【潜能】 3218                       │\n│【饮水】 0       / 300      [饥渴]    │【经验】 100                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、极度疲倦                                                     │\n└─────────────────────────────北大侠客行────┘\n> ",
-  "items": null,
-  "inventory": [
-   "Gunfu",
+  "screen": "\n>>> look\n                  未明谷----乱石阵              \n乱石阵 - \n    你走过来，眼前顿升一片雾霭。迷雾之中，你隐约瞧见了几块林立的灰色乱石。你刚\n想转身离开，却觉得似乎不对头：这些乱石看似杂乱无章，细看下发现似乎是按什么规律\n排成的。有几块石头上有些文字(word)。\n    你可以看看(look):word，〈air〉。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里唯一的方向有 west。\n> ",
+  "raw": "\n>>> look\n                  未明谷----乱石阵              \n乱石阵 - \n    你走过来，眼前顿升一片雾霭。迷雾之中，你隐约瞧见了几块林立的灰色乱石。你刚\n想转身离开，却觉得似乎不对头：这些乱石看似杂乱无章，细看下发现似乎是按什么规律\n排成的。有几块石头上有些文字(word)。\n    你可以看看(look):word，〈air〉。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里唯一的方向有 west。\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 883     / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 60%                [正常]  │\n│【食物】 193     / 300      [缺食]    │【潜能】 3218                       │\n│【饮水】 79      / 300      [缺水]    │【经验】 100                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、极度疲倦、大快朵颐                                           │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十四件器物，负重约二十二斤，接近一成。                            │\n├─────────────────[装  备]─────────────────┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│          天青小袂   (+3) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│葫芦(Hulu)×20           野果(Ye guo)                                       │\n└─────────────────────────────北大侠客行────┘\n\n> ",
+  "items": [
    "Hulu"
   ],
   "changes": {
-   "lost": [
-    "Gunfu",
-    "Hulu"
-   ]
+   "location": [
+    "未明谷",
+    "乱石阵"
+   ],
+   "exits": true,
+   "food": [
+    95,
+    193
+   ],
+   "water": [
+    81,
+    79
+   ],
+   "status": "健康、极度疲倦、大快朵颐"
   },
-  "inventory_count": 2,
-  "status_words": {
-   "food": "饥饿",
-   "water": "饥渴",
-   "fatigue": "恢复受阻",
-   "actions": [
-    [
-     "补水",
-     1.0
-    ],
-    [
-     "进食",
-     0.95
-    ]
-   ]
-  },
-  "untried_exits": [
-   "north",
-   "south"
-  ]
+  "inventory_count": 2
  },
  "log": [
-  {
-   "t": "16:16",
-   "task": "渴得嗓子冒烟，酒铺没水可装，得找老汉打听哪儿有河，或者先看看店里卖不卖酒水解渴。",
-   "ok": true
-  },
-  {
-   "t": "16:18",
-   "task": "list → north",
-   "ok": true
-  },
-  {
-   "t": "16:19",
-   "task": "drink hulu → look",
-   "ok": true
-  },
-  {
-   "t": "16:24",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "16:25",
-   "task": "渴得嗓子冒烟，酒铺不是水源，得先问老汉哪儿有水，或者看看店里卖不卖酒水解渴。",
-   "ok": true
-  },
-  {
-   "t": "16:26",
-   "task": "渴得嗓子冒烟，酒铺不是水源，先问老汉哪儿有水，顺便看看他卖不卖酒。",
-   "ok": true
-  },
-  {
-   "t": "16:27",
-   "task": "list → buy jiuhu → drink jiuhu",
-   "ok": true
-  },
   {
    "t": "16:28",
    "task": "list → ask lao han about 水 → north",
@@ -633,6 +591,41 @@
    "t": "17:57",
    "task": "渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。",
    "ok": true
+  },
+  {
+   "t": "17:58",
+   "task": "list → ask Lao han about 水 → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "17:58",
+   "task": "northwest → climb down",
+   "ok": true
+  },
+  {
+   "t": "17:59",
+   "task": "south → climb down",
+   "ok": true
+  },
+  {
+   "t": "17:59",
+   "task": "fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "18:00",
+   "task": "get ye guo → eat ye guo → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "18:00",
+   "task": "get hulu → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "18:01",
+   "task": "eat ye guo → get hulu → east",
+   "ok": true
   }
  ],
  "critiques": [
@@ -689,142 +682,96 @@
  ],
  "attention": [
   {
-   "想": "补水",
-   "权重": 1.0
-  },
-  {
-   "想": "进食",
-   "权重": 0.95
-  },
-  {
    "想": "objective:去镇上看看有没有活接",
    "权重": 0.9
   },
   {
    "想": "objective:自己走",
    "权重": 0.9
+  },
+  {
+   "想": "进食",
+   "权重": 0.75
+  },
+  {
+   "想": "去east看看",
+   "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 1.0,
-  "饥饿": 1.0,
+  "口渴": 0.82,
+  "饥饿": 0.57,
   "疲惫": 0.6,
-  "好奇": 0.47,
-  "想说话": 0.21,
+  "好奇": 0.16,
+  "想说话": 0.03,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。",
+ "think": "困得不行了，得找张床睡一觉，但肚子也饿，先把地上的野果和葫芦带上，往柳秀山庄方向走。",
  "last_proactive_ts": 1793093768.277854,
- "last_known_location": "酒铺",
+ "last_known_location": "未明谷",
  "last_new_room_ts": 1793094236.7677739,
- "last_status_text": "健康、极度疲倦",
- "last_out": "",
+ "last_status_text": "健康、极度疲倦、大快朵颐",
+ "last_out": "\n>>> eat ye guo\n你拿起野果咬了几口。\n> 【北侠QQ群】雪山派-鹤飞九天(cmud)(2439216): 化学哪个门派厉害。。。 \n\n>>> get hulu\n你捡起一个葫芦。\n> \n>>> east\n                  未明谷----乱石阵              \n乱石阵 - \n    你走过来，眼前顿升一片雾霭。迷雾之中，你隐约瞧见了几块林立的灰色乱石。你刚\n想转身离开，却觉得似乎不对头：这些乱石看似杂乱无章，细看下发现似乎是按什么规律\n排成的。有几块石头上有些文字(word)。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里唯一的方向有 west。\n> ",
  "last_talk_ts": 1793095023.0335166,
  "kb_hints": [
-  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
   "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
-  "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。"
+  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
+  "fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。"
  ],
  "last_plan": [
-  "渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。"
+  "eat ye guo",
+  "get hulu",
+  "east"
  ],
  "plan_hist": [
-  "east look",
-  "south look",
-  "drink hulu southeast",
-  "渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。"
+  "fill hulu drink hulu",
+  "get ye guo eat ye guo drink hulu",
+  "get hulu fill hulu drink hulu",
+  "eat ye guo get hulu east"
  ],
  "aims": [
-  {
-   "id": "water",
-   "aim": "找有水的房间（河边/溪边/湖）装水喝，商店和屋里没有水"
-  },
-  {
-   "id": "food",
-   "aim": "弄到吃的（野果/食物），没有就去有吃的地方"
-  },
   {
    "id": "sleep",
    "aim": "找有床的地方（客栈/厢房）睡一觉"
   }
  ],
- "wm": [
-  {
-   "kind": "aim",
-   "text": "最要紧：找有水的房间（河边/溪边/湖）装水喝，商店和屋里没有水",
-   "salience": 0.95
-  },
-  {
-   "kind": "recent",
-   "text": "刚发生：大风，那这酒铺就得暂时收摊了。还好这是个平静的集镇\n，狂风暴雨几乎不曾见。所以酒客也就很安稳地在这喝酒了。老汉坐在长凳上，一只胳膊\n倚在桌上，呆愣愣地望向西边的那片杏子林。\n\n    这里唯一的出口有 northwest。\n\n    老汉(Lao han)\n> 卖酒老汉笑咪咪地说道：这位小姑娘，进来喝点酒暖暖身子吧。\n",
-   "salience": 0.85
-  },
-  {
-   "kind": "affect",
-   "text": "心情：有点闷，话更少，不想解释",
-   "salience": 0.75
-  },
-  {
-   "kind": "knowledge",
-   "text": "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
-   "salience": 0.48
-  },
-  {
-   "kind": "knowledge",
-   "text": "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
-   "salience": 0.48
-  },
-  {
-   "kind": "knowledge",
-   "text": "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。",
-   "salience": 0.48
-  },
-  {
-   "kind": "memory",
-   "text": "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问老汉哪儿有水，顺便看看他卖不卖酒。",
-   "salience": 0.21
-  },
-  {
-   "kind": "memory",
-   "text": "在酒铺问老汉水在哪",
-   "salience": 0.2
-  },
-  {
-   "kind": "memory",
-   "text": "在酒铺：渴得厉害，酒铺不是水源，得先问老汉哪里有水，再往镇上找河。",
-   "salience": 0.18
-  }
- ],
+ "wm": [],
  "means": [
   {
-   "how": "去河边/溪边装水",
-   "where": "未明谷（从缓坡 climb down 下去）",
-   "why": "fill 需要水源",
+   "how": "找客栈/厢房睡",
+   "where": "",
+   "why": "sleep 需要有床的房间",
    "ready": true
-  },
-  {
-   "how": "买喝的",
-   "where": "酒铺",
-   "why": "店里有酒水",
-   "ready": false
   }
  ],
- "last_dir": "",
+ "last_dir": "east",
  "route": "",
  "candidates_raw": [
   {
    "kind": "move",
-   "cmd": "northwest",
+   "cmd": "east",
    "why": "出口",
    "need": "explore"
   },
   {
-   "kind": "use",
-   "cmd": "eat Gunfu",
-   "why": "背包里有",
+   "kind": "move",
+   "cmd": "south",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "west",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "get",
+   "cmd": "get Hulu",
+   "why": "地上有",
    "need": "food"
   },
   {
@@ -834,31 +781,66 @@
    "need": "water"
   },
   {
-   "kind": "mean",
-   "cmd": "",
-   "why": "去河边/溪边装水",
-   "where": "未明谷（从缓坡 climb down 下去）",
-   "need": "goal"
+   "kind": "use",
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
+   "need": "food"
+  },
+  {
+   "kind": "buy",
+   "cmd": "buy Shaodaozi",
+   "why": "货架：九十文铜板",
+   "need": "food"
+  },
+  {
+   "kind": "buy",
+   "cmd": "buy Jitui",
+   "why": "货架：三十文铜板",
+   "need": "food"
   },
   {
    "kind": "mean",
    "cmd": "",
-   "why": "买喝的",
-   "where": "酒铺",
+   "why": "找客栈/厢房睡",
+   "where": "",
+   "need": "goal"
+  },
+  {
+   "kind": "know",
+   "cmd": "fill 只在有水源的房间有效",
+   "why": "记得这儿能这么走",
+   "need": "goal"
+  },
+  {
+   "kind": "know",
+   "cmd": "sleep",
+   "why": "记得这儿能这么走",
    "need": "goal"
   }
  ],
  "plans_draft": [
   {
-   "cmd": "northwest",
+   "cmd": "east",
    "why": "出口",
    "kind": "move",
    "need": "explore"
   },
   {
-   "cmd": "eat Gunfu",
-   "why": "背包里有",
-   "kind": "use",
+   "cmd": "south",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "west",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "get Hulu",
+   "why": "地上有",
+   "kind": "get",
    "need": "food"
   },
   {
@@ -866,28 +848,85 @@
    "why": "容器",
    "kind": "use",
    "need": "water"
+  },
+  {
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
+   "kind": "use",
+   "need": "food"
+  },
+  {
+   "cmd": "buy Shaodaozi",
+   "why": "货架：九十文铜板",
+   "kind": "buy",
+   "need": "food"
+  },
+  {
+   "cmd": "buy Jitui",
+   "why": "货架：三十文铜板",
+   "kind": "buy",
+   "need": "food"
+  },
+  {
+   "cmd": "fill 只在有水源的房间有效",
+   "why": "记得这儿能这么走",
+   "kind": "know",
+   "need": "goal"
+  },
+  {
+   "cmd": "sleep",
+   "why": "记得这儿能这么走",
+   "kind": "know",
+   "need": "goal"
   }
  ],
  "candidates": [
   {
-   "cmd": "eat Gunfu",
-   "why": "背包里有",
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
    "score": 0.75
+  },
+  {
+   "cmd": "east",
+   "why": "出口",
+   "score": 0.5
+  },
+  {
+   "cmd": "south",
+   "why": "出口",
+   "score": 0.5
+  },
+  {
+   "cmd": "west",
+   "why": "出口",
+   "score": 0.5
+  },
+  {
+   "cmd": "get Hulu",
+   "why": "地上有",
+   "score": 0.5
   },
   {
    "cmd": "drink Hulu",
    "why": "容器",
-   "score": 0.75
-  },
-  {
-   "cmd": "northwest",
-   "why": "出口",
    "score": 0.5
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
  "cand_used": [
-  "southeast"
+  "east"
  ],
- "bad_dir": "这间房没有 northeast 这个方向，能走的是 ['east', 'north', 'south', 'west']"
+ "bad_dir": "这间房没有 south 这个方向，能走的是 ['northwest']",
+ "shop": [
+  {
+   "name": "烧刀子",
+   "id": "Shaodaozi",
+   "price": "九十文铜板"
+  },
+  {
+   "name": "烤鸡腿",
+   "id": "Jitui",
+   "price": "三十文铜板"
+  }
+ ]
 }

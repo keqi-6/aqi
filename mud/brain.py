@@ -296,9 +296,16 @@ def _refresh(st, world):
             pass
     try:
         aim_id = (world.get("aims") or [{}])[0].get("id", "")
-        want = {"food": ("ye guo", "guo"), "water": ()}.get(aim_id)
-        if want is not None:
-            room, dirs = route.toward_room(st.get("location") or "", want_items=want)
+        loc = st.get("location") or ""
+        if aim_id == "water":
+            d1 = route.describe_steps(loc, "未明谷")
+            if d1:
+                world["route"] = d1 + "（溪边 fill）"
+            else:
+                d2 = route.describe_steps(loc, "缓坡")
+                world["route"] = (d2 + "，到了再 climb down 进谷找溪水") if d2 else ""
+        elif aim_id == "food":
+            room, dirs = route.toward_room(loc, want_items=("ye guo", "guo"))
             world["route"] = f"往{room}走：{' → '.join(dirs[:4])}" if dirs else ""
         else:
             world["route"] = ""

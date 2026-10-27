@@ -2,21 +2,20 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 27,
+   "visits": 35,
    "desc": "",
    "items": [
-    "Hulu",
-    "Ye guo"
+    "Hulu"
    ],
    "npcs": [
-    "Gabby"
+    "Lao han"
    ],
    "exits": [
     "east",
     "south",
     "west"
    ],
-   "last": "10-27 13:08"
+   "last": "10-27 18:01"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -70,12 +69,11 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 42,
+   "visits": 44,
    "desc": "",
    "items": [],
    "npcs": [
-    "Lao hu",
-    "Gunfu"
+    "Lao han"
    ],
    "exits": [
     "northeast",
@@ -85,7 +83,7 @@
     "north",
     "east"
    ],
-   "last": "10-27 17:56"
+   "last": "10-27 17:58"
   },
   "杂货铺": {
    "first": "10-27 13:29",
@@ -121,7 +119,7 @@
   },
   "酒铺": {
    "first": "10-27 15:07",
-   "visits": 60,
+   "visits": 64,
    "desc": "",
    "items": [],
    "npcs": [
@@ -134,7 +132,7 @@
     "south",
     "northwest"
    ],
-   "last": "10-27 17:56"
+   "last": "10-27 17:58"
   },
   "杏子林": {
    "first": "10-27 15:09",

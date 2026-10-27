@@ -282,5 +282,40 @@
   "effect": "",
   "ok": 1,
   "fail": 0
+ },
+ "list → ask Lao han about 水 → drink hulu": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "northwest → climb down": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "south → climb down": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "fill hulu → drink hulu": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "get ye guo → eat ye guo → drink hulu": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "get hulu → fill hulu → drink hulu": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "eat ye guo → get hulu → east": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
  }
 }

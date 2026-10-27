@@ -37,6 +37,24 @@ def path(frm, to):
             seen.add(nxt); q.append((nxt, step))
     return []
 
+def steps(frm, to):
+    """逐步：[(方向, 到达房间)]，比只给方向更不容易走错。"""
+    edges, _ = _graph()
+    from collections import deque
+    q = deque([(frm, [])]); seen = {frm}
+    while q:
+        cur, acc = q.popleft()
+        for d, nxt in (edges.get(cur) or {}).items():
+            if nxt in seen: continue
+            seq = acc + [(d, nxt)]
+            if nxt == to: return seq
+            seen.add(nxt); q.append((nxt, seq))
+    return []
+
+def describe_steps(frm, to):
+    seq = steps(frm, to)
+    return "，再".join(f"往 {d} 到 {r}" for d, r in seq) if seq else ""
+
 def toward_room(frm, want_items=("ye guo", "guo"), want_words=("溪", "河", "湖")):
     """找一个"地上有吃的"或"是水源"的房间，返回 (房间, 方向序列)。"""
     edges, rooms = _graph()

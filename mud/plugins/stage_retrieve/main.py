@@ -7,6 +7,8 @@ def stage_retrieve(ctx, state, world):
     loc = state.get("location") or ""
     for d in (state.get("exits") or []):
         cands.append({"kind": "move", "cmd": d, "why": "出口", "need": "explore"})
+    for it in (state.get("room_items") or state.get("items") or [])[:6]:
+        cands.append({"kind": "get", "cmd": f"get {it}", "why": "地上有", "need": "food"})
     CONTAINERS = ("hulu", "jiudai", "dai", "wan", "ping", "hu")
     FOODS = ("guo", "jitui", "rou", "bao", "mian", "fan", "dan", "bing", "cai", "tang", "yu", "guozi", "dianxin")
     for it in (state.get("inventory") or [])[:10]:
