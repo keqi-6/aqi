@@ -1,0 +1,62 @@
+"""配方（airi 的 recipe）：有名字、用途、步骤，索引常驻、步骤按需。
+比裸命令串更像"经验"，也省提示词。
+"""
+import sys, time
+sys.path.insert(0, "/opt/qqbot/mud")
+from aqi.core import store as S
+
+NS = "recipes"
+
+def save(name, purpose, steps, background=False, source="learn"):
+    name = str(name).strip()[:20]
+    steps = [str(s).strip() for s in (steps or []) if str(s).strip()]
+    if not name or len(steps) < 2: return None
+    meta = {"purpose": str(purpose)[:60], "steps": steps, "background": bool(background),
+            "ok": 0, "fail": 0, "source": source}
+    return S.put(NS, name, kind="recipe", meta=meta, importance=0.7, world="mud")
+
+def all():
+    import sqlite3, json
+    c = sqlite3.connect(S.DB)
+    rows = c.execute("SELECT id,text,meta FROM docs WHERE ns=? AND status='active'", (NS,)).fetchall()
+    c.close()
+    out = []
+    for i, name, meta in rows:
+        try: m = json.loads(meta or "{}")
+        except Exception: m = {}
+        out.append({"id": i, "name": name, "purpose": m.get("purpose", ""),
+                    "steps": m.get("steps") or [], "ok": m.get("ok", 0), "fail": m.get("fail", 0),
+                    "background": m.get("background", False)})
+    return out
+
+def index(n=6):
+    rows = [r for r in all() if r["steps"]]
+    rows.sort(key=lambda r: r["ok"], reverse=True)
+    return "；".join(f"{r['name']}（{r['purpose'][:16]}）" for r in rows[:n])
+
+def match(query, k=2):
+    q = str(query or "")
+    if not q: return []
+    out = []
+    for r in all():
+        if not r["steps"]: continue
+        score = sum(1 for ch in set(r["name"] + r["purpose"]) if ch in q)
+        if score >= 2: out.append((score, r))
+    out.sort(key=lambda x: -x[0])
+    return [r for _, r in out[:k]]
+
+def steps_for(query, k=2):
+    return [" ;; ".join(r["steps"]) for r in match(query, k)]
+
+def note_result(name, ok):
+    import sqlite3, json
+    c = sqlite3.connect(S.DB)
+    row = c.execute("SELECT id,meta FROM docs WHERE ns=? AND text=?", (NS, name)).fetchone()
+    if row:
+        i, meta = row
+        try: m = json.loads(meta or "{}")
+        except Exception: m = {}
+        m["ok" if ok else "fail"] = m.get("ok" if ok else "fail", 0) + 1
+        c.execute("UPDATE docs SET meta=? WHERE id=?", (json.dumps(m, ensure_ascii=False), i))
+        c.commit()
+    c.close()

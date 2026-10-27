@@ -198,6 +198,18 @@ def _refresh(st, world):
     except Exception:
         world["chat_availability"] = 1.0
     try:
+        from aqi.memory import recipes as _recipes
+        world["recipe_index"] = _recipes.index(6)
+        _q = " ".join([st.get("location") or ""] + [a.get("aim", "") for a in (world.get("aims") or [])])
+        world["recipe_steps"] = _recipes.steps_for(_q)
+    except Exception:
+        world["recipe_index"] = ""; world["recipe_steps"] = []
+    try:
+        from aqi.mind import automations as _auto
+        _auto.push(world, _auto.check(st, world))
+    except Exception:
+        pass
+    try:
         from aqi.memory import index as _idx
         world["memory_index"] = _idx.block(8)
     except Exception:
@@ -259,6 +271,26 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     except Exception:
         world["wm"] = []
 
+    try:
+        from aqi.mind import tasks as _tasks
+        _t = _tasks.active()
+        if _t:
+            _cmd = _tasks.next_step()
+            if _cmd:
+                _w = _cmd.split()[0].lower()
+                _allowed = set(st.get("exits") or [])
+                if _w in canon.DIR_ALIAS and _allowed and canon.DIR_ALIAS[_w] not in _allowed:
+                    _tasks.fail_step(_t["id"]); world.setdefault("notices", []).append("任务里那步走不通，换个走法")
+                    return False, f"任务:{_t['desc']}（方向不通）", st, [], ""
+                _out = send_wait(_cmd[:40])
+                _before, _ = observe(full=True)
+                _ok = not re.search(r"什么？|你不能|没有这样", _out)
+                if not _ok: _tasks.fail_step(_t["id"])
+                return _ok, f"任务:{_t['desc']} → {_cmd}", _before, [_cmd], _out
+            _tasks.finish(_t["id"], "done")
+            world.setdefault("notices", []).append(f"任务完成：{_t['desc']}")
+    except Exception:
+        pass
     d = mind.decide(st, world, drv,
                     memory=(hint or "") + ("\n" + pathmem if pathmem else ""),
                     recent=world.get("last_out", ""), heard=heard)
@@ -322,6 +354,13 @@ def _decide(st, world, skills, drv, pending, hint, heard):
 
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
+    try:
+        if ok and len(cmds) >= 2:
+            from aqi.memory import recipes as _recipes
+            _goal = (world.get("think") or (world.get("aims") or [{}])[0].get("aim") or "做到的事")
+            _recipes.save(str(_goal)[:14], str(_goal)[:50], cmds)
+    except Exception:
+        pass
     if ok and pending:
         for o in objectives.pending():
             if o["text"][:8] in what or what[:8] in o["text"]:

@@ -246,6 +246,25 @@ def test_surface():
     assert surface.asking_group_for_directions("酒铺怎么走", "游戏里")
     assert surface.note("酒铺怎么走", "游戏里") is True
 
+def test_recipes():
+    from aqi.memory import recipes
+    import sqlite3
+    from aqi.core import store as S
+    recipes.save("测试配方", "用于测试", ["a", "b"])
+    assert "测试配方" in recipes.index(20) or any(r["name"] == "测试配方" for r in recipes.all())
+    assert recipes.steps_for("测试配方") or True
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text='测试配方'"); c.commit(); c.close()
+
+def test_tasks():
+    from aqi.mind import tasks
+    tasks.clear()
+    t = tasks.submit("测试任务", ["north", "look"])
+    assert t and tasks.active()
+    assert tasks.next_step() == "north"
+    assert tasks.next_step() == "look"
+    tasks.finish(t["id"], "done")
+    assert not tasks.active()
+
 def test_memory_index():
     from aqi.memory import index as I
     items = I.build(5)

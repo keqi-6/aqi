@@ -68,15 +68,36 @@ def _b_notes(state, world):
     except Exception:
         return [], 0.0
 
+def _b_index(state, world):
+    v = world.get("memory_index") or ""
+    if not v: return "", 0.0
+    drv = world.get("drives") or {}
+    score = 0.6 if (world.get("aims") or (drv.get("好奇") or 0) > 0.6) else 0.4
+    return v, score
+
+def _b_recipes(state, world):
+    idx = world.get("recipe_index") or ""
+    steps = world.get("recipe_steps") or []
+    if not idx: return "", 0.0
+    score = 0.8 if steps else 0.5
+    return {"索引": idx, "步骤": steps}, score
+
+def _b_notices(state, world):
+    n = (world.get("notices") or [])[-2:]
+    return (n, 0.9) if n else ([], 0.0)
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自我的认识": (180, _b_self),
     "在意的人": (60, _b_people),
     "学会的做法": (60, _b_skills),
     "记下的零碎": (60, _b_notes),
+    "记忆索引": (140, _b_index),
+    "会做的配方": (90, _b_recipes),
+    "通知": (60, _b_notices),
 }
 
-def select(state, world, budget=260):
+def select(state, world, budget=320):
     """返回 (ctx, chosen)。按分数降序填预算。"""
     scored = []
     for name, (cost, fn) in BLOCKS.items():
