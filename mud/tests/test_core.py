@@ -281,6 +281,8 @@ def test_memory_index():
 
 def test_context():
     from aqi.mind import context as c
+    from aqi.social import people
+    people.touch("ci_test", "测试人", warmth=0.6)
     ctx, chosen = c.select({"npcs": ["Lao han"], "location": "酒铺"},
                            {"drives": {"关系": 0.3, "想说话": 0.8}})
     assert isinstance(chosen, list)

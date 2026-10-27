@@ -40,7 +40,8 @@ def compute(state, world, now=None):
     # 想挣钱：生存稳了、身上没钱时，市场才会"对她存在"
     broke = bool(world.get("broke"))
     safe = (rf > 0.6 and rw > 0.5)
-    out["想挣钱"] = _clamp(0.7 if (broke and safe) else (0.35 if broke else 0.1))
+    _q = 0.25 if (world.get("jq_hint") and safe) else 0.0
+    out["想挣钱"] = _clamp(0.7 if (broke and safe) else (0.35 if broke else (0.35 if _q else 0.1)))
     # —— 内在需要（自我决定论：自主 / 胜任 / 关系）——
     now2 = now or time.time()
     # 自主：最近有没有按自己的意愿做事（跟随自己的打算/闲逛）

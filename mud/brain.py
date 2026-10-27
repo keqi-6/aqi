@@ -221,7 +221,13 @@ def _refresh(st, world):
         world["opportunities"] = autonomy.opportunities(st, world)
     except Exception:
         world["opportunities"] = []
-    hint = read_jq()
+    _jq_age = time.time() - float(world.get("jq_ts") or 0)
+    if _jq_age > 600 or not world.get("jq_hint"):
+        hint = read_jq()
+        if hint:
+            world["jq_hint"] = hint; world["jq_ts"] = time.time()
+    else:
+        hint = world.get("jq_hint") or ""
     if hint:
         knowledge.add("当前任务", hint, "jq")
     pending = ([{"id": 0, "text": hint, "status": "todo"}] if hint else []) + objectives.pending()
@@ -260,6 +266,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         cands = []
         aims = world.get("aims") or []
         if aims: cands.append({"kind": "aim", "text": "最要紧：" + aims[0]["aim"]})
+        if world.get("jq_hint"): cands.append({"kind": "quest", "text": "任务提示：" + world["jq_hint"][:80], "rel": 0.9})
         if world.get("last_out"): cands.append({"kind": "recent", "text": "刚发生：" + world["last_out"][-160:], "ts": time.time()})
         cands.append({"kind": "affect", "text": "心情：" + affect.tone()})
         for k in (world.get("kb_hints") or [])[:3]:
