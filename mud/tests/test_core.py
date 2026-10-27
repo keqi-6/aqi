@@ -272,6 +272,16 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_inner():
+    from aqi.mind import inner
+    from aqi.core import runtime
+    old = runtime.load("inner", None)
+    runtime.save("inner", {"thoughts": [], "focus": "", "last": 0, "last_action": 0})
+    inner.tick({"location": "A", "hp_num": {"water": 30, "max_water": 300, "food": 100, "max_food": 300}},
+               {"drives": {"困": 0.95}, "quest": {}})
+    assert inner.recent(3)
+    if old: runtime.save("inner", old)
+
 def test_intentions():
     from aqi.mind import intentions as I, outcome as O
     from aqi.core import runtime

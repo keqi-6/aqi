@@ -14,6 +14,7 @@ SERVICES = {
                   "--host", "127.0.0.1", "--port", "8765"],
     "panel":     ["python3", ROOT + "/panel.py"],
     "pilot":     ["bash", MUD + "/pilot_loop.sh"],
+    "inner":     ["python3", MUD + "/inner_tick.py"],
 }
 
 def procs():

@@ -206,6 +206,11 @@ def _refresh(st, world):
     except Exception:
         world["water_left"] = ""
     try:
+        from aqi.mind import inner as _inner
+        world["inner_thoughts"] = _inner.recent(3)
+    except Exception:
+        world["inner_thoughts"] = []
+    try:
         from aqi.mind import navigation as _nav
         world["nav"] = _nav.advise(st, world)
         world["nav_text"] = _nav.describe(world["nav"])
@@ -466,6 +471,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         if any(str(c).lower() in ("hp", "i", "sc") for c in (cmds or [])):
             world["last_check"] = time.time()
+    except Exception:
+        pass
+    try:
+        from aqi.mind import inner as _inner
+        _inner.mark_action()
     except Exception:
         pass
     try:
