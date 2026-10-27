@@ -360,13 +360,6 @@ def _decide(st, world, skills, drv, pending, hint, heard):
 
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
-    try:
-        if ok and len(cmds) >= 2:
-            from aqi.memory import recipes as _recipes
-            _goal = (world.get("think") or (world.get("aims") or [{}])[0].get("aim") or "做到的事")
-            _recipes.save(str(_goal)[:14], str(_goal)[:50], cmds)
-    except Exception:
-        pass
     if ok and pending:
         for o in objectives.pending():
             if o["text"][:8] in what or what[:8] in o["text"]:

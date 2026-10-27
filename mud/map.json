@@ -79,13 +79,11 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 48,
+   "visits": 50,
    "desc": "",
    "items": [],
    "npcs": [
-    "Bairuoyu",
-    "ncpeth",
-    "jsload"
+    "Bairuoyu"
    ],
    "exits": [
     "northeast",
@@ -95,7 +93,7 @@
     "north",
     "east"
    ],
-   "last": "10-27 22:40"
+   "last": "10-27 22:42"
   },
   "杂货铺": {
    "first": "10-27 13:29",
@@ -188,7 +186,7 @@
   },
   "药铺": {
    "first": "10-27 22:41",
-   "visits": 2,
+   "visits": 4,
    "desc": "",
    "items": [],
    "npcs": [
@@ -199,7 +197,7 @@
    "exits": [
     "southwest"
    ],
-   "last": "10-27 22:41"
+   "last": "10-27 22:42"
   }
  },
  "edges": {
@@ -228,7 +226,8 @@
   "未明谷|": "青石桥头",
   "未明谷|up": "缓坡",
   "缓坡|up": "集镇小道",
-  "集镇小道|northeast": "药铺"
+  "集镇小道|northeast": "药铺",
+  "药铺|southwest": "集镇小道"
  },
  "blocked": {}
 }

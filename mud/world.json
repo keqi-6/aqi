@@ -375,11 +375,34 @@
  ],
  "goal_obj": null,
  "last_state": {
+  "room": "药铺",
+  "exits": [
+   "southwest"
+  ],
+  "npcs": [
+   "paizi",
+   "Xue muhua",
+   "Yaopu huoji"
+  ],
   "location": "药铺",
+  "food": 185,
+  "max_food": 300,
+  "water": 66,
+  "max_water": 300,
+  "qi": 100,
+  "max_qi": 100,
+  "jing": 125,
+  "jingli": 883,
+  "max_jingli": 100,
+  "status_text": "健康、极度疲倦、大快朵颐",
+  "inventory": [
+   "Ye guo",
+   "Hulu"
+  ],
   "hp_num": {
-   "food": 93,
+   "food": 185,
    "max_food": 300,
-   "water": 44,
+   "water": 66,
    "max_water": 300,
    "qi": 100,
    "max_qi": 100,
@@ -388,42 +411,34 @@
    "max_jingli": 100
   },
   "room_items": [],
-  "screen": "",
-  "raw": "\n",
-  "exits": [
-   "southwest"
-  ],
+  "screen": "\n>>> look\n                             药铺               \n                         ／          \n                集镇小道                        \n药铺 - \n    这是当地唯一的一家药铺，正如斑驳生锈的药柜，已显得有些颓败。但是在捋着胡子\n翻账的名医“阎王敌”薛慕华却并不以为意，头也不抬自得地在数钱。一名伙计站在柜台\n后招呼着顾客，柜台上摆着一个牌子(paizi)。\n    你可以看看(look):paizi。\n\n    这里唯一的出口有 southwest。\n\n    函谷八友「阎王敌」薛慕华(Xue muhua)\n    药铺伙计(Yaopu huoji)\n> ",
+  "raw": "\n>>> look\n                             药铺               \n                         ／          \n                集镇小道                        \n药铺 - \n    这是当地唯一的一家药铺，正如斑驳生锈的药柜，已显得有些颓败。但是在捋着胡子\n翻账的名医“阎王敌”薛慕华却并不以为意，头也不抬自得地在数钱。一名伙计站在柜台\n后招呼着顾客，柜台上摆着一个牌子(paizi)。\n    你可以看看(look):paizi。\n\n    这里唯一的出口有 southwest。\n\n    函谷八友「阎王敌」薛慕华(Xue muhua)\n    药铺伙计(Yaopu huoji)\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 883     / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 60%                [正常]  │\n│【食物】 185     / 300      [缺食]    │【潜能】 3218                       │\n│【饮水】 66      / 300      [缺水]    │【经验】 100                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、极度疲倦、大快朵颐                                           │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十七件器物，负重约二十六斤，一成有余。                            │\n├─────────────────[装  备]───────────────[2;37;0m──┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│          天青小袂   (+3) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│野果(Ye guo)             葫芦(Hulu)×23                                     │\n└─────────────────────────────北大侠客行────┘\n\n> ",
   "items": [
    "Ye guo",
    "Hulu"
   ],
-  "npcs": [
-   "paizi",
-   "Xue muhua",
-   "Yaopu huoji"
-  ],
-  "inventory": [
-   "Ye guo",
-   "Hulu",
-   "Gunfu"
-  ],
-  "status_text": "健康、极度疲倦",
   "changes": {
+   "location": [
+    "集镇小道",
+    "药铺"
+   ],
    "exits": true,
    "lost": [
-    "Gunfu",
-    "Hulu",
-    "Ye guo"
-   ]
+    "Gunfu"
+   ],
+   "food": [
+    87,
+    185
+   ],
+   "water": [
+    38,
+    66
+   ],
+   "status": "健康、极度疲倦、大快朵颐"
   },
-  "inventory_count": 3
+  "inventory_count": 2
  },
  "log": [
-  {
-   "t": "20:30",
-   "task": "fill hulu → drink hulu → get ye guo",
-   "ok": true
-  },
   {
    "t": "20:31",
    "task": "fill hulu → west → look",
@@ -618,6 +633,11 @@
    "t": "22:42",
    "task": "ask Yaopu huoji about 水 → list → southwest",
    "ok": true
+  },
+  {
+   "t": "22:42",
+   "task": "drink hulu → eat ye guo → northeast",
+   "ok": true
   }
  ],
  "critiques": [
@@ -692,42 +712,42 @@
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.92,
-  "饥饿": 0.58,
+  "口渴": 0.94,
+  "饥饿": 0.62,
   "想挣钱": 0.1,
   "自主": 0.35,
   "胜任": 0.65,
   "关系": 0.26,
-  "意外": 0.0,
-  "好奇": 0.0,
+  "意外": 0.2,
+  "好奇": 0.01,
   "疲惫": 0.6,
   "想说话": 0.77,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得眼皮快粘一起了，可这药铺没床，先问伙计哪有水、能不能买点吃的垫垫，再奔西南找客栈睡。",
+ "think": "困得眼皮快粘一起了，渴也渴得厉害，先灌水再啃野果垫垫，然后得找张床睡。",
  "last_proactive_ts": 1793093768.277854,
- "last_known_location": "药铺",
+ "last_known_location": "集镇小道",
  "last_new_room_ts": 1793112088.3755383,
- "last_status_text": "健康、极度疲倦",
- "last_out": "",
+ "last_status_text": "健康、极度疲倦、大快朵颐",
+ "last_out": "\n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> \n>>> eat ye guo\n你拿起野果咬了几口。\n> \n>>> northeast\n                             药铺               \n                         ／          \n                集镇小道                        \n药铺 - \n    这是当地唯一的一家药铺，正如斑驳生锈的药柜，已显得有些颓败。但是在捋着胡子\n翻账的名医“阎王敌”薛慕华却并不以为意，头也不抬自得地在数钱。一名伙计站在柜台\n后招呼着顾客，柜台上摆着一个牌子(paizi)。\n\n    这里唯一的出口有 southwest。\n\n    函谷八友「阎王敌」薛慕华(Xue muhua)\n    药铺伙计(Yaopu huoji)\n> ",
  "last_talk_ts": 1793095023.0335166,
  "kb_hints": [
   "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
   "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
-  "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。"
+  "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
  ],
  "last_plan": [
-  "ask Yaopu huoji about 水",
-  "list",
-  "southwest"
+  "drink hulu",
+  "eat ye guo",
+  "northeast"
  ],
  "plan_hist": [
-  "west fill hulu drink hulu",
   "drink hulu climb up",
   "northeast look",
-  "ask Yaopu huoji about 水 list southwest"
+  "ask Yaopu huoji about 水 list southwest",
+  "drink hulu eat ye guo northeast"
  ],
  "aims": [
   {
@@ -740,11 +760,6 @@
    "kind": "aim",
    "text": "最要紧：找有床的地方（客栈/厢房）睡一觉",
    "salience": 0.95
-  },
-  {
-   "kind": "recent",
-   "text": "刚发生：阎王敌”薛慕华却并不以为意，头也不抬自得地在数钱。一名伙计站在柜台\n后招呼着顾客，柜台上摆着一个牌子(paizi)。\n    你可以看看(look):paizi。\n\n    这里唯一的出口有 southwest。\n\n    函谷八友「阎王敌」薛慕华(Xue muhua)\n    药铺伙计(Yaopu huoji)\n> ",
-   "salience": 0.85
   },
   {
    "kind": "affect",
@@ -768,17 +783,22 @@
   },
   {
    "kind": "knowledge",
-   "text": "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。",
+   "text": "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。",
    "salience": 0.48
   },
   {
    "kind": "memory",
-   "text": "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问老汉哪儿有水，顺便看看他卖不卖酒。",
-   "salience": 0.01
+   "text": "在集镇小道：northwest",
+   "salience": 0.0
   },
   {
    "kind": "memory",
    "text": "在杂货铺：困得不行，可这里没床，出门还差不少食水；先问杨掌柜买点干粮，再找地方睡。",
+   "salience": 0.0
+  },
+  {
+   "kind": "memory",
+   "text": "在杂货铺：困得眼睛都快睁不开了，可这杂货铺没床，得先找地方睡；不过出门还差不少食水，先跟杨",
    "salience": 0.0
   }
  ],
@@ -790,12 +810,36 @@
    "ready": true
   }
  ],
- "last_dir": "southwest",
+ "last_dir": "northeast",
  "route": "",
  "candidates_raw": [
   {
    "kind": "move",
-   "cmd": "southwest",
+   "cmd": "southeast",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "west",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "south",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "northeast",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "north",
    "why": "出口",
    "need": "explore"
   },
@@ -837,13 +881,7 @@
   },
   {
    "kind": "ask",
-   "cmd": "ask paizi about 水",
-   "why": "渴死了，问人",
-   "need": "water"
-  },
-  {
-   "kind": "ask",
-   "cmd": "ask Xue muhua about 水",
+   "cmd": "ask Bairuoyu about 水",
    "why": "渴死了，问人",
    "need": "water"
   },
@@ -875,7 +913,31 @@
  ],
  "plans_draft": [
   {
-   "cmd": "southwest",
+   "cmd": "southeast",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "west",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "south",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "northeast",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "north",
    "why": "出口",
    "kind": "move",
    "need": "explore"
@@ -917,13 +979,7 @@
    "need": "food"
   },
   {
-   "cmd": "ask paizi about 水",
-   "why": "渴死了，问人",
-   "kind": "ask",
-   "need": "water"
-  },
-  {
-   "cmd": "ask Xue muhua about 水",
+   "cmd": "ask Bairuoyu about 水",
    "why": "渴死了，问人",
    "kind": "ask",
    "need": "water"
@@ -969,20 +1025,18 @@
    "score": 0.62
   },
   {
-   "cmd": "southwest",
+   "cmd": "southeast",
    "why": "出口",
    "score": 0.5
   },
   {
-   "cmd": "get Ye guo",
-   "why": "地上有",
+   "cmd": "west",
+   "why": "出口",
    "score": 0.5
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
- "cand_used": [
-  "southwest"
- ],
+ "cand_used": [],
  "bad_dir": "这间房没有 north 这个方向，能走的是 ['east', 'south', 'west']",
  "shop": [
   {
@@ -1024,6 +1078,16 @@
    "why": "你自己想做的"
   },
   {
+   "kind": "intent",
+   "text": "往西南走走看，找找有没有水源或能接活的地方",
+   "why": "你自己想做的"
+  },
+  {
+   "kind": "intent",
+   "text": "再问问药铺伙计或镇上的人，哪儿能接到活",
+   "why": "你自己想做的"
+  },
+  {
    "kind": "promise",
    "text": "你之前说过的：去镇上看看有没有活接",
    "why": "你答应过"
@@ -1032,28 +1096,18 @@
    "kind": "promise",
    "text": "你之前说过的：自己走",
    "why": "你答应过"
-  },
-  {
-   "kind": "chat",
-   "text": "群里刚说：果然还是有点问题",
-   "why": "你听到了"
-  },
-  {
-   "kind": "chat",
-   "text": "群里刚说：这个它指代什么？",
-   "why": "你听到了"
   }
  ],
  "heard_qq": [
   "果然还是有点问题",
   "这个它指代什么？"
  ],
- "last_surprise": 0.2,
- "last_surprise_why": "问了之后世界有点变化",
- "last_surprise_ts": 1793112121.4005108,
+ "last_surprise": 0.3,
+ "last_surprise_why": "喝到了；状态意外变化",
+ "last_surprise_ts": 1793112178.679046,
  "surprise_stats": {
-  "n": 60,
-  "sum": 12.5
+  "n": 61,
+  "sum": 12.8
  },
  "chat_availability": 1.0,
  "ctx_blocks": [
@@ -1061,14 +1115,15 @@
   "会做的配方",
   "对自我的认识"
  ],
- "recipe_index": "找水喝（渴了附近有水源）；渴得嗓子冒烟，葫芦里没水，先（渴得嗓子冒烟，葫芦里没水，先往西）；困得眼皮快粘一起了，水也补了（困得眼皮快粘一起了，水也补了点，）；困得眼睛快睁不开了，先往北去（困得眼睛快睁不开了，先往北去集镇）；困得眼睛快睁不开了，得先找张（困得眼睛快睁不开了，得先找张床；）",
+ "recipe_index": "找水喝（渴了附近有水源）；测试任务（测试任务）；困得眼皮快粘一起了，可药铺里（困得眼皮快粘一起了，可药铺里没床）",
  "recipe_steps": [
-  "drink hulu ;; climb up",
-  "north ;; look"
+  "ask Yaopu huoji about 水 ;; ask Yaopu huoji about 客栈 ;; southwest",
+  "fill hulu ;; drink hulu ;; drink hulu"
  ],
- "memory_index": "哪里能装水：fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。；装水位置：fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。；晋升：酒铺老汉能问出水源，酒铺本身不卖水，渴了先找他打听再往镇上找河。；出谷去镇上：从缓坡往 north 到集镇小道；镇上有杂货铺（东）、酒铺（西北）、杏子林（西）、铁匠铺（杂货铺西）。；缓坡：在缓坡用 climb down 能下到谷里（树林那边）；从谷里上来是 climb up。",
+ "memory_index": "哪里能装水：fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。；装水位置：fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。；城镇设施：城镇里一般有：客栈（能睡）、当铺（能卖旧东西）、钱庄、药铺、铁匠铺（买兵器）、酒楼茶馆（买吃喝）。进了镇；出谷去镇上：从缓坡往 north 到集镇小道；镇上有杂货铺（东）、酒铺（西北）、杏子林（西）、铁匠铺（杂货铺西）。；晋升：酒铺老汉能问出水源，酒铺本身不卖水，渴了先找他打听再往镇上找河。",
  "recipe_match": [
-  "drink hulu",
-  "climb up"
+  "ask Yaopu huoji about 水",
+  "ask Yaopu huoji about 客栈",
+  "southwest"
  ]
 }
