@@ -283,3 +283,11 @@ b.look() / b.hp() / b.inventory()
 - 教训：不能拿旧店/旧知识的物品名硬买；要先 list 看货架，用货架上的 id
 - **心跳 bug**：原来的实现把"安静没数据"当成断线，健康连接每 150 秒自杀一次
   - 现改为：只有"发出命令后 40 秒仍无回音"才重连
+
+## 记忆统一完成（2026-10-27）
+
+- **唯一记忆库**：`data/store.db`（SQLite），命名空间 facts / events / skills / self
+- 混合检索：0.35 关键词 + 0.35 向量 + 0.15 激活 + 0.15 重要性；向量来自本地服务 127.0.0.1:8765
+- LivingMemory 插件已停用，目录移到 `data/plugins_disabled/`，历史 232 条已并入 events
+- persona_live 的召回改为直接读 core.store（不再双写）
+- 补向量脚本：`mud/embed_backfill.py`
