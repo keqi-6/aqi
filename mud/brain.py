@@ -70,8 +70,8 @@ JUDGE_SYS = """你在判断一个动作有没有产生预期效果。
 EFFECT_SYS = """根据目标和动作，用一个词概括这个动作想要达成的效果（例如 解渴、充饥、移动到新房间、拾取物品、打听消息）。
 只输出这个效果词，不要其他内容。"""
 
-ACT_SYS = """给出一条 MUD 命令。
-输出 JSON：{"plan":["命令"]}
+ACT_SYS = """你要先解释、再计划、最后给命令。
+输出 JSON：{"explain":"上一轮为什么失败/现在缺什么（一句话）","plan":["命令1","命令2"]}
 命令：look / 方向(n s e w) / get <英文名> / fill <容器> / drink <容器> / eat <食物> / ask <人> about <事> / jq
 如果给了「学过的经验」，优先照它做。
 「这些做法已经失败过」里的命令绝对不要再用，必须换一种做法（比如先找容器、先装水）。"""
@@ -162,6 +162,17 @@ def judge(goal, cmd, before, after, delta):
 
 class Skills:
     def __init__(self): self.d = jload(SKILLS, {})
+    def retrieve(self, desc, k=3):
+        words = set(re.findall(r"[\w\u4e00-\u9fa5]+", desc))
+        scored = []
+        for action, rec in self.d.items():
+            if rec.get("ok", 0) <= rec.get("fail", 0): continue
+            sw = set(re.findall(r"[\w\u4e00-\u9fa5]+", action + str(rec.get("effect", ""))))
+            n = len(words & sw)
+            if n: scored.append((n, action))
+        scored.sort(reverse=True)
+        return [a for _, a in scored[:k]]
+
     def best(self, effect):
         best, score = None, 0
         for action, rec in self.d.items():
@@ -175,54 +186,29 @@ class Skills:
         r["ok" if ok else "fail"] = r.get("ok" if ok else "fail", 0) + 1
         jsave(SKILLS, self.d)
 
-def main(steps):
-    world = jload(STATE, {})
-    skills = Skills()
-    before, _ = observe()
-    for i in range(steps):
-        screen = tail()
-        world["last_state"] = before
-        world["rooms"] = world.get("rooms", {})
-        room = before.get("location", "未知")
-        if room != "未知":
-            rd = world["rooms"].setdefault(room, {"exits": [], "items": [], "walked": []})
-            rd["exits"] = list(dict.fromkeys(rd.get("exits", []) + before.get("exits", [])))[:10]
-            rd["items"] = list(dict.fromkeys(rd.get("items", []) + before.get("room_items", [])))[:10]
-
-        # 目标：生存优先，其次探索
-        hn = before.get("hp_num", {})
-        w = hn.get("water"); f = hn.get("food")
-        if w is not None and w < 5:
-            goal, effect = f"补水（current {w}）", "补水"
-            plan_override = ["fill hulu", "drink hulu"]
-        elif f is not None and f < 5:
-            goal, effect = f"进食（current {f}）", "进食"
-            plan_override = ["get ye guo", "eat ye guo"]
-        else:
-            plan_override = None
-            unvisited = [d for d in before.get("exits", []) if d not in world["rooms"][room].get("walked", [])]
-            goal, effect = (f"往{unvisited[0]}走，看看新地方", "移动") if unvisited else ("四处看看有什么可做的", "探索")
-
-        learned = skills.best(effect)
+def run_task(task, world, skills):
+    """Voyager 式任务循环：计划→执行→判定→带 critique 重试。"""
+    history = []
+    for attempt in range(3):
+        before, _ = observe()
         kb = []
         if os.path.exists("/opt/qqbot/mud/knowledge.jsonl"):
             for line in open("/opt/qqbot/mud/knowledge.jsonl", encoding="utf-8"):
                 try: kb.append(json.loads(line)["text"])
                 except Exception: pass
-        fails = [f"{a} 失败{r.get('fail',0)}次" for a, r in skills.d.items() if r.get("fail", 0) >= 2]
-        ctx = {"目标": goal, "状态": before, "学过的经验": learned,
-               "已知规则": kb[:8], "这些做法已经失败过，不要再试": fails[:5],
-               "上次失败的原因": [c for c in world.get("critiques", []) if c][-3:]}
-        out = llm(ACT_SYS, json.dumps(ctx, ensure_ascii=False), 0.4, 250)
+        ctx = {"任务": task, "状态": before, "可用技能": skills.retrieve(task.get("desc", "")),
+               "已知规则": kb[:6], "上一次尝试": history[-1] if history else None}
+        out = llm(ACT_SYS, json.dumps(ctx, ensure_ascii=False), 0.5, 300)
         m = re.search(r"\{.*\}", out, re.S)
-        try: plan = json.loads(m.group(0)).get("plan", ["look"]) if m else ["look"]
+        try:
+            _d = json.loads(m.group(0)) if m else {}
+            plan = _d.get("plan", ["look"])
+            if _d.get("explain"):
+                history and history[-1].setdefault("explain", _d["explain"])
         except Exception: plan = ["look"]
-        if learned and not kb: plan = [learned]
-        plan = plan_override or plan
-        cmd = str(plan[0]).strip() or "look"
-        m2 = re.match(r"^(get|drink|eat|fill)\s+(.+)$", cmd, re.I)
-        if m2:  # 物品 ID 必须小写，游戏区分大小写
-            cmd = m2.group(1).lower() + " " + m2.group(2).lower()
+        except Exception: plan = ["look"]
+        if task.get("type") == "explore" and task.get("target"):
+            plan = [task["target"]]
 
         transcript = []
         for c in plan[:3]:
@@ -230,32 +216,57 @@ def main(steps):
             if not c: continue
             m2 = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
             if m2: c = m2.group(1).lower() + " " + m2.group(2).lower()
-            out = send_wait(c)
-            transcript.append({"cmd": c, "out": out[-200:]})
+            transcript.append({"cmd": c, "out": send_wait(c)[-200:]})
 
         after, _ = observe()
-        joined = "\n".join(t["out"] for t in transcript)
-        planstr = " / ".join(t["cmd"] for t in transcript)
-        verdict = judge(goal, planstr, before, after, joined)
+        verdict = judge(task.get("desc", ""), " / ".join(t["cmd"] for t in transcript),
+                        before, after, "\n".join(t["out"] for t in transcript))
         world["critiques"] = (world.get("critiques", []) + [verdict.get("critique", "")])[-6:]
-        eff = verdict.get("effect") or effect
+        history.append({"计划": [t["cmd"] for t in transcript],
+                        "屏幕": "\n".join(t["out"] for t in transcript)[-120:],
+                        "critique": verdict.get("critique", "")})
+        if verdict.get("success"):
+            for t in transcript: skills.record(t["cmd"], task.get("desc", ""), True)
+            if len(transcript) > 1:
+                macro = " ;; ".join(t["cmd"] for t in transcript)
+                skills.d.setdefault("MACRO:" + task.get("desc", "")[:12],
+                                    {"effect": task.get("desc", ""), "ok": 1, "fail": 0, "macro": macro})
+                jsave(SKILLS, skills.d)
+            knowledge.harvest("\n".join(t["out"] for t in transcript), before.get("room", ""))
+            return True, verdict, before
         for t in transcript:
-            skills.record(t["cmd"], eff, bool(verdict.get("success")))
-        knowledge.harvest(joined, room)
-        for t in transcript:
-            if any(d == t["cmd"] for d in before.get("exits", [])):
-                world["rooms"].setdefault(room, {}).setdefault("walked", []).append(t["cmd"])
+            skills.record(t["cmd"], task.get("desc", ""), False)
+    return False, history[-1] if history else {}, before
+
+
+def main(steps):
+    world = jload(STATE, {})
+    skills = Skills()
+    for i in range(steps):
+        st, _ = observe()
+        hn = st.get("hp_num", {})
+        w, f = hn.get("water"), hn.get("food")
+        if w is not None and w < 30:
+            task = {"type": "survive", "desc": "补水", "target": "hulu"}
+        elif f is not None and f < 30:
+            task = {"type": "survive", "desc": "进食", "target": "ye guo"}
+        else:
+            unv = [d for d in st.get("exits", []) if d not in world.get("rooms", {}).get(st.get("location", ""), {}).get("walked", [])]
+            task = ({"type": "explore", "desc": f"往{unv[0]}走", "target": unv[0]} if unv
+                    else {"type": "other", "desc": "四处看看有什么可做的"})
+        ok, verdict, before = run_task(task, world, skills)
+        room = before.get("room", "未知")
+        if ok and task["type"] == "explore":
+            world.setdefault("rooms", {}).setdefault(room, {}).setdefault("walked", []).append(task["target"])
+        world["last_state"] = before
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
-                        "goal": goal, "cmd": planstr,
-                        "ok": verdict.get("success"), "why": verdict.get("evidence", "")[:40]}])[-40:]
-        world["last_state"] = after
+                        "task": task["desc"], "ok": ok}])[-40:]
         jsave(STATE, world)
-        before = after
-        line = f"{datetime.datetime.now():%H:%M} [{before.get('thirst')}/{before.get('hunger')}] {goal} → {planstr} | {verdict.get('success')} {eff}"
-        open(BLOG, "a", encoding="utf-8").write(line + "\n")
-        print(f"[{i}] {line}")
+        print(f"[{i}] {task['desc']} -> {'OK' if ok else 'FAIL'}  (食物 {hn.get('food')} 水 {hn.get('water')})")
+        open(BLOG, "a", encoding="utf-8").write(f"{datetime.datetime.now():%H:%M} {task['desc']} ok={ok}\n")
 
 if __name__ == "__main__":
     if any(k in tail(220) for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
-        print("会话不在游戏内，先 boot"); raise SystemExit(1)
-    main(int(os.environ.get("STEPS", "5")))
+        print("会话不在游戏内，先 boot")
+        raise SystemExit(1)
+    main(int(os.environ.get("STEPS", "3")))

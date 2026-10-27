@@ -15,3 +15,4 @@
 {"sig": "物品ID大小写65", "topic": "物品ID大小写", "text": "物品英文 ID 区分大小写，必须全小写：eat ye guo 有效；eat Ye guo 会回“你身上没有Ye guo这种食物”。", "source": "实测", "ts": "10-27 00:25", "hits": 0}
 {"sig": "进食提示25", "topic": "进食提示", "text": "吃成功提示“你拿起野果咬了几口。”，食物数值上升。", "source": "实测", "ts": "10-27 00:25", "hits": 0}
 {"sig": "装水位置49", "topic": "装水位置", "text": "fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。", "source": "源码+实测", "ts": "10-27 00:25", "hits": 0}
+{"sig": "84a55c8b3f01", "topic": "·提示", "text": "【北侠QQ群】华山派-做事要积极(runsun)(33327142): 有需要的大佬MM", "source": "screen", "ts": "10-27 01:19", "hits": 0}
