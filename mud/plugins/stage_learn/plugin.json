@@ -1,0 +1,2 @@
+{"name":"stage_learn","version":"1.0","kind":"cognition","priority":40,"enabled":true,
+ "hooks":["stage_learn"],"desc":"动作结束后把结果写回经验（成功/失败/状态变化）"}

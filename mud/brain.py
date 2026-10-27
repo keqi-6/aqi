@@ -10,6 +10,7 @@ except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
 import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain, route, actions
+import core.loop as cogloop
 from core.registry import Registry
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
@@ -90,36 +91,6 @@ def send_wait(cmd, timeout=12):
     """发命令并等提示符 '>' 出现，确保拿到完整一帧。"""
     return BODY.act(cmd, timeout)["raw"]
 
-STATE_SYS = """读这段中文 MUD 屏幕（含[背包]和[状态]两段），输出结构化状态 JSON：
-{"location":"房间名",
- "thirst":"渴/不渴/未知","hunger":"饿/不饿/未知","hp":"满/受伤/未知",
- "inventory":["身上物品名，不要数量"],"inventory_count":数字,
- "exits":["方向"],"room_items":["地上物品名，不要数量"]}
-要求：
-- [背包] 段里列出什么就写进 inventory，例如 "葫芦(Hulu)×9  野果(Ye guo)"
-  → inventory=["Hulu","Ye guo"]，inventory_count=10；不要数量、不要中文名
-- 忽略边框线和图标，只认物品名和括号里的英文
-- 看不出就写 未知 / 空数组
-- 只输出 JSON"""
-
-JUDGE_SYS = """你在判断一个动作有没有产生预期效果。
-给你：目标、动作、动作前的状态、动作后的状态、动作之后的屏幕文字。
-输出 JSON：{"success":true/false,"effect":"效果名，如 解渴/移动/拾取/无",
- "evidence":"一句话依据","critique":"如果失败，下一次该怎么改（一句话）"}
-要求：必须依据状态或屏幕文字的**实际变化**判断，不能因为动作发出去了就算成功。"""
-
-EFFECT_SYS = """根据目标和动作，用一个词概括这个动作想要达成的效果（例如 解渴、充饥、移动到新房间、拾取物品、打听消息）。
-只输出这个效果词，不要其他内容。"""
-
-CURRICULUM_SYS = """先自问三个问题（我在哪？我缺什么？下一步最该做什么？），再给出一个任务。
-输出 JSON：
-{"qa":[["问题","回答"],["问题","回答"],["问题","回答"]],
- "type":"explore|survive|quest|other",
- "desc":"一句人话任务",
- "target":"方向或物品英文名，没有就空",
- "verify":"怎么算完成"}
-要求：任务要具体、单个、当步可做；不要重复「已完成」里的；避开「失败过」里做过的事。"""
-
 ACT_SYS = """你要先解释、再计划、最后给命令。
 输出 JSON：{"explain":"上一轮为什么失败/现在缺什么（一句话）","plan":["命令1","命令2"]}
 命令：look / 方向(n s e w) / get <英文名> / fill <容器> / drink <容器> / eat <食物> / ask <人> about <事> / jq
@@ -128,77 +99,6 @@ ACT_SYS = """你要先解释、再计划、最后给命令。
 不确定某条命令怎么用时，先 help <命令> 查。
 【可用命令（来自游戏源码）】
 """ + COMMANDS
-
-def snap():
-    """主动采集：背包 + 气血/饥渴。"""
-    inv = send_wait("i")
-    hp = send_wait("hp")
-    return "\n[背包]\n" + inv[-450:] + "\n[状态]\n" + hp[-600:]
-
-def parse_hp(text):
-    """解析 pkuxkx 的 hp 框：│【食物】 -1  / 300 [饥饿] │"""
-    def num(pat):
-        m = re.search(pat, text)
-        return int(m.group(1)) if m else None
-    out = {
-        "food":     num(r"【食物】\s*(-?\d+)"),
-        "max_food": num(r"【食物】\s*-?\d+\s*/\s*(\d+)"),
-        "water":    num(r"【饮水】\s*(-?\d+)"),
-        "max_water":num(r"【饮水】\s*-?\d+\s*/\s*(\d+)"),
-        "qi":       num(r"【气血】\s*(-?\d+)"),
-        "eff_qi":   num(r"【气血】\s*-?\d+\s*/\s*(\d+)"),
-        "jing":     num(r"【精神】\s*(-?\d+)"),
-        "jingli":   num(r"【精力】\s*(-?\d+)"),
-    }
-    return {k: v for k, v in out.items() if v is not None}
-
-def parse_room(text):
-    """硬解析 look：房间名 / 出口 / 地上物品。"""
-    room = ""
-    for line in text.splitlines():
-        l = line.strip()
-        m = re.match(r"^([^\s\-]{2,14})\s*-\s*$", l)
-        if m: room = m.group(1)
-    exits = []
-    m = re.search(r"(?:方向|出口)有\s*([^\n。]+)", text)
-    if m:
-        exits = re.findall(r"north|south|east|west|up|down|n|s|e|w|u|d", m.group(1))
-    items = []
-    for line in text.splitlines():
-        m = re.match(r"^\s*(?:[一二三四五六七八九十百]+|\d+)\s*(?:个|枚|件|把|张|块|只|本|条)?\s*[\u4e00-\u9fa5]{1,6}\(([A-Za-z][A-Za-z ]{1,16})\)", line)
-        if m:
-            en = m.group(1).strip()
-            if en and en not in items: items.append(en)
-    return {"room": room, "exits": exits, "items": items}
-
-NOISE_IDS = {"river", "path", "look", "air", "lake", "hulu", "ye guo", "guo", "shui"}
-
-def parse_npcs(text):
-    """在场的人：中文名(English id)，并且该行不是物品/描述。"""
-    out = []
-    for line in text.splitlines():
-        l = line.strip()
-        if not l or l.startswith(("你可以", "这里", "耳边", "山谷")):
-            continue
-        if re.match(r"^\s*[一二三四五六七八九十\d]+", l):   # 物品行
-            continue
-        for cn, en in re.findall(r"([\u4e00-\u9fa5]{2,8})\(([A-Za-z][A-Za-z ]{1,14})\)", l):
-            en = en.strip()
-            if en.lower() in NOISE_IDS or en in out:
-                continue
-            out.append(en)
-    return out[:6]
-
-def parse_inv(text):
-    """从背包框里硬解析物品：中文名(英文ID)×数量"""
-    got = []
-    for cn, en, cnt in re.findall(r"([\u4e00-\u9fa5]{1,6})\(([A-Za-z][A-Za-z ]{1,16})\)(?:×\s*(\d+))?", text):
-        en = en.strip()
-        if en and en not in got:
-            got.append(en)
-    return got
-
-_OBS_N = {"n": 0}
 
 def _seg(cmd, wait=5):
     """发一条命令，取它自己那一段输出（capture 层的边界由 >>> 标记决定）。"""
@@ -221,25 +121,6 @@ def observe(full=None):
     st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})
     st["inventory_count"] = len(st.get("inventory") or [])
     return st, st.get("raw", "")
-
-def read_state(screen):
-    out = llm(STATE_SYS, screen, 0.1, 400)
-    m = re.search(r"\{.*\}", out, re.S)
-    try: d = json.loads(m.group(0)) if m else {}
-    except Exception: d = {}
-    d.setdefault("location", "未知"); d.setdefault("thirst", "未知")
-    d.setdefault("hunger", "未知"); d.setdefault("inventory", [])
-    d.setdefault("inventory_count", len(d["inventory"]))
-    d.setdefault("exits", []); d.setdefault("room_items", [])
-    return d
-
-def effect_of(goal, cmd):
-    return llm(EFFECT_SYS, f"目标：{goal}\n动作：{cmd}", 0.2, 30).strip()[:12]
-
-def judge(goal, cmd, before, after, delta):
-    """效果判定走 effects.diff：只看状态有没有变。"""
-    return effects.verdict(before, after, delta)
-
 
 class Skills:
     def __init__(self): self.d = jload(SKILLS, {})
@@ -295,11 +176,10 @@ def run_task(task, world, skills):
     history = []
     for attempt in range(3):
         before, _ = observe()
-        kb = []
-        if os.path.exists("/opt/qqbot/mud/knowledge.jsonl"):
-            for line in open("/opt/qqbot/mud/knowledge.jsonl", encoding="utf-8"):
-                try: kb.append(json.loads(line)["text"])
-                except Exception: pass
+        try:
+            kb = [k["text"] for k in knowledge.search(task.get("desc", ""), k=6)]
+        except Exception:
+            kb = []
         macro = macro_for(task.get("desc", ""), skills)
         if macro:
             plan = macro
@@ -324,7 +204,6 @@ def run_task(task, world, skills):
             plan = _d.get("plan", ["look"])
             if _d.get("explain"):
                 history and history[-1].setdefault("explain", _d["explain"])
-        except Exception: plan = ["look"]
         except Exception: plan = ["look"]
         if task.get("type") == "explore" and task.get("target"):
             plan = [task["target"]]
@@ -429,6 +308,10 @@ def main(steps):
         REG.dispatch("on_observe", REG.ctx, st, world)
         drv = world.get("drives") or {}
         REG.dispatch("on_tick", REG.ctx, world, st)
+        try:
+            cogloop.run(REG, REG.ctx, st, world)
+        except Exception:
+            pass
         try:
             _hp = st.get("hp_num") or {}
             _idle = (_hp.get("food", 999) > 80 and _hp.get("water", 999) > 80
@@ -553,6 +436,7 @@ def main(steps):
                                 continue
                         _clean.append(_c)
                     _cmds = _clean[:3]
+                    _loc = st.get("location") or ""
                     _allout = ""
                     for _o in _cmds:
                         _allout += send_wait(_o[:40])
@@ -565,8 +449,8 @@ def main(steps):
                     try:
                         _unknown = "什么？" in (_allout or "") and not _allout.strip().startswith("什么？你")
                         for _c in _cmds:
-                            actions.note(_c, (not _unknown) and bool(ok), _allout or "",
-                                         st.get("changes") or {})
+                            cogloop.learn(REG, REG.ctx, st, world, {"cmd": _c},
+                                          {"raw": _allout or ""}, (not _unknown) and bool(ok))
                             if _unknown:
                                 world["unknown_cmd"] = f"游戏不认「{_c}」，先 help {_c.split()[0]} 看看，别硬试"
                             REG.dispatch("on_action", REG.ctx, {"cmd": _c, "goal": what[:24]},

@@ -1,0 +1,2 @@
+{"name":"stage_propose","version":"1.0","kind":"cognition","priority":20,"enabled":true,
+ "hooks":["stage_propose"],"desc":"把候选变成具体可执行的计划草稿"}

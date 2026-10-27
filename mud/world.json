@@ -374,8 +374,8 @@
    "jing": 125,
    "jingli": 883
   },
-  "screen": "\n>>> look\n",
-  "raw": "\n>>> look\n\n\n>>> hp\n\n\n>>> i\n",
+  "screen": "",
+  "raw": "\n",
   "exits": [
    "south",
    "east"
@@ -397,41 +397,6 @@
   "inventory_count": 1
  },
  "log": [
-  {
-   "t": "15:09",
-   "task": "west → look",
-   "ok": true
-  },
-  {
-   "t": "15:10",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "15:10",
-   "task": "north",
-   "ok": true
-  },
-  {
-   "t": "15:11",
-   "task": "south → look",
-   "ok": true
-  },
-  {
-   "t": "15:11",
-   "task": "north → look → fill hulu",
-   "ok": true
-  },
-  {
-   "t": "15:12",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "15:14",
-   "task": "southeast → look",
-   "ok": true
-  },
   {
    "t": "15:14",
    "task": "north → look",
@@ -596,6 +561,41 @@
    "t": "16:42",
    "task": "east → look",
    "ok": true
+  },
+  {
+   "t": "16:44",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "16:46",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "16:57",
+   "task": "drink hulu → south → look",
+   "ok": true
+  },
+  {
+   "t": "16:59",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "17:00",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "17:02",
+   "task": "drink hulu → south → look",
+   "ok": true
+  },
+  {
+   "t": "17:04",
+   "task": "south → look",
+   "ok": true
   }
  ],
  "critiques": [
@@ -673,13 +673,13 @@
   "口渴": 1.0,
   "饥饿": 1.0,
   "疲惫": 0.25,
-  "好奇": 0.57,
-  "想说话": 0.09,
+  "好奇": 0.64,
+  "想说话": 0.22,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "渴得嗓子冒烟，得先找水，往东是集镇小道，那边应该有河或井。",
+ "think": "渴得嗓子冒烟，葫芦里也没水了，得先找条河或溪装水。往south是车马行，往east是集镇小道——车马行那边该有水源，先去南边看看。",
  "last_proactive_ts": 1793080830.7086382,
  "last_known_location": "杏子林",
  "last_new_room_ts": 1793085022.1262302,
@@ -692,14 +692,14 @@
   "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
  ],
  "last_plan": [
-  "east",
+  "south",
   "look"
  ],
  "plan_hist": [
-  "southeast list",
-  "buy shaodaozi drink shaodaozi northwest",
-  "west look",
-  "east look"
+  "south look",
+  "south look",
+  "drink hulu south look",
+  "south look"
  ],
  "aims": [
   {
@@ -723,18 +723,13 @@
   },
   {
    "kind": "recent",
-   "text": "刚发生：了。若\n是你细心看去，一些杏树下有一些零散的脚印(yin)。杏林中有一条因马车常年驶过而留下\n的车辙痕迹，而这些车辙印记则来自于杏子林南边的车马行。\n    你可以看看(look):〈air〉。\n    「初春」: 现在是正午时分，太阳高挂在你的头顶正上方。\n\n    这里明显的方向有 south 和 east。\n> ",
+   "text": "刚发生：\n>>> east\n\n>>> look\n",
    "salience": 0.85
   },
   {
    "kind": "affect",
    "text": "心情：心情不错，愿意多说两句，有点兴奋",
    "salience": 0.75
-  },
-  {
-   "kind": "memory",
-   "text": "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问老汉哪儿有水，顺便看看他卖不卖酒。",
-   "salience": 0.51
   },
   {
    "kind": "knowledge",
@@ -753,13 +748,18 @@
   },
   {
    "kind": "memory",
+   "text": "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问老汉哪儿有水，顺便看看他卖不卖酒。",
+   "salience": 0.39
+  },
+  {
+   "kind": "memory",
    "text": "在酒铺问老汉水在哪",
-   "salience": 0.48
+   "salience": 0.37
   },
   {
    "kind": "memory",
    "text": "在酒铺：渴得厉害，酒铺不是水源，得先问老汉哪里有水，再往镇上找河。",
-   "salience": 0.43
+   "salience": 0.33
   }
  ],
  "means": [
@@ -776,6 +776,94 @@
    "ready": false
   }
  ],
- "last_dir": "west",
- "route": ""
+ "last_dir": "",
+ "route": "",
+ "candidates_raw": [
+  {
+   "kind": "move",
+   "cmd": "south",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "east",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "use",
+   "cmd": "eat Hulu",
+   "why": "背包里有",
+   "need": "food"
+  },
+  {
+   "kind": "use",
+   "cmd": "drink Hulu",
+   "why": "背包里有",
+   "need": "water"
+  },
+  {
+   "kind": "mean",
+   "cmd": "",
+   "why": "去河边/溪边装水",
+   "where": "",
+   "need": "goal"
+  },
+  {
+   "kind": "mean",
+   "cmd": "",
+   "why": "买喝的",
+   "where": "杏子林",
+   "need": "goal"
+  }
+ ],
+ "plans_draft": [
+  {
+   "cmd": "south",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "east",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "eat Hulu",
+   "why": "背包里有",
+   "kind": "use",
+   "need": "food"
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "背包里有",
+   "kind": "use",
+   "need": "water"
+  }
+ ],
+ "candidates": [
+  {
+   "cmd": "eat Hulu",
+   "why": "背包里有",
+   "score": 0.75
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "背包里有",
+   "score": 0.75
+  },
+  {
+   "cmd": "south",
+   "why": "出口",
+   "score": 0.5
+  },
+  {
+   "cmd": "east",
+   "why": "出口",
+   "score": 0.5
+  }
+ ]
 }

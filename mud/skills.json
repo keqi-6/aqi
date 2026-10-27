@@ -5,8 +5,8 @@
   "fail": 4
  },
  "drink hulu": {
-  "effect": "drink hulu → look",
-  "ok": 9,
+  "effect": "drink hulu → south → loo",
+  "ok": 10,
   "fail": 12
  },
  "jq": {
@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "east → look",
-  "ok": 41,
+  "effect": "south → look",
+  "ok": 46,
   "fail": 38
  },
  "get hulu": {
@@ -92,7 +92,7 @@
  },
  "east": {
   "effect": "east → look",
-  "ok": 4,
+  "ok": 5,
   "fail": 5
  },
  "west": {
@@ -190,7 +190,7 @@
  },
  "south": {
   "effect": "south → look",
-  "ok": 3,
+  "ok": 7,
   "fail": 0
  },
  "southeast": {

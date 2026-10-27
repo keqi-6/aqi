@@ -1,0 +1,2 @@
+{"name":"stage_select","version":"1.0","kind":"cognition","priority":30,"enabled":true,
+ "hooks":["stage_select"],"desc":"按动作经验与当下需求给计划排序（学以致用）"}

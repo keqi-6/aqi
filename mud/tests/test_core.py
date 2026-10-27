@@ -79,6 +79,18 @@ def test_store():
     hits = S.query("facts", "酒铺 卖酒")
     assert any("酒铺" in h["text"] for h in hits)
 
+def test_loop():
+    from core.registry import Registry
+    import core.loop as L
+    r = Registry().load({})
+    st = {"location": "酒铺", "exits": ["northwest"], "inventory": ["Hulu"],
+          "hp_num": {"food": 0, "water": 0}, "shop": [{"id": "shaodaozi", "price": "九十文"}]}
+    w = {"aims": [{"id": "food"}], "means": [{"how": "去捡野果", "where": "未明谷"}], "broke": True}
+    L.run(r, {}, st, w)
+    assert w.get("candidates")
+    cmds = [c["cmd"] for c in w["candidates"]]
+    assert any("buy" not in c for c in cmds)
+
 def test_actions():
     import actions
     actions.note("look", True, "看到酒铺")

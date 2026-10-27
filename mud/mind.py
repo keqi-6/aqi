@@ -40,7 +40,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 在商店里：先 list 看有什么，再 buy <物品>；对着老板 say 不会成交
 - 困了就睡觉：`sleep` 只能在有床的地方用（客栈、厢房这类），野地里睡不了；睡一觉精力才会回来
 - `jq` 是游戏给的任务提示：不知道下一步该干什么时，先打 jq 看看它让你做什么
-- 只能走"出口"里列出的方向，且只有 north/south/east/west/up/down（没有 southeast 这种斜向）
+- 只能走"出口"里列出的方向；出口可能写 northwest、southeast 这类斜向，以出口列表为准，别自己拆成两个方向
 - 想换个地方就直接走那个方向，不用先 look；只有没去过、不确定时看一眼才划算
 - 一次可以连着给 2-3 条命令（比如 fill hulu 之后 drink hulu），别把一步能做完的事拆成三步
 - 有人在场可以打听：ask <人物英文名> about <事情>；人物英文名在"周围的人"里
@@ -90,6 +90,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "店里的东西": world.get("shop", []),
            "值得注意": (world.get("notable") or [])[-3:],
            "路线": world.get("route", ""),
+           "候选动作（按经验排序）": world.get("candidates", []),
            "可以试试": (f"试一下 {world.get('try_cmd')}（不确定就先 help {world.get('try_cmd')}）"
                         if world.get("try_cmd") else ""),
            "可以的办法": [m["how"] + (f"（{m['where']}）" if m.get("where") else "")

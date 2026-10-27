@@ -1,0 +1,2 @@
+{"name":"stage_retrieve","version":"1.0","kind":"cognition","priority":10,"enabled":true,
+ "hooks":["stage_retrieve"],"desc":"收集候选信息与动作来源：出口、背包、货架、目标地点、没试过的命令"}

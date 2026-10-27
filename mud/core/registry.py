@@ -6,7 +6,8 @@ import importlib.util, json, os, sys, traceback
 sys.path.insert(0, "/opt/qqbot/mud")
 
 PLUGIN_DIR = "/opt/qqbot/mud/plugins"
-HOOKS = {"on_start", "on_tick", "on_observe", "on_action", "on_chat", "recall", "tools", "on_stop"}
+HOOKS = {"on_start", "on_tick", "on_observe", "on_action", "on_chat", "recall", "tools", "on_stop",
+         "stage_perceive", "stage_retrieve", "stage_propose", "stage_select", "stage_learn"}
 
 class Plugin:
     def __init__(self, name, path, manifest, module):
