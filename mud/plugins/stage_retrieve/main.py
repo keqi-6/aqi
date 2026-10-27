@@ -59,6 +59,12 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "skill", "cmd": _c, "why": "以前这么做成过", "need": "goal"})
     except Exception:
         pass
+    try:
+        for _st in (world.get("recipe_match") or [])[:1]:
+            cands.append({"kind": "recipe", "cmd": _st[0], "why": "有现成配方：" + " → ".join(_st),
+                          "need": "goal"})
+    except Exception:
+        pass
     t = world.get("try_cmd")
     if t: cands.append({"kind": "learn", "cmd": f"help {t}", "why": "没试过的命令", "need": "curiosity"})
     world["candidates_raw"] = cands

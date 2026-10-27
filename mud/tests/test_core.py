@@ -255,6 +255,14 @@ def test_recipes():
     assert recipes.steps_for("测试配方") or True
     c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text='测试配方'"); c.commit(); c.close()
 
+def test_recipe_exec():
+    from aqi.memory import recipes
+    import sqlite3
+    from aqi.core import store as S
+    recipes.save("测试水", "渴", ["fill hulu", "drink hulu"])
+    assert ["fill hulu", "drink hulu"] in recipes.match_steps("测试水")
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text='测试水'"); c.commit(); c.close()
+
 def test_tasks():
     from aqi.mind import tasks
     tasks.clear()

@@ -40,10 +40,15 @@ def match(query, k=2):
     out = []
     for r in all():
         if not r["steps"]: continue
-        score = sum(1 for ch in set(r["name"] + r["purpose"]) if ch in q)
-        if score >= 2: out.append((score, r))
+        stop = set("的了我你他她它在有是和就都也很吗呢吧啊这那个")
+        score = sum(1 for ch in set(r["name"] + r["purpose"]) if ch in q and ch not in stop)
+        if score >= 1: out.append((score, r))
     out.sort(key=lambda x: -x[0])
     return [r for _, r in out[:k]]
+
+def match_steps(query, k=1):
+    """返回 [[step,...], ...]，供候选/执行直接使用。"""
+    return [r["steps"][:4] for r in match(query, k)]
 
 def steps_for(query, k=2):
     return [" ;; ".join(r["steps"]) for r in match(query, k)]

@@ -202,6 +202,8 @@ def _refresh(st, world):
         world["recipe_index"] = _recipes.index(6)
         _q = " ".join([st.get("location") or ""] + [a.get("aim", "") for a in (world.get("aims") or [])])
         world["recipe_steps"] = _recipes.steps_for(_q)
+        _m = _recipes.match_steps(_q, 1)
+        world["recipe_match"] = _m[0] if _m else []
     except Exception:
         world["recipe_index"] = ""; world["recipe_steps"] = []
     try:
@@ -334,6 +336,10 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 world["bad_dir"] = f"这间房没有 {w} 这个方向，能走的是 {sorted(allowed)}"
                 continue
         clean.append(c)
+    _rec = world.get("recipe_match") or []
+    if _rec and clean and clean[0].lower() == str(_rec[0]).lower():
+        rest = [c for c in clean[1:] if c.lower() not in [x.lower() for x in _rec]]
+        clean = [str(x) for x in _rec[:3]] + rest
     cmds = clean[:3]
     cands = world.get("candidates") or []
     world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]

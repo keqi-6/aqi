@@ -2,21 +2,21 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 125,
+   "visits": 127,
    "desc": "",
    "items": [
-    "Ye guo"
+    "Ye guo",
+    "Hulu"
    ],
    "npcs": [
-    "Cctvcc",
-    "Bairuoyu"
+    "Cctvcc"
    ],
    "exits": [
     "east",
     "south",
     "west"
    ],
-   "last": "10-27 22:28"
+   "last": "10-27 22:39"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -66,24 +66,26 @@
   },
   "缓坡": {
    "first": "10-27 13:08",
-   "visits": 5,
+   "visits": 7,
    "desc": "",
    "items": [],
    "npcs": [
-    "Lao han"
+    "kanhuaren"
    ],
    "exits": [
     "north"
    ],
-   "last": "10-27 17:40"
+   "last": "10-27 22:39"
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 44,
+   "visits": 48,
    "desc": "",
    "items": [],
    "npcs": [
-    "Lao han"
+    "Bairuoyu",
+    "ncpeth",
+    "jsload"
    ],
    "exits": [
     "northeast",
@@ -93,7 +95,7 @@
     "north",
     "east"
    ],
-   "last": "10-27 17:58"
+   "last": "10-27 22:40"
   },
   "杂货铺": {
    "first": "10-27 13:29",
@@ -183,6 +185,21 @@
     "east"
    ],
    "last": "10-27 17:55"
+  },
+  "药铺": {
+   "first": "10-27 22:41",
+   "visits": 2,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "paizi",
+    "Xue muhua",
+    "Yaopu huoji"
+   ],
+   "exits": [
+    "southwest"
+   ],
+   "last": "10-27 22:41"
   }
  },
  "edges": {
@@ -207,8 +224,11 @@
   "酒铺|northwest": "集镇小道",
   "集镇小道|south": "缓坡",
   "铁匠铺|east": "集镇小道",
-  "集镇小道|southeast": "酒铺",
-  "未明谷|": "青石桥头"
+  "集镇小道|southeast": "药铺",
+  "未明谷|": "青石桥头",
+  "未明谷|up": "缓坡",
+  "缓坡|up": "集镇小道",
+  "集镇小道|northeast": "药铺"
  },
  "blocked": {}
 }
