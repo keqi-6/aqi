@@ -246,6 +246,12 @@ def test_surface():
     assert surface.asking_group_for_directions("酒铺怎么走", "游戏里")
     assert surface.note("酒铺怎么走", "游戏里") is True
 
+def test_memory_index():
+    from aqi.memory import index as I
+    items = I.build(5)
+    assert isinstance(items, list) and len(items) <= 5
+    assert isinstance(I.block(3), str)
+
 def test_context():
     from aqi.mind import context as c
     ctx, chosen = c.select({"npcs": ["Lao han"], "location": "酒铺"},

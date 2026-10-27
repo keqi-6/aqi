@@ -1,0 +1,48 @@
+"""长期记忆的"索引"：开头只给名字+一句话，细节按需再查（airi 的做法）。
+索引来自 facts / notes / self，按重要度和新近取前 N 条。
+"""
+import sys, time
+sys.path.insert(0, "/opt/qqbot/mud")
+from aqi.core import runtime
+
+KEY = "memory_index"
+
+def build(n=10):
+    rows = []
+    try:
+        import sqlite3
+        from aqi.core import store as S
+        c = sqlite3.connect(S.DB)
+        for ns, w in (("facts", 1.0), ("notes", 0.8), ("self", 0.9)):
+            for text, kind, imp, upd in c.execute(
+                    f"SELECT text,kind,importance,updated FROM docs WHERE ns=? AND status='active' "
+                    f"ORDER BY importance DESC, updated DESC LIMIT ?", (ns, n)):
+                if not text or len(text) < 4: continue
+                name = (kind or ns)[:12]
+                rows.append({"name": name, "desc": str(text)[:52], "w": imp * w + min(1, (upd or 0) / 1e10)})
+        c.close()
+    except Exception:
+        pass
+    rows.sort(key=lambda r: -r["w"])
+    out, seen = [], set()
+    for r in rows:
+        key = r["desc"][:12]
+        if key in seen: continue
+        seen.add(key); out.append({"name": r["name"], "desc": r["desc"]})
+        if len(out) >= n: break
+    runtime.save(KEY, {"items": out, "ts": time.time()})
+    return out
+
+def load():
+    d = runtime.load(KEY, {})
+    if not d.get("items"): return []
+    if time.time() - d.get("ts", 0) > 24 * 3600:
+        return d.get("items")  # 过期也先用，夜间会重建
+    return d["items"]
+
+def block(n=8):
+    items = load()[:n]
+    return "；".join(f"{i['name']}：{i['desc']}" for i in items)
+
+if __name__ == "__main__":
+    print(block())

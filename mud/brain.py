@@ -198,6 +198,11 @@ def _refresh(st, world):
     except Exception:
         world["chat_availability"] = 1.0
     try:
+        from aqi.memory import index as _idx
+        world["memory_index"] = _idx.block(8)
+    except Exception:
+        world["memory_index"] = ""
+    try:
         from aqi.mind import autonomy
         world["opportunities"] = autonomy.opportunities(st, world)
     except Exception:
