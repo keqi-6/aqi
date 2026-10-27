@@ -48,7 +48,7 @@ def advise(state, world):
         return (v / m) if (v is not None and m) else 1
     need = None
     if (drv.get("困") or 0) > 0.85: need = "sleep"
-    elif ratio("water") < 0.5: need = "water"
+    elif ratio("water") < 0.8: need = "water"
     elif ratio("food") < 0.5: need = "food"
     elif (drv.get("想挣钱") or 0) > 0.45: need = "shop"
     if not need: return None

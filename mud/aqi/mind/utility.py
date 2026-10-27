@@ -4,7 +4,9 @@
 import re, time
 
 VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
-         "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list"}
+         "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list",
+         "score","skills","localmaps","lm","say","drop","examine","open","enter","out","sit","stand",
+         "dazuo","tuna","wake","give","put","team","skill"}
 SURV = {"drink","fill","eat","get"}
 
 def _v(cmd): return str(cmd or "").split()[0].lower() if str(cmd or "").strip() else ""
@@ -42,10 +44,14 @@ def considerations(c, state, world, ctx):
 
     # 整备：在补给点没满，补给优先；未满时少走
     r = world.get("readiness") or {}
-    at_supply = bool(world.get("supply_here")) and world.get("supply_here") == (state.get("location") or "")
+    _loc = state.get("location") or ""
+    _at_w = bool(world.get("water_here")) and world.get("water_here") == _loc
+    _at_f = bool(world.get("food_here")) and world.get("food_here") == _loc
+    at_supply = _at_w or _at_f
     if r and not r.get("ready"):
         if v in SURV:
-            cons["整备"] = 0.7 if at_supply else 0.1
+            _ok_here = (v in ("drink", "fill") and _at_w) or (v == "eat" and _at_f)
+            cons["整备"] = 0.7 if _ok_here else 0.0
         elif v in VERBS and v not in SURV and kind == "move":
             cons["整备"] = -0.5 if at_supply else -0.1
 
@@ -119,6 +125,12 @@ def considerations(c, state, world, ctx):
             cons["未知"] = 0.3
     except Exception:
         pass
+
+    # 求知：看面板/技能/地图/打听，没活干时更像人
+    if v in ("score", "skills", "localmaps", "lm"):
+        cons["求知"] = 0.35 if not (world.get("quest") or {}).get("has_task") else 0.15
+    if v == "ask" and not (world.get("quest") or {}).get("has_task"):
+        cons["求知"] = max(cons.get("求知", 0), 0.3)
 
     # 节奏
     phase = (world.get("agenda") or {}).get("phase")

@@ -363,7 +363,11 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         from aqi.mind import readiness as _rd
         _r = _rd.state(st)
         _loc = st.get("location") or ""
-        if not _r.get("ready") and world.get("supply_here") == _loc:
+        _w_need = (_r.get("water") is not None and _r["water"] < 0.95)
+        _f_need = (_r.get("food") is not None and _r["food"] < 0.95)
+        _at_w = world.get("water_here") == _loc and _w_need
+        _at_f = world.get("food_here") == _loc and _f_need
+        if not _r.get("ready") and (_at_w or _at_f):
             _routine = _supply_routine(st, world)
             if _routine:
                 world["habit_supply"] = True
@@ -484,8 +488,14 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     try:
         _pre, _post = st.get("hp_num") or {}, before.get("hp_num") or {}
-        if (_post.get("water") or 0) > (_pre.get("water") or 0) or (_post.get("food") or 0) > (_pre.get("food") or 0):
-            world["supply_here"] = before.get("location") or st.get("location")
+        _pre_inv = [str(x).lower() for x in (st.get("inventory") or [])]
+        _post_inv = [str(x).lower() for x in (before.get("inventory") or [])]
+        _filled = any(str(c).lower().startswith("fill") for c in (cmds or [])) and bool(re.search(r"灌满|装满了|满了", allout or ""))
+        _got_food = any(str(c).lower().startswith("get") for c in (cmds or [])) and len(_post_inv) > len(_pre_inv)
+        _loc = before.get("location") or st.get("location")
+        if _filled: world["water_here"] = _loc
+        if _got_food: world["food_here"] = _loc
+        world["supply_here"] = world.get("water_here") or world.get("food_here")
     except Exception:
         pass
     try:

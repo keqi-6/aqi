@@ -98,6 +98,17 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"kind": "ready", "cmd": "eat ye guo", "why": "吃到饱再走", "need": "ready"})
     except Exception:
         pass
+    # 正常玩家会做的：看面板、看技能、问路、看地图
+    try:
+        cands.append({"kind": "info", "cmd": "score", "why": "看看自己的经验、钱和状态", "need": "info"})
+        cands.append({"kind": "info", "cmd": "skills", "why": "看看自己会什么", "need": "info"})
+        if not (world.get("quest") or {}).get("has_task"):
+            cands.append({"kind": "info", "cmd": "localmaps", "why": "看看附近还有什么地方", "need": "info"})
+        for n in (state.get("npcs") or [])[:1]:
+            cands.append({"kind": "ask", "cmd": f"ask {n} about 任务", "why": "问问有没有活", "need": "quest"})
+            cands.append({"kind": "ask", "cmd": f"ask {n} about 这里", "why": "打听这一带", "need": "info"})
+    except Exception:
+        pass
     try:
         _nav = world.get("nav") or {}
         for o in (_nav.get("options") or [])[:2]:

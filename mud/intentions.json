@@ -52,14 +52,18 @@
   "goal": "回头再找老汉问问镇上怎么走",
   "why": "self",
   "next": "",
-  "progress": 0.0,
+  "progress": 0.2698333333333333,
   "status": "active",
   "created": 1793116564.9797027,
-  "last": 1793116870.3632524,
+  "last": 1793117471.8393326,
   "ttl": 259200,
   "notes": [
-   "做了 drink hulu",
-   "做了 drink hulu → drink hulu"
+   "做了 drink hulu → drink hulu → drink hulu",
+   "做了 drink hulu → drink hulu → drink hulu",
+   "做了 drink hulu → drink hulu → drink hulu",
+   "做了 north → look",
+   "做了 fill hulu → drink hulu → drink hulu →",
+   "做了 south → look"
   ]
  }
 ]

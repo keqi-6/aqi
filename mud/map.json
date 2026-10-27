@@ -2,22 +2,23 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 189,
+   "visits": 193,
    "desc": "",
    "items": [
     "Ye guo",
     "Hulu"
    ],
    "npcs": [
-    "xhrhgp",
-    "ncpeth"
+    "Gunfu",
+    "iknowalot",
+    "Canoe"
    ],
    "exits": [
     "east",
     "south",
     "west"
    ],
-   "last": "10-27 23:50"
+   "last": "10-28 00:10"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -34,11 +35,13 @@
   },
   "青石桥头": {
    "first": "10-27 12:56",
-   "visits": 106,
+   "visits": 132,
    "desc": "",
    "items": [],
    "npcs": [
-    "Oldplayer"
+    "Gunfu",
+    "iknowalot",
+    "Canoe"
    ],
    "exits": [
     "north",
@@ -46,7 +49,7 @@
     "east",
     "south"
    ],
-   "last": "10-28 00:00"
+   "last": "10-28 00:09"
   },
   "树林": {
    "first": "10-27 13:00",
