@@ -2,13 +2,12 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 121,
+   "visits": 123,
    "desc": "",
    "items": [
     "Ye guo"
    ],
    "npcs": [
-    "Xusen",
     "Cctvcc",
     "Bairuoyu"
    ],
@@ -17,7 +16,7 @@
     "south",
     "west"
    ],
-   "last": "10-27 22:12"
+   "last": "10-27 22:27"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -34,16 +33,12 @@
   },
   "青石桥头": {
    "first": "10-27 12:56",
-   "visits": 60,
+   "visits": 62,
    "desc": "",
    "items": [],
    "npcs": [
-    "Xusen",
     "Cctvcc",
-    "Bairuoyu",
-    "jsload",
-    "Qcxqcxqcx",
-    "Wstone"
+    "Bairuoyu"
    ],
    "exits": [
     "north",

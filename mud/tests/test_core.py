@@ -268,7 +268,9 @@ def test_humanize():
     assert h.score("桥头看鱼，水凉") <= 1
 
 def test_persona_sections():
-    src = open("/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py", encoding="utf-8").read()
+    import os as _os
+    src_p = _os.path.join(_os.path.dirname(__file__), "..", "..", "plugins", "astrbot_plugin_persona_live", "main.py")
+    src = open(src_p, encoding="utf-8").read()
     for key in ("【游戏里最近】", "【刚才群里】", "【本群语感】", "【你自己想做的】",
                 "【你记得的事】", "【关系】", "你只有一个自己"):
         assert key in src, key
