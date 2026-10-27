@@ -35,11 +35,32 @@ if [ -d "$ASTRBOT" ]; then
     fi
   fi
   # 我们的插件
+  mkdir -p "$ASTRBOT/data/plugins"
   for d in "$ROOT"/plugins/*/; do
     name=$(basename "$d")
     [ -d "$ASTRBOT/data/plugins/$name" ] || cp -r "$d" "$ASTRBOT/data/plugins/$name"
   done
 fi
+
+# 第三方插件（缺失才克隆）
+declare -A EXT=(
+ [linxi]=https://github.com/MagicalYuYu/astrbot_plugin_smart_wakeup
+ [astrbot_plugin_angel_heart]=https://github.com/kawayiYokami/astrbot_plugin_angel_heart
+ [astrbot_plugin_emoji_like]=https://github.com/Zhalslar/astrbot_plugin_emoji_like
+ [astrbot_plugin_meme_manager]=https://github.com/anka-afk/astrbot_plugin_meme_manager
+ [astrbot_plugin_pokepro]=https://github.com/Zhalslar/astrbot_plugin_pokepro
+ [astrbot_plugin_qqprofile]=https://github.com/Zhalslar/astrbot_plugin_qqprofile
+ [sender_tag]=https://github.com/RandyLuaW/astrbot_plugin_sender_tag
+)
+if [ -d "$ASTRBOT/data/plugins" ]; then
+  for name in "${!EXT[@]}"; do
+    if [ ! -d "$ASTRBOT/data/plugins/$name" ]; then
+      git clone -q --depth 1 "${EXT[$name]}" "$ASTRBOT/data/plugins/$name" 2>/dev/null \
+        && echo "插件: $name" || echo "⚠ 插件克隆失败: $name"
+    fi
+  done
+fi
+[ -f "$ROOT/patches/apply_linxi_fixes.py" ] && python3 "$ROOT/patches/apply_linxi_fixes.py" 2>/dev/null || true
 
 echo "== 外部组件检查 =="
 for c in astrbot Xvfb ffmpeg; do command -v "$c" >/dev/null && echo "✅ $c" || echo "❌ 缺 $c"; done
@@ -47,6 +68,26 @@ echo "需要手动：DEEPSEEK_API_KEY（环境变量）、mud_creds.json、QQ/Na
 echo "== 自检 =="
 cd "$AQI_MUD"
 AQI_EMBED_DISABLED=1 python3 tests/test_core.py
+# 第三方插件（缺失才克隆）
+declare -A EXT=(
+ [linxi]=https://github.com/MagicalYuYu/astrbot_plugin_smart_wakeup
+ [astrbot_plugin_angel_heart]=https://github.com/kawayiYokami/astrbot_plugin_angel_heart
+ [astrbot_plugin_emoji_like]=https://github.com/Zhalslar/astrbot_plugin_emoji_like
+ [astrbot_plugin_meme_manager]=https://github.com/anka-afk/astrbot_plugin_meme_manager
+ [astrbot_plugin_pokepro]=https://github.com/Zhalslar/astrbot_plugin_pokepro
+ [astrbot_plugin_qqprofile]=https://github.com/Zhalslar/astrbot_plugin_qqprofile
+ [sender_tag]=https://github.com/RandyLuaW/astrbot_plugin_sender_tag
+)
+if [ -d "$ASTRBOT/data/plugins" ]; then
+  for name in "${!EXT[@]}"; do
+    if [ ! -d "$ASTRBOT/data/plugins/$name" ]; then
+      git clone -q --depth 1 "${EXT[$name]}" "$ASTRBOT/data/plugins/$name" 2>/dev/null \
+        && echo "插件: $name" || echo "⚠ 插件克隆失败: $name"
+    fi
+  done
+fi
+[ -f "$ROOT/patches/apply_linxi_fixes.py" ] && python3 "$ROOT/patches/apply_linxi_fixes.py" 2>/dev/null || true
+
 echo "== 外部组件检查 =="
 for c in astrbot ffmpeg Xvfb; do command -v "$c" >/dev/null && echo "✅ $c" || echo "❌ 缺 $c"; done
 echo "完成。运行服务：python3 mud/svc.py start"
