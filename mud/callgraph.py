@@ -1,7 +1,10 @@
 """静态调用网：解析 aqi/、plugins/、入口脚本的 import 依赖，输出 DOT / Mermaid。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import ast, os
 
-ROOT = "/opt/qqbot/mud"
+ROOT = MUD + ""
 CLUSTERS = {"aqi/core": "core", "aqi/body": "body", "aqi/memory": "memory",
             "aqi/mind": "mind", "aqi/social": "social", "plugins": "plugins"}
 
@@ -97,4 +100,4 @@ if __name__ == "__main__":
     p = dot(mods, edges)
     report(mods, edges)
     print("\nDOT:", p)
-    open("/opt/qqbot/mud/callgraph.mmd", "w").write(mermaid(edges))
+    open(MUD + "/callgraph.mmd", "w").write(mermaid(edges))

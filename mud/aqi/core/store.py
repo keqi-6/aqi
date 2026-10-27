@@ -3,9 +3,14 @@
 - 文本、来源、置信度、重要性、访问时间、状态（active/suspect/invalid）
 - 查询按 相关 × 置信度 × 激活 排序（中文用二元组）
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, math, os, re, sqlite3, time
 
-DB = "/opt/qqbot/data/store.db"
+DB = DATA + "/store.db"
 ACT_D = 0.5
 STOP = set("的了是在我你他她它们这那有和与就不都也还很更最一个些".split())
 
@@ -73,6 +78,8 @@ def _cos(a, b):
 
 def embed(text, timeout=10):
     """调本地嵌入服务（OpenAI 兼容）。失败返回 None，不影响主流程。"""
+    import os as _os
+    if _os.environ.get("AQI_EMBED_DISABLED"): return None
     try:
         import urllib.request
         body = json.dumps({"input": [text], "model": "potion-multilingual-128M"}).encode()

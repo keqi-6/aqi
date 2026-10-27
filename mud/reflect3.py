@@ -1,16 +1,19 @@
 """把经历变成人格：读 world/bus/objectives → 写 state.json（traits 生长）。
 对齐 projectBEA 的 dreamer（self_facts / people / carry_over）。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
 except Exception: pass
 import json, sys, time
 
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, MUD + "")
 from aqi.social import people
 from aqi.mind import objectives
 from aqi.core import llmcfg
-STATE = "/opt/qqbot/mud/state.json"
+STATE = MUD + "/state.json"
 
 SYS = """你要给她写一份「这段时间的总结」，材料是她在游戏里和聊天里的真实经历。
 输出 JSON：
@@ -33,7 +36,7 @@ def llm(user, mx=600):
     return llmcfg.ask_system(SYS, user, temp=0.6, max_tokens=mx, module="reflect3", timeout=60)
 
 def gather():
-    w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+    w = json.load(open(MUD + "/world.json", encoding="utf-8"))
     st = w.get("last_state", {})
     hn = st.get("hp_num") or {}
     lines = [f"位置：{st.get('location','未知')}；食物 {hn.get('food')}/300，饮水 {hn.get('water')}/300",
@@ -45,7 +48,7 @@ def gather():
     if qa:
         lines.append("她自问自答：" + "；".join(f"{q}→{a}" for q, a in qa))
     try:
-        bus = [json.loads(l) for l in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8")][-15:]
+        bus = [json.loads(l) for l in open(MUD + "/bus.jsonl", encoding="utf-8")][-15:]
     except Exception:
         bus = []
     qq = [b for b in bus if b.get("source") == "qq"]
@@ -86,7 +89,7 @@ def main():
         if t and t not in traits:
             traits.append(t)
     try:
-        with open("/opt/qqbot/mud/persona_history.jsonl", "a", encoding="utf-8") as _h:
+        with open(MUD + "/persona_history.jsonl", "a", encoding="utf-8") as _h:
             _h.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M"), "old": old}, ensure_ascii=False) + "\n")
     except Exception:
         pass

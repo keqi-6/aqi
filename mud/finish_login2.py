@@ -1,7 +1,10 @@
 """按"日志中最后一次出现的提示"决定动作，彻底避免被历史文本误导。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, subprocess, sys, time
 LOG="/tmp/mud_session.log"; IN="/tmp/mud_in.txt"
-C=json.load(open("/opt/qqbot/mud_creds.json")); NAME=C["english"]; PWD=C["password"]
+C=json.load(open(MUD + "_creds.json")); NAME=C["english"]; PWD=C["password"]
 
 def full():
     try: return open(LOG,encoding="utf-8",errors="ignore").read()
@@ -23,7 +26,7 @@ if not _was_alive:
     try: os.remove(IN)
     except FileNotFoundError: pass
 if not _was_alive:
-    subprocess.Popen(["setsid","python3","/opt/qqbot/mud/session.py"],
+    subprocess.Popen(["setsid","python3",MUD + "/session.py"],
                      stdout=open("/tmp/mud_daemon.err","w"), stderr=subprocess.STDOUT)
     time.sleep(22)
 

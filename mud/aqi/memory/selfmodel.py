@@ -1,9 +1,14 @@
 """她的自我：读自己（L1）与写自己（L2）。
 self.md 是她自己的本子，只写关于她自己的认识；改动进 git，可回滚。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import os
 
-PATH = "/opt/qqbot/mud/self.md"
+PATH = MUD + "/self.md"
 MAX_CHARS = 2400
 
 HEADER = "# 我自己的本子\n\n（这是阿栖自己写的。她说得对就留着，说错了她会自己划掉。）\n"

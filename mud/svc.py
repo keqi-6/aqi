@@ -1,16 +1,19 @@
 """进程管理：按 /proc 精确匹配，不靠 pkill -f（它会把调用者自己也算进去）。
 用法：python3 svc.py status|stop|start <名字>
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import os, signal, subprocess, sys, time
 
 SERVICES = {
-    "keepalive": ["bash", "/opt/qqbot/mud/keepalive.sh"],
-    "spont":     ["bash", "/opt/qqbot/mud/spont.sh"],
-    "daemon":    ["bash", "/opt/qqbot/mud/daemon.sh"],
-    "emb":       ["/opt/qqbot/emb/bin/python", "-m", "uvicorn", "mud.emb_server:app",
+    "keepalive": ["bash", MUD + "/keepalive.sh"],
+    "spont":     ["bash", MUD + "/spont.sh"],
+    "daemon":    ["bash", MUD + "/daemon.sh"],
+    "emb":       [ROOT + "/emb/bin/python", "-m", "uvicorn", "mud.emb_server:app",
                   "--host", "127.0.0.1", "--port", "8765"],
-    "panel":     ["python3", "/opt/qqbot/panel.py"],
-    "pilot":     ["bash", "/opt/qqbot/mud/pilot_loop.sh"],
+    "panel":     ["python3", ROOT + "/panel.py"],
+    "pilot":     ["bash", MUD + "/pilot_loop.sh"],
 }
 
 def procs():
@@ -52,7 +55,7 @@ def start(name):
     cmd = SERVICES[name]
     subprocess.Popen(cmd, start_new_session=True,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     cwd="/opt/qqbot")
+                     cwd=ROOT + "")
     time.sleep(2)
     print("started:", name, find(name))
 

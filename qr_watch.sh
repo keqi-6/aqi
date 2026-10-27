@@ -9,10 +9,10 @@ while [ $SECONDS -lt $END ]; do
   M=$(stat -c %Y "$SRC" 2>/dev/null)
   if [ -n "$M" ] && [ "$M" != "$LAST" ]; then
     LAST=$M
-    if python3 /opt/qqbot/bigqr.py >/dev/null 2>&1; then
+    if python3 ${AQI_ROOT:-/opt/qqbot}/bigqr.py >/dev/null 2>&1; then
       TS=$(date +%H%M%S)
       DST="/tmp/qq-login-$TS.png"
-      cp /opt/qqbot/qr/big.png "$DST"
+      cp ${AQI_ROOT:-/opt/qqbot}/qr/big.png "$DST"
       R=$(curl -s -m 10 -H @/root/.dsh/.bridge_headers "http://127.0.0.1:3090/app/export?path=$DST")
       echo "$(date -u +%H:%M:%S) -> $TS $R" >> /tmp/qr_watch.log
     fi

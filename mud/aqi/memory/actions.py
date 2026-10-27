@@ -3,6 +3,11 @@
 - 每个命令一条：试过几次、成功几次、失败几次、最近一次输出、help 文本
 - 没试过的命令 = 未知；未知才会触发好奇
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json
 from aqi.core import store as S
 
@@ -58,7 +63,7 @@ def suggest(known_cmds=None):
             cmd = h["text"].split("（")[0]
         tried.add(str(cmd).strip().lower())
     try:
-        names = open("/opt/qqbot/mud/commands_names.txt", encoding="utf-8").read()
+        names = open(MUD + "/commands_names.txt", encoding="utf-8").read()
     except Exception:
         return None
     import re

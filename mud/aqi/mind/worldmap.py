@@ -1,9 +1,14 @@
 """她脑中的世界：自己走出来的房间与路。
 只记她真正见过、走过的东西——不是别人给的地图。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, time
 
-PATH = "/opt/qqbot/mud/map.json"
+PATH = MUD + "/map.json"
 
 def load():
     try: return json.load(open(PATH, encoding="utf-8"))

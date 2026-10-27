@@ -1,11 +1,16 @@
 """在最短路图上给出方向：从当前房间到目标房间，第一条该走的方向。
 只用她自己走过的路（map.json），不引入任何外部地图。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json
 from collections import deque
 
 def _graph():
-    try: m = json.load(open("/opt/qqbot/mud/map.json", encoding="utf-8"))
+    try: m = json.load(open(MUD + "/map.json", encoding="utf-8"))
     except Exception: return {}, {}
     edges, blocked = {}, set(m.get("blocked") or [])
     _blocked = blocked

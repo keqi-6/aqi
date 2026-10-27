@@ -1,9 +1,14 @@
 """目标表：她打算做的事（对齐 projectBEA 的 objectives 表）。
 写入者是模型：给她一段自己的回复，问「你答应/打算做什么」，只接受结构化结果。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, time
 from aqi.core import llmcfg
-PATH = "/opt/qqbot/mud/objectives.json"
+PATH = MUD + "/objectives.json"
 EXTRACT_SYS = """你在读一个角色刚说出口的话。判断她在这段话里有没有**承诺或打算去做一件具体的事**（比如去看某处、去找某人、去试试什么）。
 只输出 JSON：
 {"plan": null}  或  {"plan": {"text": "一句具体的打算", "kind": "explore|quest|social|survive|other"}}

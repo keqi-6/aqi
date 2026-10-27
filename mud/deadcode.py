@@ -1,8 +1,11 @@
 """静态审计：未被引用的顶层函数/类、未使用的 import、孤儿脚本。
 只做静态判断，不执行代码。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import ast, glob, os, re
-BASE = "/opt/qqbot/mud"
+BASE = MUD + ""
 EXTRA = ["/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py",
          "/opt/astrbot/data/plugins/astrbot_plugin_timeaware/main.py"]
 def files():
@@ -41,7 +44,7 @@ def main():
     # 全库名字使用（含 shell 脚本里 python 调用）
     used = set()
     for f, s in allnames.items(): used |= s
-    for sh in glob.glob("/opt/qqbot/*.sh") + glob.glob(BASE + "/*.sh"):
+    for sh in glob.glob(ROOT + "/*.sh") + glob.glob(BASE + "/*.sh"):
         try: used |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", open(sh, encoding="utf-8").read()))
         except Exception: pass
     print("== 可能没人调用的顶层定义 ==")

@@ -1,8 +1,11 @@
 """登录 v4：只看最后 120 字符判断当前提示，避免被历史文本误导。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, signal, subprocess, sys, time
 
 LOG="/tmp/mud_session.log"; IN="/tmp/mud_in.txt"
-C=json.load(open("/opt/qqbot/mud_creds.json"))
+C=json.load(open(MUD + "_creds.json"))
 NAME=C["english"]; PWD=C["password"]
 
 def tail(n=120):
@@ -25,7 +28,7 @@ def alive():
 
 if not alive():
     time.sleep(12)
-    subprocess.Popen(["setsid","python3","/opt/qqbot/mud/session.py"],
+    subprocess.Popen(["setsid","python3",MUD + "/session.py"],
                      stdout=open("/tmp/mud_daemon.err","w"), stderr=subprocess.STDOUT)
     time.sleep(10)
 

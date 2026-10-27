@@ -1,10 +1,13 @@
 """事件驱动的双世界试点：群里有人说话才唤醒一次，超预算就不跑。
 不发送任何消息（观察阶段）。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, subprocess, sys, time
 
-BUS = "/opt/qqbot/mud/bus.jsonl"
-PATCH = "/opt/qqbot/mud/dsh_both_mcp.yml"
+BUS = MUD + "/bus.jsonl"
+PATCH = MUD + "/dsh_both_mcp.yml"
 LOCK = "/tmp/aqi_pilot.lock"
 LOG = "/tmp/pilot.log"
 CFG = "/opt/astrbot/data/cmd_config.json"
@@ -27,7 +30,7 @@ def _new_qq(seconds=180):
     return False
 
 def _budget_ok():
-    r = subprocess.run([sys.executable, "/opt/qqbot/mud/budget.py", "--check"], capture_output=True)
+    r = subprocess.run([sys.executable, MUD + "/budget.py", "--check"], capture_output=True)
     return r.returncode == 0
 
 def _locked():
@@ -70,7 +73,7 @@ def main(force=False):
             if ev.get("type") == "tool" or ev.get("type") == "tool_call": acts += 1
         with open(LOG, "a", encoding="utf-8") as fp:
             fp.write(f"\n===== {time.strftime('%m-%d %H:%M')} =====\n{final[:1200]}\n")
-        subprocess.run([sys.executable, "/opt/qqbot/mud/pilot_usage.py"], capture_output=True)
+        subprocess.run([sys.executable, MUD + "/pilot_usage.py"], capture_output=True)
         print((final or "空输出")[:600])
     finally:
         import fcntl

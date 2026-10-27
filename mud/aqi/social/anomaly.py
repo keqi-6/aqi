@@ -1,6 +1,11 @@
 """自我状态异常检测：她能不能注意到"我最近不对劲"。
 规则是数据，命中后写成第一人称的自省，进 self.md。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json
 
 RULES = [
@@ -37,5 +42,5 @@ def record(notes):
     return n
 
 if __name__ == "__main__":
-    w = json.load(open("/opt/qqbot/mud/world.json"))
+    w = json.load(open(MUD + "/world.json"))
     print(detect(w, w.get("last_state", {})))

@@ -1,18 +1,23 @@
 """一个脑子：把所有处境交给同一个模型，由她决定这一刻做什么。
 不是 if-else 优先级表，是她自己的判断。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json
 from aqi.core import llmcfg as _llmcfg
 try:
-    _CMDS = open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()
+    _CMDS = open(MUD + "/commands.txt", encoding="utf-8").read().strip()
 except Exception:
     _CMDS = ""
 try:
-    _ALL = open("/opt/qqbot/mud/commands_names.txt", encoding="utf-8").read().strip()
+    _ALL = open(MUD + "/commands_names.txt", encoding="utf-8").read().strip()
 except Exception:
     _ALL = ""
 try:
-    _COMMON = open("/opt/qqbot/mud/commonsense.md", encoding="utf-8").read().strip()[:600]
+    _COMMON = open(MUD + "/commonsense.md", encoding="utf-8").read().strip()[:600]
 except Exception:
     _COMMON = ""
 

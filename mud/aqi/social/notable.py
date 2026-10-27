@@ -1,7 +1,12 @@
 """值得注意的信息：从原始屏幕抽取"对当下有用"的知识（价格/货物/NPC 的话/提示）。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, re
 
-PATH = "/opt/qqbot/mud/notes.jsonl"
+PATH = MUD + "/notes.jsonl"
 
 SHOP = re.compile(r"([\u4e00-\u9fa5]{1,10})\(([A-Za-z][A-Za-z ]{1,16})\)\s*[│|]\s*([^\n│|]{2,16})")
 TALK = re.compile(r"([\u4e00-\u9fa5]{2,8})[^\n]{0,6}(?:说道|答道|问道|笑道|喊道)[:：]\s*([^\n]{2,80})")

@@ -1,8 +1,11 @@
 """能力/数据流图：谁写、谁读同一份东西（比 import 图更接近真实联系）。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import os, re, json
 from collections import defaultdict
 
-ROOT = "/opt/qqbot/mud"
+ROOT = MUD + ""
 FILES = []
 for base in ("aqi", "plugins", "brain.py", "reflect3.py", "mcp_server.py", "mcp_qq.py",
              "spontaneous.py", "pilot_run.py", "consolidate.py", "memory_os.py", "daemon.sh"):

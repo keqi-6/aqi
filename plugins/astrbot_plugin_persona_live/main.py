@@ -7,7 +7,7 @@ from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star
 import sys as _sys
 if "/opt/qqbot/mud" not in _sys.path:
-    _sys.path.insert(0, "/opt/qqbot/mud")
+    _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 
 STATE = "/opt/qqbot/mud/state.json"
 JOURNAL = "/opt/qqbot/legacy/journal.jsonl"
@@ -428,7 +428,7 @@ class PersonaLive(Star):
     async def self_report(self, event: AstrMessageEvent):
         try:
             import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
             import selfmodel, json
             st = {}
             try: st = json.load(open(STATE, encoding="utf-8"))
@@ -444,7 +444,7 @@ class PersonaLive(Star):
     async def self_note(self, event: AstrMessageEvent, text: str = ""):
         try:
             import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
             from aqi.memory import selfmodel
             t = selfmodel.add(text)
             yield event.plain_result("记下了" if t else "这句我本来就这么想")
@@ -456,7 +456,7 @@ class PersonaLive(Star):
         """她说记住的事可以忘掉。"""
         try:
             import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
             from aqi.core import store as S
             t = (text or "").strip()
             if not t:

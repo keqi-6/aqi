@@ -1,21 +1,10 @@
 # 运行数据（每轮都变，不入库；夜间有 jsonl 备份）
-data/store.db
 data/store.db-*
 data/backup/
-mud/world.json
-mud/state.json
-mud/map.json
-mud/affect.json
-mud/people.json
-mud/objectives.json
-mud/intents.json
-mud/bus.jsonl
 mud/persona_history.jsonl
 *.log
 __pycache__/
 *.pyc
-mud/group_memory.json
-mud/group_style.json
 data/qq_latency.jsonl
 
 # 大体积安装包/二进制（不该进仓库）

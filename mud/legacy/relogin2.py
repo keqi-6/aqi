@@ -1,8 +1,11 @@
 """状态机登录：只按当前提示动作，每个提示只回应一次；密码错就停。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, signal, subprocess, sys, time
 
 LOG="/tmp/mud_session.log"; IN="/tmp/mud_in.txt"
-C=json.load(open("/opt/qqbot/mud_creds.json"))
+C=json.load(open(MUD + "_creds.json"))
 NAME=sys.argv[1] if len(sys.argv)>1 else C.get("english","aqi")
 PWD=C["password"]
 
@@ -27,7 +30,7 @@ time.sleep(15)
 for f in (IN,LOG):
     try: os.remove(f)
     except FileNotFoundError: pass
-subprocess.Popen(["setsid","python3","/opt/qqbot/mud/session.py"],
+subprocess.Popen(["setsid","python3",MUD + "/session.py"],
                  stdout=open("/tmp/mud_daemon.err","w"), stderr=subprocess.STDOUT)
 time.sleep(12)
 

@@ -12,4 +12,4 @@ if [ -f "$LOCK" ]; then
   fi
 fi
 echo "$now" > "$LOCK"
-python3 /opt/qqbot/mud/finish_login2.py
+python3 ${AQI_ROOT:-/opt/qqbot}/mud/finish_login2.py

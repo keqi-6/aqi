@@ -1,9 +1,12 @@
 """MUD MCP 服务器：把她的"身体"暴露成 MCP 工具，任何 DSH/agent 都能驱动。
 协议：JSON-RPC 2.0 over stdio（initialize / tools/list / tools/call）。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, sys
 
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, MUD + "")
 from aqi.body import body as gbody
 B = gbody.Body()
 TOOLS = [
@@ -75,15 +78,15 @@ def _persona():
     import json
     out = []
     try:
-        st = json.load(open("/opt/qqbot/mud/state.json", encoding="utf-8"))
+        st = json.load(open(MUD + "/state.json", encoding="utf-8"))
         if st.get("recent"): out.append("【近况】" + str(st["recent"])[:200])
         if st.get("mood"):   out.append("【心境】" + str(st["mood"]))
         if st.get("traits"): out.append("【性格】" + "；".join(st["traits"][-3:]))
         if st.get("focal"):  out.append("【最近琢磨】" + "、".join(st["focal"][:3]))
     except Exception: pass
-    try: out.append("【本子】" + open("/opt/qqbot/mud/self.md", encoding="utf-8").read().strip()[-400:])
+    try: out.append("【本子】" + open(MUD + "/self.md", encoding="utf-8").read().strip()[-400:])
     except Exception: pass
-    try: out.append("【常识】" + open("/opt/qqbot/mud/commonsense.md", encoding="utf-8").read().strip()[:400])
+    try: out.append("【常识】" + open(MUD + "/commonsense.md", encoding="utf-8").read().strip()[:400])
     except Exception: pass
     try:
         import affect; out.append("【情绪】" + affect.tone())

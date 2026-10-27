@@ -1,10 +1,15 @@
 """资源链推理：目标 → 需要什么 → 有什么办法。
 不调用模型：用已知地图/背包/知识做可行性判断。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json
 
 def _map():
-    try: return json.load(open("/opt/qqbot/mud/map.json", encoding="utf-8")).get("rooms", {})
+    try: return json.load(open(MUD + "/map.json", encoding="utf-8")).get("rooms", {})
     except Exception: return {}
 
 def _kb(q, k=3):
@@ -88,6 +93,6 @@ def describe(goal, world):
     return "；".join(parts)
 
 if __name__ == "__main__":
-    w = json.load(open("/opt/qqbot/mud/world.json"))
+    w = json.load(open(MUD + "/world.json"))
     for g in ("food", "water", "money", "sleep"):
         print(g, "->", describe(g, w))

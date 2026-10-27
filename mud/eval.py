@@ -2,13 +2,16 @@
 用法：python3 eval.py [steps]
 输出一行 JSON 到 /tmp/eval.jsonl，并打印摘要。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, subprocess, sys, time
 
-WORLD = "/opt/qqbot/mud/world.json"
+WORLD = MUD + "/world.json"
 
 def spend_today():
     try:
-        out = subprocess.run([sys.executable, "/opt/qqbot/mud/budget.py"], capture_output=True, text=True, timeout=30).stdout
+        out = subprocess.run([sys.executable, MUD + "/budget.py"], capture_output=True, text=True, timeout=30).stdout
         for line in out.splitlines():
             if line.startswith("合计"): return line.split()[1]
     except Exception:
@@ -17,7 +20,7 @@ def spend_today():
 
 def main(steps=3):
     t0 = time.time()
-    r = subprocess.run([sys.executable, "/opt/qqbot/mud/brain.py"], capture_output=True, text=True,
+    r = subprocess.run([sys.executable, MUD + "/brain.py"], capture_output=True, text=True,
                        timeout=max(120, steps * 150), env=dict(os.environ, STEPS=str(steps)))
     try:
         w = json.load(open(WORLD, encoding="utf-8"))
@@ -39,7 +42,7 @@ def main(steps=3):
     rec = {"ts": time.strftime("%m-%d %H:%M"), "steps": steps,
            "location": st.get("location"), "food": hp.get("food"), "water": hp.get("water"),
            "tired": (w.get("drives") or {}).get("疲惫"), "thirst": (w.get("drives") or {}).get("口渴"),
-           "rooms": len(json.load(open("/opt/qqbot/mud/map.json", encoding="utf-8")).get("rooms", {})) if os.path.exists("/opt/qqbot/mud/map.json") else 0,
+           "rooms": len(json.load(open(MUD + "/map.json", encoding="utf-8")).get("rooms", {})) if os.path.exists(MUD + "/map.json") else 0,
            "ok_recent": ok, "deaths": bool(w.get("dead")),
            "cand_used": w.get("cand_used"), "override": bool(w.get("cand_override")),
            "autonomy_ratio": autonomy_ratio,

@@ -1,9 +1,12 @@
 """QQ 侧可观测：延迟分位、回复率、近一小时活跃。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, time
 from pathlib import Path
 
-LAT = Path("/opt/qqbot/data/qq_latency.jsonl")
-BUS = Path("/opt/qqbot/mud/bus.jsonl")
+LAT = Path(DATA + "/qq_latency.jsonl")
+BUS = Path(MUD + "/bus.jsonl")
 
 def pct(xs, p):
     xs = sorted(xs)

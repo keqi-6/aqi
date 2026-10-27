@@ -1,6 +1,9 @@
 """能力冒烟：检查"该在工作的东西还在工作"，坏了立刻发现。
 输出 JSON 报告；退出码 1 = 有红灯。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, sys, time
 sys.path.insert(0, '/opt/qqbot/mud')
 
@@ -13,7 +16,7 @@ def _lines(path):
     except FileNotFoundError: return 0
 
 def check():
-    base = "/opt/qqbot/mud/"
+    base = MUD + "/"
     r = {}
     try:
         from aqi.core import store as _S
@@ -45,7 +48,7 @@ def check():
     # 情绪/自省
     r["情绪"] = {"ok": os.path.exists(base+"affect.json"), "detail": "有" if os.path.exists(base+"affect.json") else "缺失"}
     import glob
-    _bk = sorted(glob.glob("/opt/qqbot/data/backup/store-*.jsonl"))
+    _bk = sorted(glob.glob(DATA + "/backup/store-*.jsonl"))
     _age = _age_h(_bk[-1]) if _bk else 999
     r["备份"] = {"ok": _age < 48, "detail": f"{len(_bk)} 份，最新 {_age:.1f}h 前" if _bk else "无备份"}
     r["自我本子"] = {"ok": _lines(base+"self.md") >= 3, "detail": f"{_lines(base+'self.md')} 行"}

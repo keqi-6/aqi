@@ -1,6 +1,6 @@
 #!/bin/bash
 # NapCat 一键启动（Xvfb + Linux QQ + NapCat 注入）
-[ -f /opt/qqbot/napcat.env ] && set -a && . /opt/qqbot/napcat.env && set +a
+[ -f ${AQI_ROOT:-/opt/qqbot}/napcat.env ] && set -a && . ${AQI_ROOT:-/opt/qqbot}/napcat.env && set +a
 pgrep -x Xvfb >/dev/null || (setsid Xvfb :99 -screen 0 1080x1920x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &)
 sleep 1
 if pgrep -x qq >/dev/null; then echo "已在运行 (PID $(pgrep -x qq | head -1))"; exit 0; fi

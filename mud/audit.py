@@ -1,9 +1,12 @@
 """项目体检：模块、数据文件、引用、漂移。
 输出三类问题：没人用的模块 / 被多处读写的文件 / 新旧两套账不一致。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import glob, json, os, re, sys
 
-BASE = "/opt/qqbot/mud"
+BASE = MUD + ""
 sys.path.insert(0, BASE)
 
 def modules():

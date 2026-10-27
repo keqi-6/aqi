@@ -1,4 +1,9 @@
 """回归测试：每次提交前跑，防止老 bug 复发。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -169,7 +174,7 @@ def test_stock_quest():
     def load(name, path):
         sp = importlib.util.spec_from_file_location(name, path)
         m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
-    R = load("r", "/opt/qqbot/mud/plugins/stage_retrieve/main.py")
+    R = load("r", MUD + "/plugins/stage_retrieve/main.py")
     st = {"location": "未明谷", "exits": ["west"], "inventory": ["Hulu", "Sword"],
           "hp_num": {"food": 50, "water": 30}, "npcs": []}
     w = {"broke": True, "drives": {"困": 0.2}, "shop": [], "means": []}

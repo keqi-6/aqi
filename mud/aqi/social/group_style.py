@@ -1,8 +1,13 @@
 """群友说话风格：从真实消息里学节奏、口头禅、样例，跨会话保留。
 参考 MaiBot 的表达学习 / qq-bridge 的群语感，但不额外调模型（夜间才提炼一次）。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import re, sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, MUD + "")
 from collections import Counter, defaultdict
 from aqi.core import runtime
 
@@ -12,7 +17,7 @@ STOP = set("的了是在我你他她它们这那有和与就不都也还很更�
 def _rows(days=7):
     out = []
     try:
-        for line in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8"):
+        for line in open(MUD + "/bus.jsonl", encoding="utf-8"):
             try: r = __import__("json").loads(line)
             except Exception: continue
             if r.get("source") != "qq" or r.get("kind") != "in": continue

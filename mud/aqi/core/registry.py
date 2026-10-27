@@ -2,10 +2,15 @@
 插件 = 目录 + plugin.json(清单) + main.py(钩子)。
 内核只做：发现、加载、按优先级调度、隔离错误。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import importlib.util, json, os, sys, traceback
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, MUD + "")
 
-PLUGIN_DIR = "/opt/qqbot/mud/plugins"
+PLUGIN_DIR = MUD + "/plugins"
 HOOKS = {"on_start", "on_tick", "on_observe", "on_action", "on_chat", "recall", "tools", "on_stop",
          "stage_perceive", "stage_retrieve", "stage_propose", "stage_select", "stage_learn"}
 

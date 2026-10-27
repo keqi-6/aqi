@@ -1,4 +1,7 @@
 """主动开口：不是定时播报，是"想说话了才说"（对齐 BEA 的 SpontaneousPresence）。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
@@ -7,8 +10,8 @@ import json, time, urllib.request
 
 OWNER = 1234567890
 from aqi.core import llmcfg
-WORLD = "/opt/qqbot/mud/world.json"
-STATE = "/opt/qqbot/mud/state.json"
+WORLD = MUD + "/world.json"
+STATE = MUD + "/state.json"
 
 QUIET = (0, 7)          # 这段不打扰人
 MIN_GAP = 3 * 3600      # 两次主动之间至少隔 3 小时

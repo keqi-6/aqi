@@ -2,6 +2,11 @@
 原则：**无损** —— 原始屏幕永远保留，解析只是附加视图。
 上层（drives/mind/wm）只依赖这里的方法，不再碰日志格式。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import fcntl, os, re, time
 
 from aqi.body import capture
@@ -12,7 +17,7 @@ from aqi.body import state as gstate
 LOCK = "/tmp/aqi_body.lock"
 LOG = "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
-STATE = "/opt/qqbot/mud/world.json"
+STATE = MUD + "/world.json"
 
 def _mark():
     try: return os.path.getsize(LOG)

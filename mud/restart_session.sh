@@ -3,4 +3,4 @@
 pkill -f 'mud/sessio[n]\.py' 2>/dev/null
 rm -f /tmp/mud_boot.ts
 sleep 14
-bash /opt/qqbot/mud/boot.sh
+bash ${AQI_ROOT:-/opt/qqbot}/mud/boot.sh

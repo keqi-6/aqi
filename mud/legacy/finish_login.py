@@ -1,6 +1,9 @@
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, time
 LOG="/tmp/mud_session.log"; IN="/tmp/mud_in.txt"
-C=json.load(open("/opt/qqbot/mud_creds.json")); NAME=C["english"]; PWD=C["password"]
+C=json.load(open(MUD + "_creds.json")); NAME=C["english"]; PWD=C["password"]
 def tail(n=200):
     try: return open(LOG,encoding="utf-8",errors="ignore").read()[-n:]
     except FileNotFoundError: return ""

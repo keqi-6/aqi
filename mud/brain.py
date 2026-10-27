@@ -3,12 +3,15 @@
 不再用正则判断成功；所有状态判断与因果推理都交给模型，
 程序只负责持久化和检索。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, datetime
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, MUD + "")
 from aqi.body import canon
 from aqi.body import parse as gparse, body as gbody
 from aqi.social import affect
@@ -23,11 +26,11 @@ from aqi.memory import knowledge, memories
 from aqi.mind import attention, objectives, status as gstatus, mind, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
-STATE = "/opt/qqbot/mud/world.json"; BLOG = "/tmp/brain.log"
+STATE = MUD + "/world.json"; BLOG = "/tmp/brain.log"
 from aqi.core import llmcfg
 def load_commands():
     try:
-        return open("/opt/qqbot/mud/commands.txt", encoding="utf-8").read().strip()
+        return open(MUD + "/commands.txt", encoding="utf-8").read().strip()
     except Exception:
         return ""
 

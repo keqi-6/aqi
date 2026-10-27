@@ -1,6 +1,9 @@
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, signal, subprocess, sys, time
 LOG="/tmp/mud_session.log"; IN="/tmp/mud_in.txt"
-C=json.load(open("/opt/qqbot/mud_creds.json")); NAME=C["english"]; PWD=C["password"]
+C=json.load(open(MUD + "_creds.json")); NAME=C["english"]; PWD=C["password"]
 def tail(n=200):
     try:
         t=open(LOG,encoding="utf-8",errors="ignore").read(); return t[-n:]
@@ -8,7 +11,7 @@ def tail(n=200):
 def send(s,w):
     open(IN,"a").write(s+"\n"); time.sleep(w)
 # 起新会话
-subprocess.Popen(["setsid","python3","/opt/qqbot/mud/session.py"],
+subprocess.Popen(["setsid","python3",MUD + "/session.py"],
                  stdout=open("/tmp/mud_daemon.err","w"), stderr=subprocess.STDOUT)
 time.sleep(12)
 for step in range(5):

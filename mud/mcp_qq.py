@@ -1,13 +1,16 @@
 """QQ MCP 服务器：把 QQ 群也变成 agent 的一个"世界"（只读+受限发送）。
 安全：白名单群/人、发送限速、长度上限。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, sys, time, urllib.request
 
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, MUD + "")
 ONEBOT = "http://127.0.0.1:3000"
 GROUP = 987654321
 OWNER = 1234567890
-BUS = "/opt/qqbot/mud/bus.jsonl"
+BUS = MUD + "/bus.jsonl"
 _last_send = {"ts": 0}
 
 TOOLS = [

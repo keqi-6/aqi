@@ -1,10 +1,15 @@
 """情绪：Panksepp 式的基本情绪系统 + 旧的效价/唤醒（兼容）。
 每种情绪有自己的半衰期；说话语气由当下最强的那种决定。
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import time
 from aqi.core import runtime
 
-PATH = "/opt/qqbot/mud/affect.json"
+PATH = MUD + "/affect.json"
 BASE = {"valence": 0.0, "arousal": 0.3}          # 兼容旧字段
 SYS = {"seeking": 0.35, "play": 0.2, "care": 0.2, "panic": 0.1, "fear": 0.1, "rage": 0.0}
 HALF = {"seeking": 30, "play": 20, "care": 120, "panic": 60, "fear": 20, "rage": 30}  # 分钟

@@ -1,10 +1,15 @@
 """程序性记忆：命令 → 效果与成败，存进 unified store 的 skills 命名空间。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, re, sqlite3, time
 from aqi.core import store as S
 from aqi.memory.action_words import expand
 
 NS = "skills"
-LEGACY = "/opt/qqbot/mud/skills.json"
+LEGACY = MUD + "/skills.json"
 
 def _all():
     c = sqlite3.connect(S.DB)

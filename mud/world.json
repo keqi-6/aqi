@@ -1,0 +1,1040 @@
+{
+ "rooms": {
+  "未明谷": {
+   "exits": [
+    "west",
+    "south",
+    "east"
+   ],
+   "items": [
+    "十七个葫芦",
+    "二枚野果",
+    "野果",
+    "葫芦",
+    "Ye guo",
+    "Gunfu",
+    "Flyx",
+    "river",
+    "path",
+    "葫芦(Hulu)×37"
+   ],
+   "npcs": [
+    "Ye guo",
+    "Flyx",
+    "river",
+    "path",
+    "look",
+    "Gunfu",
+    "Hulu"
+   ],
+   "seen": 18,
+   "walked": [
+    "east",
+    "south",
+    "west",
+    "north"
+   ]
+  },
+  "青石桥头": {
+   "exits": [
+    "south",
+    "east",
+    "west"
+   ],
+   "items": [
+    "Hulu",
+    "Ye guo"
+   ],
+   "npcs": [],
+   "seen": 1
+  },
+  "未知": {
+   "exits": [
+    "south",
+    "east",
+    "west"
+   ],
+   "items": [
+    "Hulu"
+   ],
+   "npcs": [],
+   "seen": 1
+  },
+  "乱石阵": {
+   "exits": [
+    "west"
+   ],
+   "walked": []
+  },
+  "树林": {
+   "exits": [
+    "east"
+   ],
+   "walked": []
+  },
+  "缓坡": {
+   "exits": [
+    "north"
+   ],
+   "walked": []
+  },
+  "集镇小道": {
+   "exits": [
+    "northeast",
+    "south",
+    "west",
+    "north",
+    "southeast",
+    "east"
+   ],
+   "walked": []
+  },
+  "杂货铺": {
+   "exits": [
+    "west"
+   ],
+   "walked": []
+  },
+  "山庄大门": {
+   "exits": [
+    "east",
+    "south",
+    "west"
+   ],
+   "walked": []
+  },
+  "酒铺": {
+   "exits": [
+    "north",
+    "west"
+   ],
+   "walked": []
+  },
+  "杏子林": {
+   "exits": [
+    "east",
+    "south"
+   ],
+   "walked": []
+  },
+  "车马行": {
+   "exits": [
+    "north"
+   ],
+   "walked": []
+  },
+  "铁匠铺": {
+   "exits": [
+    "east"
+   ],
+   "walked": []
+  }
+ },
+ "history": [
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 二枚野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 十七个葫芦",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get hulu",
+   "ok": true,
+   "t": "17:50"
+  },
+  {
+   "goal": "捡起地上的二枚野果和十七个葫芦",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:50"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:51"
+  },
+  {
+   "goal": "捡起一个野果（输入 get ye guo）",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:51"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "get ye guo",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:51"
+  },
+  {
+   "goal": "输入 get ye guo 捡起地上的野果",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "输入 get ye guo 捡起地上的野果",
+   "cmd": "get Ye guo",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "在青石桥头执行 get ye guo 捡起地上的野果",
+   "cmd": "get Hulu",
+   "ok": false,
+   "t": "17:51"
+  },
+  {
+   "goal": "在青石桥头执行 get ye guo 捡起地上的野果",
+   "cmd": "get 野果",
+   "ok": false,
+   "t": "17:52"
+  },
+  {
+   "goal": "在当前位置先执行 look 确认所在房间名与出口，再执行 get ye guo（用英文id捡野果）",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "在当前位置先执行 look 确认所在房间名与出口，再执行 get ye guo（用英文id捡野果）",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "执行 look 确认未明谷的完整物品列表和出口，然后立即执行 get ye guo 捡起一个野果",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "执行 look 确认未明谷的完整物品列表和出口，然后立即执行 get ye guo 捡起一个野果",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "往没走过的方向走，看看能不能离开这里",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "往没走过的方向走，看看能不能离开这里",
+   "cmd": "west",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "先执行 look 确认未明谷内物品，然后执行 get ye guo 捡起野果",
+   "cmd": "look",
+   "ok": true,
+   "t": "17:52"
+  },
+  {
+   "goal": "先执行 look 确认未明谷内物品，然后执行 get ye guo 捡起野果",
+   "cmd": "get ye guo",
+   "ok": true,
+   "t": "17:52"
+  }
+ ],
+ "failures": [
+  {
+   "cmd": "east",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "west",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "w",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "w",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "east",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "east",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "east",
+   "why": "房间没有变化"
+  },
+  {
+   "cmd": "jq",
+   "why": "没有饮水成功的提示，状态仍是渴"
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "没有饮水成功的提示，状态仍是渴"
+  },
+  {
+   "cmd": "get Hulu",
+   "why": "没有饮水成功的提示，状态仍是渴"
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "没有饮水成功的提示，状态仍是渴"
+  },
+  {
+   "cmd": "jq",
+   "why": "没有饮水成功的提示，状态仍是渴"
+  }
+ ],
+ "lessons": [
+  "使用游戏内实际显示的对象名（如“ye guo”或“野果”）来执行命令，而不是带数",
+  "捡取物品时应使用屏幕显示的实际名称（如“Hulu”或“葫芦”），避免使用带数量词",
+  "使用物品的英文id（如ye guo、hulu）执行get，并分次捡起所有目标物品",
+  "执行前先核对目标物品名和当前地点，使用正确命令如 get ye guo 并确认位",
+  "严格按目标顺序先执行 look 确认房间与出口，再执行 get ye guo；若",
+  "执行组合目标时应按顺序先完成前置命令（如look），确认状态后再执行后续动作；若",
+  "先解决饥渴状态（如喝水、吃野果）再尝试移动。"
+ ],
+ "skills": [
+  {
+   "name": "get ye guo+get hulu",
+   "at": "未明谷"
+  },
+  {
+   "name": "look+get ye guo",
+   "at": "未明谷"
+  },
+  {
+   "name": "look+west",
+   "at": "未明谷"
+  }
+ ],
+ "room": "未明谷",
+ "status": "渴",
+ "goal": "向西走，探索未明谷西边的新区域",
+ "goal_why": "西边是唯一没走过的出口，探索新方向得分最高；虽然饿，但教训提示先解决饥渴再移动，而当前无食物可捡（多次失败），西向探索是当前最优可选行动。",
+ "goal_tries": 0,
+ "recent_goals": [
+  "在青石桥头执行 get ye guo 捡起地上的野果",
+  "在当前位置先执行 look 确认所在房间名与出口，再执行 get ye guo（用英文id捡野果）",
+  "执行 look 确认未明谷的完整物品列表和出口，然后立即执行 get ye guo 捡起一个野果",
+  "往没走过的方向走，看看能不能离开这里",
+  "先执行 look 确认未明谷内物品，然后执行 get ye guo 捡起野果"
+ ],
+ "goal_obj": null,
+ "last_state": {
+  "location": "青石桥头",
+  "hp_num": {
+   "food": 155,
+   "max_food": 300,
+   "water": 54,
+   "max_water": 300,
+   "qi": 100,
+   "max_qi": 100,
+   "jing": 125,
+   "jingli": 883,
+   "max_jingli": 100
+  },
+  "room_items": [],
+  "screen": "",
+  "raw": "\n",
+  "exits": [
+   "west",
+   "east",
+   "south"
+  ],
+  "items": [
+   "Ye guo"
+  ],
+  "npcs": [
+   "Xusen",
+   "Cctvcc",
+   "Bairuoyu",
+   "jsload",
+   "Qcxqcxqcx",
+   "Wstone"
+  ],
+  "inventory": [
+   "Hulu"
+  ],
+  "status_text": "健康、极度疲倦",
+  "changes": {
+   "exits": true,
+   "lost": [
+    "Hulu"
+   ]
+  },
+  "inventory_count": 1
+ },
+ "log": [
+  {
+   "t": "20:01",
+   "task": "fill hulu → east",
+   "ok": true
+  },
+  {
+   "t": "20:06",
+   "task": "look word → west",
+   "ok": true
+  },
+  {
+   "t": "20:07",
+   "task": "fill hulu → drink hulu → south",
+   "ok": true
+  },
+  {
+   "t": "20:20",
+   "task": "eat ye guo → drink hulu → north",
+   "ok": true
+  },
+  {
+   "t": "20:21",
+   "task": "fill hulu → drink hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "20:21",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "20:22",
+   "task": "west → look",
+   "ok": true
+  },
+  {
+   "t": "20:28",
+   "task": "fill hulu → south → look",
+   "ok": true
+  },
+  {
+   "t": "20:29",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "20:30",
+   "task": "fill hulu → drink hulu → get ye guo",
+   "ok": true
+  },
+  {
+   "t": "20:31",
+   "task": "fill hulu → west → look",
+   "ok": true
+  },
+  {
+   "t": "20:34",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "20:35",
+   "task": "drink hulu → south",
+   "ok": true
+  },
+  {
+   "t": "20:36",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "20:37",
+   "task": "fill hulu → drink hulu → west",
+   "ok": true
+  },
+  {
+   "t": "20:48",
+   "task": "drink hulu → east → look",
+   "ok": true
+  },
+  {
+   "t": "20:48",
+   "task": "fill hulu → get ye guo → east",
+   "ok": true
+  },
+  {
+   "t": "20:49",
+   "task": "west → look",
+   "ok": true
+  },
+  {
+   "t": "20:49",
+   "task": "eat ye guo → fill hulu → south",
+   "ok": true
+  },
+  {
+   "t": "21:14",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "21:16",
+   "task": "look → north",
+   "ok": true
+  },
+  {
+   "t": "21:17",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "21:19",
+   "task": "fill hulu → drink hulu → north",
+   "ok": true
+  },
+  {
+   "t": "21:30",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "21:30",
+   "task": "fill hulu → drink hulu → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "21:31",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "21:31",
+   "task": "drink hulu → north",
+   "ok": true
+  },
+  {
+   "t": "21:36",
+   "task": "drink hulu → eat ye guo → look",
+   "ok": true
+  },
+  {
+   "t": "21:42",
+   "task": "drink hulu → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "21:43",
+   "task": "east → look → jq",
+   "ok": true
+  },
+  {
+   "t": "21:43",
+   "task": "west → look",
+   "ok": true
+  },
+  {
+   "t": "21:44",
+   "task": "fill hulu → drink hulu → south",
+   "ok": true
+  },
+  {
+   "t": "21:57",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "21:58",
+   "task": "fill hulu → drink hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "21:59",
+   "task": "eat ye guo → west → look",
+   "ok": true
+  },
+  {
+   "t": "22:01",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "22:12",
+   "task": "fill hulu → drink hulu → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "22:13",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "22:14",
+   "task": "north → look → jq",
+   "ok": true
+  },
+  {
+   "t": "22:16",
+   "task": "jq → south",
+   "ok": true
+  }
+ ],
+ "critiques": [
+  "无",
+  "先确认通往镇上的出口（如south或west）并执行移动，而不是反复look；到达镇内后再寻找NPC。",
+  "先补充水分（如喝水或吃含水食物）恢复体力，再执行go east，避免在脱水状态下移动。",
+  "无",
+  "应直接执行喝水和进食命令（如 drink hulu、eat ye guo），而非反复使用 look 观察环境。",
+  ""
+ ],
+ "done_tasks": [
+  "补水",
+  "补水",
+  "补水",
+  "补水",
+  "进食",
+  "补水",
+  "补水",
+  "进食",
+  "补水",
+  "进食",
+  "补水",
+  "向南走离开未明谷",
+  "向南走离开未明谷",
+  "沿路继续前往镇上",
+  "到达镇上后寻找发布任务的NPC",
+  "补水",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)"
+ ],
+ "last_qa": [
+  [
+   "我在哪？",
+   "未明谷，有南、西、东三个出口。"
+  ],
+  [
+   "我缺什么？",
+   "水（22/300），背包有葫芦可装水。"
+  ],
+  [
+   "下一步最该做什么？",
+   "向东走探索新区域，寻找水源或可补给点。"
+  ]
+ ],
+ "failed_tasks": [
+  "在未明谷附近找水源或野果补水。",
+  "补水",
+  "补水",
+  "向东走，探索未明谷东侧区域，寻找水源或可饮水点。",
+  "查看当前所在位置和出口方向",
+  "向南走离开未明谷"
+ ],
+ "attention": [
+  {
+   "想": "objective:去镇上看看有没有活接",
+   "权重": 0.9
+  },
+  {
+   "想": "objective:自己走",
+   "权重": 0.9
+  },
+  {
+   "想": "去west看看",
+   "权重": 0.6
+  }
+ ],
+ "subgoals": [],
+ "drives": {
+  "口渴": 0.9,
+  "饥饿": 0.2,
+  "想挣钱": 0.1,
+  "自主": 0.35,
+  "胜任": 0.64,
+  "关系": 0.27,
+  "意外": 0.49,
+  "好奇": 0.86,
+  "疲惫": 0.6,
+  "想说话": 0.75,
+  "困": 0.95,
+  "惦记事": 0.7
+ },
+ "objectives_pending": true,
+ "think": "困得眼睛都快睁不开了，得先找个有床的地方睡一觉——这念头比什么都急。",
+ "last_proactive_ts": 1793093768.277854,
+ "last_known_location": "青石桥头",
+ "last_new_room_ts": 1793094236.7677739,
+ "last_status_text": "健康、极度疲倦",
+ "last_out": "",
+ "last_talk_ts": 1793095023.0335166,
+ "kb_hints": [
+  "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
+  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
+  "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
+ ],
+ "last_plan": [
+  "jq",
+  "south"
+ ],
+ "plan_hist": [
+  "fill hulu drink hulu eat ye guo",
+  "south look",
+  "north look jq",
+  "jq south"
+ ],
+ "aims": [
+  {
+   "id": "sleep",
+   "aim": "找有床的地方（客栈/厢房）睡一觉"
+  }
+ ],
+ "wm": [
+  {
+   "kind": "aim",
+   "text": "最要紧：找有床的地方（客栈/厢房）睡一觉",
+   "salience": 0.95
+  },
+  {
+   "kind": "affect",
+   "text": "心情：想探索：心里痒，想去看看没去过的地方",
+   "salience": 0.75
+  },
+  {
+   "kind": "memory",
+   "text": "（联想到）在杂货铺：困得不行，可铺子里没床；出门还差那么多食水，先问问杨掌柜有没有便宜吃食，再往西边",
+   "salience": 0.6
+  },
+  {
+   "kind": "knowledge",
+   "text": "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
+   "salience": 0.48
+  },
+  {
+   "kind": "knowledge",
+   "text": "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
+   "salience": 0.48
+  },
+  {
+   "kind": "knowledge",
+   "text": "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。",
+   "salience": 0.48
+  },
+  {
+   "kind": "memory",
+   "text": "在杂货铺：困得不行，可这里没床，出门还差不少食水；先问杨掌柜买点干粮，再找地方睡。",
+   "salience": 0.0
+  },
+  {
+   "kind": "memory",
+   "text": "在杂货铺：困得眼睛都快睁不开了，可这杂货铺没床，得先找地方睡；不过出门还差不少食水，先跟杨",
+   "salience": 0.0
+  },
+  {
+   "kind": "memory",
+   "text": "在青石桥头：south → look",
+   "salience": 0.0
+  }
+ ],
+ "means": [
+  {
+   "how": "找客栈/厢房睡",
+   "where": "柳秀山庄的厢房",
+   "why": "sleep 需要有床的房间",
+   "ready": true
+  }
+ ],
+ "last_dir": "south",
+ "route": "",
+ "candidates_raw": [
+  {
+   "kind": "move",
+   "cmd": "west",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "east",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "move",
+   "cmd": "south",
+   "why": "出口",
+   "need": "explore"
+  },
+  {
+   "kind": "get",
+   "cmd": "get Ye guo",
+   "why": "地上有",
+   "need": "food"
+  },
+  {
+   "kind": "use",
+   "cmd": "drink Hulu",
+   "why": "容器",
+   "need": "water"
+  },
+  {
+   "kind": "buy",
+   "cmd": "buy Shaodaozi",
+   "why": "货架：九十文铜板",
+   "need": "food"
+  },
+  {
+   "kind": "buy",
+   "cmd": "buy Jitui",
+   "why": "货架：三十文铜板",
+   "need": "food"
+  },
+  {
+   "kind": "ask",
+   "cmd": "ask Xusen about 水",
+   "why": "渴死了，问人",
+   "need": "water"
+  },
+  {
+   "kind": "ask",
+   "cmd": "ask Cctvcc about 水",
+   "why": "渴死了，问人",
+   "need": "water"
+  },
+  {
+   "kind": "mean",
+   "cmd": "",
+   "why": "找客栈/厢房睡",
+   "where": "柳秀山庄的厢房",
+   "need": "goal"
+  },
+  {
+   "kind": "stock",
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "need": "stock"
+  },
+  {
+   "kind": "sleep",
+   "cmd": "sleep",
+   "why": "困了，找床",
+   "need": "sleep"
+  }
+ ],
+ "plans_draft": [
+  {
+   "cmd": "west",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "east",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "south",
+   "why": "出口",
+   "kind": "move",
+   "need": "explore"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": "地上有",
+   "kind": "get",
+   "need": "food"
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "容器",
+   "kind": "use",
+   "need": "water"
+  },
+  {
+   "cmd": "buy Shaodaozi",
+   "why": "货架：九十文铜板",
+   "kind": "buy",
+   "need": "food"
+  },
+  {
+   "cmd": "buy Jitui",
+   "why": "货架：三十文铜板",
+   "kind": "buy",
+   "need": "food"
+  },
+  {
+   "cmd": "ask Xusen about 水",
+   "why": "渴死了，问人",
+   "kind": "ask",
+   "need": "water"
+  },
+  {
+   "cmd": "ask Cctvcc about 水",
+   "why": "渴死了，问人",
+   "kind": "ask",
+   "need": "water"
+  },
+  {
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "kind": "stock",
+   "need": "stock"
+  },
+  {
+   "cmd": "sleep",
+   "why": "困了，找床",
+   "kind": "sleep",
+   "need": "sleep"
+  }
+ ],
+ "candidates": [
+  {
+   "cmd": "drink Hulu",
+   "why": "容器",
+   "score": 0.75
+  },
+  {
+   "cmd": "sleep",
+   "why": "困了，找床",
+   "score": 0.75
+  },
+  {
+   "cmd": "west",
+   "why": "出口",
+   "score": 0.65
+  },
+  {
+   "cmd": "east",
+   "why": "出口",
+   "score": 0.65
+  },
+  {
+   "cmd": "south",
+   "why": "出口",
+   "score": 0.65
+  },
+  {
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "score": 0.62
+  }
+ ],
+ "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
+ "cand_used": [
+  "south"
+ ],
+ "bad_dir": "这间房没有 south 这个方向，能走的是 ['northwest']",
+ "shop": [
+  {
+   "name": "烧刀子",
+   "id": "Shaodaozi",
+   "price": "九十文铜板"
+  },
+  {
+   "name": "烤鸡腿",
+   "id": "Jitui",
+   "price": "三十文铜板"
+  }
+ ],
+ "focal": [
+  "找水源",
+  "摸清地形",
+  "攒钱去镇上"
+ ],
+ "stocked": "fill Hulu",
+ "hot_memory": [
+  "在酒铺问老汉水在哪",
+  "在未明谷：四处看看，发现西边是树林",
+  "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问老汉哪儿有水，顺便看看他卖不卖酒。",
+  "在酒铺：渴得厉害，酒铺不是水源，得先问老汉哪里有水，再往镇上找河。",
+  "在杂货铺：困得不行，可这里没床，出门还差不少食水；先问杨掌柜买点干粮，再找地方睡。",
+  "在杂货铺：困得眼睛都快睁不开了，可这杂货铺没床，得先找地方睡；不过出门还差不少食水，先跟杨",
+  "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。",
+  "在未明谷：喝水解渴"
+ ],
+ "opportunities": [
+  {
+   "kind": "intent",
+   "text": "往东走探探新区域，看有没有水源或能补给的地方",
+   "why": "你自己想做的"
+  },
+  {
+   "kind": "intent",
+   "text": "去镇上问问有没有活接、顺便打听消息",
+   "why": "你自己想做的"
+  },
+  {
+   "kind": "promise",
+   "text": "你之前说过的：去镇上看看有没有活接",
+   "why": "你答应过"
+  },
+  {
+   "kind": "promise",
+   "text": "你之前说过的：自己走",
+   "why": "你答应过"
+  },
+  {
+   "kind": "chat",
+   "text": "群里刚说：果然还是有点问题",
+   "why": "你听到了"
+  },
+  {
+   "kind": "chat",
+   "text": "群里刚说：这个它指代什么？",
+   "why": "你听到了"
+  }
+ ],
+ "heard_qq": [
+  "果然还是有点问题",
+  "这个它指代什么？"
+ ],
+ "last_surprise": 0.0,
+ "last_surprise_why": "",
+ "last_surprise_ts": 1793110615.307773,
+ "surprise_stats": {
+  "n": 51,
+  "sum": 10.6
+ },
+ "chat_availability": 1.0,
+ "ctx_blocks": [
+  "情绪",
+  "对自我的认识"
+ ]
+}

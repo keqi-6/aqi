@@ -2,9 +2,14 @@
 - 原子写（tmp + rename），避免写一半被读
 - 文件锁，避免 brain / 插件 / 试点并发写坏
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import fcntl, json, os, tempfile
 
-BASE = "/opt/qqbot/mud"
+BASE = MUD + ""
 FILES = {
     "world": "world.json",
     "state": "state.json",

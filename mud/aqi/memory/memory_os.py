@@ -3,8 +3,13 @@
 - 整理：每天把流水事件蒸馏成几条事实/领悟（空闲时做，省 token）
 - 降冷：低热度旧流水逐步让位，不占检索
 """
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, math, sqlite3, sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, MUD + "")
 from aqi.core import store as S
 
 DECAY_DAYS = 14.0

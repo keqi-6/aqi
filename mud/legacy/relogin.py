@@ -1,8 +1,11 @@
 """一次性、可验证的登录：不重试，失败就停，避免把账号试锁。"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+from aqi.core.paths import ROOT, MUD, DATA
 import json, os, signal, subprocess, sys, time
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
-CRED = json.load(open("/opt/qqbot/mud_creds.json"))
+CRED = json.load(open(MUD + "_creds.json"))
 NAME = sys.argv[1] if len(sys.argv) > 1 else CRED.get("english", "aqi")
 
 def tail(n=800):
@@ -30,7 +33,7 @@ for f in (IN, LOG):
     except FileNotFoundError: pass
 
 # 2) 起新会话
-subprocess.Popen(["setsid", "python3", "/opt/qqbot/mud/session.py"],
+subprocess.Popen(["setsid", "python3", MUD + "/session.py"],
                  stdout=open("/tmp/mud_daemon.err", "w"), stderr=subprocess.STDOUT)
 time.sleep(10)
 
