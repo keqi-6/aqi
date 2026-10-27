@@ -250,7 +250,7 @@
  },
  "south → look": {
   "effect": "",
-  "ok": 1,
+  "ok": 2,
   "fail": 0
  },
  "north → look": {
@@ -270,7 +270,17 @@
  },
  "east → look": {
   "effect": "",
-  "ok": 2,
+  "ok": 3,
+  "fail": 0
+ },
+ "drink hulu → southeast": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
+ },
+ "渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。": {
+  "effect": "",
+  "ok": 1,
   "fail": 0
  }
 }

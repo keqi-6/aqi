@@ -30,6 +30,8 @@ if not _was_alive:
 PROMPTS = [("Input 1 for GBK", "2", "menu"),
            ("英文名字", NAME, "name"),
            ("密码：", PWD, "pwd"),
+           ("赶出去", "y", "takeover"),
+           ("(y/n)", "y", "yn"),
            ("SUPPORT", "ENTER", "enter")]
 acted = set()
 for i in range(60):

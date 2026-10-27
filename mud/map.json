@@ -70,11 +70,12 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 38,
+   "visits": 42,
    "desc": "",
    "items": [],
    "npcs": [
-    "zzww"
+    "Lao hu",
+    "Gunfu"
    ],
    "exits": [
     "northeast",
@@ -84,7 +85,7 @@
     "north",
     "east"
    ],
-   "last": "10-27 17:42"
+   "last": "10-27 17:56"
   },
   "杂货铺": {
    "first": "10-27 13:29",
@@ -120,7 +121,7 @@
   },
   "酒铺": {
    "first": "10-27 15:07",
-   "visits": 58,
+   "visits": 60,
    "desc": "",
    "items": [],
    "npcs": [
@@ -133,7 +134,7 @@
     "south",
     "northwest"
    ],
-   "last": "10-27 17:24"
+   "last": "10-27 17:56"
   },
   "杏子林": {
    "first": "10-27 15:09",
@@ -164,17 +165,16 @@
   },
   "铁匠铺": {
    "first": "10-27 17:46",
-   "visits": 4,
+   "visits": 6,
    "desc": "",
    "items": [],
    "npcs": [
-    "Lao hu",
-    "Gunfu"
+    "Lao hu"
    ],
    "exits": [
     "east"
    ],
-   "last": "10-27 17:48"
+   "last": "10-27 17:55"
   }
  },
  "edges": {
@@ -197,7 +197,9 @@
   "集镇小道|west": "杏子林",
   "杏子林|": "集镇小道",
   "酒铺|northwest": "集镇小道",
-  "集镇小道|south": "缓坡"
+  "集镇小道|south": "缓坡",
+  "铁匠铺|east": "集镇小道",
+  "集镇小道|southeast": "酒铺"
  },
  "blocked": {}
 }
