@@ -189,6 +189,8 @@ def test_store_related():
     S.set_embedding(a, [1.0, 0.0, 0.0]); S.set_embedding(b, [0.9, 0.1, 0.0])
     rel = S.related(a, k=5, min_sim=0.5)
     assert any(r["id"] == b for r in rel)
+    import sqlite3
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns=?", (ns,)); c.commit(); c.close()
 
 def test_store_meta_related():
     from aqi.core import store as S
@@ -207,6 +209,8 @@ def test_world_filter():
     mud = [h["text"] for h in S.query("events", "世界分区测试", k=5, world="mud")]
     assert any("未明谷" in t for t in mud)
     assert not any("群里" in t for t in mud)
+    import sqlite3
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns LIKE 'tests_%'"); c.commit(); c.close()
 
 def test_memory_heat():
     from aqi.memory import memory_os as m
@@ -233,6 +237,35 @@ def test_surface():
     assert not surface.asking_group_for_directions("今天吃什么好", "")
     assert surface.asking_group_for_directions("酒铺怎么走", "游戏里")
     assert surface.note("酒铺怎么走", "游戏里") is True
+
+def test_persona_sections():
+    src = open("/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py", encoding="utf-8").read()
+    for key in ("【游戏里最近】", "【刚才群里】", "【本群语感】", "【你自己想做的】",
+                "【你记得的事】", "【常识】", "【关系】", "worlds.context"):
+        assert key in src, key
+    from aqi.core import worlds
+    assert "你只有一个" in worlds.context("qq")
+    assert "pick_sections" in src and "VOICE_ALWAYS" in src
+
+def test_mind_ctx():
+    from aqi.mind import mind
+    seen = {}
+    class Fake:
+        @staticmethod
+        def chat(messages, **kw):
+            seen["user"] = messages[1]["content"]; seen["sys"] = messages[0]["content"]
+            return '{"think":"看看","action":"idle"}'
+    mind._llmcfg.chat = Fake.chat
+    st = {"location": "未明谷", "hp_num": {"food": 50, "water": 50, "max_food": 300, "max_water": 300},
+          "exits": [], "screen": "", "inventory": [], "room_items": [], "npcs": []}
+    w = {"opportunities": [{"text": "往东看看"}], "last_surprise": 0.6, "last_surprise_why": "以为能走通，没动",
+         "heard_qq": ["柯祁说：慢点走"]}
+    mind.decide(st, w, {"口渴": 0.3})
+    import json
+    ctx = json.loads(seen["user"])
+    for k in ("眼前可以做的事", "刚才的意外", "群里听说的（只是听说，他们不在你身边）"):
+        assert k in ctx, k
+    assert "你只有一个「自己」" in seen["sys"]
 
 def test_worlds_provenance():
     from aqi.core import worlds

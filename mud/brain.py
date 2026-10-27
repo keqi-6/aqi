@@ -20,7 +20,7 @@ from aqi.core.registry import Registry
 from aqi.core import runtime
 import bus
 from aqi.memory import knowledge, memories
-from aqi.mind import attention, objectives, status as gstatus, plan as planner, mind, worldmap
+from aqi.mind import attention, objectives, status as gstatus, mind, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; BLOG = "/tmp/brain.log"
@@ -96,19 +96,8 @@ def observe(full=None):
     st["inventory_count"] = len(st.get("inventory") or [])
     return st, st.get("raw", "")
 
-def judge(goal, cmd, before, after, delta):
-    """成败只看前后状态有没有变。"""
-    return effects.verdict(before, after, delta)
-
-
 class Skills:
     """技能库外观（真实数据在 aqi.memory.skills / store）。"""
-
-    def retrieve(self, desc, k=3):
-        return skills_module.retrieve(desc, k)
-
-    def best(self, effect):
-        return skills_module.best(effect)
 
     def record(self, action, effect, ok):
         return skills_module.record(action, effect, ok)
@@ -116,87 +105,6 @@ class Skills:
     @property
     def d(self):
         return {r["cmd"]: r for r in skills_module._all()}
-
-
-def macro_for(desc, skills):
-    """优先复用成功的多步宏。"""
-    return skills_module.macro_for(desc)
-
-def run_task(task, world, skills):
-    """Voyager 式任务循环：计划→执行→判定→带 critique 重试。"""
-    history = []
-    for attempt in range(3):
-        before, _ = observe()
-        try:
-            kb = [k["text"] for k in knowledge.search(task.get("desc", ""), k=6)]
-        except Exception:
-            kb = []
-        macro = macro_for(task.get("desc", ""), skills)
-        if macro:
-            plan = macro
-            transcript = []
-            for c in plan[:3]:
-                m2 = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
-                if m2: c = m2.group(1).lower() + " " + m2.group(2).lower()
-                transcript.append({"cmd": c, "out": send_wait(c)[-200:]})
-            after, _ = observe()
-            ok = judge(task.get("desc",""), " / ".join(t["cmd"] for t in transcript),
-                       before, after, "\n".join(t["out"] for t in transcript)).get("success", False)
-            if ok:
-                return True, {}, before
-        ctx = {"任务": task, "状态": before,
-               "警告": ("身体快撑不住了，再不吃不喝会倒下" if (before.get("hp_num", {}).get("food", 999) < 30
-                        or before.get("hp_num", {}).get("water", 999) < 30) else ""), "可用技能": skills.retrieve(task.get("desc", "")),
-               "已知规则": kb[:6], "上一次尝试": history[-1] if history else None}
-        out = llm(ACT_SYS, json.dumps(ctx, ensure_ascii=False), 0.5, 300)
-        m = re.search(r"\{.*\}", out, re.S)
-        try:
-            _d = json.loads(m.group(0)) if m else {}
-            plan = _d.get("plan", ["look"])
-            if _d.get("explain"):
-                history and history[-1].setdefault("explain", _d["explain"])
-        except Exception: plan = ["look"]
-        if task.get("type") == "explore" and task.get("target"):
-            plan = [task["target"]]
-
-        transcript = []
-        for c in plan[:3]:
-            c = str(c).strip()
-            if not c: continue
-            m2 = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
-            if m2: c = m2.group(1).lower() + " " + m2.group(2).lower()
-            transcript.append({"cmd": c, "out": send_wait(c)[-200:]})
-
-        after, _ = observe()
-        _all = "\n".join(t["out"] for t in transcript)
-        if re.search(r"什么？|没有这个指令", _all or ""):
-            world["unknown_cmd"] = "上一条命令游戏不认，先用 help <命令名> 查，或换一种说法"
-        else:
-            world.pop("unknown_cmd", None)
-        if "走不动" in _all or "浑身无力" in _all:
-            world["body_blocked"] = "身体还没吃饱喝足，动不了"
-        elif ok:
-            world.pop("body_blocked", None)
-        if re.search(r"你死了|你已经死亡|鬼魂|昏迷不醒|眼前一黑", _all):
-            world["dead"] = True
-            world["dead_ts"] = time.time()
-            bus.push("mud", "death", _all[-120:])
-        verdict = judge(task.get("desc", ""), " / ".join(t["cmd"] for t in transcript),
-                        before, after, "\n".join(t["out"] for t in transcript))
-        world["critiques"] = (world.get("critiques", []) + [verdict.get("critique", "")])[-6:]
-        history.append({"计划": [t["cmd"] for t in transcript],
-                        "屏幕": "\n".join(t["out"] for t in transcript)[-120:],
-                        "critique": verdict.get("critique", "")})
-        if verdict.get("success"):
-            for t in transcript: skills.record(t["cmd"], task.get("desc", ""), True)
-            if len(transcript) > 1:
-                macro = " ;; ".join(t["cmd"] for t in transcript)
-                skills_module.remember_macro(task.get("desc", ""), task.get("desc", ""), macro)
-            knowledge.harvest("\n".join(t["out"] for t in transcript), before.get("room", ""))
-            return True, verdict, before
-        for t in transcript:
-            skills.record(t["cmd"], task.get("desc", ""), False)
-    return False, history[-1] if history else {}, before
 
 
 def read_jq():

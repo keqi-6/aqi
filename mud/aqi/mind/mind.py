@@ -77,16 +77,24 @@ def _gap_text(state):
 
 
 def decide(state, world, drv, memory="", recent="", heard=""):
+    from aqi.core import worlds
+    heard_qq = world.get("heard_qq") or []
     ctx = {"眼前的景象": (state.get("screen") or "")[-600:],
-           "身体": state.get("status_words") or state.get("status_text", ""), "所在": state.get("location"),
-           "身上": state.get("inventory", []), "地上": state.get("room_items", []),
-           "出口": state.get("exits", []), "内在需求": drv,
-           "最近": world.get("log", [])[-5:], "惦记": memory,
+           "身体": state.get("status_words") or state.get("status_text", ""),
+           "所在": state.get("location"),
+           "身上": state.get("inventory", []),
+           "地上": state.get("room_items", []),
+           "出口": state.get("exits", []),
+           "内在需求": drv,
+           "最近": world.get("log", [])[-5:],
+           "惦记": memory,
            "周围的人": state.get("npcs", []),
            "现在": __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Asia/Shanghai")).strftime("%H:%M"),
            "身体的限制": world.get("body_blocked", ""),
            "出门还差": _gap_text(state),
-           "此刻最要紧": (world.get("aims") or [{}])[0].get("aim") or _urgent(state, world),
+           "身体提醒": _urgent(state, world),
+           "刚才的意外": (world.get("last_surprise_why", "") if (world.get("last_surprise") or 0) >= 0.4 else ""),
+           "眼前可以做的事": world.get("opportunities", []),
            "工作记忆": world.get("wm", []),
            "店里的东西": world.get("shop", []),
            "值得注意": (world.get("notable") or [])[-3:],
@@ -98,16 +106,17 @@ def decide(state, world, drv, memory="", recent="", heard=""):
                         if world.get("try_cmd") else ""),
            "可以的办法": [m["how"] + (f"（{m['where']}）" if m.get("where") else "")
                           for m in (world.get("means") or [])[:3]],
-           "常识": _COMMON, 
+           "常识": _COMMON,
            "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", "") or "命令的含义以 help <命令> 为准；下面是我整理过的参考，可能有误",
            "注意": (world.get("loop_warn", "") + " " + world.get("bad_dir", "")).strip(),
            "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",
-           "刚发生": recent[-300:], "别人的话": heard[-300:]}
+           "刚发生": recent[-300:],
+           "别人的话": heard[-300:],
+           "群里听说的（只是听说，他们不在你身边）": ([worlds.provenance_note("heard")] if heard_qq else []) + heard_qq}
     try:
-        from aqi.core import worlds
         sys_model = worlds.context("mud")
     except Exception:
         sys_model = ""

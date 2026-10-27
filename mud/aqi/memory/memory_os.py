@@ -118,10 +118,20 @@ def run(dry=True, do_llm=True):
     if do_llm and _spent() >= 0.8:
         print(f"今日已花 {_spent():.2f} 元，跳过蒸馏/晋升，只做降冷")
         do_llm = False
+    try:
+        from aqi.memory import skills
+        skills.embed_all()
+    except Exception:
+        pass
     if do_llm:
         for w in ("mud", "qq"):
             try: out += summarize_day(world=w)
             except Exception as e: out.append(f"{w} 整理失败: {e}")
+    try:
+        from aqi.memory import skills
+        skills.embed_all()
+    except Exception:
+        pass
     if do_llm:
         for w in ("mud", "qq"):
             try: out += promote(world=w, dry=dry)

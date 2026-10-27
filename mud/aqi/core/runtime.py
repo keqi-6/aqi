@@ -11,6 +11,8 @@ FILES = {
     "map": "map.json",
     "affect": "affect.json",
     "objectives": "objectives.json",
+    "people": "people.json",
+    "intents": "intents.json",
 }
 
 def path(name):

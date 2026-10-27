@@ -199,6 +199,12 @@ class PersonaLive(Star):
                 parts = []
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
+                from aqi.memory import memories as _mem2
+                _mud = _mem2.latest(world="mud", n=1)
+                if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:60])
+            except Exception:
+                pass
+            try:
                 from aqi.mind import autonomy
                 _its = [i["text"] for i in autonomy.intents()[:2]]
                 if _its: parts.append("【你自己想做的】" + "；".join(_its))
