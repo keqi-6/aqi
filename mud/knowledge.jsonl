@@ -11,3 +11,7 @@
 {"sig": "43c12a7dccc1", "topic": "·jq", "text": ">>> jq 使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo) >", "source": "jq", "ts": "10-26 18:14", "hits": 0}
 {"sig": "082f572aa452", "topic": "未知·提示", "text": "> 【闲聊】云梦泽(Flyx): 应该很快，哈哈", "source": "screen", "ts": "10-26 18:16", "hits": 0}
 {"sig": "22be8d4b89d8", "topic": "未知·提示", "text": "你可以看看(look):river，path，〈air〉。", "source": "screen", "ts": "10-26 18:17", "hits": 0}
+{"sig": "eeff7d4ae779", "topic": "未明谷·提示", "text": "这是一条清澈的小溪，也许你可以拿起地上的葫芦(get hulu)，", "source": "screen", "ts": "10-27 00:21", "hits": 0}
+{"sig": "物品ID大小写65", "topic": "物品ID大小写", "text": "物品英文 ID 区分大小写，必须全小写：eat ye guo 有效；eat Ye guo 会回“你身上没有Ye guo这种食物”。", "source": "实测", "ts": "10-27 00:25", "hits": 0}
+{"sig": "进食提示25", "topic": "进食提示", "text": "吃成功提示“你拿起野果咬了几口。”，食物数值上升。", "source": "实测", "ts": "10-27 00:25", "hits": 0}
+{"sig": "装水位置49", "topic": "装水位置", "text": "fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。", "source": "源码+实测", "ts": "10-27 00:25", "hits": 0}

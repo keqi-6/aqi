@@ -194,9 +194,12 @@ def main(steps):
         w = hn.get("water"); f = hn.get("food")
         if w is not None and w < 5:
             goal, effect = f"补水（current {w}）", "补水"
+            plan_override = ["fill hulu", "drink hulu"]
         elif f is not None and f < 5:
             goal, effect = f"进食（current {f}）", "进食"
+            plan_override = ["get ye guo", "eat ye guo"]
         else:
+            plan_override = None
             unvisited = [d for d in before.get("exits", []) if d not in world["rooms"][room].get("walked", [])]
             goal, effect = (f"往{unvisited[0]}走，看看新地方", "移动") if unvisited else ("四处看看有什么可做的", "探索")
 
@@ -215,28 +218,44 @@ def main(steps):
         try: plan = json.loads(m.group(0)).get("plan", ["look"]) if m else ["look"]
         except Exception: plan = ["look"]
         if learned and not kb: plan = [learned]
+        plan = plan_override or plan
         cmd = str(plan[0]).strip() or "look"
+        m2 = re.match(r"^(get|drink|eat|fill)\s+(.+)$", cmd, re.I)
+        if m2:  # 物品 ID 必须小写，游戏区分大小写
+            cmd = m2.group(1).lower() + " " + m2.group(2).lower()
 
-        pos = mark(); delta = send_wait(cmd)
-        after, raw_after = observe()
-        verdict = judge(goal, cmd, before, after, delta)
+        transcript = []
+        for c in plan[:3]:
+            c = str(c).strip()
+            if not c: continue
+            m2 = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
+            if m2: c = m2.group(1).lower() + " " + m2.group(2).lower()
+            out = send_wait(c)
+            transcript.append({"cmd": c, "out": out[-200:]})
+
+        after, _ = observe()
+        joined = "\n".join(t["out"] for t in transcript)
+        planstr = " / ".join(t["cmd"] for t in transcript)
+        verdict = judge(goal, planstr, before, after, joined)
         world["critiques"] = (world.get("critiques", []) + [verdict.get("critique", "")])[-6:]
         eff = verdict.get("effect") or effect
-        skills.record(cmd, eff, bool(verdict.get("success")))
-        knowledge.harvest(delta, room)
-        if verdict.get("success") and any(d == cmd for d in before.get("exits", [])):
-            world["rooms"][room].setdefault("walked", []).append(cmd)
+        for t in transcript:
+            skills.record(t["cmd"], eff, bool(verdict.get("success")))
+        knowledge.harvest(joined, room)
+        for t in transcript:
+            if any(d == t["cmd"] for d in before.get("exits", [])):
+                world["rooms"].setdefault(room, {}).setdefault("walked", []).append(t["cmd"])
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
-                        "goal": goal, "cmd": cmd, "ok": verdict.get("success"),
-                        "why": verdict.get("evidence", "")[:40]}])[-40:]
+                        "goal": goal, "cmd": planstr,
+                        "ok": verdict.get("success"), "why": verdict.get("evidence", "")[:40]}])[-40:]
         world["last_state"] = after
         jsave(STATE, world)
         before = after
-        line = f"{datetime.datetime.now():%H:%M} [{before.get('thirst')}/{before.get('hunger')}] {goal} → {cmd} | {verdict.get('success')} {eff}"
+        line = f"{datetime.datetime.now():%H:%M} [{before.get('thirst')}/{before.get('hunger')}] {goal} → {planstr} | {verdict.get('success')} {eff}"
         open(BLOG, "a", encoding="utf-8").write(line + "\n")
         print(f"[{i}] {line}")
 
 if __name__ == "__main__":
-    if any(k in tail(600) for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
+    if any(k in tail(220) for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
         print("会话不在游戏内，先 boot"); raise SystemExit(1)
     main(int(os.environ.get("STEPS", "5")))
