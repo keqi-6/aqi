@@ -42,16 +42,27 @@ def novel_direction(state, map_data):
     opts.sort()
     return opts[0][1] if opts else None
 
-def stuck(state, world):
-    """已知解决不了：按缺少的东西分别判断，不能被另一个补给点掩盖。"""
+def known_places(kind):
+    try:
+        from aqi.core import runtime
+        return runtime.load("place_learned", {}).get(kind) or []
+    except Exception:
+        return []
+
+def search_needs(state, world):
+    """哪件事"已知的地方解决不了"：只列具体缺的东西。"""
     hp = state.get("hp_num") or {}
     drv = world.get("drives") or {}
     loc = state.get("location") or ""
-    water_ok = world.get("water_here") == loc
-    food_ok = world.get("food_here") == loc
-    bed_ok = any(k in loc for k in ("客栈", "厢房", "客房", "旅店"))
-    water_low = (hp.get("water") or 999) < 150 and not water_ok
-    food_low = (hp.get("food") or 999) < 150 and not food_ok
-    tired = (drv.get("困") or 0) > 0.85 and not bed_ok
-    no_task = not (world.get("quest") or {}).get("has_task")
-    return bool(water_low or food_low or tired or no_task)
+    out = []
+    if (hp.get("water") or 999) < 150 and world.get("water_here") != loc and not known_places("water"):
+        out.append("水")
+    if (hp.get("food") or 999) < 150 and world.get("food_here") != loc and not known_places("food"):
+        out.append("吃的")
+    bed = any(k in loc for k in ("客栈", "厢房", "客房", "旅店"))
+    if (drv.get("困") or 0) > 0.85 and not bed and not known_places("sleep"):
+        out.append("床")
+    return out
+
+def stuck(state, world):
+    return bool(search_needs(state, world))

@@ -452,7 +452,17 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         pass
     allout = ""
     for c in cmds:
-        allout += send_wait(c[:40])
+        _o = send_wait(c[:40])
+        allout += _o
+        try:
+            if c.lower().startswith("ask ") and " about " in c:
+                _parts = c.split(" about ", 1)
+                _npc = _parts[0].split()[1]
+                _topic = _parts[1].strip()
+                from aqi.social import npc_ask as _na
+                _na.parse(_npc, _topic, _o)
+        except Exception:
+            pass
         try:
             from aqi.body import containers as _ct
             _w = c.split()[0].lower()
@@ -511,8 +521,18 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         _filled = any(str(c).lower().startswith("fill") for c in (cmds or [])) and bool(re.search(r"灌满|装满了|满了", allout or ""))
         _got_food = any(str(c).lower().startswith("get") for c in (cmds or [])) and len(_post_inv) > len(_pre_inv)
         _loc = before.get("location") or st.get("location")
-        if _filled: world["water_here"] = _loc
-        if _got_food: world["food_here"] = _loc
+        if _filled:
+            world["water_here"] = _loc
+            try:
+                from aqi.social import navigation as _nav2
+                _nav2.learn("water", _loc)
+            except Exception: pass
+        if _got_food:
+            world["food_here"] = _loc
+            try:
+                from aqi.social import navigation as _nav2
+                _nav2.learn("food", _loc)
+            except Exception: pass
         world["supply_here"] = world.get("water_here") or world.get("food_here")
     except Exception:
         pass

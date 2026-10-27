@@ -351,8 +351,9 @@ def test_utility():
     drink = U.score({"cmd": "drink hulu"}, st, w)[0]
     east = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
     assert drink > east
-    w2 = {"drives": {"口渴": 0.1, "好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}, "frontier": ["east"]}
-    assert U.score({"cmd": "east", "kind": "move"}, st, w2)[0] > U.score({"cmd": "drink hulu"}, st, w2)[0]
+    st2 = {"location": "镇上", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}
+    w2 = {"drives": {"困": 0.95, "好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}, "frontier": ["east"]}
+    assert U.score({"cmd": "east", "kind": "move"}, st2, w2)[0] > U.score({"cmd": "drink hulu"}, st2, w2)[0]
 
 def test_registers():
     from aqi.mind import card

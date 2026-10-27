@@ -19,6 +19,19 @@ def _dedupe(cands):
         seen.add(k); out.append(c)
     return out
 
+def _ask(n, want, why, need):
+    try:
+        from aqi.social import npc_ask as N
+    except Exception:
+        return None
+    ts = N.topics(str(n))
+    if ts:
+        topic = want if any(want in t for t in ts) else ts[0]
+    else:
+        if want in N.tried(str(n)): return None
+        topic = want
+    return {"kind": "ask", "cmd": f"ask {n} about {topic}", "why": why, "need": need}
+
 def stage_retrieve(ctx, state, world):
     cands = []
     loc = state.get("location") or ""
@@ -40,10 +53,12 @@ def stage_retrieve(ctx, state, world):
     npcs = state.get("npcs") or []
     if (hp.get("water") or 999) < 60 and npcs:
         for n in npcs[:2]:
-            cands.append({"kind": "ask", "cmd": f"ask {n} about 水", "why": "渴死了，问人", "need": "water"})
+            _c = _ask(n, "水", "渴死了，问人", "water")
+            if _c: cands.append(_c)
     if (hp.get("food") or 999) < 60 and npcs:
         for n in npcs[:2]:
-            cands.append({"kind": "ask", "cmd": f"ask {n} about 吃的", "why": "饿，问人", "need": "food"})
+            _c = _ask(n, "吃的", "饿，问人", "food")
+            if _c: cands.append(_c)
     for m in (world.get("means") or [])[:3]:
         cands.append({"kind": "mean", "cmd": "", "why": m.get("how", ""), "where": m.get("where", ""), "need": "goal"})
     # 储备：渴不渴都把空容器装满（这地方可能有水源）
@@ -105,8 +120,9 @@ def stage_retrieve(ctx, state, world):
         if not (world.get("quest") or {}).get("has_task"):
             cands.append({"kind": "info", "cmd": "localmaps", "why": "看看附近还有什么地方", "need": "info"})
         for n in (state.get("npcs") or [])[:1]:
-            cands.append({"kind": "ask", "cmd": f"ask {n} about 任务", "why": "问问有没有活", "need": "quest"})
-            cands.append({"kind": "ask", "cmd": f"ask {n} about 这里", "why": "打听这一带", "need": "info"})
+            for _w, _why, _nd in (("任务", "问问有没有活", "quest"), ("这里", "打听这一带", "info")):
+                _c = _ask(n, _w, _why, _nd)
+                if _c: cands.append(_c)
     except Exception:
         pass
     try:
@@ -123,12 +139,14 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"kind": "move", "cmd": d, "why": "这方向没走过，去看看", "need": "curious"})
             if world.get("nav") and world["nav"].get("unknown"):
                 for n in (state.get("npcs") or [])[:1]:
-                    cands.append({"kind": "ask", "cmd": f"ask {n} about 客栈", "why": "问问哪里有床/客栈", "need": "sleep"})
+                    _c = _ask(n, "客栈", "问问哪里有床/客栈", "sleep")
+                    if _c: cands.append(_c)
         if _ex.stuck(state, world) and not world.get("frontier"):
             t = world.get("try_cmd")
             if t: cands.append({"kind": "try", "cmd": f"help {t}", "why": f"试试没做过的事：{t}", "need": "curious"})
             for n in (state.get("npcs") or [])[:1]:
-                cands.append({"kind": "ask", "cmd": f"ask {n} about 路", "why": "问问附近还有什么去处", "need": "curious"})
+                _c = _ask(n, "路", "问问附近还有什么去处", "curious")
+                if _c: cands.append(_c)
     except Exception:
         pass
     try:

@@ -55,12 +55,6 @@ def considerations(c, state, world, ctx):
         elif v in VERBS and v not in SURV and kind == "move":
             cons["整备"] = -0.5 if at_supply else -0.1
 
-    # 探索：没走过的出口、没试的事
-    un = set(world.get("frontier") or [])
-    if kind == "move" and v in un:
-        cons["探索"] = 0.4 + 0.6 * _curiosity(world)
-    elif v in ("look", "ask"):
-        cons["探索"] = 0.25 * _curiosity(world)
 
     # 社交 / 钱 / 任务
     if v == "ask": cons["社交"] = _social(world)
@@ -113,16 +107,12 @@ def considerations(c, state, world, ctx):
         _m = _ex.load_map()
         _here = state.get("location") or ""
         _stuck = _ex.stuck(state, world)
-        if kind == "move":
-            if v in _ex.unexplored(_m, _here):
-                cons["未知"] = 0.7 + 0.3 * _curiosity(world)
+        if kind == "move" and _stuck:
+            if v in (world.get("frontier") or []) or v in _ex.unexplored(_m, _here):
+                cons["未知"] = 0.6 + 0.3 * _curiosity(world)
             else:
                 _dst = (_m.get("edges") or {}).get(f"{_here}|{v}")
-                if _dst and _ex.visits().get(_dst, 0) <= 1:
-                    cons["未知"] = 0.35
-                elif _stuck:
-                    cons["未知"] = 0.2
-            if _stuck: cons["未知"] = cons.get("未知", 0) + 0.2
+                cons["未知"] = 0.35 if (_dst and _ex.visits().get(_dst, 0) <= 1) else 0.1
         elif v in ("look", "ask") and _stuck:
             cons["未知"] = 0.3
     except Exception:

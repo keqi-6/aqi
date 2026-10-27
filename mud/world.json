@@ -389,7 +389,7 @@
   },
   "room_items": [],
   "screen": "",
-  "raw": "\n",
+  "raw": "\n\n\n>>> i\nԲӢֱ 3  12 Ӣĸ\nӢ֣",
   "exits": [
    "north"
   ],
@@ -415,21 +415,6 @@
   "inventory_count": 2
  },
  "log": [
-  {
-   "t": "23:44",
-   "task": "south → look",
-   "ok": true
-  },
-  {
-   "t": "23:44",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "23:45",
-   "task": "north → look",
-   "ok": true
-  },
   {
    "t": "23:45",
    "task": "west → look",
@@ -606,13 +591,28 @@
    "ok": true
   },
   {
-   "t": "00:57",
-   "task": "north → look",
+   "t": "00:58",
+   "task": "ask Qianjin about 客栈 → north",
    "ok": true
   },
   {
-   "t": "00:58",
-   "task": "north → look",
+   "t": "00:59",
+   "task": "困得眼睛都快睁不开，可青石桥头没床，北边也走不通——得先找有床的地方，问问千金客",
+   "ok": true
+  },
+  {
+   "t": "01:01",
+   "task": "ask Qianjin about 客栈",
+   "ok": true
+  },
+  {
+   "t": "01:03",
+   "task": "ask Qianjin about 客栈 → north",
+   "ok": true
+  },
+  {
+   "t": "01:12",
+   "task": "ask Qianjin about 客栈 → north → look",
    "ok": true
   }
  ],
@@ -689,36 +689,37 @@
   "想挣钱": 0.35,
   "自主": 0.35,
   "胜任": 0.72,
-  "关系": 0.79,
-  "意外": 0.5,
+  "关系": 0.74,
+  "意外": 0.0,
   "好奇": 1.0,
   "疲惫": 0.6,
-  "想说话": 0.01,
+  "想说话": 0.08,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得眼睛都快黏上了，可这青石桥头没床，得先往镇上找客栈；顺便看看这北边到底通到哪儿。",
+ "think": "困得眼睛都睁不开了，可这桥头没床，北边走过是未明谷——得先摸清哪里有客栈，睡一觉再说。",
  "last_proactive_ts": 1793093768.277854,
  "last_known_location": "青石桥头",
  "last_new_room_ts": 1793112088.3755383,
  "last_status_text": "健康、极度疲倦",
  "last_out": "",
- "last_talk_ts": 1793095023.0335166,
+ "last_talk_ts": 1793120366.3039358,
  "kb_hints": [
   "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
   "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
   "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
  ],
  "last_plan": [
+  "ask Qianjin about 客栈",
   "north",
   "look"
  ],
  "plan_hist": [
-  "north jq",
-  "fill hulu drink hulu drink hulu south",
-  "north look",
-  "north look"
+  "困得眼睛都快睁不开，可青石桥头没床，北边也走不通——得先找有床的地方，问问千金客",
+  "ask Qianjin about 客栈",
+  "ask Qianjin about 客栈 north",
+  "ask Qianjin about 客栈 north look"
  ],
  "aims": [
   {
@@ -852,7 +853,13 @@
    "need": "quest"
   },
   {
-   "cmd": "up",
+   "kind": "skill",
+   "cmd": "困得眼睛都快睁不开，可青石桥头没床，北边也走不通——得先找有床的地方，问问千金客",
+   "why": "以前这么做成过",
+   "need": "goal"
+  },
+  {
+   "cmd": "north",
    "why": "继续任务：去睡一觉（山庄大门）",
    "need": "intention"
   },
@@ -1019,7 +1026,13 @@
    "need": "quest"
   },
   {
-   "cmd": "up",
+   "cmd": "困得眼睛都快睁不开，可青石桥头没床，北边也走不通——得先找有床的地方，问问千金客",
+   "why": "以前这么做成过",
+   "kind": "skill",
+   "need": "goal"
+  },
+  {
+   "cmd": "north",
    "why": "继续任务：去睡一觉（山庄大门）",
    "kind": "",
    "need": "intention"
@@ -1129,34 +1142,34 @@
  ],
  "candidates": [
   {
-   "cmd": "west",
-   "why": "这方向没走过，去看看",
-   "score": 1.7,
-   "why_score": "未知+1.2，探索+1.0，风险-0.4"
-  },
-  {
-   "cmd": "south",
-   "why": "这方向没走过，去看看",
-   "score": 1.7,
-   "why_score": "未知+1.2，探索+1.0，风险-0.4"
-  },
-  {
-   "cmd": "ask Qianjin about 任务",
-   "why": "问问有没有活",
-   "score": 1.24,
-   "why_score": "社交+0.8，风险-0.4，未知+0.3"
-  },
-  {
-   "cmd": "ask Qianjin about 这里",
-   "why": "打听这一带",
-   "score": 1.24,
-   "why_score": "社交+0.8，风险-0.4，未知+0.3"
-  },
-  {
    "cmd": "sleep",
    "why": "困了，找床",
    "score": 1.15,
    "why_score": "困+0.9，节奏+0.2"
+  },
+  {
+   "cmd": "ask Qianjin about 任务",
+   "why": "问问有没有活",
+   "score": 0.94,
+   "why_score": "社交+0.7，风险-0.4，未知+0.3"
+  },
+  {
+   "cmd": "ask Qianjin about 这里",
+   "why": "打听这一带",
+   "score": 0.94,
+   "why_score": "社交+0.7，风险-0.4，未知+0.3"
+  },
+  {
+   "cmd": "west",
+   "why": "这方向没走过，去看看",
+   "score": 0.4,
+   "why_score": "未知+0.9，风险-0.4，整备-0.1"
+  },
+  {
+   "cmd": "south",
+   "why": "这方向没走过，去看看",
+   "score": 0.4,
+   "why_score": "未知+0.9，风险-0.4，整备-0.1"
   },
   {
    "cmd": "drink Hulu",
@@ -1167,7 +1180,7 @@
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
  "cand_used": [],
- "bad_dir": "这间房没有 north 这个方向，能走的是 ['east', 'south', 'west']",
+ "bad_dir": "这间房没有 south 这个方向，能走的是 ['north']",
  "shop": [
   {
    "name": "烧刀子",
@@ -1194,7 +1207,7 @@
   "在杂货铺：困得不行，可这里没床，出门还差不少食水；先问杨掌柜买点干粮，再找地方睡。",
   "在杂货铺：困得眼睛都快睁不开了，可这杂货铺没床，得先找地方睡；不过出门还差不少食水，先跟杨",
   "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。",
-  "在未明谷：喝水解渴"
+  "在青石桥头：south → look"
  ],
  "opportunities": [
   {
@@ -1232,12 +1245,12 @@
   "在干嘛呢，还在路上吗",
   "睡了睡了，莫催莫催"
  ],
- "last_surprise": 0.5,
- "last_surprise_why": "以为能走通，没动",
- "last_surprise_ts": 1793120287.7411244,
+ "last_surprise": 0.0,
+ "last_surprise_why": "问了，没什么回应",
+ "last_surprise_ts": 1793121169.4878018,
  "surprise_stats": {
-  "n": 138,
-  "sum": 22.1
+  "n": 141,
+  "sum": 21.1
  },
  "chat_availability": 1.0,
  "ctx_blocks": [
@@ -1246,7 +1259,7 @@
   "找地方",
   "会做的配方"
  ],
- "recipe_index": "找水喝（渴了附近有水源）；补水到满（渴了在水边一次补足）；去测试地方（去测试地方）",
+ "recipe_index": "找水喝（渴了附近有水源）；补水到满（渴了在水边一次补足）；去测试地方（去测试地方）；测试任务（测试任务）",
  "recipe_steps": [
   "north ;; look",
   "fill hulu ;; drink hulu ;; drink hulu"
@@ -1274,14 +1287,15 @@
   "hint": "夜里不适合乱跑，找个能睡的地方"
  },
  "recent_cmds": [
-  "north",
-  "jq",
-  "fill hulu",
   "drink hulu",
   "drink hulu",
   "south",
+  "ask Qianjin about 客栈",
   "north",
-  "look",
+  "ask Qianjin about 客栈",
+  "ask Qianjin about 客栈",
+  "north",
+  "ask Qianjin about 客栈",
   "north",
   "look"
  ],
@@ -1314,26 +1328,14 @@
  "nav": {
   "need": "sleep",
   "here": "青石桥头",
-  "options": [
-   {
-    "room": "山庄大门",
-    "route": "往 north 到 未明谷，再往 up 到 缓坡，再往 north 到 集镇小道，再往 north 到 山庄大门",
-    "first": "north",
-    "steps": [
-     "north",
-     "up",
-     "north",
-     "north"
-    ]
-   }
-  ],
-  "unknown": false
+  "options": [],
+  "unknown": true
  },
- "nav_text": "想睡；山庄大门（往 north 到 未明谷，再往 up 到 缓坡，再往 north 到 集镇小道，再往 north 到 山庄大门）",
+ "nav_text": "想睡；地图上没有已知的地方，得问人或往没走过的地方走",
  "inner_thoughts": [
-  "群里说：睡了睡了，莫催莫催",
   "还没接活，得找人问问",
-  "在青石桥头待了 13 分钟，还没动"
+  "在青石桥头待了 7 分钟，还没动",
+  "还惦记着：去镇上打听客栈和任务的消息"
  ],
- "self_brief": "此刻：群里：1234567890 问「在干嘛呢，还在路上吗」；最近说话：1234567890；身体在青石桥头（江湖；水270/食物189）；屏幕里（QQ）：在聊：在干嘛呢 还在路上吗；睡了睡了 莫催莫催；还悬着：1234567890 问「在干嘛呢，还在路上吗」；最近说话：1234567890；气氛：轻松；你上回说：；想玩：想逗两句，放松；刚想：还没接活，得找人问问；在青石桥头待了 13 分钟，还没动"
+ "self_brief": "此刻：群里：1234567890 问「在干嘛呢，还在路上吗」；最近说话：1234567890；身体在青石桥头（江湖；水270/食物189）；屏幕里（QQ）：在聊：在干嘛呢 还在路上吗；睡了睡了 莫催莫催；还悬着：1234567890 问「在干嘛呢，还在路上吗」；最近说话：1234567890；气氛：轻松；你上回说：；想玩：想逗两句，放松；刚想：在青石桥头待了 9 分钟，还没动；还没接活，得找人问问"
 }

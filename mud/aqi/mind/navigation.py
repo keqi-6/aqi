@@ -6,7 +6,7 @@ sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 TAGS = {
-    "sleep": ("客栈", "厢房", "客房", "山庄", "旅店", "床"),
+    "sleep": ("客栈", "厢房", "客房", "旅店"),
     "water": ("溪", "河", "湖", "桥", "井", "泉", "谷"),
     "food": ("林", "树", "果", "山", "谷"),
     "shop": ("铺", "店", "行", "楼", "馆"),

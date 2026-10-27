@@ -31,11 +31,15 @@
   "progress": 0.0,
   "status": "active",
   "created": 1793117995.4620378,
-  "last": 1793120287.7285018,
+  "last": 1793121169.4678664,
   "ttl": 259200,
   "notes": [
    "做了 north → look",
-   "做了 north → look"
+   "做了 ask Qianjin about 客栈 → north",
+   "做了 ",
+   "做了 ask Qianjin about 客栈",
+   "做了 ask Qianjin about 客栈 → north",
+   "做了 ask Qianjin about 客栈 → north → look"
   ]
  }
 ]
