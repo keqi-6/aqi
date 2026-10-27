@@ -369,28 +369,7 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "room": "乱石阵",
-  "exits": [
-   "west"
-  ],
-  "npcs": [
-   "word"
-  ],
   "location": "乱石阵",
-  "food": 193,
-  "max_food": 300,
-  "water": 79,
-  "max_water": 300,
-  "qi": 100,
-  "max_qi": 100,
-  "jing": 125,
-  "jingli": 883,
-  "max_jingli": 100,
-  "status_text": "健康、极度疲倦、大快朵颐",
-  "inventory": [
-   "Hulu",
-   "Ye guo"
-  ],
   "hp_num": {
    "food": 193,
    "max_food": 300,
@@ -403,40 +382,32 @@
    "max_jingli": 100
   },
   "room_items": [],
-  "screen": "\n>>> look\n                  未明谷----乱石阵              \n乱石阵 - \n    你走过来，眼前顿升一片雾霭。迷雾之中，你隐约瞧见了几块林立的灰色乱石。你刚\n想转身离开，却觉得似乎不对头：这些乱石看似杂乱无章，细看下发现似乎是按什么规律\n排成的。有几块石头上有些文字(word)。\n    你可以看看(look):word，〈air〉。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里唯一的方向有 west。\n> ",
-  "raw": "\n>>> look\n                  未明谷----乱石阵              \n乱石阵 - \n    你走过来，眼前顿升一片雾霭。迷雾之中，你隐约瞧见了几块林立的灰色乱石。你刚\n想转身离开，却觉得似乎不对头：这些乱石看似杂乱无章，细看下发现似乎是按什么规律\n排成的。有几块石头上有些文字(word)。\n    你可以看看(look):word，〈air〉。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里唯一的方向有 west。\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 883     / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 60%                [正常]  │\n│【食物】 193     / 300      [缺食]    │【潜能】 3218                       │\n│【饮水】 79      / 300      [缺水]    │【经验】 100                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、极度疲倦、大快朵颐                                           │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十四件器物，负重约二十二斤，接近一成。                            │\n├─────────────────[装  备]─────────────────┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│          天青小袂   (+3) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│葫芦(Hulu)×20           野果(Ye guo)                                       │\n└─────────────────────────────北大侠客行────┘\n\n> ",
+  "screen": "",
+  "raw": "\n",
+  "exits": [
+   "west"
+  ],
   "items": [
    "Hulu"
   ],
+  "npcs": [
+   "word"
+  ],
+  "inventory": [
+   "Hulu",
+   "Ye guo"
+  ],
+  "status_text": "健康、极度疲倦、大快朵颐",
   "changes": {
-   "location": [
-    "未明谷",
-    "乱石阵"
-   ],
    "exits": true,
-   "food": [
-    95,
-    193
-   ],
-   "water": [
-    81,
-    79
-   ],
-   "status": "健康、极度疲倦、大快朵颐"
+   "lost": [
+    "Hulu",
+    "Ye guo"
+   ]
   },
   "inventory_count": 2
  },
  "log": [
-  {
-   "t": "16:28",
-   "task": "list → ask lao han about 水 → north",
-   "ok": true
-  },
-  {
-   "t": "16:28",
-   "task": "west → look",
-   "ok": true
-  },
   {
    "t": "16:31",
    "task": "list → north",
@@ -626,6 +597,16 @@
    "t": "18:01",
    "task": "eat ye guo → get hulu → east",
    "ok": true
+  },
+  {
+   "t": "18:10",
+   "task": "west",
+   "ok": true
+  },
+  {
+   "t": "18:11",
+   "task": "west",
+   "ok": true
   }
  ],
  "critiques": [
@@ -690,47 +671,41 @@
    "权重": 0.9
   },
   {
-   "想": "进食",
-   "权重": 0.75
-  },
-  {
-   "想": "去east看看",
+   "想": "去west看看",
    "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.82,
-  "饥饿": 0.57,
+  "口渴": 0.83,
+  "饥饿": 0.08,
   "疲惫": 0.6,
-  "好奇": 0.16,
-  "想说话": 0.03,
+  "好奇": 0.23,
+  "想说话": 0.09,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得不行了，得找张床睡一觉，但肚子也饿，先把地上的野果和葫芦带上，往柳秀山庄方向走。",
+ "think": "困得快撑不住了，得赶紧找到柳秀山庄的厢房睡一觉，可眼下还在乱石阵，先往西走走看。",
  "last_proactive_ts": 1793093768.277854,
- "last_known_location": "未明谷",
+ "last_known_location": "乱石阵",
  "last_new_room_ts": 1793094236.7677739,
  "last_status_text": "健康、极度疲倦、大快朵颐",
- "last_out": "\n>>> eat ye guo\n你拿起野果咬了几口。\n> 【北侠QQ群】雪山派-鹤飞九天(cmud)(2439216): 化学哪个门派厉害。。。 \n\n>>> get hulu\n你捡起一个葫芦。\n> \n>>> east\n                  未明谷----乱石阵              \n乱石阵 - \n    你走过来，眼前顿升一片雾霭。迷雾之中，你隐约瞧见了几块林立的灰色乱石。你刚\n想转身离开，却觉得似乎不对头：这些乱石看似杂乱无章，细看下发现似乎是按什么规律\n排成的。有几块石头上有些文字(word)。\n    「初春」: 夜幕笼罩著大地，四野渐渐沉寂。\n\n    这里唯一的方向有 west。\n> ",
+ "last_out": "",
  "last_talk_ts": 1793095023.0335166,
  "kb_hints": [
-  "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
   "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
-  "fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。"
+  "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
+  "酒铺、茶馆、客栈常卖酒水吃食：用 list 看有什么，buy <物品> 买来吃喝；这类地方不是水源，fill 用不了。"
  ],
  "last_plan": [
-  "eat ye guo",
-  "get hulu",
-  "east"
+  "west"
  ],
  "plan_hist": [
-  "fill hulu drink hulu",
-  "get ye guo eat ye guo drink hulu",
   "get hulu fill hulu drink hulu",
-  "eat ye guo get hulu east"
+  "eat ye guo get hulu east",
+  "west",
+  "west"
  ],
  "aims": [
   {
@@ -742,26 +717,14 @@
  "means": [
   {
    "how": "找客栈/厢房睡",
-   "where": "",
+   "where": "柳秀山庄的厢房",
    "why": "sleep 需要有床的房间",
    "ready": true
   }
  ],
- "last_dir": "east",
+ "last_dir": "west",
  "route": "",
  "candidates_raw": [
-  {
-   "kind": "move",
-   "cmd": "east",
-   "why": "出口",
-   "need": "explore"
-  },
-  {
-   "kind": "move",
-   "cmd": "south",
-   "why": "出口",
-   "need": "explore"
-  },
   {
    "kind": "move",
    "cmd": "west",
@@ -802,35 +765,17 @@
    "kind": "mean",
    "cmd": "",
    "why": "找客栈/厢房睡",
-   "where": "",
+   "where": "柳秀山庄的厢房",
    "need": "goal"
   },
   {
-   "kind": "know",
-   "cmd": "fill 只在有水源的房间有效",
-   "why": "记得这儿能这么走",
-   "need": "goal"
-  },
-  {
-   "kind": "know",
+   "kind": "sleep",
    "cmd": "sleep",
-   "why": "记得这儿能这么走",
-   "need": "goal"
+   "why": "困了，找床",
+   "need": "sleep"
   }
  ],
  "plans_draft": [
-  {
-   "cmd": "east",
-   "why": "出口",
-   "kind": "move",
-   "need": "explore"
-  },
-  {
-   "cmd": "south",
-   "why": "出口",
-   "kind": "move",
-   "need": "explore"
-  },
   {
    "cmd": "west",
    "why": "出口",
@@ -868,34 +813,13 @@
    "need": "food"
   },
   {
-   "cmd": "fill 只在有水源的房间有效",
-   "why": "记得这儿能这么走",
-   "kind": "know",
-   "need": "goal"
-  },
-  {
    "cmd": "sleep",
-   "why": "记得这儿能这么走",
-   "kind": "know",
-   "need": "goal"
+   "why": "困了，找床",
+   "kind": "sleep",
+   "need": "sleep"
   }
  ],
  "candidates": [
-  {
-   "cmd": "eat Ye guo",
-   "why": "看着能吃",
-   "score": 0.75
-  },
-  {
-   "cmd": "east",
-   "why": "出口",
-   "score": 0.5
-  },
-  {
-   "cmd": "south",
-   "why": "出口",
-   "score": 0.5
-  },
   {
    "cmd": "west",
    "why": "出口",
@@ -910,11 +834,26 @@
    "cmd": "drink Hulu",
    "why": "容器",
    "score": 0.5
+  },
+  {
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
+   "score": 0.5
+  },
+  {
+   "cmd": "buy Shaodaozi",
+   "why": "货架：九十文铜板",
+   "score": 0.5
+  },
+  {
+   "cmd": "buy Jitui",
+   "why": "货架：三十文铜板",
+   "score": 0.5
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
  "cand_used": [
-  "east"
+  "west"
  ],
  "bad_dir": "这间房没有 south 这个方向，能走的是 ['northwest']",
  "shop": [

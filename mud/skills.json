@@ -96,8 +96,8 @@
   "fail": 5
  },
  "west": {
-  "effect": "west → look",
-  "ok": 5,
+  "effect": "",
+  "ok": 7,
   "fail": 1
  },
  "MACRO:补水": {

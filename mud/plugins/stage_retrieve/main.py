@@ -29,6 +29,9 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "ask", "cmd": f"ask {n} about 吃的", "why": "饿，问人", "need": "food"})
     for m in (world.get("means") or [])[:3]:
         cands.append({"kind": "mean", "cmd": "", "why": m.get("how", ""), "where": m.get("where", ""), "need": "goal"})
+    drv = world.get("drives") or {}
+    if (drv.get("困") or 0) > 0.85 or (drv.get("疲惫") or 0) > 0.8:
+        cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，找床", "need": "sleep"})
     # 知识里若提到"这个房间 + 某个动作"，把它变成候选（她自己的经验优先）
     try:
         loc = state.get("location") or ""

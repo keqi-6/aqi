@@ -23,8 +23,15 @@ def main(keep=1):
             c.execute("UPDATE docs SET status='invalid' WHERE id=?", (i,)); removed += 1
         else:
             seen[k] = i
+    # 过期：低重要性的旧流水（>48h）不再留着
+    import sqlite3, time
+    now = time.time()
+    expired = 0
+    for i, imp, created in c.execute("SELECT id,importance,created FROM docs WHERE ns='events' AND status='active'"):
+        if (imp or 0) <= 0.4 and created and now - created > 48 * 3600:
+            c.execute("UPDATE docs SET status='invalid' WHERE id=?", (i,)); expired += 1
     c.commit(); c.close()
-    print(f"事件巩固：保留 {len(seen)} 条，合并 {removed} 条")
+    print(f"事件巩固：保留 {len(seen)} 条，合并 {removed} 条，过期 {expired} 条")
 
 if __name__ == "__main__":
     main()

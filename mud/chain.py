@@ -67,7 +67,13 @@ def means(goal, world):
         out.append({"how": "捡东西再卖", "where": "", "why": "野果也能换钱", "ready": True})
 
     elif goal == "sleep":
-        out.append({"how": "找客栈/厢房睡", "where": "", "why": "sleep 需要有床的房间", "ready": True})
+        where = "柳秀山庄的厢房"
+        try:
+            if not any("厢房" in (k or "") for k in _kb("床 厢房 睡觉", 2)):
+                where = ""
+        except Exception:
+            pass
+        out.append({"how": "找客栈/厢房睡", "where": where, "why": "sleep 需要有床的房间", "ready": True})
 
     return out
 
