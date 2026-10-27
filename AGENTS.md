@@ -195,3 +195,17 @@ bash /opt/qqbot/ops.sh snapshot "改了什么"
 ### 仍然在跑（已核验）
 AstrBot / MUD 会话 / keepalive / spont / daemon(brain+reflect3) / 面板 8770 / 嵌入服务 8765
 - 三个自写插件在 `plugins/` 且已同步（persona_live 内容一致）
+
+## 记忆合并（已验证）
+
+- `memories.jsonl` → LivingMemory，每 5 分钟定时合并（不依赖聊天）
+- offset 落盘在 `mud/.mem_merge_offset`，重启不会整本重导
+- 若向量库为空但 offset 非零（库被重建），自动从头导
+- 启动 15 秒后有自检日志：`记忆合并自检：LivingMemory 已找到/未找到，库内 N 条`
+- 2026-10-27 首次导入 127 条，库内 127 条
+
+## watchdog 策略
+
+- **不做自动重连**：keepalive(3min) 与 daemon(30min) 已覆盖
+- 三层一起 boot 曾在 brain 运行中重启会话，把命令灌进登录流程 → 连续密码错误，故删除
+- watchdog 只负责体检与每日快照

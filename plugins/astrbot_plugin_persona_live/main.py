@@ -32,6 +32,28 @@ SYS_GROUP = """你判断群里的阿栖此刻要不要开口。
 
 _LM_WARNED = {"v": False}
 _MEM_OFFSET = {"pos": 0}
+_OFF_FILE = "/opt/qqbot/mud/.mem_merge_offset"
+
+def _load_off():
+    try: return int(open(_OFF_FILE).read().strip())
+    except Exception: return 0
+
+def _save_off(n):
+    try: open(_OFF_FILE, "w").write(str(n))
+    except Exception: pass
+
+
+def _db_doc_count(eng=None):
+    """直接查 LivingMemory 的 sqlite，作为"库是否是空的"的可靠依据。"""
+    try:
+        import sqlite3
+        db = "/opt/astrbot/data/plugin_data/astrbot_plugin_livingmemory/livingmemory.db"
+        c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        n = c.execute("select count(*) from documents").fetchone()[0]
+        c.close()
+        return int(n)
+    except Exception:
+        return 0
 
 
 def _find_lm():
@@ -64,14 +86,19 @@ async def _merge_memories(session_id=""):
     path = "/opt/qqbot/mud/memories.jsonl"
     if not os.path.exists(path):
         return
+    # offset 落盘；若向量库是空的但 offset 非零（库被重建过），从头导
     try:
+        pos = _load_off()
+        if _load_off() and _db_doc_count(eng) == 0:
+            logger.info("[persona_live] 向量库为空但 offset 非零，重置从头导入")
+            pos = 0
         size = os.path.getsize(path)
-        if size <= _MEM_OFFSET["pos"]:
+        if size <= pos:
             return
         with open(path, "r", encoding="utf-8") as f:
-            f.seek(_MEM_OFFSET["pos"])
+            f.seek(pos)
             lines = f.readlines()
-            _MEM_OFFSET["pos"] = f.tell()
+            new_pos = f.tell()
     except Exception:
         return
     n = 0
@@ -88,12 +115,34 @@ async def _merge_memories(session_id=""):
             logger.warning(f"[persona_live] 合并记忆失败: {e}")
             break
     if n:
-        logger.info(f"[persona_live] 已合并 {n} 条游戏记忆进 LivingMemory")
+        _save_off(new_pos)
+        total = _db_doc_count(eng)
+        logger.info(f"[persona_live] 已合并 {n} 条游戏记忆（库内共 {total} 条）")
 
 
 class PersonaLive(Star):
     def __init__(self, context: Context, config=None):
         super().__init__(context)
+        try:
+            import asyncio as _aio
+            async def _selfcheck():
+                await _aio.sleep(15)
+                lm = _find_lm()
+                logger.info(f"[persona_live] 记忆合并自检：LivingMemory {'已找到' if lm else '未找到'}"
+                            f"，库内 {_db_doc_count()} 条，offset={_load_off()}")
+            _aio.get_event_loop().create_task(_selfcheck())
+
+            async def _merger():
+                await _aio.sleep(30)
+                while True:
+                    try:
+                        await _merge_memories("mud")
+                    except Exception as e:
+                        logger.warning(f"[persona_live] 定时合并出错: {e}")
+                    await _aio.sleep(300)
+            _aio.get_event_loop().create_task(_merger())
+        except Exception:
+            pass
 
     @filter.on_llm_request()
     async def inject(self, event: AstrMessageEvent, req: ProviderRequest):
