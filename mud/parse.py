@@ -3,7 +3,7 @@
 """
 import re
 
-DIRS = "north|south|east|west|up|down|n|s|e|w|u|d"
+DIRS = "northeast|northwest|southeast|southwest|north|south|east|west|up|down|ne|nw|se|sw|n|s|e|w|u|d"
 NOISE = {"river", "path", "look", "air", "lake", "hulu", "ye guo", "guo", "zhaopai"}
 
 def _lines(raw):

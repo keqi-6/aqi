@@ -89,6 +89,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "工作记忆": world.get("wm", []),
            "店里的东西": world.get("shop", []),
            "值得注意": (world.get("notable") or [])[-3:],
+           "路线": world.get("route", ""),
            "可以的办法": [m["how"] + (f"（{m['where']}）" if m.get("where") else "")
                           for m in (world.get("means") or [])[:3]],
            "常识": _COMMON, 

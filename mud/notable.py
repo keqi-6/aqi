@@ -44,9 +44,9 @@ def save(facts, room=""):
             x["room"] = room; x["ts"] = time.time()
             f.write(json.dumps(x, ensure_ascii=False) + "\n"); n += 1
     try:
-        import knowledge
+        import core.store as S
         for x in facts:
-            knowledge.add(x["kind"], x["text"], "观察")
+            S.put("notes", x["text"], kind=x["kind"], importance=x.get("value", 0.5), meta={"room": room})
     except Exception:
         pass
     return n

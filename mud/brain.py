@@ -9,7 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain
+import capture, parse as gparse, effects, policy, affect, wm, anomaly, body as gbody, notable, chain, route
 from core.registry import Registry
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
@@ -429,6 +429,16 @@ def main(steps):
         REG.dispatch("on_observe", REG.ctx, st, world)
         drv = world.get("drives") or {}
         REG.dispatch("on_tick", REG.ctx, world, st)
+        try:
+            _aim_id = (world.get("aims") or [{}])[0].get("id", "")
+            _want = {"food": ("ye guo", "guo"), "water": ()}.get(_aim_id, ())
+            if _want:
+                _room, _dirs = route.toward_room(st.get("location") or "", want_items=_want)
+                world["route"] = (f"往{_room}走：{' → '.join(_dirs[:4])}" if _dirs else "")
+            else:
+                world["route"] = ""
+        except Exception:
+            world["route"] = ""
         world["drives"] = drv
         try:
             _m = worldmap.load()

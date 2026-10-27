@@ -7,7 +7,10 @@ import re
 
 DIR_ALIAS = {"n": "north", "s": "south", "e": "east", "w": "west",
              "u": "up", "d": "down", "north": "north", "south": "south",
-             "east": "east", "west": "west", "up": "up", "down": "down"}
+             "east": "east", "west": "west", "up": "up", "down": "down",
+             "ne": "northeast", "nw": "northwest", "se": "southeast", "sw": "southwest",
+             "northeast": "northeast", "northwest": "northwest",
+             "southeast": "southeast", "southwest": "southwest"}
 ITEM_VERBS = ("get", "drink", "eat", "fill", "buy", "sell", "give", "put", "drop", "wield", "wear", "remove")
 TARGET_VERBS = ("look", "l", "ask", "examine", "check")   # 这些的目标也是英文 id，要小写
 

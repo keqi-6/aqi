@@ -194,8 +194,8 @@
   "fail": 0
  },
  "southeast": {
-  "effect": "southeast → look",
-  "ok": 2,
+  "effect": "southeast → list",
+  "ok": 3,
   "fail": 0
  },
  "north": {
@@ -204,8 +204,8 @@
   "fail": 0
  },
  "list": {
-  "effect": "list → buy jiuhu → drink",
-  "ok": 7,
+  "effect": "southeast → list",
+  "ok": 8,
   "fail": 0
  },
  "buy jiudai": {

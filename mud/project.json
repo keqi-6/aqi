@@ -1,0 +1,77 @@
+{
+ "name": "aqi",
+ "entrypoints": {
+  "brain": "brain.py",
+  "daemon": "daemon.sh",
+  "keepalive": "keepalive.sh",
+  "spont": "spont.sh",
+  "reflect": "reflect3.py",
+  "smoke": "smoke.py",
+  "svc": "svc.py",
+  "embed_backfill": "embed_backfill.py",
+  "migrate_store": "migrate_store.py",
+  "boot": "boot.sh",
+  "login": "finish_login2.py",
+  "budget": "budget.py",
+  "spontaneous": "spontaneous.py"
+ },
+ "data": {
+  "data/store.db": {
+   "owner": "core/store.py",
+   "canonical": true,
+   "desc": "唯一记忆库"
+  },
+  "world.json": {
+   "owner": "brain.py",
+   "desc": "游戏状态与日志"
+  },
+  "map.json": {
+   "owner": "worldmap.py",
+   "desc": "她自建的地图"
+  },
+  "skills.json": {
+   "owner": "skills.py",
+   "desc": "技能库（镜像进 store.skills）"
+  },
+  "objectives.json": {
+   "owner": "objectives.py",
+   "desc": "长期目标"
+  },
+  "policy.json": {
+   "owner": "policy.py",
+   "desc": "目标策略规则"
+  },
+  "affect.json": {
+   "owner": "affect.py",
+   "desc": "情绪状态"
+  },
+  "self.md": {
+   "owner": "selfmodel.py",
+   "desc": "她的本子"
+  },
+  "state.json": {
+   "owner": "reflect3.py",
+   "desc": "反思产出（镜像进 store.self）"
+  },
+  "commands.txt": {
+   "owner": "mind.py",
+   "desc": "常用命令与语法"
+  },
+  "commands_names.txt": {
+   "owner": "mind.py",
+   "desc": "命令名索引"
+  },
+  "commonsense.md": {
+   "owner": "mind.py",
+   "desc": "世界常识"
+  },
+  "policies": {
+   "owner": "policy.py",
+   "desc": "规则数据"
+  }
+ },
+ "archived": [
+  "archive/",
+  "legacy/"
+ ]
+}
