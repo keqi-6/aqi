@@ -46,7 +46,8 @@ def save(facts, room=""):
     try:
         import core.store as S
         for x in facts:
-            S.put("notes", x["text"], kind=x["kind"], importance=x.get("value", 0.5), meta={"room": room})
+            S.put("notes", x["text"], kind=x["kind"], importance=x.get("value", 0.5),
+                  meta={"room": room}, world="mud")
     except Exception:
         pass
     return n

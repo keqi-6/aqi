@@ -31,12 +31,14 @@ def _conn():
         conf REAL DEFAULT 0.6, importance REAL DEFAULT 0.5,
         created REAL, updated REAL, access TEXT DEFAULT '[]',
         status TEXT DEFAULT 'active', supersedes INTEGER DEFAULT 0,
-        embedding TEXT DEFAULT '')""")
+        embedding TEXT DEFAULT '', world TEXT DEFAULT '')""")
     c.execute("CREATE INDEX IF NOT EXISTS idx_docs_ns ON docs(ns, status)")
     # 结构迁移：老库补 embedding 列
     cols = [r[1] for r in c.execute("PRAGMA table_info(docs)")]
     if "embedding" not in cols:
         c.execute("ALTER TABLE docs ADD COLUMN embedding TEXT DEFAULT ''")
+    if "world" not in cols:
+        c.execute("ALTER TABLE docs ADD COLUMN world TEXT DEFAULT ''")
     return c
 
 def _ts(v):
@@ -47,7 +49,7 @@ def _ts(v):
             except Exception: continue
     return time.time()
 
-def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=None):
+def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=None, world=""):
     text = re.sub(r"\s+", " ", str(text)).strip()
     if len(text) < 2: return None
     now = _ts(ts) if ts else time.time()
@@ -57,10 +59,10 @@ def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=N
         c.execute("UPDATE docs SET updated=?, access=? WHERE id=?",
                   (now, json.dumps([now]), row[0]))
         c.commit(); c.close(); return row[0]
-    cur = c.execute("""INSERT INTO docs(ns,kind,text,meta,source,conf,importance,created,updated,access,status)
-                       VALUES(?,?,?,?,?,?,?,?,?,?,'active')""",
+    cur = c.execute("""INSERT INTO docs(ns,kind,text,meta,source,conf,importance,created,updated,access,status,world)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,'active',?)""",
                     (ns, kind, text, json.dumps(meta or {}, ensure_ascii=False), source,
-                     conf if conf is not None else 0.6, importance, now, now, json.dumps([now])))
+                     conf if conf is not None else 0.6, importance, now, now, json.dumps([now]), world))
     c.commit(); i = cur.lastrowid; c.close(); return i
 
 def _cos(a, b):
@@ -99,10 +101,14 @@ def _activation(access):
     s = sum(max(1.0, now - v) ** (-ACT_D) for v in vals)
     return max(0.0, min(1.0, (math.log(max(s, 1e-9)) + 6) / 6))
 
-def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect")):
+def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect"), world=None):
     qt = _tok(q)
     c = _conn()
-    rows = c.execute("SELECT id,kind,text,conf,importance,access,status,source,created,embedding FROM docs WHERE ns=?", (ns,)).fetchall()
+    sql = "SELECT id,kind,text,conf,importance,access,status,source,created,embedding FROM docs WHERE ns=?"
+    args = [ns]
+    if world:
+        sql += " AND (world=? OR world='')"; args.append(world)
+    rows = c.execute(sql, args).fetchall()
     c.close()
     qv = embed(q) if q else None
     scored = []

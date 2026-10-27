@@ -35,7 +35,7 @@ def note(cmd, ok, output="", diff=None, kind="tried"):
         c.execute("UPDATE docs SET meta=?, conf=?, updated=? WHERE id=?", (json.dumps(m, ensure_ascii=False), conf, __import__("time").time(), owner["id"]))
         c.commit(); c.close()
         return owner["id"]
-    return S.put(NS, f"{cmd}（试过）", kind=kind, meta=meta,
+    return S.put(NS, f"{cmd}（试过）", kind=kind, meta=meta, world="mud",
                  conf=0.6 if ok else 0.35, importance=0.6)
 
 def learn_help(cmd, help_text):

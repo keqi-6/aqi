@@ -14,8 +14,9 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"cmd": {"type": "string"}}, "required": ["cmd"]}},
     {"name": "mud_recent", "description": "她最近的经历（情景记忆）",
      "inputSchema": {"type": "object", "properties": {"n": {"type": "integer"}}}},
-    {"name": "memory_recall", "description": "按问题检索她的记忆（知识+经历+自我）",
-     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "k": {"type": "integer"}},
+    {"name": "memory_recall", "description": "按问题检索她的记忆（可指定世界 mud/qq）",
+     "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "k": {"type": "integer"},
+                                                     "world": {"type": "string"}},
                      "required": ["query"]}},
     {"name": "memory_note", "description": "把一件事记进她的记忆",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "kind": {"type": "string"}},
@@ -35,11 +36,11 @@ def _act(cmd):
     r = B.act(cmd)
     return {"cmd": r.get("cmd"), "raw": (r.get("raw") or "")[-600:]}
 
-def _recall(query, k=5):
+def _recall(query, k=5, world="mud"):
     import core.store as S
     out = []
     for ns in ("facts", "events", "self"):
-        for h in S.query(ns, query, k=int(k)):
+        for h in S.query(ns, query, k=int(k), world=world or None):
             out.append({"from": ns, "text": h["text"][:120]})
     return out[:int(k) * 2]
 
@@ -88,7 +89,8 @@ def handle(req):
             if name == "mud_perceive": out = _perceive(bool(args.get("full")))
             elif name == "mud_act":     out = _act(str(args.get("cmd") or ""))
             elif name == "mud_recent":  out = _recent(args.get("n") or 5)
-            elif name == "memory_recall": out = _recall(str(args.get("query") or ""), args.get("k") or 5)
+            elif name == "memory_recall": out = _recall(str(args.get("query") or ""), args.get("k") or 5,
+                                                         str(args.get("world") or "mud"))
             elif name == "memory_note":   out = _note(str(args.get("text") or ""), args.get("kind") or "event")
             elif name == "persona_get":   out = _persona()
             else: return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "unknown tool"}}

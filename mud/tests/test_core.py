@@ -157,6 +157,14 @@ def test_stock_quest():
     assert any(c == "jq" for c in cmds)
     assert any(c.startswith("sell") for c in cmds)
 
+def test_world_filter():
+    import core.store as S
+    S.put("events", "世界分区测试：在未明谷喝水", kind="event", world="mud")
+    S.put("events", "世界分区测试：群里聊晚饭", kind="chat", world="qq")
+    mud = [h["text"] for h in S.query("events", "世界分区测试", k=5, world="mud")]
+    assert any("未明谷" in t for t in mud)
+    assert not any("群里" in t for t in mud)
+
 def test_memory_heat():
     import memory_os as m
     now = 1_800_000_000

@@ -4,11 +4,11 @@ import core.store as S
 
 def add(topic, text, source="推断", conf=None):
     conf = conf if conf is not None else (0.85 if any(k in str(source) for k in ("源码","实测","pkuxkx","xkx","观察")) else 0.5)
-    i = S.put("facts", text, kind=str(topic)[:40], source=source, conf=conf, importance=0.6)
+    i = S.put("facts", text, kind=str(topic)[:40], source=source, conf=conf, importance=0.6, world="mud")
     return {"id": i, "topic": topic, "text": text, "conf": conf} if i else None
 
-def search(query, k=3, min_conf=0.25):
-    return S.query("facts", query, k=k, min_conf=min_conf)
+def search(query, k=3, min_conf=0.25, world="mud"):
+    return S.query("facts", query, k=k, min_conf=min_conf, world=world)
 
 def _load():
     """兼容旧调用：返回全量（含 kind→topic 映射）。"""

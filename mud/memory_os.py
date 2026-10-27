@@ -42,12 +42,13 @@ def cold_out(days=DECAY_DAYS, ns="events", dry=True):
     c.commit(); c.close()
     return n
 
-def summarize_day(day=None, max_items=60):
+def summarize_day(day=None, max_items=60, world="mud"):
     """把某天的经历蒸馏成几条可检索的事实（一趟 LLM，空闲时跑）。"""
     import llmcfg
     day = day or time.strftime("%m-%d")
     items = []
-    for r in _rows():
+    rows = [r for r in _rows() if _world_of(r[0]) in (world, "", None)]
+    for r in rows:
         try:
             t = time.strftime("%m-%d", time.localtime(r[3] or 0))
         except Exception:
@@ -65,12 +66,20 @@ def summarize_day(day=None, max_items=60):
         S.put("self", f, kind="insight", importance=0.65)
     return facts
 
+def _world_of(i):
+    try:
+        c = sqlite3.connect(S.DB); w = c.execute("SELECT world FROM docs WHERE id=?", (i,)).fetchone(); c.close()
+        return w[0] if w else ""
+    except Exception:
+        return ""
+
 def run(dry=True, do_llm=True):
     cold = cold_out(dry=dry)
     out = []
     if do_llm:
-        try: out = summarize_day()
-        except Exception as e: out = [f"整理失败: {e}"]
+        for w in ("mud", "qq"):
+            try: out += summarize_day(world=w)
+            except Exception as e: out.append(f"{w} 整理失败: {e}")
     print(f"降冷 {cold} 条；蒸馏 {len(out)} 条")
     for f in out: print("  -", f)
     return {"cold": cold, "facts": out}

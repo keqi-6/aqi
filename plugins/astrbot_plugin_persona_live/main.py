@@ -44,6 +44,53 @@ VOICE_ALWAYS = """
 """
 
 
+def group_tics(n=120, top=6):
+    """群里反复出现的口头禅（排除'的了吗'这类虚词组合）。"""
+    try:
+        import re
+        from collections import Counter
+        rows = []
+        for line in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8"):
+            try: r = json.loads(line)
+            except Exception: continue
+            if r.get("source") == "qq" and r.get("kind") == "in":
+                rows.append(str(r.get("text") or ""))
+        rows = rows[-n:]
+        cnt = Counter()
+        stop = set("的了是在我你他她它们这那有和与就不都也还很更最一个些什么怎么可以没有")
+        for t in rows:
+            for m in re.findall(r"[\u4e00-\u9fa5]{2,4}", t):
+                if any(ch in stop for ch in m): continue
+                cnt[m] += 1
+        return [w for w, c in cnt.most_common(top * 3) if c >= 3][:top]
+    except Exception:
+        return []
+
+
+def recent_group_block(minutes=10, limit=5):
+    """刚才群里的消息，带年龄。目的：让她知道"现在"到哪儿为止。"""
+    try:
+        import time
+        now = time.time()
+        rows = []
+        for line in open("/opt/qqbot/mud/bus.jsonl", encoding="utf-8"):
+            try: r = json.loads(line)
+            except Exception: continue
+            if r.get("source") == "qq" and r.get("kind") == "in":
+                rows.append(r)
+        out = []
+        for r in rows[-limit:]:
+            age = now - r.get("ts", now)
+            if age > minutes * 60: continue
+            who = str(r.get("who") or "")[:10]
+            txt = str(r.get("text") or "")[:60]
+            mark = "刚刚" if age < 120 else f"{int(age/60)}分钟前"
+            out.append(f"[{mark}] {who}: {txt}")
+        return "\n".join(out)
+    except Exception:
+        return ""
+
+
 def group_style(n=80):
     """从最近消息统计群友的说话习惯，作为"参考节奏"注入（照 qq-bridge 的做法）。"""
     try:
@@ -133,7 +180,7 @@ class PersonaLive(Star):
             # 记忆：只取最相关的 2 条
             try:
                 import memories as _mem
-                _hits = _mem.recall(event.message_str or "", k=2)
+                _hits = _mem.recall(event.message_str or "", k=2, world="qq")
                 _hits = [h for h in _hits if h["text"][:10] not in (req.system_prompt or "")][:2]
                 for h in _hits:
                     d.setdefault("mem", []).append(h["text"][:50])
@@ -283,6 +330,13 @@ class PersonaLive(Star):
             import bus, people
             bus.push("qq", "in", event.message_str, event.get_sender_id())
             people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.03)
+            try:
+                import memories as _mem
+                if (event.message_str or "").strip():
+                    _mem.remember(f"{event.get_sender_name() or event.get_sender_id()}说：{event.message_str}",
+                                  importance=0.35, kind="chat", world="qq")
+            except Exception:
+                pass
         except Exception:
             pass
 
