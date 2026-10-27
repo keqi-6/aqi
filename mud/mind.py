@@ -43,6 +43,20 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 不想动就 idle，写一句 why
 - 别重复你刚刚做过且没结果的事"""
 
+def _urgent(state, world):
+    hp = state.get("hp_num", {}) or {}
+    w, f = hp.get("water"), hp.get("food")
+    if w is not None and w < 20:
+        return "水快没了：必须找到有水的房间（河边/溪边/湖）装水，商店和屋里不行"
+    if f is not None and f < 20:
+        return "快饿垮了：先弄到吃的（野果、食物）"
+    if (world.get("drives", {}) or {}).get("困", 0) > 0.85:
+        return "极度疲倦：需要找有床的地方（客栈/厢房）睡一觉"
+    if "还差" in (_gap_text(state) or ""):
+        return "先把「出门还差」的食水补满（要到八成）"
+    return ""
+
+
 def _gap_text(state):
     """她还差多少才"吃饱喝足"（游戏要求八成）。"""
     hp = state.get("hp_num", {}) or {}
@@ -67,10 +81,11 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "现在": __import__("datetime").datetime.now(__import__("zoneinfo").ZoneInfo("Asia/Shanghai")).strftime("%H:%M"),
            "身体的限制": world.get("body_blocked", ""),
            "出门还差": _gap_text(state),
-           "此刻最要紧": ("先把「出门还差」补满" if "还差" in (_gap_text(state) or "") else ""),
+           "此刻最要紧": (world.get("aims") or [{}])[0].get("aim") or _urgent(state, world),
            "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", ""),
+           "注意": world.get("loop_warn", ""),
            "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:], "别人的话": heard[-300:]}

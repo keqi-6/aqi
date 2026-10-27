@@ -94,6 +94,14 @@
     "west"
    ],
    "walked": []
+  },
+  "山庄大门": {
+   "exits": [
+    "east",
+    "south",
+    "west"
+   ],
+   "walked": []
   }
  },
  "history": [
@@ -335,138 +343,43 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "screen": "\n>>> look\n                集镇小道----杂货铺              \n杂货铺 - \n    这是一家小小的杂货铺，大箱小箱堆满了一地，都是一些日常用品。杨掌柜懒洋洋地\n躺在一只躺椅上，招呼着过往行人。据说私底下他也卖一些贵重的东西。摊上立着一块招\n牌(zhaopai)。\n    你可以看看(look):zhaopai。\n\n    这里唯一的出口有 west。\n\n    杂货铺老板 杨永福(Yang yongfu)\n> ",
-  "location": "杂货铺",
+  "room": "山庄大门",
   "exits": [
    "south",
-   "north",
-   "east",
-   "west"
+   "west",
+   "east"
   ],
-  "room_items": [],
   "npcs": [
-   "Yang yongfu"
+   "gate"
   ],
+  "location": "山庄大门",
+  "food": 138,
+  "max_food": 300,
+  "water": 0,
+  "max_water": 300,
+  "qi": 100,
+  "max_qi": 100,
+  "jing": 125,
+  "jingli": 883,
   "status_text": "健康、极度疲倦",
+  "inventory": [
+   "Hulu"
+  ],
+  "screen": "        长廊               \n                              ｜     \n                    当铺---山庄大门---票号      \n                              ｜     \n                           集镇小道             \n山庄大门 - \n    走进云雾，终见面目。你走到了远远便能望见，却望不真切的大宅子前。这大门不同\n于别处，没有玉砌精雕的大狮子，也没有执刀握枪的卫兵。门口只有两株巨大的岩桂花传\n来阵阵香气，和一个靓丽的丫鬟站在台阶上探头探脑，似乎是在等什么人。大门(gate)虽\n然看上去古朴，却不显呆板，仍能看出打磨得颇为雅致。\n                                ※==※==※==※==※==※\n                                ※  柳  秀  山  庄  ※ \n                                ※==※==※==※==※==※\n    \n    \n    你可以看看(look):gate，〈air〉。\n    「初春」: 太阳从东方的地平线冉冉升起，放射着耀眼的光芒。\n\n    这里明显的方向有 south、west 和 east。\n> ",
+  "items": null,
   "hp_num": {
-   "food": 0,
+   "food": 138,
    "max_food": 300,
-   "water": 80,
+   "water": 0,
    "max_water": 300,
    "qi": 100,
-   "eff_qi": 100,
+   "max_qi": 100,
    "jing": 125,
    "jingli": 883
   },
-  "thirst": "不渴",
-  "hunger": "饿",
-  "inventory": [
-   "Hulu",
-   "Ye guo"
-  ],
-  "inventory_count": 2
+  "inventory_count": 1
  },
  "log": [
-  {
-   "t": "12:55",
-   "task": "get ye guo → eat ye guo → eat ye guo",
-   "ok": true
-  },
-  {
-   "t": "12:56",
-   "task": "south → look → west",
-   "ok": true
-  },
-  {
-   "t": "12:56",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "12:57",
-   "task": "south → look",
-   "ok": true
-  },
-  {
-   "t": "12:58",
-   "task": "north → look → jq",
-   "ok": true
-  },
-  {
-   "t": "12:58",
-   "task": "south → look",
-   "ok": true
-  },
-  {
-   "t": "12:59",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "13:00",
-   "task": "west → look → east",
-   "ok": true
-  },
-  {
-   "t": "13:00",
-   "task": "west → look",
-   "ok": true
-  },
-  {
-   "t": "13:01",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "13:01",
-   "task": "look path → jq",
-   "ok": true
-  },
-  {
-   "t": "13:02",
-   "task": "look path → jq",
-   "ok": true
-  },
-  {
-   "t": "13:04",
-   "task": "fill hulu → drink hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "13:05",
-   "task": "look path → jq",
-   "ok": true
-  },
-  {
-   "t": "13:06",
-   "task": "look → jq",
-   "ok": true
-  },
-  {
-   "t": "13:07",
-   "task": "south → jq",
-   "ok": true
-  },
-  {
-   "t": "13:07",
-   "task": "north → look path → jq",
-   "ok": true
-  },
-  {
-   "t": "13:08",
-   "task": "climb up → look → jq",
-   "ok": true
-  },
-  {
-   "t": "13:09",
-   "task": "north",
-   "ok": true
-  },
-  {
-   "t": "13:11",
-   "task": "jq",
-   "ok": true
-  },
   {
    "t": "13:12",
    "task": "eat Ye guo → eat Ye guo → jq",
@@ -566,6 +479,106 @@
    "t": "14:23",
    "task": "drink hulu → eat Ye guo → drink hulu",
    "ok": true
+  },
+  {
+   "t": "14:35",
+   "task": "west",
+   "ok": true
+  },
+  {
+   "t": "14:36",
+   "task": "drink hulu → eat Ye guo → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "14:36",
+   "task": "east → list",
+   "ok": true
+  },
+  {
+   "t": "14:37",
+   "task": "list → ask yang about 食物",
+   "ok": true
+  },
+  {
+   "t": "14:37",
+   "task": "eat Ye guo → fill hulu → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "14:43",
+   "task": "list → ask yang about 食物",
+   "ok": true
+  },
+  {
+   "t": "14:44",
+   "task": "i → eat Ye guo → drink hulu",
+   "ok": true
+  },
+  {
+   "t": "14:44",
+   "task": "list → buy jiudai → buy guo",
+   "ok": true
+  },
+  {
+   "t": "14:45",
+   "task": "list",
+   "ok": true
+  },
+  {
+   "t": "14:49",
+   "task": "fill hulu → drink hulu → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "14:49",
+   "task": "list → ask yang yongfu about 水",
+   "ok": true
+  },
+  {
+   "t": "14:50",
+   "task": "west",
+   "ok": true
+  },
+  {
+   "t": "14:51",
+   "task": "east → look",
+   "ok": true
+  },
+  {
+   "t": "14:51",
+   "task": "west",
+   "ok": true
+  },
+  {
+   "t": "14:52",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "14:52",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "14:52",
+   "task": "north → look",
+   "ok": true
+  },
+  {
+   "t": "14:55",
+   "task": "渴得厉害，但这里没水；丫鬟似乎认得人，先问问葫芦的事，再往镇上找水。",
+   "ok": true
+  },
+  {
+   "t": "14:56",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "14:56",
+   "task": "north → look",
+   "ok": true
   }
  ],
  "critiques": [
@@ -626,42 +639,55 @@
    "权重": 1.0
   },
   {
-   "想": "进食",
-   "权重": 0.95
-  },
-  {
    "想": "objective:去镇上看看有没有活接",
    "权重": 0.9
   },
   {
-   "想": "去south看看",
+   "想": "去north看看",
    "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.96,
-  "饥饿": 1.0,
+  "口渴": 1.0,
+  "饥饿": 0.27,
   "疲惫": 0.25,
-  "好奇": 0.75,
-  "想说话": 0.12,
+  "好奇": 0.39,
+  "想说话": 0.01,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "渴得厉害也饿得慌，身上有葫芦和野果，先把这两样解决了再说，别急着出门。",
+ "think": "渴得厉害，得先找水，往北是山庄大门，说不定里面有井或溪。",
  "last_proactive_ts": 1793080830.7086382,
- "last_known_location": "杂货铺",
- "last_new_room_ts": 1793078985.7647755,
+ "last_known_location": "集镇小道",
+ "last_new_room_ts": 1793083926.9799097,
  "last_status_text": "健康、极度疲倦",
- "last_out": "\n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> \n>>> eat Ye guo\n你身上没有Ye guo这种食物。\n> \n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> ",
- "last_talk_ts": 1793081104.9505477,
+ "last_out": "云雾，终见面目。你走到了远远便能望见，却望不真切的大宅子前。这大门不同\n于别处，没有玉砌精雕的大狮子，也没有执刀握枪的卫兵。门口只有两株巨大的岩桂花传\n来阵阵香气，和一个靓丽的丫鬟站在台阶上探头探脑，似乎是在等什么人。大门(gate)虽\n然看上去古朴，却不显呆板，仍能看出打磨得颇为雅致。\n                                ※==※==※==※==※==※\n                                ※  柳  秀  山  庄  ※ \n                                ※==※==※==※==※==※\n    \n    \n    你可以看看(look):gate，〈air〉。\n    「初春」: 太阳从东方的地平线冉冉升起，放射着耀眼的光芒。\n\n    这里明显的方向有 south、east 和 west。\n> ",
+ "last_talk_ts": 1793084114.041968,
  "kb_hints": [
-  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。"
+  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
+  "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
+  "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
  ],
  "last_plan": [
-  "drink hulu",
-  "eat Ye guo",
-  "drink hulu"
+  "north",
+  "look"
+ ],
+ "plan_hist": [
+  "north look",
+  "渴得厉害，但这里没水；丫鬟似乎认得人，先问问葫芦的事，再往镇上找水。",
+  "south look",
+  "north look"
+ ],
+ "aims": [
+  {
+   "id": "water",
+   "aim": "找有水的房间（河边/溪边/湖）装水喝，商店和屋里没有水"
+  },
+  {
+   "id": "sleep",
+   "aim": "找有床的地方（客栈/厢房）睡一觉"
+  }
  ]
 }

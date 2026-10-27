@@ -148,3 +148,23 @@
 {"ts": 1793081820.2751698, "text": "在集镇小道：drink hulu → eat Ye guo → drink hulu", "imp": 0.4, "kind": "event"}
 {"ts": 1793082147.0399745, "text": "在杂货铺：east → list", "imp": 0.4, "kind": "event"}
 {"ts": 1793082185.659252, "text": "在杂货铺：drink hulu → eat Ye guo → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793082956.3486767, "text": "在集镇小道：west", "imp": 0.4, "kind": "event"}
+{"ts": 1793082979.3441162, "text": "在集镇小道：drink hulu → eat Ye guo → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793083002.9845145, "text": "在杂货铺：east → list", "imp": 0.4, "kind": "event"}
+{"ts": 1793083025.7621715, "text": "在杂货铺：list → ask yang about 食物", "imp": 0.4, "kind": "event"}
+{"ts": 1793083059.6387622, "text": "在杂货铺：eat Ye guo → fill hulu → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793083411.9383173, "text": "在杂货铺：list → ask yang about 食物", "imp": 0.4, "kind": "event"}
+{"ts": 1793083445.4878843, "text": "在杂货铺：i → eat Ye guo → drink hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793083499.9013727, "text": "在杂货铺：list → buy jiudai → buy guo", "imp": 0.4, "kind": "event"}
+{"ts": 1793083518.2952538, "text": "在杂货铺：list", "imp": 0.4, "kind": "event"}
+{"ts": 1793083770.2131777, "text": "在杂货铺：fill hulu → drink hulu → eat ye guo", "imp": 0.4, "kind": "event"}
+{"ts": 1793083790.3888934, "text": "在杂货铺：list → ask yang yongfu about 水", "imp": 0.4, "kind": "event"}
+{"ts": 1793083840.9009163, "text": "在集镇小道：west", "imp": 0.4, "kind": "event"}
+{"ts": 1793083871.5133529, "text": "在杂货铺：east → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793083892.0131748, "text": "在集镇小道：west", "imp": 0.4, "kind": "event"}
+{"ts": 1793083926.9811587, "text": "在山庄大门：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793083947.5712392, "text": "在集镇小道：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793083968.1520824, "text": "在山庄大门：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084114.0431633, "text": "在山庄大门：渴得厉害，但这里没水；丫鬟似乎认得人，先问问葫芦的事，再往镇上找水。", "imp": 0.4, "kind": "event"}
+{"ts": 1793084165.018939, "text": "在集镇小道：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084186.5920587, "text": "在山庄大门：north → look", "imp": 0.4, "kind": "event"}

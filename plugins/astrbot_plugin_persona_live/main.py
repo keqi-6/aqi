@@ -120,6 +120,32 @@ async def _merge_memories(session_id=""):
         logger.info(f"[persona_live] 已合并 {n} 条游戏记忆（库内共 {total} 条）")
 
 
+VOICE_ALWAYS = """【说话底线（每轮都要）】
+- 短句、惜字、句末一般不加句号
+- 不要反复用同一个动作描写或口头禅
+- 不编造没经历过的细节"""
+
+def pick_sections(msg, d, live, rel):
+    """像 SoulScript 那样：用对方这句话当检索词，只取相关的那几段。"""
+    m = msg or ""
+    parts = []
+    game_words = ("游戏", "江湖", "谷", "镇上", "MUD", "mud", "哪儿", "在干嘛", "做什么", "走到", "任务")
+    self_words = ("你", "自己", "怎么想", "为什么", "觉得", "心情", "累", "困")
+    if any(w in m for w in game_words):
+        if live:
+            parts.append("【你此刻在游戏里的实况】" + live)
+        if d.get("recent"):
+            parts.append("【你最近的经历】" + str(d["recent"])[:120])
+    if any(w in m for w in self_words) or not parts:
+        if d.get("mood"):
+            parts.append("【此刻心境】" + d["mood"])
+        if d.get("traits"):
+            parts.append("【你渐渐变成的样子】" + "；".join(d["traits"][-2:]))
+    if rel:
+        parts.append("【你和这个人的关系】" + rel)
+    return parts
+
+
 class PersonaLive(Star):
     def __init__(self, context: Context, config=None):
         super().__init__(context)
@@ -150,62 +176,41 @@ class PersonaLive(Star):
             if not os.path.exists(STATE):
                 return
             d = json.load(open(STATE, encoding="utf-8"))
-            parts = []
-            if d.get("recent"):
-                parts.append("【你最近的经历】\n" + str(d["recent"])[:140])
-            if d.get("mood"):
-                parts.append("【此刻心境】" + d["mood"])
-            if d.get("traits"):
-                parts.append("【你渐渐变成的样子】\n" + "\n".join("- " + t for t in d["traits"][-5:]))
+            live_s = ""
             try:
-                _MEM_OFFSET.setdefault("last", 0)
-                if time.time() - _MEM_OFFSET.get("last", 0) > 300:
-                    _MEM_OFFSET["last"] = time.time()
-                    await _merge_memories(event.unified_msg_origin)
+                _lv = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
+                _hn = _lv.get("hp_num", {})
+                if _lv.get("location"):
+                    live_s = f"在{_lv['location']}"
+                    if _hn.get("food") is not None:
+                        live_s += f"；食物 {_hn.get('food')}/300，饮水 {_hn.get('water')}/300"
             except Exception:
                 pass
-            try:
-                import memories as _mem
-                _hits = _mem.recall(event.message_str or "", k=3)
-                _seen = (req.system_prompt or "")
-                _hits = [h for h in _hits if h["text"][:10] not in _seen][:2]
-                if _hits:
-                    parts.append("【你记得的事】\n" + "\n".join("- " + h["text"][:60] for h in _hits))
-            except Exception as _e:
-                logger.warning(f"[persona_live] 记忆召回失败: {_e}")
+            rel_s = ""
             try:
                 import people as _people
                 _people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.02)
-                _desc = _people.describe(event.get_sender_id())
-                if _desc:
-                    _p = _people.get(event.get_sender_id()) or {}
-                    _w = _p.get("warmth", 0.0)
-                    if _w > 0.5:
-                        _tone = "很亲近的人：话可以少，别客套，别解释太多"
-                    elif _w > 0.15:
-                        _tone = "聊得来的人：放松，可以开玩笑，愿意多说两句"
-                    elif _w > -0.2:
-                        _tone = "一般关系：客气但不热络，不主动展开话题"
-                    else:
-                        _tone = "疏远：简短回应，不主动找话，不追问"
-                    parts.append("【你和这个人的关系】" + _desc + "\n语气：" + _tone)
-            except Exception as _e:
-                logger.warning(f"[persona_live] 关系注入失败: {_e}")
-            # 游戏里的实时状态（硬事实，防止她编造）
+                _p = _people.get(event.get_sender_id()) or {}
+                _w = _p.get("warmth", 0.0)
+                if _w > 0.5:   _tone = "很亲近：话可以少，别客套"
+                elif _w > 0.15: _tone = "聊得来：放松，可以开玩笑"
+                elif _w > -0.2: _tone = "一般：客气但不热络"
+                else:           _tone = "疏远：简短，不主动找话"
+                rel_s = (_p.get("name") or str(event.get_sender_id())) + f"（{_tone}，温度 {_w:.2f}）"
+            except Exception:
+                pass
+            # 记忆：只取最相关的 2 条
             try:
-                import bus as _bus, json as _json
-                _bus.push("qq", "in", event.message_str, event.get_sender_id())
-                _live = _json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
-                _hn = _live.get("hp_num", {})
-                if _live.get("location"):
-                    _s = f"在{_live['location']}"
-                    if _hn.get("food") is not None or _hn.get("water") is not None:
-                        _s += f"；食物 {_hn.get('food')}/300，饮水 {_hn.get('water')}/300"
-                    if _live.get("inventory"):
-                        _s += "；随身带着：" + "、".join(_live["inventory"][:6])
-                    parts.append("【你此刻在游戏里的实况】" + _s)
-            except Exception as _e:
-                logger.warning(f"[persona_live] 实况注入失败: {_e}")
+                import memories as _mem
+                _hits = _mem.recall(event.message_str or "", k=2)
+                _hits = [h for h in _hits if h["text"][:10] not in (req.system_prompt or "")][:2]
+                for h in _hits:
+                    d.setdefault("mem", []).append(h["text"][:50])
+            except Exception:
+                pass
+            parts = pick_sections(event.message_str or "", d, live_s, rel_s)
+            if d.get("mem"):
+                parts.append("【你记得的事】" + "；".join(d["mem"][-2:]))
             if not parts:
                 return
             try:
@@ -226,7 +231,7 @@ class PersonaLive(Star):
 【别重复】不要反复使用"……（顿了顿）"「行吧」「嗯？」这类动作和口头禅，最多偶尔一次
 【腔调】腔调以底稿为准；近况和心境只影响你说什么，不改变你怎么说
 """
-            block = "\n\n" + "\n".join(parts) + rules + (
+            block = "\n\n" + "\n".join(parts) + "\n" + VOICE_ALWAYS + "\n" + rules + (
                 "\n这些是你真实经历过的，可以自然提起，但不要逐字复述，也不要说“根据记录”。"
                 "心境和倾向会影响你的语气，但不必直说。"
                 "【实况】那段是唯一可靠的事实：没写到的细节不要编（没去过的地方、没见过的人就说记不清或者没留意），"

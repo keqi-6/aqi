@@ -31,6 +31,10 @@ while True:
         except Exception:
             break
 
+    # 心跳：长时间收不到任何数据，说明连接已死（半开），退出让保活重连
+    if time.time() - last > 150:
+        sys.exit(2)
+
     if os.path.exists(IN):
         with open(IN, "r", encoding="utf-8") as f:
             f.seek(pos)

@@ -42,3 +42,8 @@
 {"sig": "看地图找路", "topic": "看地图找路", "text": "maphere 看附近地图；locate 定位显示附件的地图", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
 {"sig": "接任务", "topic": "接任务", "text": "quest / jq 看当前任务；task 任务相关显示自己现在需要完成的任务", "source": "doc/help/cmds", "ts": "10-27 06:21", "hits": 0}
 {"sig": "eb30e2a209c9", "topic": "当前任务", "text": "[2;37;0m (+1) │", "source": "jq", "ts": "10-27 14:22", "hits": 0}
+{"sig": "找吃的", "topic": "找吃的", "text": "杂货铺买东西要花银两；身上没钱或店里没吃的时，去树林、河边这类地方捡野果、装水更靠谱。", "source": "经验总结", "ts": "10-27 06:40", "hits": 0}
+{"sig": "食物没了", "topic": "食物没了", "text": "食物为 0 时身体不会恢复，也做不了重活；先想办法弄到吃的，再谈别的。", "source": "pkuxkx:feature/damage.c", "ts": "10-27 06:40", "hits": 0}
+{"sig": "哪里能装水", "topic": "哪里能装水", "text": "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。", "source": "pkuxkx:feature/liquid.c + 实测", "ts": "10-27 06:50", "hits": 0}
+{"sig": "杂货铺", "topic": "杂货铺", "text": "杂货铺只卖日用品，没有水源，也不一定有吃的；水没了要走出去找河。", "source": "实测", "ts": "10-27 06:50", "hits": 0}
+{"sig": "5fa7d74a6ccf", "topic": "当前任务", "text": "ask yahuan about 葫芦，向丫鬟询问有关“葫芦”的事情", "source": "jq", "ts": "10-27 14:52", "hits": 0}

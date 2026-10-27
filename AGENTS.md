@@ -217,3 +217,15 @@ AstrBot / MUD 会话 / keepalive / spont / daemon(brain+reflect3) / 面板 8770 
 - 分配（目标 1 元/天）：游戏 5 步 × 48 轮 ≈ 0.58-0.72 元；聊天 ≈ 0.18 元；反思（每小时）≈ 0.04 元；主动开口 ≈ 0.02 元
 - 保护：daemon.sh 每轮前跑 budget.py --check，游戏花费超过 0.75 元就跳过（聊天不受影响）
 - 记账文件：/tmp/token_usage.jsonl（brain + mind 的每次调用）
+
+## 架构重构：捕获 / 解析 / 效果 / 策略（2026-10-27）
+
+借鉴 `S0nrEir/pkuxkx_mud_assistant`：按命令切段捕获、触发器数据驱动、状态快照存原文。
+
+- `capture.py`：把会话日志按 `>>> 命令` 切成段，每段只属于那条命令（解决"扫全局尾巴导致出口/状态串味"）
+- `parse.py`：纯函数解析 look/hp/i，缺字段返回 None，**不与旧值合并**（旧值合并由上层显式做）
+- `effects.py`：成功判定 = 前后两次观测的 diff，不匹配文案
+- `policy.json` + `policy.py`：目标策略放数据里（缺水→找水源、饿→找吃的、困→找床、吃饱→探索），新增情况改 JSON 不改代码
+- 删除的补丁式判断：`judge()` 里的模型调用、`_urgent()` 的 if 链（保留兜底）
+
+原则：新增房间/命令/状态时，优先补**数据**（policy.json、knowledge.jsonl），而不是加 if。

@@ -68,13 +68,11 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 10,
+   "visits": 16,
    "desc": "",
    "items": [],
    "npcs": [
-    "xinyipopo",
-    "Luzhang ke",
-    "Luoji"
+    "gate"
    ],
    "exits": [
     "northeast",
@@ -84,11 +82,11 @@
     "north",
     "east"
    ],
-   "last": "10-27 14:21"
+   "last": "10-27 14:56"
   },
   "杂货铺": {
    "first": "10-27 13:29",
-   "visits": 17,
+   "visits": 28,
    "desc": "",
    "items": [],
    "npcs": [
@@ -100,7 +98,22 @@
     "north",
     "east"
    ],
-   "last": "10-27 14:22"
+   "last": "10-27 14:51"
+  },
+  "山庄大门": {
+   "first": "10-27 14:52",
+   "visits": 3,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "gate"
+   ],
+   "exits": [
+    "south",
+    "east",
+    "west"
+   ],
+   "last": "10-27 14:55"
   }
  },
  "edges": {
@@ -111,7 +124,10 @@
   "未明谷|west": "树林",
   "树林|east": "未明谷",
   "缓坡|north": "集镇小道",
-  "集镇小道|east": "杂货铺"
+  "集镇小道|east": "杂货铺",
+  "杂货铺|west": "集镇小道",
+  "集镇小道|north": "山庄大门",
+  "山庄大门|south": "集镇小道"
  },
  "blocked": {}
 }

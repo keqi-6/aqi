@@ -9,6 +9,7 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
+import capture, parse as gparse, effects, policy
 import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, drives, mind, memories, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
@@ -163,7 +164,7 @@ def parse_room(text):
         m = re.match(r"^([^\s\-]{2,14})\s*-\s*$", l)
         if m: room = m.group(1)
     exits = []
-    m = re.search(r"方向有\s*([^\n。]+)", text)
+    m = re.search(r"(?:方向|出口)有\s*([^\n。]+)", text)
     if m:
         exits = re.findall(r"north|south|east|west|up|down|n|s|e|w|u|d", m.group(1))
     items = []
@@ -203,46 +204,38 @@ def parse_inv(text):
 
 _OBS_N = {"n": 0}
 
+def _seg(cmd, wait=5):
+    """发一条命令，取它自己那一段输出（capture 层的边界由 >>> 标记决定）。"""
+    send_wait(cmd)
+    c, raw = capture.last()
+    if c and c.lower() == cmd.lower():
+        return raw
+    return ""
+
+
 def observe(full=None):
-    """只做硬解析，不调模型：屏幕原文 + 房间/出口/物品/背包/数值。
-    原始屏幕会一起交给决策，让"看"和"决定"在一次调用里完成（像人一样）。"""
+    """只认本次捕获：房间/出口/物品/背包/数值，缺就不写（不合并旧值）。"""
     _OBS_N["n"] += 1
     if full is None:
         full = (_OBS_N["n"] % 3 == 1)
-    env = send_wait("look")
-    hp_out = send_wait("hp")
-    inv_out = send_wait("i") if full else ""
-    raw = "[环境]\n" + env + "\n[状态]\n" + hp_out + ("\n[背包]\n" + inv_out if inv_out else "")
+    look_raw = _seg("look")
+    hp_raw = _seg("hp")
+    inv_raw = _seg("i") if full else ""
+
+    st = {}
+    st.update(gparse.look(look_raw))
+    st["location"] = st.get("room") or None
+    st.update(gparse.hp(hp_raw))
+    if inv_raw:
+        st["inventory"] = gparse.inventory(inv_raw)
+    st["screen"] = (look_raw or "")[-600:]
+
     prev = jload(STATE, {}).get("last_state", {})
-
-    st = {"screen": env[-700:]}
-    pr = parse_room(env)
-    if not pr.get("room"):
-        pr = parse_room(tail(1500))
-    st["location"] = pr.get("room") or prev.get("location") or "未知"
-    st["exits"] = list(dict.fromkeys(pr.get("exits") or prev.get("exits") or []))
-    st["room_items"] = pr.get("items") or prev.get("room_items") or []
-    st["npcs"] = parse_npcs(env) or prev.get("npcs") or []
-
-    m_st = re.search(r"【状态】\s*([^│\n]{0,40})", raw)
-    if m_st: st["status_text"] = m_st.group(1).strip()
-    elif prev.get("status_text"): st["status_text"] = prev["status_text"]
-
-    hp = parse_hp(hp_out)
-    if hp: st["hp_num"] = hp
-    elif prev.get("hp_num"): st["hp_num"] = prev["hp_num"]
-    if st.get("hp_num"):
-        h = st["hp_num"]
-        if h.get("water") is not None: st["thirst"] = "渴" if h["water"] < 5 else "不渴"
-        if h.get("food") is not None: st["hunger"] = "饿" if h["food"] < 5 else "不饿"
-
-    inv = parse_inv(inv_out) if inv_out else []
-    if inv:
-        st["inventory"] = inv
-    else:
-        st["inventory"] = prev.get("inventory", [])
-    st["inventory_count"] = len(st["inventory"])
-    return st, raw
+    for k in ("location", "exits", "items", "npcs", "inventory", "hp_num", "status_text"):
+        st.setdefault(k, prev.get(k))
+    st["hp_num"] = {k: v for k, v in st.items() if k in ("food","max_food","water","max_water","qi","max_qi","jing","jingli")} or None
+    st["inventory_count"] = len(st.get("inventory") or [])
+    return st, (look_raw or "") + (hp_raw or "")
 
 def read_state(screen):
     out = llm(STATE_SYS, screen, 0.1, 400)
@@ -259,29 +252,9 @@ def effect_of(goal, cmd):
     return llm(EFFECT_SYS, f"目标：{goal}\n动作：{cmd}", 0.2, 30).strip()[:12]
 
 def judge(goal, cmd, before, after, delta):
-    """规则判定，不花模型调用。人也是"看一眼就知道有没有变化"。"""
-    bn, an = before.get("hp_num", {}), after.get("hp_num", {})
-    key = None
-    if "进食" in goal or "吃" in cmd: key = "food"
-    elif "补水" in goal or "喝" in cmd or "fill" in cmd: key = "water"
+    """效果判定走 effects.diff：只看状态有没有变。"""
+    return effects.verdict(before, after, delta)
 
-    if before.get("location") and after.get("location") and before["location"] != after["location"]:
-        return {"success": True, "effect": "移动", "evidence": f"{before['location']}→{after['location']}", "critique": ""}
-
-    if key and bn.get(key) is not None and an.get(key) is not None:
-        if an[key] > bn[key]:
-            return {"success": True, "effect": goal, "evidence": f"{key} {bn[key]}→{an[key]}", "critique": ""}
-        if an[key] == bn[key]:
-            return {"success": False, "effect": goal, "evidence": f"{key} 没变（{bn[key]}）",
-                    "critique": "身上可能没有这个东西，或者需要先装水"}
-
-    if set(after.get("inventory") or []) != set(before.get("inventory") or []):
-        return {"success": True, "effect": "拾取/失去", "evidence": "背包有变化", "critique": ""}
-
-    if re.search(r"什么？|你不能|没有这样|走不动|喝得一滴|是空的|没有地方", delta or ""):
-        return {"success": False, "effect": "无", "evidence": "命令没有生效", "critique": "换个做法"}
-
-    return {"success": True, "effect": "无变化", "evidence": "没有报错", "critique": ""}
 
 class Skills:
     def __init__(self): self.d = jload(SKILLS, {})
@@ -465,6 +438,7 @@ def main(steps):
         except Exception:
             st["untried_exits"] = []
         drv = drives.compute(st, world)
+        world["aims"] = policy.aims(st, drv)
         world["drives"] = drv
         try:
             _m = worldmap.load()
@@ -513,7 +487,12 @@ def main(steps):
                 except Exception:
                     world["attention"] = []
                 try:
-                    _q2 = (st.get("location") or "") + " " + (world.get("body_blocked") or "") + " 商店 睡觉 出门"
+                    _hn2 = st.get("hp_num", {}) or {}
+                    _need = []
+                    if (_hn2.get("water") or 999) < 30: _need.append("装水 水源 河边 溪水")
+                    if (_hn2.get("food") or 999) < 30: _need.append("找吃的 野果 食物")
+                    if world.get("drives", {}).get("困", 0) > 0.8: _need.append("睡觉 客栈 厢房")
+                    _q2 = " ".join([st.get("location") or "", world.get("body_blocked") or ""] + _need + ["商店 出门"])
                     world["kb_hints"] = [k["text"][:80] for k in knowledge.search(_q2)[:3]]
                 except Exception:
                     world["kb_hints"] = []
@@ -529,7 +508,14 @@ def main(steps):
                     ok, before = True, st
                 elif act == "mud" and (d.get("plan") or d.get("cmd")):
                     _cmds = d.get("plan") or [d.get("cmd")]
-                    _cmds = [str(c).strip() for c in _cmds if str(c).strip()][:3]
+                    _cmds = []
+                    for _c in (d.get("plan") or [d.get("cmd")]):
+                        _c = str(_c).strip()
+                        if not _c: continue
+                        _m = re.match(r"^(get|drink|eat|fill)\s+(.+)$", _c, re.I)
+                        if _m: _c = _m.group(1).lower() + " " + _m.group(2).lower()
+                        _cmds.append(_c)
+                    _cmds = _cmds[:3]
                     _allout = ""
                     for _o in _cmds:
                         _allout += send_wait(_o[:40])
@@ -582,7 +568,12 @@ def main(steps):
         if before.get("status_text"):
             world["last_status_text"] = before["status_text"]
         world["last_state"] = before
-        world["last_plan"] = locals().get("_cmds") or ([what] if what else [])
+        _plan_now = locals().get("_cmds") or ([what] if what else [])
+        _hist = world.setdefault("plan_hist", [])
+        _hist.append(" ".join(_plan_now)); world["plan_hist"] = _hist[-4:]
+        if len(_hist) >= 3 and len(set(_hist[-3:])) == 1:
+            world["loop_warn"] = "你已经连续三次做同一件事，没有进展；换个地方或者换个办法"
+        world["last_plan"] = _plan_now
         world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                         "task": what, "ok": ok}])[-40:]
         jsave(STATE, world)
