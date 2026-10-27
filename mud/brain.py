@@ -5,7 +5,7 @@
 """
 import json, os, re, sys, time, urllib.request, datetime
 sys.path.insert(0, "/opt/qqbot/mud")
-import knowledge, bus, attention, people, objectives, plan as planner
+import knowledge, bus, attention, people, objectives, status as gstatus, plan as planner, newbie
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = "/opt/qqbot/mud/world.json"; SKILLS = "/opt/qqbot/mud/skills.json"
@@ -358,8 +358,25 @@ def main(steps):
         st, _ = observe()
         hn = st.get("hp_num", {})
         _it = pop_intent()
+        _q = ""
+        try:
+            _q = send_wait("jq", timeout=8)
+            m = re.search(r"([^\n>]*quest[^\n>]*)", _q, re.I)
+            _qtexts = [l.strip() for l in _q.splitlines()
+                       if len(l.strip()) > 8 and ">" not in l
+                       and "【" not in l and "】" not in l
+                       and not l.strip().startswith(">>>")]
+            _q = _qtexts[-1] if _qtexts else ""
+            if _q:
+                knowledge.add("当前任务", _q, "jq")
+        except Exception:
+            pass
         _obj = objectives.pending()
-        cands = attention.candidates(st, world, bus.unread_qq(600), _it, objectives=_obj)
+        if _q:
+            _obj = [{"id": 0, "text": _q, "status": "todo"}] + list(_obj)
+        _hs = gstatus.snapshot(hn)
+        st["status_words"] = _hs
+        cands = attention.candidates(st, world, bus.unread_qq(600), _it, objectives=_obj, hp_status=_hs)
         best, score, why = cands[0] if cands else ("四处看看", 0.2, "")
         if best == "补水":
             task = {"type": "survive", "desc": "补水", "target": "hulu"}

@@ -305,23 +305,22 @@
   "hunger": "不饿",
   "hp": "满",
   "inventory": [
-   "Ye guo",
    "Hulu"
   ],
-  "inventory_count": 2,
+  "inventory_count": 1,
   "exits": [
+   "east",
    "south",
-   "west",
-   "east"
+   "west"
   ],
   "room_items": [
-   "Ye guo",
-   "Hulu"
+   "Hulu",
+   "Ye guo"
   ],
   "hp_num": {
-   "food": 55,
+   "food": 116,
    "max_food": 300,
-   "water": 34,
+   "water": 125,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
@@ -330,76 +329,6 @@
   }
  },
  "log": [
-  {
-   "t": "00:32",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look",
-   "ok": false,
-   "why": "动作前后状态完全一致，屏幕文字无任何变化，未获得任何环境信息。"
-  },
-  {
-   "t": "00:33",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look",
-   "ok": false,
-   "why": "动作前后状态完全一致，屏幕文字无任何变化，未获得任何环境信息。"
-  },
-  {
-   "t": "00:34",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look river",
-   "ok": false,
-   "why": "动作前后状态与屏幕文字均无任何实际变化，未获得任何关于河流或周围环境的信息。"
-  },
-  {
-   "t": "00:35",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look around",
-   "ok": false,
-   "why": "动作前后状态完全一致，屏幕文字无任何变化，未获得任何环境信息。"
-  },
-  {
-   "t": "00:39",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look around",
-   "ok": false,
-   "why": "动作前后状态完全一致，屏幕文字无任何变化，未获得任何环境信息。"
-  },
-  {
-   "t": "00:40",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look",
-   "ok": false,
-   "why": "动作前后状态完全一致，屏幕文字无任何变化，未获得任何关于环境或可做之事的信息。"
-  },
-  {
-   "t": "00:41",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look river",
-   "ok": false,
-   "why": "动作前后状态完全一致，屏幕文字无任何变化，未获得任何关于河流或环境的信息。"
-  },
-  {
-   "t": "00:42",
-   "goal": "四处看看有什么可做的",
-   "cmd": "look",
-   "ok": false,
-   "why": "动作前后状态完全一致，屏幕文字无任何变化，未获得任何环境信息。"
-  },
-  {
-   "t": "01:05",
-   "goal": "补水（current 0）",
-   "cmd": "fill hulu / drink hulu",
-   "ok": true,
-   "why": "water 0→29"
-  },
-  {
-   "t": "01:06",
-   "goal": "进食（current -1）",
-   "cmd": "get ye guo / eat ye guo",
-   "ok": true,
-   "why": "food -1→97"
-  },
   {
    "t": "01:06",
    "goal": "四处看看有什么可做的",
@@ -555,24 +484,69 @@
    "t": "02:24",
    "task": "查看当前所在位置和出口方向",
    "ok": false
+  },
+  {
+   "t": "02:28",
+   "task": "向南走离开未明谷",
+   "ok": true
+  },
+  {
+   "t": "02:35",
+   "task": "向南走离开未明谷",
+   "ok": true
+  },
+  {
+   "t": "02:40",
+   "task": "向南走离开未明谷",
+   "ok": false
+  },
+  {
+   "t": "02:41",
+   "task": "沿路继续前往镇上",
+   "ok": true
+  },
+  {
+   "t": "02:49",
+   "task": "到达镇上后寻找发布任务的NPC",
+   "ok": true
+  },
+  {
+   "t": "02:49",
+   "task": "补水",
+   "ok": true
+  },
+  {
+   "t": "02:51",
+   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+   "ok": true
+  },
+  {
+   "t": "02:52",
+   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+   "ok": true
+  },
+  {
+   "t": "02:52",
+   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+   "ok": true
+  },
+  {
+   "t": "02:53",
+   "task": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+   "ok": true
   }
  ],
  "critiques": [
-  "先解决口渴问题，如用Hulu从river取水饮用，恢复体力后再尝试向东走。",
-  "先解决口渴/饥饿（如喝水或吃野果）恢复体力后再尝试向东走。",
-  "look 只是观察，不能移动；应改用 east/south/west 等移动指令前往镇上，并确认 location 变化。",
-  "北侧是山坡(path)而非出口，应先 look path 或尝试其他方向，不要直接 go north。",
-  "应选择实际出口方向移动（如south/west/east）而非仅look，并确认移动后location变化再判断是否到达镇上。",
+  "无",
+  "先确认通往镇上的出口（如south或west）并执行移动，而不是反复look；到达镇内后再寻找NPC。",
+  "先补充水分（如喝水或吃含水食物）恢复体力，再执行go east，避免在脱水状态下移动。",
+  "无",
+  "应直接执行喝水和进食命令（如 drink hulu、eat ye guo），而非反复使用 look 观察环境。",
   ""
  ],
  "done_tasks": [
   "补水",
   "补水",
-  "进食",
-  "四处看看",
-  "去镇上转转，看看有没有活接",
-  "补水",
-  "补水",
   "补水",
   "补水",
   "进食",
@@ -581,7 +555,16 @@
   "进食",
   "补水",
   "进食",
-  "补水"
+  "补水",
+  "向南走离开未明谷",
+  "向南走离开未明谷",
+  "沿路继续前往镇上",
+  "到达镇上后寻找发布任务的NPC",
+  "补水",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)"
  ],
  "last_qa": [
   [
@@ -602,13 +585,24 @@
   "补水",
   "补水",
   "向东走，探索未明谷东侧区域，寻找水源或可饮水点。",
-  "查看当前所在位置和出口方向"
+  "查看当前所在位置和出口方向",
+  "向南走离开未明谷"
  ],
  "attention": [
+  {
+   "what": "objective:使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+   "score": 0.9,
+   "why": "她自己说要做的"
+  },
   {
    "what": "objective:去镇上看看有没有活接",
    "score": 0.9,
    "why": "她自己说要做的"
+  },
+  {
+   "what": "进食",
+   "score": 0.75,
+   "why": "正常/缺食"
   },
   {
    "what": "去south看看",
@@ -616,9 +610,5 @@
    "why": "待了太久，该走走了"
   }
  ],
- "subgoals": [
-  "向南走离开未明谷",
-  "沿路继续前往镇上",
-  "到达镇上后寻找发布任务的NPC"
- ]
+ "subgoals": []
 }

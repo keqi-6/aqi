@@ -9,15 +9,17 @@ def is_addressed(text, owner_names=("柯祁",)):
     if any(k in text for k in CRITICAL): return 1.0
     return 0.0
 
-def candidates(state, world, qq_msgs, intent=None, owner="柯祁", objectives=None):
+def candidates(state, world, qq_msgs, intent=None, owner="柯祁", objectives=None, hp_status=None):
     """返回 [(名字, 分数, 说明)]，按分数降序。"""
     out = []
     hn = state.get("hp_num", {})
-    w, f = hn.get("water"), hn.get("food")
-    if w is not None and w < 20:
-        out.append(("补水", 1.0, f"饮水 {w}/300，走不动了"))
-    if f is not None and f < 20:
-        out.append(("进食", 0.95, f"食物 {f}/300，走不动了"))
+    if hp_status and hp_status.get("actions"):
+        for name, score in hp_status["actions"]:
+            out.append((name, score, f"{hp_status.get('water')}/{hp_status.get('food')}"))
+    else:
+        w, f = hn.get("water"), hn.get("food")
+        if w is not None and w < 20: out.append(("补水", 1.0, f"饮水 {w}/300"))
+        if f is not None and f < 20: out.append(("进食", 0.95, f"食物 {f}/300"))
     for o in (objectives or [])[:2]:
         out.append(("objective:" + o["text"], 0.9, "她自己说要做的"))
     if intent:

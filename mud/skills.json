@@ -5,19 +5,19 @@
   "fail": 4
  },
  "drink hulu": {
-  "effect": "补水",
-  "ok": 5,
-  "fail": 8
+  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "ok": 8,
+  "fail": 12
  },
  "jq": {
-  "effect": "无",
+  "effect": "向南走离开未明谷",
   "ok": 0,
-  "fail": 3
+  "fail": 5
  },
  "look": {
-  "effect": "查看当前所在位置和出口方向",
-  "ok": 13,
-  "fail": 33
+  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "ok": 15,
+  "fail": 38
  },
  "get hulu": {
   "effect": "补水",
@@ -25,8 +25,8 @@
   "fail": 5
  },
  "get ye guo": {
-  "effect": "进食",
-  "ok": 3,
+  "effect": "沿路继续前往镇上",
+  "ok": 4,
   "fail": 4
  },
  "look river": {
@@ -50,9 +50,9 @@
   "fail": 2
  },
  "fill hulu": {
-  "effect": "去镇上转转，看看有没有活接",
+  "effect": "补水",
   "ok": 5,
-  "fail": 18
+  "fail": 19
  },
  "eat Ye guo": {
   "effect": "进食（current -1）",
@@ -65,19 +65,19 @@
   "fail": 2
  },
  "eat ye guo": {
-  "effect": "进食",
-  "ok": 4,
+  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "ok": 6,
   "fail": 0
  },
  "look south": {
-  "effect": "去镇上看看有没有活接",
-  "ok": 3,
-  "fail": 2
+  "effect": "到达镇上后寻找发布任务的NPC",
+  "ok": 4,
+  "fail": 4
  },
  "look west": {
-  "effect": "去镇上看看有没有活接",
-  "ok": 2,
-  "fail": 2
+  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "ok": 3,
+  "fail": 5
  },
  "MACRO:四处看看有什么可做的": {
   "effect": "四处看看有什么可做的",
@@ -86,9 +86,9 @@
   "macro": "look ;; look west ;; look south"
  },
  "look east": {
-  "effect": "去镇上看看有没有活接",
+  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
   "ok": 2,
-  "fail": 3
+  "fail": 5
  },
  "east": {
   "effect": "向东走，探索未明谷东侧区域，寻找水源或可饮水点。",
@@ -124,14 +124,14 @@
   "macro": "look ;; fill hulu ;; drink hulu"
  },
  "look hulu": {
-  "effect": "补水",
-  "ok": 0,
-  "fail": 5
+  "effect": "到达镇上后寻找发布任务的NPC",
+  "ok": 1,
+  "fail": 7
  },
  "go south": {
-  "effect": "补水",
+  "effect": "向南走离开未明谷",
   "ok": 0,
-  "fail": 1
+  "fail": 7
  },
  "look Hulu": {
   "effect": "补水",
@@ -153,5 +153,39 @@
   "effect": "去镇上看看有没有活接",
   "ok": 0,
   "fail": 1
+ },
+ "eat yeguo": {
+  "effect": "向南走离开未明谷",
+  "ok": 1,
+  "fail": 1
+ },
+ "go east": {
+  "effect": "到达镇上后寻找发布任务的NPC",
+  "ok": 0,
+  "fail": 2
+ },
+ "MACRO:向南走离开未明谷": {
+  "effect": "向南走离开未明谷",
+  "ok": 1,
+  "fail": 0,
+  "macro": "drink hulu ;; eat yeguo ;; look south"
+ },
+ "MACRO:沿路继续前往镇上": {
+  "effect": "沿路继续前往镇上",
+  "ok": 1,
+  "fail": 0,
+  "macro": "get ye guo ;; eat ye guo ;; look west"
+ },
+ "MACRO:到达镇上后寻找发布任务的": {
+  "effect": "到达镇上后寻找发布任务的NPC",
+  "ok": 1,
+  "fail": 0,
+  "macro": "look ;; look hulu ;; drink hulu"
+ },
+ "MACRO:使用look river": {
+  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
+  "ok": 1,
+  "fail": 0,
+  "macro": "drink hulu ;; eat ye guo ;; look"
  }
 }
