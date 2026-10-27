@@ -26,6 +26,15 @@ def main(steps=3):
     st = w.get("last_state", {})
     hp = st.get("hp_num") or {}
     log = w.get("log", [])
+    def kind(task):
+        t = str(task or "").lower()
+        if t.startswith(("eat", "drink", "fill", "get")) or "睡" in t: return "survival"
+        if t.startswith(("say", "ask")) or "问" in t: return "social"
+        if t.startswith(("north", "south", "east", "west", "up", "down", "climb", "look", "jq")): return "explore"
+        return "other"
+    recent = log[-10:]
+    ks = [kind(e.get("task")) for e in recent]
+    autonomy_ratio = round(sum(1 for k in ks if k in ("social", "explore", "other")) / max(1, len(ks)), 2)
     ok = sum(1 for e in log if e.get("ok"))
     rec = {"ts": time.strftime("%m-%d %H:%M"), "steps": steps,
            "location": st.get("location"), "food": hp.get("food"), "water": hp.get("water"),
@@ -33,6 +42,7 @@ def main(steps=3):
            "rooms": len(json.load(open("/opt/qqbot/mud/map.json", encoding="utf-8")).get("rooms", {})) if os.path.exists("/opt/qqbot/mud/map.json") else 0,
            "ok_recent": ok, "deaths": bool(w.get("dead")),
            "cand_used": w.get("cand_used"), "override": bool(w.get("cand_override")),
+           "autonomy_ratio": autonomy_ratio,
            "spend_today": spend_today(), "secs": round(time.time() - t0)}
     with open("/tmp/eval.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
