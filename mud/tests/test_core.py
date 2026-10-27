@@ -272,6 +272,15 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_habits():
+    from aqi.mind import habits as h
+    st = h.stock({"hp_num": {"water": 100, "max_water": 300, "food": 250, "max_food": 300},
+                  "inventory": ["Hulu"]})
+    assert st["food_items"] == 0 and h.needs_restock(st)
+    st2 = h.stock({"hp_num": {"water": 250, "max_water": 300, "food": 250, "max_food": 300},
+                   "inventory": ["Hulu", "Hulu", "Ye guo", "Ye guo"]})
+    assert not h.needs_restock(st2)
+
 def test_containers():
     from aqi.body import containers as c
     from aqi.core import runtime

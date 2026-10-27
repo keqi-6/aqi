@@ -86,6 +86,17 @@ def _b_notices(state, world):
     n = (world.get("notices") or [])[-2:]
     return (n, 0.9) if n else ([], 0.0)
 
+def _b_stock(state, world):
+    s = world.get("stock") or {}
+    if not s or s.get("water") is None: return "", 0.0
+    try:
+        from aqi.mind import habits as _h
+        need = _h.needs_restock(s)
+    except Exception:
+        need = False
+    txt = f"水 {s['water']:.0%}、食物 {s['food']:.0%}；果子 {s.get('food_items',0)} 个、容器 {s.get('containers',0)} 个"
+    return txt, (0.65 if need else 0.2)
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自我的认识": (180, _b_self),
@@ -95,6 +106,7 @@ BLOCKS = {
     "记忆索引": (140, _b_index),
     "会做的配方": (90, _b_recipes),
     "通知": (60, _b_notices),
+    "储备": (50, _b_stock),
 }
 
 def select(state, world, budget=320):

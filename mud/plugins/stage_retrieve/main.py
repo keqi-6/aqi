@@ -84,6 +84,19 @@ def stage_retrieve(ctx, state, world):
             cands.append({"cmd": _step, "why": f"继续任务：{_desc}", "need": "intention"})
     except Exception:
         pass
+    try:
+        from aqi.mind import habits as _hb
+        _stk = _hb.stock(state)
+        world["stock"] = _stk
+        if _hb.check_due(world):
+            cands.append({"kind": "habit", "cmd": "hp", "why": "游侠习惯：先看看自己什么状态", "need": "care"})
+            cands.append({"kind": "habit", "cmd": "i", "why": "游侠习惯：清点身上的家当", "need": "care"})
+        if _stk.get("food_items", 0) < 2:
+            cands.append({"kind": "habit", "cmd": "get ye guo", "why": "干粮不够，看到就多摘两颗", "need": "stock"})
+        if _stk.get("containers", 1) < 2:
+            cands.append({"kind": "habit", "cmd": "get hulu", "why": "多备一个容器，路上才够喝", "need": "stock"})
+    except Exception:
+        pass
     _hp = (state.get("hp_num") or {})
     if (_hp.get("water") or 999) < 250:
         try:

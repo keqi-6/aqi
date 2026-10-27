@@ -406,6 +406,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             if o["text"][:8] in what or what[:8] in o["text"]:
                 objectives.close(o["id"], "做完了")
     try:
+        if any(str(c).lower() in ("hp", "i", "sc") for c in (cmds or [])):
+            world["last_check"] = time.time()
+    except Exception:
+        pass
+    try:
         world["recent_cmds"] = (world.get("recent_cmds") or [])[-8:] + list(cmds or [])
     except Exception:
         pass
