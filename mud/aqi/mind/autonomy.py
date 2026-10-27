@@ -6,14 +6,29 @@ from aqi.core import runtime
 
 INTENTS = "intents"
 
+def _grams(t):
+    t = str(t)
+    return {t[i:i+2] for i in range(max(0, len(t) - 1))}
+
+def _similar(a, b):
+    a, b = str(a), str(b)
+    if a[:4] == b[:4] or a[:5] == b[:5]: return True
+    ga, gb = _grams(a), _grams(b)
+    if not ga or not gb: return False
+    return len(ga & gb) / len(ga | gb) >= 0.5
+
 def intents():
     return runtime.load(INTENTS, [])
 
 def add_intent(text, ttl_hours=48, source="self"):
     items = intents()
-    if any(i.get("text") == text for i in items): return None
-    items.append({"text": text[:80], "ts": time.time(), "ttl": ttl_hours * 3600, "source": source})
-    runtime.save(INTENTS, items[-20:])
+    t = str(text).strip()
+    # 近似去重：前缀相同或互相包含，就不再写一条
+    for i in items:
+        if _similar(i.get("text", ""), t):
+            return None
+    items.append({"text": t[:80], "ts": time.time(), "ttl": ttl_hours * 3600, "source": source})
+    runtime.save(INTENTS, items[-6:])
     return text
 
 def expire_intents():
