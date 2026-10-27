@@ -1,0 +1,43 @@
+# 阿栖
+
+一个在《北大侠客行》里活着、同时在 QQ 群里说话的 AI。
+
+## 事实来源
+
+**代码是唯一的事实。** 本文件只记运行方式，不解释实现；实现看代码和 `mud/tests/test_core.py`。
+
+## 跑起来
+
+```bash
+bash /opt/qqbot/boot_all.sh          # 全量拉起（手机重启后用）
+bash /opt/qqbot/ops.sh status        # 体检
+bash /opt/qqbot/ops.sh restart       # 重启 MUD 会话
+```
+
+顺序不可乱：Xvfb → QQ/NapCat → 嵌入 :8765 → AstrBot → MUD 会话 → 保活/守护/面板。
+`brain.py` 导入期读 AstrBot 配置，AstrBot 必须先起。
+改 `session.py` 前先停 `daemon` 和 `keepalive`。
+
+## 端口与日志
+
+| 东西 | 位置 |
+|---|---|
+| AstrBot | :6185 / :6199，日志 `/tmp/astrbot.log` |
+| 嵌入服务 | :8765，日志 `/tmp/emb_server.log` |
+| 面板 | :8770 |
+| MUD 会话 | 输出 `/tmp/mud_session.log`，输入 `/tmp/mud_in.txt` |
+| 内核 | `/tmp/brain.log`，用量 `/tmp/token_usage.jsonl` |
+
+## 记忆
+
+`data/store.db`（SQLite）：facts / events / skills / self / actions / notes，混合检索（关键词+向量+激活）。
+
+## 改代码前
+
+```bash
+cd /opt/qqbot/mud && python3 tests/test_core.py    # 必须全绿
+python3 audit.py                                    # 死代码 / 孤儿文件 / 漂移
+python3 smoke.py                                    # 能力体检
+```
+
+提交用 `cd /opt/qqbot && bash ops.sh snapshot "说明"`（会自动跑测试）。
