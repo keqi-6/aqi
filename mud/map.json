@@ -68,11 +68,11 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 16,
+   "visits": 19,
    "desc": "",
    "items": [],
    "npcs": [
-    "gate"
+    "yin"
    ],
    "exits": [
     "northeast",
@@ -82,7 +82,7 @@
     "north",
     "east"
    ],
-   "last": "10-27 14:56"
+   "last": "10-27 15:13"
   },
   "杂货铺": {
    "first": "10-27 13:29",
@@ -102,7 +102,7 @@
   },
   "山庄大门": {
    "first": "10-27 14:52",
-   "visits": 3,
+   "visits": 7,
    "desc": "",
    "items": [],
    "npcs": [
@@ -111,9 +111,53 @@
    "exits": [
     "south",
     "east",
-    "west"
+    "west",
+    "north"
    ],
-   "last": "10-27 14:55"
+   "last": "10-27 15:02"
+  },
+  "酒铺": {
+   "first": "10-27 15:07",
+   "visits": 8,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "Lao han"
+   ],
+   "exits": [
+    "north",
+    "west",
+    "east",
+    "south"
+   ],
+   "last": "10-27 15:14"
+  },
+  "杏子林": {
+   "first": "10-27 15:09",
+   "visits": 3,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "yin"
+   ],
+   "exits": [
+    "east",
+    "south"
+   ],
+   "last": "10-27 15:12"
+  },
+  "车马行": {
+   "first": "10-27 15:10",
+   "visits": 2,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "yin"
+   ],
+   "exits": [
+    "north"
+   ],
+   "last": "10-27 15:11"
   }
  },
  "edges": {
@@ -127,7 +171,12 @@
   "集镇小道|east": "杂货铺",
   "杂货铺|west": "集镇小道",
   "集镇小道|north": "山庄大门",
-  "山庄大门|south": "集镇小道"
+  "山庄大门|south": "集镇小道",
+  "酒铺|west": "杏子林",
+  "酒铺|east": "车马行",
+  "车马行|north": "杏子林",
+  "杏子林|south": "车马行",
+  "杏子林|east": "集镇小道"
  },
  "blocked": {}
 }

@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "使用look river或者l river命令，根据提示先让自己喝饱吃足。地上的野果也可以捡起来充饥。(get ye guo;eat ye guo)",
-  "ok": 15,
+  "effect": "north → look",
+  "ok": 28,
   "fail": 38
  },
  "get hulu": {
@@ -50,8 +50,8 @@
   "fail": 2
  },
  "fill hulu": {
-  "effect": "补水",
-  "ok": 5,
+  "effect": "north → look → fill hulu",
+  "ok": 6,
   "fail": 19
  },
  "eat Ye guo": {
@@ -91,13 +91,13 @@
   "fail": 5
  },
  "east": {
-  "effect": "向东走，探索未明谷东侧区域，寻找水源或可饮水点。",
-  "ok": 0,
+  "effect": "east → look",
+  "ok": 3,
   "fail": 5
  },
  "west": {
-  "effect": "四处看看有什么可做的",
-  "ok": 0,
+  "effect": "west → look",
+  "ok": 1,
   "fail": 1
  },
  "MACRO:补水": {
@@ -187,5 +187,20 @@
   "ok": 1,
   "fail": 0,
   "macro": "drink hulu ;; eat ye guo ;; look"
+ },
+ "south": {
+  "effect": "south → look",
+  "ok": 3,
+  "fail": 0
+ },
+ "southeast": {
+  "effect": "southeast → look",
+  "ok": 2,
+  "fail": 0
+ },
+ "north": {
+  "effect": "north → look",
+  "ok": 5,
+  "fail": 0
  }
 }

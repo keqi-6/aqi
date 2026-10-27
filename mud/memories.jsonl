@@ -168,3 +168,23 @@
 {"ts": 1793084114.0431633, "text": "在山庄大门：渴得厉害，但这里没水；丫鬟似乎认得人，先问问葫芦的事，再往镇上找水。", "imp": 0.4, "kind": "event"}
 {"ts": 1793084165.018939, "text": "在集镇小道：south → look", "imp": 0.4, "kind": "event"}
 {"ts": 1793084186.5920587, "text": "在山庄大门：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084228.2107863, "text": "在山庄大门：渴得嗓子冒烟，门口这丫鬟看着像等人，先问一句葫芦的事，再往南边集镇找水。", "imp": 0.4, "kind": "event"}
+{"ts": 1793084250.185366, "text": "在集镇小道：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084532.481772, "text": "在None：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084627.811465, "text": "在None：east → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084811.8520477, "text": "在集镇小道：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084841.701837, "text": "在酒铺：southeast → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084868.044367, "text": "在酒铺：north → look → jq", "imp": 0.4, "kind": "event"}
+{"ts": 1793084901.8231459, "text": "在酒铺：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084921.7542796, "text": "在酒铺：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084933.588548, "text": "在酒铺：north → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793084966.1666436, "text": "在集镇小道：northwest", "imp": 0.4, "kind": "event"}
+{"ts": 1793084977.5785353, "text": "在杏子林：west → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793085004.0733516, "text": "在None：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793085022.128098, "text": "在车马行：east → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793085040.4750102, "text": "在杏子林：north", "imp": 0.4, "kind": "event"}
+{"ts": 1793085073.4019535, "text": "在车马行：south → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793085106.2716086, "text": "在杏子林：north → look → fill hulu", "imp": 0.4, "kind": "event"}
+{"ts": 1793085138.4908319, "text": "在集镇小道：east → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793085243.6572506, "text": "在酒铺：southeast → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793085264.5208664, "text": "在酒铺：north → look", "imp": 0.4, "kind": "event"}

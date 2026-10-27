@@ -36,7 +36,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 在商店里：先 list 看有什么，再 buy <物品>；对着老板 say 不会成交
 - 困了就睡觉：`sleep` 只能在有床的地方用（客栈、厢房这类），野地里睡不了；睡一觉精力才会回来
 - `jq` 是游戏给的任务提示：不知道下一步该干什么时，先打 jq 看看它让你做什么
-- 只能走"出口"里列出的方向；不在列表里的方向走不通
+- 只能走"出口"里列出的方向，且只有 north/south/east/west/up/down（没有 southeast 这种斜向）
 - 想换个地方就直接走那个方向，不用先 look；只有没去过、不确定时看一眼才划算
 - 一次可以连着给 2-3 条命令（比如 fill hulu 之后 drink hulu），别把一步能做完的事拆成三步
 - 有人在场可以打听：ask <人物英文名> about <事情>；人物英文名在"周围的人"里
@@ -44,7 +44,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 别重复你刚刚做过且没结果的事"""
 
 def _urgent(state, world):
-    hp = state.get("hp_num", {}) or {}
+    hp = state.get("hp_num") or {}
     w, f = hp.get("water"), hp.get("food")
     if w is not None and w < 20:
         return "水快没了：必须找到有水的房间（河边/溪边/湖）装水，商店和屋里不行"
@@ -59,7 +59,7 @@ def _urgent(state, world):
 
 def _gap_text(state):
     """她还差多少才"吃饱喝足"（游戏要求八成）。"""
-    hp = state.get("hp_num", {}) or {}
+    hp = state.get("hp_num") or {}
     f, mf = hp.get("food"), hp.get("max_food")
     w, mw = hp.get("water"), hp.get("max_water")
     if None in (f, mf, w, mw): return ""

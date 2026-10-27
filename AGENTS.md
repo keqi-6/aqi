@@ -229,3 +229,14 @@ AstrBot / MUD 会话 / keepalive / spont / daemon(brain+reflect3) / 面板 8770 
 - 删除的补丁式判断：`judge()` 里的模型调用、`_urgent()` 的 if 链（保留兜底）
 
 原则：新增房间/命令/状态时，优先补**数据**（policy.json、knowledge.jsonl），而不是加 if。
+
+## 知识生命周期（2026-10-27）
+
+参考：Graphiti 的双时间边失效、MemoryBank 的遗忘曲线、ActiveRAG 的同化/顺应。
+
+- 每条知识带 `source / conf / status / updated_ts`
+- **有效置信度** = conf × 0.5^(未确认天数/7)，检索按"相关×有效置信度"排序
+- **作废而不是覆盖**：`invalidate(id, reason, new_text)` 把旧条标 `status=invalid` + `valid_until`，新条带 `supersedes`（Graphiti 式，可审计）
+- **被现实检验**：`confirm()` 命中加 0.1；`contradict()` 命中减 0.25，低于 0.3 标 `suspect`
+- 检索自动排除 invalid/retired；suspect 仍可召回但置信度低
+- 中文检索用字符二元组，否则"装水"匹配不到"装水机制"

@@ -15,7 +15,7 @@ def _clamp(x): return max(0.0, min(1.0, x))
 
 def compute(state, world, now=None):
     now = now or time.time()
-    hp = state.get("hp_num", {}) or {}
+    hp = state.get("hp_num") or {}
     out = {}
 
     f, mf = hp.get("food"), hp.get("max_food")

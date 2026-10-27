@@ -38,7 +38,7 @@ def llm(user, mx=600):
 def gather():
     w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
     st = w.get("last_state", {})
-    hn = st.get("hp_num", {})
+    hn = st.get("hp_num") or {}
     lines = [f"位置：{st.get('location','未知')}；食物 {hn.get('food')}/300，饮水 {hn.get('water')}/300",
              f"背包：{','.join(st.get('inventory', [])) or '空'}"]
     log = w.get("log", [])[-12:]

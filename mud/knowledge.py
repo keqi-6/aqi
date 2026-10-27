@@ -1,55 +1,171 @@
-"""知识层：存游戏规则/提示，按关键词相似度检索（Cradle 的 semantic memory 简化版）。"""
+"""知识层 v2：每条知识有来源、置信度、状态，并能被现实检验推翻。
+- source: 源码/实测/推断，决定初始置信度
+- conf: 0~1，命中失败会掉，被证实会涨
+- status: active / suspect / retired
+- 检索按 "相关 × 置信度" 排序，suspect 的会带"未经证实"标记
+"""
 import json, os, re, time, hashlib
 
 KB = "/opt/qqbot/mud/knowledge.jsonl"
-
 STOP = set("的了是在我你他她它们这那有和与就不都也还很更最一个些".split())
+BASE_CONF = {"源码": 0.9, "实测": 0.85, "游戏内 help": 0.85, "经验/源码": 0.8, "经验总结": 0.5, "推断": 0.4}
 
-def _tokens(s):
-    return set(t for t in re.findall(r"[\w\u4e00-\u9fa5]+", s) if t not in STOP and len(t) > 1)
+def _base_conf(source):
+    s = str(source or "")
+    for k, v in BASE_CONF.items():
+        if k in s: return v
+    if s.startswith(("pkuxkx", "xkx", "doc/")): return 0.9
+    return 0.5
 
-def add(topic, text, source="screen"):
-    text = re.sub(r"\s+", " ", text).strip()
-    if len(text) < 8: return False
-    sig = hashlib.md5(text.encode()).hexdigest()[:12]
+def _tok(s):
+    """中文按二元组切，英文按词切——否则"装水"匹配不到"装水机制"。"""
+    out = set()
+    for run in re.findall(r"[A-Za-z_]+|[\u4e00-\u9fa5]+", s or ""):
+        if run.isascii():
+            if run not in STOP and len(run) > 1: out.add(run.lower())
+        else:
+            if len(run) <= 4: out.add(run)
+            for i in range(len(run) - 1):
+                bg = run[i:i+2]
+                if bg not in STOP: out.add(bg)
+    return out
+
+HALF_LIFE_H = 24 * 7   # 一周没被确认，置信度减半
+
+def _eff_conf(r):
+    """有效置信度 = 置信度 × 时间衰减（基于 updated_ts；缺失则视为刚更新）。"""
+    ts = r.get("updated_ts")
+    if not ts:
+        return float(r.get("conf", 0.5))
+    age_h = max(0.0, (time.time() - float(ts)) / 3600.0)
+    return float(r.get("conf", 0.5)) * (0.5 ** (age_h / HALF_LIFE_H))
+
+def invalidate(fact_id, reason="", new_text=None, source="实测"):
+    """Graphiti 式：旧事实作废，可选地由新事实接替（顺应）。"""
+    items = _load()
+    for r in items:
+        if r["id"] == fact_id:
+            r["status"] = "invalid"
+            r["valid_until"] = time.strftime("%m-%d %H:%M")
+            r["invalid_reason"] = str(reason)[:80]
+            break
+    else:
+        return None
+    _save(items)
+    if new_text:
+        new = add("修正", new_text, source)
+        if new:
+            items = _load()
+            for r in items:
+                if r["id"] == new["id"]:
+                    r["supersedes"] = fact_id
+                elif r["id"] == fact_id:
+                    r["superseded_by"] = new["id"]
+            _save(items)
+        return new
+    return True
+
+
+def _load():
+    out = []
     if os.path.exists(KB):
         for line in open(KB, encoding="utf-8"):
             try:
-                if json.loads(line).get("sig") == sig: return False
-            except Exception: pass
-    rec = {"sig": sig, "topic": topic[:40], "text": text[:300], "source": source,
-           "ts": time.strftime("%m-%d %H:%M"), "hits": 0}
-    with open(KB, "a", encoding="utf-8") as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-    return True
+                r = json.loads(line)
+            except Exception:
+                continue
+            r.setdefault("conf", _base_conf(r.get("source", "")))
+            r.setdefault("status", "active")
+            r.setdefault("hits", 0); r.setdefault("miss", 0)
+            if not r.get("updated_ts"):
+                r["updated_ts"] = time.time()
+            r.setdefault("id", hashlib.md5((r.get("topic","")+r.get("text","")).encode()).hexdigest()[:10])
+            out.append(r)
+    return out
 
-def search(query, k=3):
-    if not os.path.exists(KB): return []
-    q = _tokens(query)
+def _save(items):
+    with open(KB, "w", encoding="utf-8") as f:
+        for r in items:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+def add(topic, text, source="推断", conf=None):
+    items = _load()
+    text = re.sub(r"\s+", " ", str(text)).strip()[:400]
+    if len(text) < 6: return None
+    for r in items:
+        if r["text"][:30] == text[:30]:
+            r["conf"] = min(1.0, r.get("conf", 0.5) + 0.05)
+            r["updated"] = time.strftime("%m-%d %H:%M"); r["updated_ts"] = time.time()
+            _save(items); return r
+    rec = {"id": hashlib.md5((topic+text).encode()).hexdigest()[:10], "topic": topic[:40],
+           "text": text, "source": source, "conf": conf if conf is not None else _base_conf(source),
+           "status": "active", "hits": 0, "miss": 0, "updated_ts": time.time(),
+           "ts": time.strftime("%m-%d %H:%M"),
+           "updated": time.strftime("%m-%d %H:%M")}
+    items.append(rec); _save(items); return rec
+
+def revise(old_id, new_text, source="实测", reason=""):
+    """现实推翻了旧知识：旧条失效，新条接替（Graphiti 式）。"""
+    return invalidate(old_id, reason, new_text, source)
+
+def contradict(keyword, evidence=""):
+    """某条知识被现实打脸：掉置信度，太低就标记可疑。"""
+    items = _load(); changed = 0
+    for r in items:
+        if keyword and keyword in r["text"] and r.get("status") == "active":
+            r["conf"] = max(0.0, r.get("conf", 0.5) - 0.25)
+            r["miss"] = r.get("miss", 0) + 1
+            r["conflict_with"] = evidence[:60]
+            if r["conf"] < 0.3: r["status"] = "suspect"
+            r["updated"] = time.strftime("%m-%d %H:%M")
+            changed += 1
+    if changed: _save(items)
+    return changed
+
+def confirm(keyword):
+    items = _load(); changed = 0
+    for r in items:
+        if keyword and keyword in r["text"] and r.get("status") != "retired":
+            r["conf"] = min(1.0, r.get("conf", 0.5) + 0.1)
+            r["updated_ts"] = time.time()
+            r["hits"] = r.get("hits", 0) + 1
+            if r["status"] == "suspect" and r["conf"] > 0.5: r["status"] = "active"
+            r["updated"] = time.strftime("%m-%d %H:%M")
+            changed += 1
+    if changed: _save(items)
+    return changed
+
+def search(query, k=3, min_conf=0.25):
+    q = _tok(query)
     if not q: return []
     scored = []
-    for line in open(KB, encoding="utf-8"):
-        try: r = json.loads(line)
-        except Exception: continue
-        s = len(q & _tokens(r["topic"] + " " + r["text"]))
-        if s: scored.append((s, r))
+    for r in _load():
+        if r.get("status") in ("retired", "invalid"): continue
+        eff = _eff_conf(r)
+        if eff < min_conf: continue
+        rel = len(q & _tok(r["topic"] + " " + r["text"])) / (len(q) + 1)
+        if rel <= 0: continue
+        scored.append((rel * (0.4 + 0.6 * eff), r))
     scored.sort(key=lambda x: -x[0])
     return [r for _, r in scored[:k]]
 
 def harvest(screen, room=""):
-    """从屏幕里提取教学性文本：帮助、提示、说明、任务指引。"""
     n = 0
-    for line in screen.splitlines():
+    for line in (screen or "").splitlines():
         l = line.strip()
-        if not l or len(l) < 10: continue
+        if len(l) < 10: continue
         if re.search(r"你可以|请输入|帮助|说明|应该|需要|任务|提示|指令|用法", l):
-            if add(f"{room}·提示", l, "screen"): n += 1
+            if add(f"{room}·提示", l, "实测"): n += 1
     return n
 
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) > 1 and sys.argv[1] == "add":
-        print(add(sys.argv[2], sys.argv[3], "manual"))
+    if len(sys.argv) > 1 and sys.argv[1] == "list":
+        for r in _load():
+            if r["status"] != "retired":
+                print(f"[{r['conf']:.2f}/{r['status']}] {r['topic']}: {r['text'][:60]}")
+    elif len(sys.argv) > 1 and sys.argv[1] == "contradict":
+        print("影响条数:", contradict(sys.argv[2], "命令行实测"))
     else:
-        for r in search(" ".join(sys.argv[1:]) or "新手村 喝水"):
-            print(f"[{r['topic']}] {r['text']}")
+        for r in search(" ".join(sys.argv[1:]) or "装水 水源"):
+            print(f"[{r['conf']:.2f}] {r['text'][:80]}")

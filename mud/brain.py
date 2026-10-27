@@ -222,18 +222,19 @@ def observe(full=None):
     hp_raw = _seg("hp")
     inv_raw = _seg("i") if full else ""
 
+    prev = jload(STATE, {}).get("last_state", {})
     st = {}
     st.update(gparse.look(look_raw))
-    st["location"] = st.get("room") or None
+    st["location"] = st.get("room") or prev.get("location") or jload(STATE, {}).get("last_known_location")
     st.update(gparse.hp(hp_raw))
     if inv_raw:
         st["inventory"] = gparse.inventory(inv_raw)
     st["screen"] = (look_raw or "")[-600:]
 
-    prev = jload(STATE, {}).get("last_state", {})
     for k in ("location", "exits", "items", "npcs", "inventory", "hp_num", "status_text"):
         st.setdefault(k, prev.get(k))
-    st["hp_num"] = {k: v for k, v in st.items() if k in ("food","max_food","water","max_water","qi","max_qi","jing","jingli")} or None
+    _hpn = {k: v for k, v in st.items() if k in ("food","max_food","water","max_water","qi","max_qi","jing","jingli")}
+    st["hp_num"] = _hpn or (prev.get("hp_num") or {})
     st["inventory_count"] = len(st.get("inventory") or [])
     return st, (look_raw or "") + (hp_raw or "")
 
@@ -430,7 +431,7 @@ def main(steps):
             st["location"] = world.get("last_known_location") or "未知"
         else:
             world["last_known_location"] = st["location"]
-        hn = st.get("hp_num", {})
+        hn = st.get("hp_num") or {}
         st["status_words"] = gstatus.snapshot(hn)
         try:
             _k = worldmap.known(worldmap.load(), st.get("location") or "")
@@ -524,6 +525,13 @@ def main(steps):
                     ok = (_room_now != st.get("room", st.get("location"))) or (_cmds[0].split()[0] in _allout) \
                          or not re.search(r"什么？|你不能|没有这样", _allout)
                     what = " → ".join(_cmds)
+                    # 统一记账：心智路径也要学技能、收知识（以前只在 run_task 里做）
+                    try:
+                        for _c in _cmds:
+                            skills.record(_c, what[:24], bool(ok))
+                        knowledge.harvest(_allout or "", _loc or "")
+                    except Exception:
+                        pass
                 else:
                     bus.push("mud", "idle", d.get("think", "")[:60])
                     ok, before = False, st
@@ -557,6 +565,16 @@ def main(steps):
             pass
         try:
             world["last_out"] = (locals().get("_allout") or _all or "")[-400:]
+        except Exception:
+            pass
+        try:
+            _hint = (world.get("kb_hints") or [None])[0]
+            if _hint:
+                _key = str(_hint)[:14]
+                if ok:
+                    knowledge.confirm(_key)
+                elif re.search(r"什么？|没有|不能|不行", _all or ""):
+                    knowledge.contradict(_key, (_all or "")[:40])
         except Exception:
             pass
         bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", _loc)
