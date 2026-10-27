@@ -272,6 +272,14 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_survival():
+    from aqi.mind import survival as sv
+    crit = sv.urgency({"hp_num": {"water": 90, "max_water": 300, "food": 200, "max_food": 300}})
+    assert crit["level"] == 1
+    crit2 = sv.urgency({"hp_num": {"water": 20, "max_water": 300, "food": 200, "max_food": 300}})
+    assert crit2["level"] == 2
+    assert sv.multiplier(2, "drink hulu") > sv.multiplier(2, "east")
+
 def test_quest():
     from aqi.mind import quest as q
     a = q.parse("你的任务是杀了『野狗』。")

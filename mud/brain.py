@@ -201,6 +201,11 @@ def _refresh(st, world):
     except Exception:
         world["chat_availability"] = 1.0
     try:
+        from aqi.mind import frontier as _fr
+        world["agenda"] = _fr.agenda()
+    except Exception:
+        world["agenda"] = {}
+    try:
         from aqi.memory import recipes as _recipes
         world["recipe_index"] = _recipes.index(6)
         _q = " ".join([st.get("location") or ""] + [a.get("aim", "") for a in (world.get("aims") or [])])
@@ -387,6 +392,10 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         for o in objectives.pending():
             if o["text"][:8] in what or what[:8] in o["text"]:
                 objectives.close(o["id"], "做完了")
+    try:
+        world["recent_cmds"] = (world.get("recent_cmds") or [])[-8:] + list(cmds or [])
+    except Exception:
+        pass
     loc = before.get("location") or before.get("room") or ""
     if loc and loc != "未知":
         rooms = world.setdefault("rooms", {})
