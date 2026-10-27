@@ -410,11 +410,6 @@
  "log": [
   {
    "t": "16:36",
-   "task": "northwest",
-   "ok": true
-  },
-  {
-   "t": "16:36",
    "task": "southeast → list",
    "ok": true
   },
@@ -607,6 +602,11 @@
    "t": "18:13",
    "task": "west",
    "ok": true
+  },
+  {
+   "t": "18:15",
+   "task": "west",
+   "ok": true
   }
  ],
  "critiques": [
@@ -680,13 +680,13 @@
   "口渴": 0.83,
   "饥饿": 0.08,
   "疲惫": 0.6,
-  "好奇": 0.24,
-  "想说话": 0.1,
+  "好奇": 0.26,
+  "想说话": 0.11,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得不行了，得赶紧找个有床的地方睡一觉，不能再在乱石阵耗着。",
+ "think": "困得不行了，可这乱石阵连张床都没有，得先找到柳秀山庄的厢房才能睡。往西是未明谷，但山庄应该在谷外……先走一步看看路。",
  "last_proactive_ts": 1793093768.277854,
  "last_known_location": "乱石阵",
  "last_new_room_ts": 1793094236.7677739,
@@ -702,7 +702,7 @@
   "west"
  ],
  "plan_hist": [
-  "eat ye guo get hulu east",
+  "west",
   "west",
   "west",
   "west"

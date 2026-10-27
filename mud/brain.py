@@ -523,6 +523,10 @@ def main(steps):
         if world.get("dead"):
             world["dead"] = False
             bus.push("mud", "revive", "应该已经投胎回来了")
+        try:
+            world["focal"] = (jload("/opt/qqbot/mud/state.json", {}) or {}).get("focal") or []
+        except Exception:
+            world["focal"] = []
         st = _observe_ctx(world, skills)
         drv = world.get("drives") or {}
         try:

@@ -18,6 +18,8 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
  "mood":"此刻心境，8 个字以内",
  "self_facts":["从这些经历里得出的、关于她自己的新认识，最多 2 条，没有就空数组"],
  "self_notes":["她自己想记住的一条自我提醒，最多 1 条，没有就空数组"],
+ "focal":["最近反复出现的念头/主题，最多 3 条，每条 8 字以内"],
+ "insights":[{"thought":"从这些事里想明白的一件事","evidence":"依据哪件事"}],
  "people":[{"name":"人名","fact":"对他的新认识，一句话"}]}
 要求：
 - self_facts 必须是**从经历里推出来的**（比如"遇到饿会先去摘果子，不慌"），不要复述事件
@@ -46,6 +48,13 @@ def gather():
     qq = [b for b in bus if b.get("source") == "qq"]
     if qq:
         lines.append("聊天：" + "；".join(f"{b.get('who','')}:{b.get('text','')[:40]}" for b in qq[-6:]))
+    try:
+        import core.store as S
+        evs = S.query("events", "最近 做了什么 说了什么", k=12)
+        if evs:
+            lines.append("最近的记忆：" + "；".join(e["text"][:40] for e in evs[:8]))
+    except Exception:
+        pass
     ob = objectives.load()[-5:]
     if ob:
         lines.append("她的目标：" + "；".join(f"{o['text']}({o['status']})" for o in ob))
@@ -73,8 +82,11 @@ def main():
             _h.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M"), "old": old}, ensure_ascii=False) + "\n")
     except Exception:
         pass
+    focal = [str(x)[:20] for x in (d.get("focal") or []) if str(x).strip()][:3]
+    insights = [i for i in (d.get("insights") or []) if isinstance(i, dict) and i.get("thought")][:3]
     state = {"recent": d["recent"], "mood": d.get("mood", ""),
              "traits": traits[-8:], "title": d.get("title", ""),
+             "focal": focal, "insights": insights,
              "updated": time.strftime("%Y-%m-%d %H:%M")}
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     try:
@@ -84,6 +96,8 @@ def main():
               importance=0.8)
         for t in (state.get("traits") or []):
             S.put("self", t, kind="trait", importance=0.7)
+        for f in (state.get("focal") or []):
+            S.put("self", f, kind="focal", importance=0.6)
     except Exception:
         pass
     try:

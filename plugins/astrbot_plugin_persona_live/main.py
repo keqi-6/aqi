@@ -61,6 +61,8 @@ def pick_sections(msg, d, live_s="", rel_s=""):
             parts.append("【性格变化】" + "；".join((d.get("traits") or [])[-3:]))
     if rel_s:
         parts.append("【关系】" + rel_s)
+    if d.get("focal"):
+        parts.append("【最近琢磨】" + "、".join(d["focal"][:3]))
     return parts
 
 
