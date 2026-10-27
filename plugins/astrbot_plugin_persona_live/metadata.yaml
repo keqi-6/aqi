@@ -1,0 +1,6 @@
+name: astrbot_plugin_persona_live
+display_name: 活体人格层
+short_desc: 把 MUD 里真实发生过的经历注入人格，让她带着近况说话
+desc: 读取 reflect 产出的 state.json，在每轮对话前注入「近况」与「心境」，使角色人格随经历变化。
+author: local
+version: 1.0.0

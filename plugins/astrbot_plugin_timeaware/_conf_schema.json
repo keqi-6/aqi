@@ -1,0 +1,4 @@
+{
+  "timezone": {"type": "string", "description": "时区", "default": "Asia/Shanghai"},
+  "enable_daily_mood": {"type": "bool", "description": "启用每日心情（按日期固定，当天不变）", "default": true}
+}

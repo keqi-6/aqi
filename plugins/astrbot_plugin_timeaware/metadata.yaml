@@ -1,0 +1,7 @@
+name: astrbot_plugin_timeaware
+display_name: 时间与作息感知
+short_desc: 让角色知道现在几点、是深夜还是清晨，并据此改变语气
+desc: 每轮对话向 system prompt 注入当前时间、时段与当日心情，让角色的作息和行为有时间感。
+author: local
+version: 1.0.0
+repo: https://github.com/local/astrbot_plugin_timeaware
