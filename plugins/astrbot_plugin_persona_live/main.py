@@ -192,7 +192,12 @@ class PersonaLive(Star):
                     d.setdefault("mem", []).append(h["text"][:50])
             except Exception:
                 pass
-            parts = pick_sections(event.message_str or "", d, live_s, rel_s)
+            try:
+                from aqi.core import worlds
+                parts = ["【你在哪】\n" + worlds.context("qq")]
+            except Exception:
+                parts = []
+            parts += pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
                 from aqi.mind import autonomy
                 _its = [i["text"] for i in autonomy.intents()[:2]]
@@ -306,10 +311,7 @@ class PersonaLive(Star):
                 t = t[:-1]
             try:
                 from aqi.mind import surface
-                fixed = surface.sanitize(t, event.message_str or "")
-                if fixed != t:
-                    logger.info(f"[persona_live] 世界边界过滤: {t[:40]!r} -> {fixed!r}")
-                t = fixed
+                surface.note(t, event.message_str or "", logger)
             except Exception:
                 pass
             resp.completion_text = t

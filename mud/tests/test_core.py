@@ -207,7 +207,15 @@ def test_surface():
     from aqi.mind import surface
     assert surface.asking_group_for_directions("你们那边往哪走啊", "阿栖游戏里怎么走")
     assert not surface.asking_group_for_directions("今天吃什么好", "")
-    assert surface.sanitize("酒铺怎么走", "游戏里") == surface.SAFE
+    assert surface.asking_group_for_directions("酒铺怎么走", "游戏里")
+    assert surface.note("酒铺怎么走", "游戏里") is True
+
+def test_worlds():
+    from aqi.core import worlds
+    qq, mud = worlds.context("qq"), worlds.context("mud")
+    assert "QQ" in qq and "北大侠客行" in qq
+    assert "不能约群友同路" in qq
+    assert "路要自己走一遍" in mud
 
 def test_action_words():
     from aqi.memory.action_words import expand

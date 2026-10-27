@@ -105,7 +105,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "你记得的路": memory[-200:] if memory else "",
            "刚发生": recent[-300:], "别人的话": heard[-300:]}
     out = _llmcfg.chat([
-        {"role": "system", "content": SYS + ("\n\n【能用的命令（带说明的常用项）】\n" + _CMDS if _CMDS else "") + ("\n\n【游戏里存在的全部命令】\n" + _ALL if _ALL else "")},
+        {"role": "system", "content": sys_model + "\n\n" + SYS + ("\n\n【能用的命令（带说明的常用项）】\n" + _CMDS if _CMDS else "") + ("\n\n【游戏里存在的全部命令】\n" + _ALL if _ALL else "")},
         {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
         temp=0.8, max_tokens=220, module="mind", timeout=45)
     try:
