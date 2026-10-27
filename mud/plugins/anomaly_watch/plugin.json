@@ -1,0 +1,2 @@
+{"name":"anomaly_watch","version":"1.0","kind":"self","priority":60,"enabled":true,
+ "hooks":["on_tick"],"desc":"注意到自己状态不对劲，写成自省"}

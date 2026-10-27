@@ -425,21 +425,10 @@ def main(steps):
             st["untried_exits"] = _k.get("没试过的", [])
         except Exception:
             st["untried_exits"] = []
-        drv = drives.compute(st, world)
-        world["aims"] = policy.aims(st, drv, world)
-        try:
-            _gmap = {"water": "water", "food": "food", "sleep": "sleep", "broke": "money", "full": "explore"}
-            _goal = _gmap.get((world["aims"] or [{}])[0].get("id", ""), "")
-            world["means"] = chain.means(_goal, world) if _goal else []
-        except Exception:
-            world["means"] = []
-        try:
-            _notes = anomaly.detect(world, st)
-            if _notes:
-                anomaly.record(_notes)
-                affect.apply(-0.03, 0.02, "注意到自己不对劲")
-        except Exception:
-            pass
+        REG.ctx.update({"skills": skills})
+        REG.dispatch("on_observe", REG.ctx, st, world)
+        drv = world.get("drives") or {}
+        REG.dispatch("on_tick", REG.ctx, world, st)
         world["drives"] = drv
         try:
             _m = worldmap.load()
@@ -555,7 +544,8 @@ def main(steps):
                     # 统一记账：心智路径也要学技能、收知识（以前只在 run_task 里做）
                     try:
                         for _c in _cmds:
-                            skills.record(_c, what[:24], bool(ok))
+                            REG.dispatch("on_action", REG.ctx, {"cmd": _c, "goal": what[:24]},
+                                         {"raw": _allout or ""}, st, _loc or "", ok)
                         knowledge.harvest(_allout or "", _loc or "")
                     except Exception:
                         pass
@@ -595,11 +585,6 @@ def main(steps):
         except Exception:
             pass
         try:
-            _r = REG.dispatch("on_action", {}, {"raw": _all or ""}, st, _loc or "")
-            if _r: world["notable"] = _r[-1][1]
-        except Exception:
-            pass
-        try:
             _mf = gparse.money_flags(_all or "")
             if _mf.get("broke"):
                 world["broke"] = True
@@ -623,11 +608,8 @@ def main(steps):
         except Exception:
             pass
         try:
-            if ok: affect.apply(0.05, 0.03, "做成了事")
-            else:  affect.apply(-0.04, -0.02, "没做成")
-            _hn3 = before.get("hp_num") or {}
-            if (_hn3.get("water") or 999) < 10 or (_hn3.get("food") or 999) < 10:
-                affect.apply(-0.05, 0.02, "又渴又饿")
+            world["last_dir"] = (locals().get("_dirs") or [""])[0]
+            REG.dispatch("on_action", REG.ctx, {"cmd": what}, {"raw": _all or ""}, before, _loc or "", ok)
         except Exception:
             pass
         bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", _loc)

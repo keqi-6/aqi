@@ -15,8 +15,8 @@
   "fail": 5
  },
  "look": {
-  "effect": "north → look",
-  "ok": 39,
+  "effect": "west → look",
+  "ok": 40,
   "fail": 38
  },
  "get hulu": {
@@ -97,7 +97,7 @@
  },
  "west": {
   "effect": "west → look",
-  "ok": 4,
+  "ok": 5,
   "fail": 1
  },
  "MACRO:补水": {
@@ -204,8 +204,8 @@
   "fail": 0
  },
  "list": {
-  "effect": "list → north",
-  "ok": 6,
+  "effect": "list → buy jiuhu → drink",
+  "ok": 7,
   "fail": 0
  },
  "buy jiudai": {
@@ -235,6 +235,16 @@
  },
  "northwest": {
   "effect": "northwest → look",
+  "ok": 1,
+  "fail": 0
+ },
+ "buy jiuhu": {
+  "effect": "list → buy jiuhu → drink",
+  "ok": 1,
+  "fail": 0
+ },
+ "drink jiuhu": {
+  "effect": "list → buy jiuhu → drink",
   "ok": 1,
   "fail": 0
  }

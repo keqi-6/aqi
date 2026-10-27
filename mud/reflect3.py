@@ -87,6 +87,15 @@ def main():
              "updated": time.strftime("%Y-%m-%d %H:%M")}
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     try:
+        import core.store as S
+        S.put("self", state.get("recent", ""), kind="state",
+              meta={"mood": state.get("mood", ""), "traits": state.get("traits", [])},
+              importance=0.8)
+        for t in (state.get("traits") or []):
+            S.put("self", t, kind="trait", importance=0.7)
+    except Exception:
+        pass
+    try:
         import selfmodel
         for n in (d.get("self_notes") or [])[:1]:
             if n: selfmodel.add(str(n)[:60], "我想改的地方")

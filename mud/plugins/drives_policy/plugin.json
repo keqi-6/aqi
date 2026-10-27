@@ -1,0 +1,2 @@
+{"name":"drives_policy","version":"1.0","kind":"cognition","priority":20,"enabled":true,
+ "hooks":["on_observe"],"desc":"计算需求、当前目标、可行手段"}

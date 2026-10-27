@@ -1,0 +1,2 @@
+{"name":"skills_memory","version":"1.0","kind":"memory","priority":40,"enabled":true,
+ "hooks":["on_action"],"desc":"把做过的命令与成败记进技能库"}

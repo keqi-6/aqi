@@ -50,8 +50,13 @@
 | notable（信息抽取） | ✅ 已变成插件 `plugins/notable_facts` |
 | knowledge / memories | ✅ 已改为 core.store 适配器（API 不变） |
 | skills | 🔶 已迁入 store，代码仍读写 JSON |
-| drives / mind / policy / chain / worldmap / affect / anomaly | ⬜ 待迁移为插件 |
-| 人格（persona/self.md/state.json） | ⬜ 待统一进 store 的 `self` 命名空间 |
+| drives / policy / chain | ✅ 插件 `drives_policy` |
+| worldmap | ✅ 插件 `worldmap_memory` |
+| skills | ✅ 插件 `skills_memory`（同时镜像进 store） |
+| affect | ✅ 插件 `affect_react` |
+| anomaly | ✅ 插件 `anomaly_watch` |
+| 人格（self.md / state.json） | ✅ 已镜像进 store 的 `self` 命名空间（note/trait/state） |
+| mind（决策） | 仍在内核（它的输出是动作，暂不做插件） |
 
 ## 新增能力的方式
 

@@ -61,8 +61,16 @@ def test_registry():
     from core.registry import Registry
     r = Registry().load({"store": None})
     assert any(p.name == "notable_facts" for p in r.plugins)
-    out = r.dispatch("on_action", {}, {"raw": "老汉说道：不错"}, {}, "酒铺")
+    out = r.dispatch("on_action", {}, {"cmd": "look"}, {"raw": "老汉说道：不错"}, {}, "酒铺", True)
     assert isinstance(out, list)
+
+def test_plugins_all_load():
+    from core.registry import Registry
+    r = Registry().load({"skills": None})
+    names = {p.name for p in r.plugins}
+    for n in ("notable_facts", "drives_policy", "worldmap_memory", "skills_memory",
+              "affect_react", "anomaly_watch"):
+        assert n in names, n
 
 def test_store():
     import core.store as S

@@ -1,0 +1,2 @@
+{"name":"worldmap_memory","version":"1.0","kind":"memory","priority":30,"enabled":true,
+ "hooks":["on_observe"],"desc":"记下走过的房间与路"}
