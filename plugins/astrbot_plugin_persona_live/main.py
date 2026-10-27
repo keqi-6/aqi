@@ -219,6 +219,11 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
+                from aqi.mind import card as _card_r
+                parts.append("【你在 QQ 里怎么说话】" + _card_r.register("qq"))
+            except Exception:
+                pass
+            try:
                 from aqi.mind import card as _card
                 _cs = _card.summary(2)
                 if _cs: parts.append("【你现在的样子】" + _cs.replace("\n", "；"))

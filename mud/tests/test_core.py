@@ -346,6 +346,13 @@ def test_utility():
     w2 = {"drives": {"口渴": 0.1, "好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}, "frontier": ["east"]}
     assert U.score({"cmd": "east", "kind": "move"}, st, w2)[0] > U.score({"cmd": "drink hulu"}, st, w2)[0]
 
+def test_registers():
+    from aqi.mind import card
+    qq, mud = card.register("qq"), card.register("mud")
+    assert "江湖腔" in qq or "现代网友" in qq
+    assert "半文半白" in mud
+    assert qq != mud
+
 def test_card():
     from aqi.mind import card
     from aqi.core import runtime
