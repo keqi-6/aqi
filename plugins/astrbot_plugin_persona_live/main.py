@@ -231,6 +231,12 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
+                from aqi.mind import selfstate as _ss
+                _sb = _ss.brief()
+                if _sb: parts.append("【此刻的你】" + _sb)
+            except Exception:
+                pass
+            try:
                 from aqi.social import group_memory as _gm
                 _blk = _gm.get(event.get_group_id())
                 if _blk: parts.append("【这个群最近】" + _blk["summary"])
@@ -346,6 +352,11 @@ class PersonaLive(Star):
             if not (event.message_str or "").strip():
                 return
             bus.push("qq", "in", event.message_str, event.get_sender_id())
+            try:
+                from aqi.social import qq_mind as _qm
+                _qm.ingest(event.get_group_id(), event.get_sender_name() or event.get_sender_id(), event.message_str)
+            except Exception:
+                pass
             people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.03)
             try:
                 from aqi.memory import memories as _mem
@@ -424,6 +435,11 @@ class PersonaLive(Star):
                 import bus as _bus
                 from aqi.memory import memories as _memout
                 _bus.push("qq", "out", text)
+                try:
+                    from aqi.social import qq_mind as _qm2
+                    _qm2.her_said(event.get_group_id(), text)
+                except Exception:
+                    pass
                 _memout.remember("我在群里说：" + text, 0.3, kind="chat", world="qq")
             except Exception:
                 pass

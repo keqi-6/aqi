@@ -442,6 +442,23 @@ def test_group_style():
     assert st and st["avg"] > 0 and "people" in st
     assert "平均" in gs.block()
 
+def test_selfstate():
+    from aqi.mind import selfstate
+    d = selfstate.tick({"last_state": {"location": "A", "hp_num": {"water": 100, "food": 200}}},
+                       {"location": "A", "hp_num": {"water": 100, "food": 200}})
+    assert "焦点" in d
+    assert selfstate.brief()
+
+def test_qq_mind():
+    from aqi.social import qq_mind as q
+    from aqi.core import runtime
+    old = runtime.load("qq_mind", None)
+    runtime.save("qq_mind", {})
+    q.ingest("g", "甲", "今晚吃什么？")
+    t = q.summary("g")
+    assert "在聊" in t and "悬着" in t
+    if old: runtime.save("qq_mind", old)
+
 def test_humanize():
     from aqi.social import humanize as h
     assert h.score("首先，其次，总之") >= 2

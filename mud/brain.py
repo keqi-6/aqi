@@ -206,6 +206,11 @@ def _refresh(st, world):
     except Exception:
         world["water_left"] = ""
     try:
+        from aqi.mind import selfstate as _ss
+        _ss.tick(world, st); world["self_brief"] = _ss.brief()
+    except Exception:
+        world["self_brief"] = ""
+    try:
         from aqi.mind import inner as _inner
         world["inner_thoughts"] = _inner.recent(3)
     except Exception:
@@ -477,6 +482,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             world["last_check"] = time.time()
     except Exception:
         pass
+    try:
+        from aqi.mind import selfstate as _ss
+        _ss.tick(world, st); world["self_brief"] = _ss.brief()
+    except Exception:
+        world["self_brief"] = ""
     try:
         from aqi.mind import inner as _inner
         _inner.mark_action()
