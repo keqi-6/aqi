@@ -186,7 +186,7 @@ class PersonaLive(Star):
             # 记忆：只取最相关的 2 条
             try:
                 from aqi.memory import memories as _mem
-                _hits = _mem.recall(event.message_str or "", k=2, world="qq")
+                _hits = await asyncio.to_thread(_mem.recall, event.message_str or "", k=2, world="qq")
                 _hits = [h for h in _hits if h["text"][:10] not in (req.system_prompt or "")][:2]
                 for h in _hits:
                     d.setdefault("mem", []).append(h["text"][:50])
@@ -200,7 +200,7 @@ class PersonaLive(Star):
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
                 from aqi.memory import memories as _mem2
-                _mud = _mem2.latest(world="mud", n=1)
+                _mud = await asyncio.to_thread(_mem2.latest, world="mud", n=1)
                 if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:60])
             except Exception:
                 pass
@@ -211,11 +211,11 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                _gs = group_style()
+                _gs = await asyncio.to_thread(group_style)
                 if _gs: parts.append("【本群语感】" + _gs)
-                _tics = group_tics()
+                _tics = await asyncio.to_thread(group_tics)
                 if _tics: parts.append("【群里常说的词？别硬用】" + "、".join(_tics))
-                _rg = recent_group_block()
+                _rg = await asyncio.to_thread(recent_group_block)
                 if _rg:
                     parts.append("【刚才群里】\n" + _rg + "\n（只有标「刚刚」的算现在；更早的已经翻篇）")
             except Exception as _e:
@@ -240,7 +240,7 @@ class PersonaLive(Star):
                 return
             try:
                 from aqi.memory import selfmodel as _self
-                _mine = _self.load()
+                _mine = await asyncio.to_thread(_self.load)
                 if _mine.strip():
                     parts.append("【你给自己写的本子】\n" + _mine[-800:])
             except Exception as _e:
@@ -297,7 +297,8 @@ class PersonaLive(Star):
     @filter.event_message_type(filter.EventMessageType.ALL)
     async def record_msg(self, event: AstrMessageEvent):
         try:
-            import bus, people
+            import bus
+            from aqi.social import people
             bus.push("qq", "in", event.message_str, event.get_sender_id())
             people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.03)
             try:

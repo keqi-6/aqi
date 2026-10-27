@@ -1,5 +1,5 @@
 #!/bin/bash
-# 她的游戏循环：30 分钟一轮 5 步；每天游戏预算封顶 0.75 元（聊天另算）
+# 她的游戏循环：15 分钟一轮 4 步；每天游戏预算封顶 0.75 元（聊天另算）
 cd /opt/qqbot/mud
 n=0
 while true; do
@@ -7,7 +7,7 @@ while true; do
     bash /opt/qqbot/mud/boot.sh >> /tmp/mud_cycle.log 2>&1
   fi
   if DAILY_CAP_YUAN=0.75 python3 /opt/qqbot/mud/budget.py --check; then
-    STEPS=5 LLM_BUDGET=40 python3 /opt/qqbot/mud/brain.py >> /tmp/mud_cycle.log 2>&1
+    STEPS=4 LLM_BUDGET=40 python3 /opt/qqbot/mud/brain.py >> /tmp/mud_cycle.log 2>&1
     n=$((n+1))
     # 反思每两轮（约 1 小时）一次
     if [ $((n % 2)) -eq 0 ]; then
@@ -26,5 +26,5 @@ while true; do
   fi
   python3 /opt/qqbot/mud/smoke.py >> /tmp/smoke.log 2>&1 || echo "[$(date +%H:%M)] 冒烟有红灯" >> /tmp/mud_cycle.log
   echo "[$(date +%H:%M)] cycle done" >> /tmp/mud_cycle.log
-  sleep 1800
+  sleep 900
 done

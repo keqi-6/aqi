@@ -26,6 +26,7 @@ def stage_select(ctx, state, world):
         if "buy" in c and world.get("broke"): s -= 0.4
         if p.get("kind") == "learn": s += 0.1   # 探索一点加成
         drv = world.get("drives") or {}
+        if p.get("kind") == "move" and (drv.get("好奇") or 0) > 0.55: s += 0.15
         if c.startswith("sleep") and (drv.get("困") or 0) > 0.85: s += 0.25
         if c.startswith("get") and (hp.get("food") or 999) < 80: s += 0.15
         if c.startswith("fill") and (hp.get("water") or 999) < 200: s += 0.12
