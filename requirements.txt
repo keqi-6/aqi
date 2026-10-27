@@ -1,0 +1,5 @@
+# 仅嵌入服务需要（其余为 Python 3.12 标准库）
+fastapi>=0.110
+uvicorn>=0.29
+model2vec>=0.3
+numpy>=1.26
