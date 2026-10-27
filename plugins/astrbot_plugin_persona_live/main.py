@@ -213,6 +213,12 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
+                _raw = (event.message_str or "").strip()
+                if not _raw:
+                    parts.append("【只是叫了你一声】对方只@了你，没说什么。接着上一句的真实话题回，或问一句“怎么了”；不要评论对方@了不说话。")
+            except Exception:
+                pass
+            try:
                 from aqi.mind import card as _card
                 _cs = _card.summary(2)
                 if _cs: parts.append("【你现在的样子】" + _cs.replace("\n", "；"))
@@ -319,7 +325,9 @@ class PersonaLive(Star):
                 "【实况】那段是唯一可靠的事实：没写到的细节不要编（没去过的地方、没见过的人就说记不清或者没留意），"
                 "尤其不要编造路上发生的事。"
                 "不要说\"听说\"某个地方/客栈/水源，除非实况或记忆里真的出现过。"
-                "先回应对方最后说的那件事，不要问对方已经回答过的问题。")
+                "先回应对方最后说的那件事，不要问对方已经回答过的问题。"
+                "群里不要聊\"它/系统/程序/插件\"这种幕后话题；就算你知道自己是程序，也用\"我\"来说，"
+                "不要把自己说成\"它\"，也不要用开发者口吻解释自己。")
             req.system_prompt = (req.system_prompt or "") + block
             logger.info(f"[persona_live] 注入耗时 {int((time.time()-_t0)*1000)}ms")
         except Exception as e:
