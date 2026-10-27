@@ -18,7 +18,9 @@ def _similar(a, b):
     return len(ga & gb) / len(ga | gb) >= 0.5
 
 def intents():
-    return runtime.load(INTENTS, [])
+    from aqi.mind import intentions as _I
+    return [{"text": i["goal"], "ts": i["last"], "done": i["status"] == "done"}
+            for i in _I.all() if i.get("status") == "active"]
 
 def _cos_dup(a, b):
     try:
@@ -32,15 +34,9 @@ def _cos_dup(a, b):
         return False
 
 def add_intent(text, ttl_hours=48, source="self"):
-    items = intents()
-    t = str(text).strip()
-    # 近似去重：前缀相同或互相包含，就不再写一条
-    for i in items:
-        if _similar(i.get("text", ""), t) or _cos_dup(i.get("text", ""), t):
-            return None
-    items.append({"text": t[:80], "ts": time.time(), "ttl": ttl_hours * 3600, "source": source})
-    runtime.save(INTENTS, items[-4:])
-    return text
+    from aqi.mind import intentions as _I
+    return _I.add(text, why=source)
+
 
 def expire_intents():
     now = time.time()
@@ -49,8 +45,10 @@ def expire_intents():
     return items
 
 def close_intent(text):
-    items = [i for i in intents() if i.get("text", "")[:10] != str(text)[:10]]
-    runtime.save(INTENTS, items)
+    from aqi.mind import intentions as _I
+    for i in _I.all():
+        if i.get("goal", "")[:10] == str(text)[:10] and i.get("status") == "active":
+            _I.complete(i["id"]); break
 
 def opportunities(state, world):
     """眼前可以做的事（没有必须做的事）。"""

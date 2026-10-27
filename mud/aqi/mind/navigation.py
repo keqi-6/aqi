@@ -1,0 +1,63 @@
+"""看地图的时机：当前地点满足不了需求时，才找地点 + 规划路线。
+路线用已知地图（BFS 只用于"去已知目的地"，不替她决定去哪）。
+"""
+import sys, time
+sys.path.insert(0, "/opt/qqbot/mud")
+from aqi.core import runtime
+
+TAGS = {
+    "sleep": ("客栈", "厢房", "客房", "山庄", "旅店", "床"),
+    "water": ("溪", "河", "湖", "桥", "井", "泉", "谷"),
+    "food": ("林", "树", "果", "山", "谷"),
+    "shop": ("铺", "店", "行", "楼", "馆"),
+    "quest": ("门派", "掌门", "武馆", "告示", "招募"),
+}
+
+def learned():
+    return runtime.load("place_learned", {"water": [], "food": [], "sleep": [], "shop": []})
+
+def learn(kind, room):
+    if not room: return
+    d = learned(); arr = d.setdefault(kind, [])
+    if room not in arr: arr.append(room); arr[:] = arr[-20:]
+    runtime.save("place_learned", d)
+
+def places(kind, start, map_data=None):
+    from aqi.mind import route
+    if map_data is None:
+        import json, os
+        map_data = json.load(open(os.path.join(os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json")))
+    rooms = map_data.get("rooms") or {}
+    want = TAGS.get(kind, ())
+    found = []
+    for name in rooms:
+        if name == start: continue
+        if any(w in name for w in want) or name in learned().get(kind, []):
+            seq = route.steps(start, name)
+            if seq:
+                found.append({"room": name, "route": route.describe_steps(start, name),
+                              "first": seq[0][0], "steps": [d for d, _ in seq]})
+    return found[:3]
+
+def advise(state, world):
+    hp = state.get("hp_num") or {}
+    drv = world.get("drives") or {}
+    here = state.get("location") or ""
+    def ratio(k):
+        v, m = hp.get(k), hp.get("max_" + k)
+        return (v / m) if (v is not None and m) else 1
+    need = None
+    if (drv.get("困") or 0) > 0.85: need = "sleep"
+    elif ratio("water") < 0.5: need = "water"
+    elif ratio("food") < 0.5: need = "food"
+    elif (drv.get("想挣钱") or 0) > 0.45: need = "shop"
+    if not need: return None
+    opts = places(need, here)
+    return {"need": need, "here": here, "options": opts, "unknown": not opts}
+
+def describe(adv):
+    if not adv: return ""
+    name = {"sleep": "想睡", "water": "水不够", "food": "吃的不够", "shop": "想找活/买东西"}[adv["need"]]
+    if adv["unknown"]:
+        return f"{name}；地图上没有已知的地方，得问人或往没走过的地方走"
+    return f"{name}；" + "；".join(f"{o['room']}（{o['route']}）" for o in adv["options"][:2])

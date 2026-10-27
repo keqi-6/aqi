@@ -99,6 +99,13 @@ def stage_retrieve(ctx, state, world):
     except Exception:
         pass
     try:
+        _nav = world.get("nav") or {}
+        for o in (_nav.get("options") or [])[:2]:
+            if o.get("first"):
+                cands.append({"kind": "move", "cmd": o["first"], "why": f"去{o['room']}：{o['route']}", "need": "nav"})
+    except Exception:
+        pass
+    try:
         from aqi.mind import explore as _ex
         if _ex.stuck(state, world) and not world.get("frontier"):
             t = world.get("try_cmd")

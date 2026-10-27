@@ -206,8 +206,23 @@ def _refresh(st, world):
     except Exception:
         world["water_left"] = ""
     try:
+        from aqi.mind import navigation as _nav
+        world["nav"] = _nav.advise(st, world)
+        world["nav_text"] = _nav.describe(world["nav"])
+        # 需求 → 项目：需要去哪儿，就挂一个意图（可以被打断、会淡忘）
+        _adv = world["nav"]
+        if _adv and (_adv.get("options") or []):
+            from aqi.mind import intentions as _I
+            _o = _adv["options"][0]
+            _goal = {"sleep": "去睡一觉", "water": "去补水", "food": "去找吃的", "shop": "去镇上找活"}[_adv["need"]]
+            _goal = _goal + "（" + _o["room"] + "）"
+            if not any(_goal == i.get("goal") for i in _I.all() if i.get("status") == "active"):
+                _I.add(_goal, why=world["nav_text"], next_step=_o.get("first", ""))
+    except Exception:
+        world["nav"] = None; world["nav_text"] = ""
+    try:
         from aqi.mind import mapview as _mv
-        world["mental_map"] = _mv.brief(st)
+        world["mental_map"] = _mv.brief(st) if world.get("nav") else ""
     except Exception:
         world["mental_map"] = ""
     try:
@@ -461,6 +476,26 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         _pre, _post = st.get("hp_num") or {}, before.get("hp_num") or {}
         if (_post.get("water") or 0) > (_pre.get("water") or 0) or (_post.get("food") or 0) > (_pre.get("food") or 0):
             world["supply_here"] = before.get("location") or st.get("location")
+    except Exception:
+        pass
+    try:
+        _eats = sum(1 for c in (cmds or []) if c.lower().startswith("eat "))
+        if _eats and ok:
+            from aqi.mind import outcome as _oc
+            _oc.learn_food(st.get("hp_num"), before.get("hp_num"), _eats)
+    except Exception:
+        pass
+    try:
+        from aqi.mind import intentions as _I, outcome as _oc
+        _it = _I.current()
+        if _it:
+            _pr = 0.0
+            for _c in (cmds or []): _pr = max(_pr, _oc.progress_toward(_c, st, world, _it))
+            _newp = min(1.0, float(_it.get("progress", 0)) + _pr * 0.25)
+            _nxt = _it.get("next")
+            if _nxt and any(_v(_c) == _v(_nxt) for _c in (cmds or [])): _nxt = None
+            _I.touch(_it["id"], progress=_newp, next_step=_nxt, note=("做了 " + " → ".join(cmds or []))[:40])
+            if _newp >= 0.9: _I.complete(_it["id"], "做成了")
     except Exception:
         pass
     try:

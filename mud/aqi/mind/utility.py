@@ -63,11 +63,15 @@ def considerations(c, state, world, ctx):
     if v == "jq" or (q.get("has_task") and not q.get("finished") and c.get("why","").find("任务") >= 0):
         cons["任务"] = 0.6 if q.get("has_task") else 0.4
 
-    # 意图承诺
+    # 意图承诺 + 预期进展
     try:
-        from aqi.mind import tasks as _tasks
-        _d, _s = _tasks.peek()
-        if _s and v == _v(_s): cons["意图"] = 0.6
+        from aqi.mind import intentions as _I
+        _it = _I.current()
+        if _it:
+            if _it.get("next") and v == _v(_it["next"]): cons["意图"] = 0.6
+            from aqi.mind import outcome as _oc
+            _pr = _oc.progress_toward(c.get("cmd"), state, world, _it)
+            if _pr > 0.02: cons["进展"] = min(1.5, _pr * 3)
     except Exception:
         pass
 

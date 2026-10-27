@@ -1,0 +1,38 @@
+[
+ {
+  "id": "21a50fcb",
+  "goal": "摸清镇上",
+  "why": "想知道哪里有客栈和活",
+  "next": "往集镇小道走",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793116426.224328,
+  "last": 1793116426.224328,
+  "ttl": 259200,
+  "notes": []
+ },
+ {
+  "id": "79fb4873",
+  "goal": "测试项目",
+  "why": "为了测试",
+  "next": "east",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793116446.2600691,
+  "last": 1793116446.2642932,
+  "ttl": 259200,
+  "notes": []
+ },
+ {
+  "id": "0f2a72e5",
+  "goal": "去睡一觉（山庄大门）",
+  "why": "想睡；山庄大门（往 north 到 未明谷，再往 up 到 缓坡，再往 north 到 集镇小道，再往 north 到 山庄大门）",
+  "next": "north",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793116527.6744883,
+  "last": 1793116527.6744885,
+  "ttl": 259200,
+  "notes": []
+ }
+]

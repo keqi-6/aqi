@@ -129,6 +129,10 @@ def _b_map(state, world):
     score = 0.55 if (world.get("aims") or (drv.get("好奇") or 0) > 0.5 or not (world.get("quest") or {}).get("has_task")) else 0.3
     return t, score
 
+def _b_nav(state, world):
+    t = world.get("nav_text") or ""
+    return (t, 0.9) if t else ("", 0.0)
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自我的认识": (180, _b_self),
@@ -142,6 +146,7 @@ BLOCKS = {
     "整备": (50, _b_ready),
     "你现在的样子": (120, _b_card),
     "走过的路": (150, _b_map),
+    "找地方": (90, _b_nav),
 }
 
 def select(state, world, budget=320):

@@ -272,6 +272,22 @@ def test_compile_recipes():
     c.execute("DELETE FROM docs WHERE ns='plans' AND text LIKE '测试编译%'")
     c.commit(); c.close()
 
+def test_intentions():
+    from aqi.mind import intentions as I, outcome as O
+    from aqi.core import runtime
+    _old = runtime.load("intentions", [])
+    runtime.save("intentions", [])
+    I.add("测试项目", "为了测试", "east")
+    it = I.current()
+    assert it and it["goal"] == "测试项目"
+    I.touch(it["id"], progress=0.5)
+    assert any(x["progress"] == 0.5 for x in I.all())
+    I.complete(it["id"])
+    assert not any(x["status"] == "active" and x["goal"] == "测试项目" for x in I.all())
+    st = {"location": "A", "hp_num": {"water": 100, "max_water": 300, "food": 200, "max_food": 300}}
+    assert O.progress_toward("drink hulu", st, {}, {"goal": "喝水"}) >= 0
+    runtime.save("intentions", _old)
+
 def test_mapview():
     from aqi.mind import mapview
     t = mapview.text({"location": "集镇小道"})
@@ -279,11 +295,15 @@ def test_mapview():
 
 def test_explore_no_bfs():
     from aqi.mind import utility as U
+    from aqi.core import runtime
+    _old_it = runtime.load("intentions", [])
+    runtime.save("intentions", [])
     st = {"location": "A", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}
     w = {"drives": {"好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}}
     e = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
     n = U.score({"cmd": "north", "kind": "move"}, st, w)[0]
     assert e == n  # 没信息时不该偏爱某方向（BFS 已去掉）
+    runtime.save("intentions", _old_it)
 
 def test_explore():
     from aqi.mind import explore as e, card
