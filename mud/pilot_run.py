@@ -10,9 +10,9 @@ LOG = "/tmp/pilot.log"
 CFG = "/opt/astrbot/data/cmd_config.json"
 
 def _key():
-    c = json.load(open(CFG, encoding="utf-8-sig"))
-    src = {x["id"]: x for x in c["provider_sources"]}["deepseek_source"]
-    return src["key"][0] if isinstance(src["key"], list) else src["key"]
+    import llmcfg
+    c = llmcfg.creds()
+    return c["key"] if c else ""
 
 def _new_qq(seconds=180):
     now = time.time()
