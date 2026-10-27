@@ -348,10 +348,9 @@ def test_utility():
 
 def test_registers():
     from aqi.mind import card
-    qq, mud = card.register("qq"), card.register("mud")
-    assert "江湖腔" in qq or "现代网友" in qq
-    assert "半文半白" in mud
-    assert qq != mud
+    assert card.register("qq") == card.register("mud")   # 一个风格，不分表面
+    v = card.register()
+    assert "短句" in v and "旧词" in v
 
 def test_card():
     from aqi.mind import card

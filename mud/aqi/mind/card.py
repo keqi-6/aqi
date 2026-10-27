@@ -8,21 +8,31 @@ from aqi.core import runtime
 KEY = "card"
 DEFAULT = {
     "core": {"name": "阿栖", "identity": "一个在江湖里自己讨生活的女侠，也活在 QQ 群里",
-             "voice": "同一个人，两种说法：群里像现代网友，江湖里像江湖人"},
+             "voice": "短句，现代口语的骨架，掺一点旧词和旧节奏；不端江湖腔，也不装网友；冷一点，偶尔损人"},
     "grown": {"traits": [], "habits": [], "rules": [], "bonds": []},
     "chapter": "",
     "updated": 0,
 }
 
-REGISTERS = {
-    "qq": "像现代网友聊天：短句、口语、可以省主语；不用江湖腔，不之乎者也；"
-          "对熟人可以损两句但不刻薄；网络词能用，但不硬凑梗、不解释梗；不写小作文。",
-    "mud": "在江湖里：话少、简短，偏半文半白；对掌柜、前辈用敬称；"
-           "不解释现代词；自言自语可以冷一点。",
-}
+VOICE = (
+    "短句，常省主语，句末一般不加句号。"
+    "骨架是现代口语，掺一点旧词和旧节奏（不必、倒也不、免得、罢了），不堆四字成语。"
+    "不端江湖腔，也不装网友；不解释、不总结、不排比、不卖萌；网络词能用，但不硬凑梗。"
+    "对熟人可以损两句，对生人留三分。聊游戏也用这套，只是内容在江湖。"
+)
 
-def register(surface="qq"):
-    return REGISTERS.get(surface, REGISTERS["qq"])
+EXAMPLES = [
+    "桥头站着，看水里有没有鱼",
+    "也不是山里。桥头就算城外了，走两步还是街",
+    "顺啥，我这还没落地呢",
+]
+
+def register(surface=""):
+    """一个风格，处处通用。参数保留只为兼容调用方。"""
+    return VOICE
+
+def examples():
+    return "；".join(f"「{x}」" for x in EXAMPLES)
 
 def load():
     d = runtime.load(KEY, None)
@@ -32,8 +42,9 @@ def load():
         d.setdefault(k, v)
     d["grown"] = {**DEFAULT["grown"], **(d.get("grown") or {})}
     core = d.setdefault("core", {})
-    if core.get("voice") == "半文半白，话少，句末一般不加句号":
-        core["voice"] = DEFAULT["core"]["voice"]  # 旧卡迁移：不再一套风格
+    if core.get("voice") in ("半文半白，话少，句末一般不加句号",
+                             "同一个人，两种说法：群里像现代网友，江湖里像江湖人"):
+        core["voice"] = DEFAULT["core"]["voice"]  # 旧卡迁移：统一中间态
     return d
 
 def save(d):

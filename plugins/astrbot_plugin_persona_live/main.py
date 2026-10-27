@@ -220,7 +220,7 @@ class PersonaLive(Star):
                 pass
             try:
                 from aqi.mind import card as _card_r
-                parts.append("【你在 QQ 里怎么说话】" + _card_r.register("qq"))
+                parts.append("【你说话的样子】" + _card_r.register() + "。你平时这么说：" + _card_r.examples())
             except Exception:
                 pass
             try:

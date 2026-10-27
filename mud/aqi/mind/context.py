@@ -144,7 +144,7 @@ def _b_lesson(state, world):
 def _b_reg(state, world):
     try:
         from aqi.mind import card as _c
-        return _c.register("mud"), 0.35
+        return _c.register() + "。比如：" + _c.examples(), 0.35
     except Exception:
         return "", 0.0
 
