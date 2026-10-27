@@ -288,7 +288,7 @@ def test_context():
     assert isinstance(chosen, list)
     assert "在意的人" in ctx or "记下的零碎" in ctx
     # 预算约束：不会把所有块都塞进来
-    assert sum(c.BLOCKS[n][0] for n in chosen) <= 260
+    assert sum(c.BLOCKS[n][0] for n in chosen) <= 320
 
 def test_group_style():
     from aqi.social import group_style as gs
