@@ -125,3 +125,5 @@
 {"ts": 1793078070.5393784, "text": "get Ye guo", "imp": 0.3, "kind": "legacy"}
 {"ts": 1793078070.5397933, "text": "get Hulu", "imp": 0.3, "kind": "legacy"}
 {"ts": 1793078128.5393083, "text": "在集镇小道：look → north", "imp": 0.4, "kind": "event"}
+{"ts": 1793078874.413297, "text": "在集镇小道：jq → look", "imp": 0.4, "kind": "event"}
+{"ts": 1793078898.1750937, "text": "在集镇小道：look → jq", "imp": 0.4, "kind": "event"}

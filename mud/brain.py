@@ -42,13 +42,27 @@ def llm(sys, user, temp=0.3, mx=500):
         except Exception as e:
             last = e; time.sleep(2 + _try * 2)
     raise last
+USAGE_LOG = "/tmp/token_usage.jsonl"
+
+def _log_usage(mod, u):
+    try:
+        rec = {"t": time.strftime("%m-%d %H:%M"), "mod": mod,
+               "in": u.get("prompt_tokens", 0), "out": u.get("completion_tokens", 0),
+               "hit": (u.get("prompt_cache_hit_tokens") or 0)}
+        with open(USAGE_LOG, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+    except Exception:
+        pass
+
 def _llm_once(sys, user, temp, mx):
     body = json.dumps({"model": MODEL, "messages": [
         {"role": "system", "content": sys}, {"role": "user", "content": user}],
         "temperature": temp, "max_tokens": mx}).encode()
     req = urllib.request.Request(API, data=body,
         headers={"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
-    return json.load(urllib.request.urlopen(req, timeout=60))["choices"][0]["message"]["content"].strip()
+    _r = json.load(urllib.request.urlopen(req, timeout=60))
+    _log_usage("brain", _r.get("usage") or {})
+    return _r["choices"][0]["message"]["content"].strip()
 
 def jload(p, d):
     try: return json.load(open(p, encoding="utf-8"))

@@ -74,7 +74,17 @@ def decide(state, world, drv, memory="", recent="", heard=""):
     last = None
     for _i in range(3):
         try:
-            out = json.load(urllib.request.urlopen(req, timeout=45))["choices"][0]["message"]["content"].strip()
+            _r = json.load(urllib.request.urlopen(req, timeout=45))
+            try:
+                u = _r.get("usage") or {}
+                with open("/tmp/token_usage.jsonl", "a", encoding="utf-8") as f:
+                    import json as _j, time as _t
+                    f.write(_j.dumps({"t": _t.strftime("%m-%d %H:%M"), "mod": "mind",
+                                      "in": u.get("prompt_tokens",0), "out": u.get("completion_tokens",0),
+                                      "hit": (u.get("prompt_cache_hit_tokens") or 0)}) + "\n")
+            except Exception:
+                pass
+            out = _r["choices"][0]["message"]["content"].strip()
             break
         except Exception as e:
             last = e; _t.sleep(2 + _i * 2)

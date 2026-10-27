@@ -333,44 +333,46 @@
   "thirst": "不渴",
   "hunger": "不饿",
   "hp": "满",
-  "inventory": [],
-  "inventory_count": 0,
+  "inventory": [
+   "Hulu",
+   "Ye guo"
+  ],
+  "inventory_count": 2,
   "exits": [
-   "east",
-   "west",
    "south",
-   "north"
+   "west",
+   "north",
+   "east"
   ],
   "room_items": [],
   "npcs": [],
   "status_text": "健康、极度疲倦",
   "hp_num": {
-   "food": 216,
+   "food": 144,
    "max_food": 300,
-   "water": 230,
+   "water": 158,
    "max_water": 300,
    "qi": 100,
    "eff_qi": 100,
    "jing": 125,
    "jingli": 883
-  }
+  },
+  "status_words": {
+   "food": "正常",
+   "water": "正常",
+   "fatigue": "unknown",
+   "actions": []
+  },
+  "untried_exits": [
+   "northeast",
+   "southeast",
+   "south",
+   "west",
+   "north",
+   "east"
+  ]
  },
  "log": [
-  {
-   "t": "12:26",
-   "task": "fill hulu → drink hulu",
-   "ok": true
-  },
-  {
-   "t": "12:35",
-   "task": "look → jq",
-   "ok": true
-  },
-  {
-   "t": "12:40",
-   "task": "fill hulu → drink hulu",
-   "ok": true
-  },
   {
    "t": "12:43",
    "task": "drink hulu → get ye guo → eat ye guo",
@@ -555,6 +557,21 @@
    "t": "13:15",
    "task": "look → north",
    "ok": true
+  },
+  {
+   "t": "13:27",
+   "task": "jq → look",
+   "ok": true
+  },
+  {
+   "t": "13:28",
+   "task": "look → jq",
+   "ok": true
+  },
+  {
+   "t": "13:28",
+   "task": "困得不行了，眼睛都快睁不开，先找地方睡一觉再说，别的都往后放。",
+   "ok": false
   }
  ],
  "critiques": [
@@ -615,25 +632,25 @@
    "权重": 0.9
   },
   {
-   "想": "去north看看",
+   "想": "去south看看",
    "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.06,
-  "饥饿": 0.04,
-  "疲惫": 0.02,
-  "好奇": 0.4,
+  "口渴": 0.35,
+  "饥饿": 0.25,
+  "疲惫": 0.09,
+  "好奇": 0.52,
   "想说话": 0.54,
   "困": 0.95,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得不行了，先找个能睡的地方吧，这镇子上应该有客栈。",
+ "think": "困得不行了，眼睛都快睁不开，先找地方睡一觉再说，别的都往后放。",
  "last_proactive_ts": 1793070017.9909394,
  "last_known_location": "集镇小道",
  "last_new_room_ts": 1793077757.7644627,
  "last_status_text": "健康、极度疲倦",
- "last_out": "                      山庄大门             \n                              ｜     \n                  铁匠铺---集镇小道---杂货铺    \n                              ｜     \n                           集镇小道             \n集镇小道 - \n    你到了一行不宽的道路，柳树越来越密。你细细嗅去，北边似乎飘来一阵桂花香气。\n你想大概就是那大户人家花园传来的了。西边叮叮当当的打铁声在宣告这个集镇并不是一\n味的慵懒，依然在为这个世外桃源输送兵铁。东边杂货铺的货物林林总总，五脏俱全，都\n堆到这边的路上了。\n    「初春」: 夜幕低垂，满天繁星。\n\n    这里明显的方向有 south、east、north 和 west。\n> "
+ "last_out": "           ｜     \n                  铁匠铺---集镇小道---杂货铺    \n                              ｜     \n                           集镇小道             \n集镇小道 - \n    你到了一行不宽的道路，柳树越来越密。你细细嗅去，北边似乎飘来一阵桂花香气。\n你想大概就是那大户人家花园传来的了。西边叮叮当当的打铁声在宣告这个集镇并不是一\n味的慵懒，依然在为这个世外桃源输送兵铁。东边杂货铺的货物林林总总，五脏俱全，都\n堆到这边的路上了。\n    你可以看看(look):〈air〉。\n    「初春」: 太阳正高挂在西方的天空中。\n\n    这里明显的方向有 north、south、west 和 east。\n> \n>>> jq\n拿着刻有“柳秀山庄”的葫芦去柳秀山庄一问究竟\n> "
 }

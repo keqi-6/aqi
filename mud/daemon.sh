@@ -1,10 +1,21 @@
 #!/bin/bash
+# 她的游戏循环：30 分钟一轮 5 步；每天游戏预算封顶 0.75 元（聊天另算）
+cd /opt/qqbot/mud
+n=0
 while true; do
-  if ! pgrep -f 'session[.]py' >/dev/null; then
+  if ! pgrep -f 'mud/session.py' >/dev/null; then
     bash /opt/qqbot/mud/boot.sh >> /tmp/mud_cycle.log 2>&1
   fi
-  STEPS=6 python3 /opt/qqbot/mud/brain.py >> /tmp/mud_cycle.log 2>&1
-  python3 /opt/qqbot/mud/reflect3.py >> /tmp/mud_cycle.log 2>&1
+  if DAILY_CAP_YUAN=0.75 python3 /opt/qqbot/mud/budget.py --check; then
+    STEPS=5 LLM_BUDGET=40 python3 /opt/qqbot/mud/brain.py >> /tmp/mud_cycle.log 2>&1
+    n=$((n+1))
+    # 反思每两轮（约 1 小时）一次
+    if [ $((n % 2)) -eq 0 ]; then
+      python3 /opt/qqbot/mud/reflect3.py >> /tmp/mud_cycle.log 2>&1
+    fi
+  else
+    echo "[$(date +%H:%M)] 今日游戏预算已用完，跳过" >> /tmp/mud_cycle.log
+  fi
   echo "[$(date +%H:%M)] cycle done" >> /tmp/mud_cycle.log
   sleep 1800
 done
