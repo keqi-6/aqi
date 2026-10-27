@@ -1,24 +1,29 @@
-"""每日 token 预算：按 DeepSeek 官方价格估算花费。
-高峰：北京时间周一至周五 9-12、14-18；其余（含周末）为空闲，价格减半。
-deepseek-flash：输入命中 0.02/0.04，未命中 1/2，输出 4/8（元/百万 tokens）
+"""每日花费：游戏侧（/tmp/token_usage.jsonl）+ 聊天侧（AstrBot provider_stats）。
+价格按 DeepSeek 官方 CNY 价：空闲时减半；高峰=北京 9-12、14-18（工作日）。
 """
-import json, os, sys, time
+import json, os, sqlite3, sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 LOG = "/tmp/token_usage.jsonl"
+CHAT_DB = "/opt/astrbot/data/data_v4.db"
 CAP_YUAN = float(os.environ.get("DAILY_CAP_YUAN", "1.0"))
+TZ = ZoneInfo("Asia/Shanghai")
 
 def is_peak(now=None):
-    now = now or datetime.now(ZoneInfo("Asia/Shanghai"))
+    now = now or datetime.now(TZ)
     if now.weekday() >= 5:
         return False
-    h = now.hour
-    return (9 <= h < 12) or (14 <= h < 18)
+    return (9 <= now.hour < 12) or (14 <= now.hour < 18)
 
-def today_usage():
+def _day_range():
+    now = datetime.now(TZ)
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return start.timestamp(), (start.timestamp() + 86400)
+
+def game_usage():
     if not os.path.exists(LOG): return {"in": 0, "out": 0, "hit": 0, "calls": 0}
-    day = datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%m-%d")
+    day = datetime.now(TZ).strftime("%m-%d")
     a = {"in": 0, "out": 0, "hit": 0, "calls": 0}
     for line in open(LOG, encoding="utf-8"):
         try: r = json.loads(line)
@@ -28,18 +33,40 @@ def today_usage():
         a["hit"] += r.get("hit", 0); a["calls"] += 1
     return a
 
+def chat_usage():
+    a = {"in": 0, "out": 0, "hit": 0, "calls": 0}
+    try:
+        lo, hi = _day_range()
+        c = sqlite3.connect(f"file:{CHAT_DB}?mode=ro", uri=True)
+        for other, cached, out in c.execute(
+                "select token_input_other, token_input_cached, token_output from provider_stats "
+                "where start_time>=? and start_time<?", (lo, hi)):
+            a["in"] += (other or 0) + (cached or 0)
+            a["hit"] += (cached or 0)
+            a["out"] += (out or 0)
+            a["calls"] += 1
+        c.close()
+    except Exception:
+        pass
+    return a
+
 def cost(a, peak=None):
+    """人民币；deepseek-flash 价。命中/未命中/输出。"""
     peak = is_peak() if peak is None else peak
-    p_in_hit = 0.04 if peak else 0.02
-    p_in_miss = 2.0 if peak else 1.0
+    p_hit = 0.04 if peak else 0.02
+    p_miss = 2.0 if peak else 1.0
     p_out = 8.0 if peak else 4.0
     miss = max(0, a["in"] - a["hit"])
-    return (a["hit"] * p_in_hit + miss * p_in_miss + a["out"] * p_out) / 1_000_000
+    return (a["hit"] * p_hit + miss * p_miss + a["out"] * p_out) / 1_000_000
+
+def total():
+    g, c = game_usage(), chat_usage()
+    return g, c, cost(g) + cost(c)
 
 if __name__ == "__main__":
-    a = today_usage(); c = cost(a)
+    g, c, spent = total()
     if "--check" in sys.argv:
-        # 退出码 1 = 超预算，daemon 据此跳过这一轮
-        sys.exit(1 if c >= CAP_YUAN else 0)
-    print(f"今日 {a['calls']} 次调用 | 输入 {a['in']} 输出 {a['out']} 命中 {a['hit']}")
-    print(f"估算花费 {c:.3f} 元 ({'高峰' if is_peak() else '空闲'}) | 预算 {CAP_YUAN} 元 | 余 {CAP_YUAN - c:.3f} 元")
+        sys.exit(1 if spent >= CAP_YUAN else 0)
+    print(f"游戏：{g['calls']} 次 | 入 {g['in']} 出 {g['out']} 命中 {g['hit']} | {cost(g):.3f} 元")
+    print(f"聊天：{c['calls']} 次 | 入 {c['in']} 出 {c['out']} 命中 {c['hit']} | {cost(c):.3f} 元")
+    print(f"合计 {spent:.3f} 元 ({'高峰' if is_peak() else '空闲'}) | 预算 {CAP_YUAN} 元 | 余 {CAP_YUAN - spent:.3f} 元")
