@@ -372,5 +372,10 @@
   "effect": "",
   "ok": 1,
   "fail": 0
+ },
+ "fill Hulu → drink hulu → east": {
+  "effect": "",
+  "ok": 1,
+  "fail": 0
  }
 }

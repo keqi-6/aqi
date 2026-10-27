@@ -14,8 +14,7 @@ JOURNAL = "/opt/qqbot/legacy/journal.jsonl"
 AGENT = "/opt/qqbot/mud/brain.py"
 
 
-import llmcfg
-
+from aqi.core import llmcfg
 SELF_NOTE_SYS = """读阿栖刚说的一句话。判断她有没有从中对自己产生新的认识——
 关于她怎么说话、在群里怎么跟人相处、喜欢或不喜欢什么、想变成什么样。
 有就输出一句第一人称的话（不超过 40 字，像自己给自己写备注）。
@@ -167,7 +166,7 @@ class PersonaLive(Star):
                 pass
             rel_s = ""
             try:
-                import people as _people
+                from aqi.social import people as _people
                 _p = _people.get(event.get_sender_id()) or {}
                 _w = _p.get("warmth", 0.0)
                 if _w > 0.5:   _tone = "很亲近：话可以少，别客套"
@@ -179,7 +178,7 @@ class PersonaLive(Star):
                 pass
             # 记忆：只取最相关的 2 条
             try:
-                import memories as _mem
+                from aqi.memory import memories as _mem
                 _hits = _mem.recall(event.message_str or "", k=2, world="qq")
                 _hits = [h for h in _hits if h["text"][:10] not in (req.system_prompt or "")][:2]
                 for h in _hits:
@@ -187,6 +186,12 @@ class PersonaLive(Star):
             except Exception:
                 pass
             parts = pick_sections(event.message_str or "", d, live_s, rel_s)
+            try:
+                from aqi.mind import autonomy
+                _its = [i["text"] for i in autonomy.intents()[:2]]
+                if _its: parts.append("【你自己想做的】" + "；".join(_its))
+            except Exception:
+                pass
             try:
                 _gs = group_style()
                 if _gs: parts.append("【本群语感】" + _gs)
@@ -200,7 +205,7 @@ class PersonaLive(Star):
             try:
                 import sys as _s2
                 if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
-                import affect as _af
+                from aqi.social import affect as _af
                 _m = event.message_str or ""
                 if any(w in _m for w in ("厉害", "好看", "喜欢你", "真好", "不错")):
                     _af.apply(0.08, 0.03, "被夸")
@@ -214,7 +219,7 @@ class PersonaLive(Star):
             if not parts:
                 return
             try:
-                import selfmodel as _self
+                from aqi.memory import selfmodel as _self
                 _mine = _self.load()
                 if _mine.strip():
                     parts.append("【你给自己写的本子】\n" + _mine[-800:])
@@ -276,7 +281,7 @@ class PersonaLive(Star):
             bus.push("qq", "in", event.message_str, event.get_sender_id())
             people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.03)
             try:
-                import memories as _mem
+                from aqi.memory import memories as _mem
                 if (event.message_str or "").strip():
                     _mem.remember(f"{event.get_sender_name() or event.get_sender_id()}说：{event.message_str}",
                                   importance=0.35, kind="chat", world="qq")
@@ -310,10 +315,10 @@ class PersonaLive(Star):
             import threading, objectives as _obj
             threading.Thread(target=_obj.extract, args=(text,), daemon=True).start()
             if __import__("random").random() < 0.2:
-                import selfmodel as _self
+                from aqi.memory import selfmodel as _self
                 def _reflect(t=text):
                     try:
-                        import selfmodel as sm
+                        from aqi.memory import selfmodel as sm
                         out = llmcfg.ask_system(SELF_NOTE_SYS, t[:400], temp=0.8,
                                                 max_tokens=80, module="self_note", timeout=30)
                         out = out.strip('"“” ')
@@ -347,7 +352,7 @@ class PersonaLive(Star):
         try:
             import sys as _sys
             if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
-            import selfmodel
+            from aqi.memory import selfmodel
             t = selfmodel.add(text)
             yield event.plain_result("记下了" if t else "这句我本来就这么想")
         except Exception as e:
@@ -359,7 +364,7 @@ class PersonaLive(Star):
         try:
             import sys as _sys
             if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
-            import core.store as S
+            from aqi.core import store as S
             t = (text or "").strip()
             if not t:
                 yield event.plain_result("要忘掉哪件？说清楚点")

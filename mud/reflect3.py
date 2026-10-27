@@ -21,6 +21,7 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
  "self_notes":["她自己想记住的一条自我提醒，最多 1 条，没有就空数组"],
  "focal":["最近反复出现的念头/主题，最多 3 条，每条 8 字以内"],
  "insights":[{"thought":"从这些事里想明白的一件事","evidence":"依据哪件事"}],
+ "intents":["她接下来自己想做的事，1~2 条，要具体（想去看哪、想问谁、想试什么），没有就空数组"],
  "people":[{"name":"人名","fact":"对他的新认识，一句话"}]}
 要求：
 - self_facts 必须是**从经历里推出来的**（比如"遇到饿会先去摘果子，不慌"），不要复述事件
@@ -103,6 +104,12 @@ def main():
         from aqi.memory import selfmodel
         for n in (d.get("self_notes") or [])[:1]:
             if n: selfmodel.add(str(n)[:60], "我想改的地方")
+    except Exception:
+        pass
+    try:
+        from aqi.mind import autonomy
+        for it in (d.get("intents") or [])[:2]:
+            if str(it).strip(): autonomy.add_intent(str(it)[:60])
     except Exception:
         pass
     for p in d.get("people") or []:

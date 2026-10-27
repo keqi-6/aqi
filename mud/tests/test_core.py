@@ -135,12 +135,10 @@ def test_llm_single_entry():
         if "provider_sources" in src: bad.append(os.path.basename(f))
     assert not bad, f"这些文件绕过了 llmcfg: {bad}"
 
-def test_stock_first():
-    import brain
-    st = {"location": "未明谷", "hp_num": {"food": 200, "water": 50}, "inventory": ["Hulu"]}
-    assert brain._stock_first(st, {}, ["west"]) == "fill Hulu"
-    st2 = {"location": "集镇小道", "hp_num": {"food": 200, "water": 200}, "inventory": ["Hulu"]}
-    assert brain._stock_first(st2, {}, ["west"]) is None
+def test_autonomy():
+    from aqi.mind import autonomy
+    opp = autonomy.opportunities({"location": "未明谷", "exits": ["west"], "npcs": ["Lao han"]}, {})
+    assert any(o["kind"] in ("talk", "rest", "try", "explore", "intent") for o in opp)
 
 def test_stock_quest():
     import importlib.util, json
