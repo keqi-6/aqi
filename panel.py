@@ -1,5 +1,6 @@
-import json, os, socket, subprocess, threading, time, urllib.request
+import json, os, socket, subprocess, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path.insert(0, "/opt/qqbot/mud")
 
 WEBUI = "/opt/QQ/resources/app/app_launcher/napcat/config/webui.json"
 NAPCAT_TOKEN = json.load(open(WEBUI)).get("token", "")
@@ -41,11 +42,34 @@ def napcat_login():
     except Exception as e:
         return {"ok": False, "phase": "unknown", "err": str(e)[:60]}
 
+def aqi_presence(qq_ok=False):
+    body, room = False, ""
+    try:
+        from aqi2 import cli
+        r = cli.alive(timeout=2)
+        body = bool(r.get("ok")); room = r.get("room") or ""
+    except Exception:
+        pass
+    daemon = bool(run(["pgrep", "-f", "daemon[.]sh"]).stdout.strip())
+    age = None
+    for p in ("/tmp/aqi_mud_cycle.heartbeat", "/tmp/mud_cycle.log"):
+        if os.path.exists(p):
+            age = max(0.0, time.time() - os.path.getmtime(p)); break
+    try:
+        from aqi.core.presence import compute
+        return compute(body_ok=body, daemon_ok=daemon, cycle_age_s=age,
+                       qq_ok=qq_ok, room=room)
+    except Exception as e:
+        return {"state": "offline", "label": "状态不可读", "err": str(e)[:60]}
+
+
 def status():
     q = qq_running(); a = bool(astrbot_pids())
+    login = napcat_login() if q else {"ok": False, "phase": "stopped"}
     return {
-        "qq": {"running": q, "login": napcat_login() if q else {"ok": False, "phase": "stopped"}},
+        "qq": {"running": q, "login": login},
         "astrbot": {"running": a, "webui": port_open(6185), "adapter": port_open(6199), "pids": astrbot_pids()},
+        "aqi": aqi_presence(qq_ok=bool(login.get("ok"))),
         "time": time.strftime("%H:%M:%S"),
     }
 
@@ -119,6 +143,11 @@ a:active{opacity:.7}
 </div>
 
 <div class="card">
+  <div class="row"><span class="name"><span id="aqidot" class="dot off"></span>阿栖（常驻）</span><span class="meta" id="aqiup"></span></div>
+  <div class="meta" id="aqimeta">查询中…</div>
+</div>
+
+<div class="card">
   <div style="margin-bottom:8px"><button class="ok" onclick="act('start_all')">一键全部启动</button></div>
   <div><a href="http://127.0.0.1:6185" target="_blank">AstrBot 控制台（人格/插件/模型）</a></div>
   <div style="margin-top:6px"><a href="http://127.0.0.1:6099/webui" target="_blank">NapCat 控制台（QQ 登录）</a></div>
@@ -129,7 +158,11 @@ a:active{opacity:.7}
 async function refresh(){
   try{
     const r = await fetch('/api/status'); const s = await r.json();
-    const q = s.qq, a = s.astrbot;
+    const q = s.qq, a = s.astrbot, p = s.aqi || {};
+    document.getElementById('aqidot').className = 'dot ' + (p.state === 'online' ? 'on' : (p.state === 'partial' ? 'warn' : 'off'));
+    document.getElementById('aqiup').textContent = p.label || '未知';
+    document.getElementById('aqimeta').textContent = (p.room ? ('身体在 ' + p.room) : '身体不可达')
+      + (p.cycle_age_s != null ? (' · 上一轮 ' + p.cycle_age_s + 's 前') : ' · 无心跳');
     document.getElementById('qdot').className = 'dot ' + (q.running ? (q.login.ok ? 'on' : 'warn') : 'off');
     document.getElementById('qup').textContent = q.running ? (q.login.ok ? '在线' : '已启动/未登录') : '未运行';
     document.getElementById('qmeta').textContent = q.running
