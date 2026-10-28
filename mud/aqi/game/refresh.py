@@ -27,6 +27,13 @@ def context(st, world):
         m = worldmap.load()
         m = worldmap.see_room(m, st.get("location"), "", st.get("exits"), st.get("room_items"), st.get("npcs"))
         worldmap.save(m)
+        try:
+            from aqi.mind import belief
+            belief.observe("room", st.get("location"))
+            for n in (st.get("npcs") or []):
+                belief.observe("npc", n)
+        except Exception:
+            pass
     except Exception:
         pass
     try:
