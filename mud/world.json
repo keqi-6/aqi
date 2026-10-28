@@ -417,11 +417,11 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "location": "岩桂花园",
+  "location": "尚武堂",
   "hp_num": {
-   "food": 248,
+   "food": 183,
    "max_food": 300,
-   "water": 158,
+   "water": 93,
    "max_water": 300,
    "qi": 100,
    "max_qi": 100,
@@ -440,15 +440,17 @@
    "Ye guo"
   ],
   "npcs": [
-   "Unclepy",
-   "A shu",
-   "You kunyi"
+   "Foolish",
+   "shelf",
+   "drink",
+   "Wu shi",
+   "Qianjin"
   ],
   "inventory": [
    "Ye guo",
    "Hulu"
   ],
-  "status_text": "健康",
+  "status_text": "健康、疲倦",
   "changes": {
    "exits": true,
    "lost": [
@@ -459,26 +461,6 @@
   "inventory_count": 2
  },
  "log": [
-  {
-   "t": "12:42",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "12:42",
-   "task": "任务：ask You kunyi about 闯荡江湖！",
-   "ok": true
-  },
-  {
-   "t": "12:43",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "12:45",
-   "task": "庄主就在眼前，任务提示让我向他打听闯荡江湖，可我已经问过一次没答上来——换个问法",
-   "ok": false
-  },
   {
    "t": "12:46",
    "task": "look You kunyi",
@@ -658,6 +640,26 @@
    "t": "13:32",
    "task": "north → north",
    "ok": true
+  },
+  {
+   "t": "13:35",
+   "task": "north → north → look",
+   "ok": true
+  },
+  {
+   "t": "13:36",
+   "task": "整备 → fill hulu → drink hulu → drink hulu → eat ye guo → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "13:36",
+   "task": "south → north",
+   "ok": true
+  },
+  {
+   "t": "13:37",
+   "task": "按计划（任务动作）：south",
+   "ok": true
   }
  ],
  "critiques": [
@@ -716,45 +718,48 @@
   {
    "想": "补信息：票号在哪",
    "权重": 0.7
+  },
+  {
+   "想": "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
+   "权重": 0.45
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.35,
-  "饥饿": 0.02,
-  "想挣钱": 0.35,
-  "自主": 0.83,
+  "口渴": 0.76,
+  "饥饿": 0.1,
+  "想挣钱": 0.1,
+  "自主": 0.85,
   "胜任": 0.64,
-  "关系": 0.35,
-  "意外": 0.49,
+  "关系": 0.79,
+  "意外": 0.5,
   "好奇": 1.0,
-  "疲惫": 0.09,
-  "想说话": 0.64,
-  "困": 0.04,
-  "惦记事": 0.0
+  "疲惫": 0.6,
+  "想说话": 0.01,
+  "困": 0.7,
+  "惦记事": 0.7
  },
- "objectives_pending": false,
- "think": "水还差不少，先往北去女浴室把葫芦灌满，路上顺便看看正厅什么样。",
+ "objectives_pending": true,
+ "think": "水还差不少，得先找着水源灌满葫芦——记得女浴室在柳秀山庄那边，往南走再往东。",
  "last_proactive_ts": 1793155308.5104692,
- "last_known_location": "岩桂花园",
+ "last_known_location": "尚武堂",
  "last_new_room_ts": 1793162096.7081878,
- "last_status_text": "健康",
+ "last_status_text": "健康、疲倦",
  "last_out": "",
  "last_talk_ts": 1793155379.1789868,
  "kb_hints": [
-  "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。",
+  "杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。",
   "商店由老板经营：输入 list 看货，buy <物品> [数量] 买，sell <物品> 卖。对老板 say 不会成交。",
-  "杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。"
+  "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
  ],
  "last_plan": [
-  "north",
-  "north"
+  "south"
  ],
  "plan_hist": [
-  "north north",
-  "north north",
-  "north north",
-  "north north"
+  "north north look",
+  "fill hulu drink hulu drink hulu eat ye guo eat ye guo",
+  "south north",
+  "south"
  ],
  "aims": [],
  "wm": [
@@ -764,13 +769,8 @@
    "salience": 0.75
   },
   {
-   "kind": "memory",
-   "text": "在岩桂花园：north → north",
-   "salience": 0.57
-  },
-  {
    "kind": "knowledge",
-   "text": "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。",
+   "text": "杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。",
    "salience": 0.48
   },
   {
@@ -780,7 +780,7 @@
   },
   {
    "kind": "knowledge",
-   "text": "杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。",
+   "text": "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。",
    "salience": 0.48
   },
   {
@@ -790,17 +790,22 @@
   },
   {
    "kind": "memory",
-   "text": "在岩桂花园：north → look",
+   "text": "在西厢房：ask You kunyi about 尚武堂 → look You kunyi",
+   "salience": 0.14
+  },
+  {
+   "kind": "memory",
+   "text": "在尚武堂：ask A shu about 睡觉 → north",
    "salience": 0.09
   },
   {
    "kind": "memory",
-   "text": "在岩桂花园：ask A shu about 厢房",
-   "salience": 0.09
+   "text": "在尚武堂：south → sleep → look",
+   "salience": 0.08
   }
  ],
  "means": [],
- "last_dir": "north",
+ "last_dir": "south",
  "route": "",
  "candidates_raw": [
   {
@@ -812,8 +817,16 @@
   {
    "kind": "move",
    "cmd": "south",
-   "why": "出口",
-   "need": "explore"
+   "why": "去票号做：go 票号",
+   "need": "quest",
+   "goal": "任务动作",
+   "plan_steps": [
+    "south",
+    "south",
+    "south",
+    "south",
+    "east"
+   ]
   },
   {
    "kind": "get",
@@ -832,12 +845,6 @@
    "cmd": "drink Hulu",
    "why": "容器",
    "need": "water"
-  },
-  {
-   "kind": "info",
-   "cmd": "list",
-   "why": "记忆里的货过期了，重新看看",
-   "need": "info"
   },
   {
    "kind": "buy",
@@ -860,7 +867,7 @@
   {
    "kind": "ready",
    "cmd": "hp",
-   "why": "整备：水还差 37%、食物还差 7%；没到谷口要求的八成",
+   "why": "整备：水还差 59%、食物还差 29%；没到谷口要求的八成",
    "need": "ready"
   },
   {
@@ -873,12 +880,6 @@
    "kind": "info",
    "cmd": "skills",
    "why": "看看自己会什么",
-   "need": "info"
-  },
-  {
-   "kind": "info",
-   "cmd": "localmaps",
-   "why": "看看附近还有什么地方",
    "need": "info"
   },
   {
@@ -897,12 +898,6 @@
    "cmd": "look hulu",
    "why": "先看看壶里还剩多少",
    "need": "water"
-  },
-  {
-   "kind": "help",
-   "cmd": "help learn",
-   "why": "学一下 learn 是干什么的",
-   "need": "grow"
   }
  ],
  "plans_draft": [
@@ -916,11 +911,17 @@
   },
   {
    "cmd": "south",
-   "why": "出口",
+   "why": "去票号做：go 票号",
    "kind": "move",
-   "need": "explore",
-   "goal": "",
-   "plan_steps": []
+   "need": "quest",
+   "goal": "任务动作",
+   "plan_steps": [
+    "south",
+    "south",
+    "south",
+    "south",
+    "east"
+   ]
   },
   {
    "cmd": "get Ye guo",
@@ -943,14 +944,6 @@
    "why": "容器",
    "kind": "use",
    "need": "water",
-   "goal": "",
-   "plan_steps": []
-  },
-  {
-   "cmd": "list",
-   "why": "记忆里的货过期了，重新看看",
-   "kind": "info",
-   "need": "info",
    "goal": "",
    "plan_steps": []
   },
@@ -980,7 +973,7 @@
   },
   {
    "cmd": "hp",
-   "why": "整备：水还差 37%、食物还差 7%；没到谷口要求的八成",
+   "why": "整备：水还差 59%、食物还差 29%；没到谷口要求的八成",
    "kind": "ready",
    "need": "ready",
    "goal": "",
@@ -997,14 +990,6 @@
   {
    "cmd": "skills",
    "why": "看看自己会什么",
-   "kind": "info",
-   "need": "info",
-   "goal": "",
-   "plan_steps": []
-  },
-  {
-   "cmd": "localmaps",
-   "why": "看看附近还有什么地方",
    "kind": "info",
    "need": "info",
    "goal": "",
@@ -1033,68 +1018,68 @@
    "need": "water",
    "goal": "",
    "plan_steps": []
-  },
-  {
-   "cmd": "help learn",
-   "why": "学一下 learn 是干什么的",
-   "kind": "help",
-   "need": "grow",
-   "goal": "",
-   "plan_steps": []
   }
  ],
  "candidates": [
   {
-   "cmd": "score",
-   "why": "看看自己的经验、钱和状态",
-   "score": 0.227,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "求知+0.3，风险-0.1，好奇+0.0"
-  },
-  {
    "cmd": "jq",
    "why": "看看有没有活接",
-   "score": 0.42,
+   "score": 0.733,
    "plan_steps": [],
    "goal": "",
-   "why_score": "任务+0.3，风险-0.1，钱+0.1"
+   "why_score": "任务+0.7，风险-0.1，节奏+0.1"
   },
   {
-   "cmd": "skills",
-   "why": "看看自己会什么",
-   "score": 0.227,
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
+   "score": 0.753,
    "plan_steps": [],
    "goal": "",
-   "why_score": "求知+0.3，风险-0.1，好奇+0.0"
-  },
-  {
-   "cmd": "localmaps",
-   "why": "看看附近还有什么地方",
-   "score": 0.227,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "求知+0.3，风险-0.1，好奇+0.0"
+   "why_score": "整备+0.7，饿+0.0，好奇+0.0"
   },
   {
    "cmd": "drink Hulu",
    "why": "容器",
-   "score": 0.167,
+   "score": 0.584,
    "plan_steps": [],
    "goal": "",
-   "why_score": "渴+0.1，好奇+0.0，整备+0.0"
+   "why_score": "渴+0.6，好奇+0.0，整备+0.0"
   },
   {
    "cmd": "fill Hulu",
    "why": "先灌满带走",
-   "score": 0.167,
+   "score": 0.584,
    "plan_steps": [],
    "goal": "",
-   "why_score": "渴+0.1，好奇+0.0，整备+0.0"
+   "why_score": "渴+0.6，好奇+0.0，整备+0.0"
+  },
+  {
+   "cmd": "south",
+   "why": "去票号做：go 票号",
+   "score": 0.198,
+   "plan_steps": [
+    "south",
+    "south",
+    "south",
+    "south",
+    "east"
+   ],
+   "goal": "任务动作",
+   "why_score": "任务+0.7，整备-0.5，风险-0.1"
+  },
+  {
+   "cmd": "get Ye guo",
+   "why": "地上有",
+   "score": 0.053,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "饿+0.0，好奇+0.0，整备+0.0"
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
- "cand_used": [],
+ "cand_used": [
+  "south"
+ ],
  "bad_dir": "这间房没有 east 这个方向，能走的是 ['north', 'south']",
  "shop": [
   {
@@ -1127,12 +1112,12 @@
   },
   {
    "kind": "chat",
-   "text": "群里刚说：把nerou的仓库发我看看",
+   "text": "群里刚说：可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
    "why": "你听到了"
   },
   {
    "kind": "chat",
-   "text": "群里刚说：活在游戏世界和打游戏区别很大吗",
+   "text": "群里刚说：这个全桑应该清楚",
    "why": "你听到了"
   },
   {
@@ -1147,20 +1132,20 @@
   },
   {
    "kind": "talk",
-   "text": "找 Unclepy 聊聊",
-   "cmd": "ask Unclepy about 江湖"
+   "text": "找 Foolish 聊聊",
+   "cmd": "ask Foolish about 江湖"
   }
  ],
  "heard_qq": [
-  "把nerou的仓库发我看看",
-  "活在游戏世界和打游戏区别很大吗"
+  "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
+  "这个全桑应该清楚"
  ],
  "last_surprise": 0.5,
  "last_surprise_why": "以为能走通，没动",
- "last_surprise_ts": 1793165538.20467,
+ "last_surprise_ts": 1793165846.5694633,
  "surprise_stats": {
-  "n": 402,
-  "sum": 80.5
+  "n": 406,
+  "sum": 81.9
  },
  "chat_availability": 1.0,
  "ctx_blocks": [
@@ -1172,15 +1157,17 @@
  ],
  "recipe_index": "找水喝（渴了附近有水源）；补水到满（渴了在水边一次补足）；去测试地方（去测试地方）；测试任务（测试任务）；去补水（女浴室）（去补水（女浴室））；西厢房（西厢房）",
  "recipe_steps": [
-  "north ;; north"
+  "fill hulu ;; drink hulu ;; drink hulu ;; eat ye guo ;; eat ye guo"
  ],
  "memory_index": "sleep 只能在有：sleep 只能在有床的房间用（客栈、厢房）；镇上的客栈要花点钱，柳秀山庄的厢房也能睡。；fill 只能在有水：fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。；fill 只在有水源：fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。；酒铺老汉能问出水源：酒铺老汉能问出水源，酒铺本身不卖水，渴了先找他打听再往镇上找河。；酒铺不是水源：酒铺不是水源，渴了先问老汉哪儿有水，顺便看他卖不卖酒。",
  "recipe_match": [
-  "north",
-  "north"
+  "fill hulu",
+  "drink hulu",
+  "drink hulu",
+  "eat ye guo"
  ],
  "jq_hint": "到票号把钱都给取出来",
- "jq_ts": 1793164553.5116727,
+ "jq_ts": 1793165697.2133896,
  "notices": [
   "问过A shu「厢房」了，换个问法",
   "这里灌不上水，可能不是水源，先换个地方",
@@ -1209,49 +1196,54 @@
   "这里灌不上水，可能不是水源，先换个地方",
   "这里灌不上水，可能不是水源，先换个地方",
   "这里灌不上水，可能不是水源，先换个地方",
-  "问过A shu「水」了，换个问法"
+  "问过A shu「水」了，换个问法",
+  "这里灌不上水，可能不是水源，先换个地方"
  ],
  "quest": {
-  "has_task": false,
+  "has_task": true,
   "finished": false,
-  "name": "",
+  "name": "票号",
   "kind": "",
   "remaining": "",
-  "raw": "",
-  "action": "",
+  "raw": "到票号把钱都给取出来",
+  "action": "go 票号",
   "topics": [],
-  "tags": [],
-  "lines": []
+  "goal": "前往票号取出全部存款",
+  "tags": [
+   "go"
+  ],
+  "lines": [
+   "到票号把钱都给取出来"
+  ]
  },
  "agenda": {
   "phase": "白天",
   "hint": "白天该进城、找活、见人；别在野地里耗"
  },
  "recent_cmds": [
-  "ask Ya huan about 票号",
-  "ask Unclepy about 水源",
+  "look",
+  "fill hulu",
+  "drink hulu",
+  "drink hulu",
+  "eat ye guo",
+  "eat ye guo",
+  "south",
   "north",
-  "north",
-  "north",
-  "north",
-  "north",
-  "north",
-  "north",
-  "north"
+  "south"
  ],
  "water_left": "",
  "stock": {
-  "water": 0.5266666666666666,
-  "food": 0.8266666666666667,
+  "water": 0.31,
+  "food": 0.61,
   "food_items": 1,
   "containers": 1
  },
  "readiness": {
-  "water": 0.5266666666666666,
-  "food": 0.8266666666666667,
+  "water": 0.31,
+  "food": 0.61,
   "gaps": {
-   "water": 0.3733333333333334,
-   "food": 0.07333333333333336
+   "water": 0.5900000000000001,
+   "food": 0.29000000000000004
   },
   "ready": false,
   "gate_ok": false
@@ -1263,18 +1255,18 @@
   "east",
   "west"
  ],
- "mental_map": "你在岩桂花园；走过：north→柳秀山庄正厅、south→长廊；没走过：east/west",
+ "mental_map": "你在尚武堂；走过：south→柳秀山庄正厅、north→柳秀山庄正厅；没走过：east/west",
  "nav": {
   "need": "water",
-  "here": "岩桂花园",
+  "here": "尚武堂",
   "options": [
    {
     "room": "女浴室",
     "conf": 0.94,
-    "route": "往 north 到 柳秀山庄正厅，再往 east 到 东厢房，再往 north 到 女浴室",
-    "first": "north",
+    "route": "往 south 到 柳秀山庄正厅，再往 east 到 东厢房，再往 north 到 女浴室",
+    "first": "south",
     "steps": [
-     "north",
+     "south",
      "east",
      "north"
     ]
@@ -1282,23 +1274,17 @@
   ],
   "unknown": false
  },
- "nav_text": "水不够；女浴室（往 north 到 柳秀山庄正厅，再往 east 到 东厢房，再往 north 到 女浴室）",
+ "nav_text": "水不够；女浴室（往 south 到 柳秀山庄正厅，再往 east 到 东厢房，再往 north 到 女浴室）",
  "inner_thoughts": [
-  "群里说：活在游戏世界和打游戏区别很大吗",
-  "还惦记着：去补水（女浴室），下一步 north",
-  "还没接活，得找人问问"
+  "群里说：可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
+  "还惦记着：去补水（女浴室），下一步 south",
+  "群里说：这个全桑应该清楚"
  ],
- "self_brief": "此刻：游戏：岩桂花园；身体在岩桂花园（江湖；水158/食物248）；任务提示：到票号把钱都给取出来；刚在游戏里：13:30 north → north；正想去：water；QQ 最近（不一定此刻）：在聊：方面做的已经很好 了吧；好像是 她有活在一个真实 游戏世界里吗；把nerou的仓 库发我看看；活在游戏世界和打 游戏区别（刚刚）；前一段：差不多了；还在忙；想探索：心里痒，想去看看没去过的地方；过去这一路（旧）：在尚武堂摸清了水与果子的补给节奏 → 在未明谷里转悠，问路问得不太顺 → 在柳秀山庄转了一圈，问了庄主一句没问出什么，倒是记得打水睡觉；你看重：好奇、从容、自立；此刻注意：[mud] 补信息：票号在哪；答应过：回头帮你看看镇上的客栈；刚想：还惦记着：去补水（女浴室），下一步 north；还没接活，得找人问问；经验：jq 一般会给一条能做的线索",
+ "self_brief": "此刻：游戏：尚武堂；身体在尚武堂（江湖；水93/食物183）；手头任务：票号；任务提示：到票号把钱都给取出来；刚在游戏里：13:36 south → north；正想去：water；QQ 最近（不一定此刻）：在聊：播 的时候就是跟游戏 有很强的互联吧 他仓库有没有开园；可是nero直播 的时候就是跟游戏 有很强的互联吧 他仓库有没有（刚刚）；前一段：方面做的已经很好；想探索：心里痒，想去看看没去过的地方；过去这一路（旧）：在尚武堂摸清了水与果子的补给节奏 → 在未明谷里转悠，问路问得不太顺 → 在柳秀山庄转了一圈，问了庄主一句没问出什么，倒是记得打水睡觉；你看重：好奇、从容、自立；此刻注意：[mud] 按计划：任务动作；[qq] 可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有；答应过：回头帮你看看镇上的客栈；刚想：还惦记着：去补水（女浴室），下一步 south；群里说：这个全桑应该清楚；经验：jq 一般会给一条能做的线索",
  "food_here": "尚武堂",
- "stay_count": 5,
+ "stay_count": 3,
  "water_here": null,
- "shop_memory": [
-  {
-   "name": "牛皮酒袋",
-   "id": "Jiudai",
-   "price": "二十文铜板"
-  }
- ],
+ "shop_memory": [],
  "npc_hint": "阿栖想找 Unclepy 问水源，却被告知此处没有此人。",
  "workspace": {
   "channels": {
@@ -1306,25 +1292,58 @@
     "focus": {
      "channel": "mud",
      "kind": "mud",
-     "text": "补信息：票号在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793165464.081919,
+     "text": "按计划：任务动作",
+     "score": 1.1,
+     "source": "plan",
+     "since": 1793165831.451244,
      "ttl": 120,
-     "why": "不知道才要找",
+     "why": "已经承诺的路线",
      "repeat": 0
     },
     "items": [
      {
       "channel": "mud",
       "kind": "mud",
-      "text": "north → north",
+      "text": "补信息：票号在哪",
+      "score": 0.7,
+      "source": "info",
+      "since": 1793165799.2493696,
+      "ttl": 120,
+      "why": "不知道才要找",
+      "repeat": 0
+     },
+     {
+      "channel": "mud",
+      "kind": "mud",
+      "text": "south → north",
       "score": 0.5,
       "source": "mud",
-      "since": 1793165407.3877254,
+      "since": 1793165818.8915079,
       "ttl": 120,
       "why": "",
-      "repeat": 1
+      "repeat": 0
+     },
+     {
+      "channel": "mud",
+      "kind": "mud",
+      "text": "整备 → fill hulu → drink hulu → drink hulu → eat ye guo → eat ye guo",
+      "score": 0.5,
+      "source": "mud",
+      "since": 1793165823.3035662,
+      "ttl": 120,
+      "why": "",
+      "repeat": 0
+     },
+     {
+      "channel": "mud",
+      "kind": "mud",
+      "text": "按计划：任务动作",
+      "score": 1.1,
+      "source": "plan",
+      "since": 1793165831.451244,
+      "ttl": 120,
+      "why": "已经承诺的路线",
+      "repeat": 0
      },
      {
       "channel": "mud",
@@ -1332,7 +1351,7 @@
       "text": "补信息：Youkunyi在哪",
       "score": 0.7,
       "source": "info",
-      "since": 1793165464.081919,
+      "since": 1793165831.451244,
       "ttl": 120,
       "why": "不知道才要找",
       "repeat": 0
@@ -1343,7 +1362,7 @@
       "text": "补信息：you在哪",
       "score": 0.7,
       "source": "info",
-      "since": 1793165464.081919,
+      "since": 1793165831.451244,
       "ttl": 120,
       "why": "不知道才要找",
       "repeat": 0
@@ -1354,7 +1373,7 @@
       "text": "补信息：西厢房在哪",
       "score": 0.7,
       "source": "info",
-      "since": 1793165464.081919,
+      "since": 1793165831.451244,
       "ttl": 120,
       "why": "不知道才要找",
       "repeat": 0
@@ -1365,48 +1384,105 @@
       "text": "补信息：票号在哪",
       "score": 0.7,
       "source": "info",
-      "since": 1793165464.081919,
+      "since": 1793165831.451244,
       "ttl": 120,
       "why": "不知道才要找",
       "repeat": 0
      }
     ],
-    "updated": 1793165464.081919
+    "updated": 1793165831.451244
    },
    "qq": {
-    "focus": null,
-    "items": [],
-    "updated": 1793165019.603745
+    "focus": {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
+     "score": 0.45,
+     "source": "qq",
+     "since": 1793165750.2025487,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    "items": [
+     {
+      "channel": "qq",
+      "kind": "qq",
+      "text": "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
+      "score": 0.45,
+      "source": "qq",
+      "since": 1793165750.2025487,
+      "ttl": 120,
+      "why": "",
+      "repeat": 0
+     },
+     {
+      "channel": "qq",
+      "kind": "qq",
+      "text": "这个全桑应该清楚",
+      "score": 0.45,
+      "source": "qq",
+      "since": 1793165757.1513515,
+      "ttl": 120,
+      "why": "",
+      "repeat": 0
+     }
+    ],
+    "updated": 1793165757.1513515
    }
   },
   "broadcast": [
    {
     "channel": "mud",
     "kind": "mud",
-    "text": "补信息：票号在哪",
-    "score": 0.7,
-    "source": "info",
-    "since": 1793165464.081919,
+    "text": "按计划：任务动作",
+    "score": 1.1,
+    "source": "plan",
+    "since": 1793165831.451244,
     "ttl": 120,
-    "why": "不知道才要找",
+    "why": "已经承诺的路线",
+    "repeat": 0
+   },
+   {
+    "channel": "qq",
+    "kind": "qq",
+    "text": "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
+    "score": 0.45,
+    "source": "qq",
+    "since": 1793165750.2025487,
+    "ttl": 120,
+    "why": "",
     "repeat": 0
    }
   ],
   "focus": {
    "channel": "mud",
    "kind": "mud",
-   "text": "补信息：票号在哪",
-   "score": 0.7,
-   "source": "info",
-   "since": 1793165464.081919,
+   "text": "按计划：任务动作",
+   "score": 1.1,
+   "source": "plan",
+   "since": 1793165831.451244,
    "ttl": 120,
-   "why": "不知道才要找",
+   "why": "已经承诺的路线",
    "repeat": 0
   }
  },
  "habit": null,
- "supply_cooldown": 1793164959.2241213,
- "self_choice_ts": 1793165465.8436394,
+ "supply_cooldown": 1793165771.9638362,
+ "self_choice_ts": 1793165800.8027935,
  "dressed": false,
- "last_action_ts": 1793165538.1924818
+ "last_action_ts": 1793165846.5350726,
+ "plan": {
+  "steps": [
+   "south",
+   "south",
+   "south",
+   "east"
+  ],
+  "i": 1,
+  "goal": "任务动作",
+  "need": "",
+  "target": "",
+  "ts": 1793165800.8028905
+ }
 }

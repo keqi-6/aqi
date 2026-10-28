@@ -1155,6 +1155,24 @@ def test_social_bridge():
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 
+def test_map_observed_wins():
+    from aqi.mind import worldmap
+    old_load, old_save = worldmap.load, worldmap.save
+    mem = {"rooms": {}, "edges": {}, "blocked": {}}
+    worldmap.load = lambda: mem
+    worldmap.save = lambda d: None
+    import aqi.mind.understand as U
+    old = U.parse
+    U.parse = lambda *a, **k: {"rooms": ["甲", "乙"], "edges": [
+        {"from": "甲", "to": "乙", "dir": "east"}]}
+    try:
+        worldmap.record_move(mem, "甲", "east", "丙", True)
+        worldmap.learn_localmap("假图", semantic=True)
+        assert mem["edges"]["甲|east"] == "丙"   # 亲自走过的不能被图覆盖
+        assert mem["edge_meta"]["甲|east"]["source"] == "observed"
+    finally:
+        U.parse = old; worldmap.load, worldmap.save = old_load, old_save
+
 def test_localmap_semantic():
     from aqi.mind import worldmap
     import aqi.mind.understand as U

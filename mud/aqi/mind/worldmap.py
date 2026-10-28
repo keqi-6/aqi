@@ -39,8 +39,10 @@ def record_move(m, frm, direction, to, ok=True):
     """记一条路：从 frm 往 direction 到 to；走不通也记，免得再撞。"""
     if not frm or frm == "未知": return m
     if ok and to and to != "未知":
-        m["edges"][f"{frm}|{direction}"] = to
-        m["blocked"].pop(f"{frm}|{direction}", None)
+        k = f"{frm}|{direction}"
+        m["edges"][k] = to
+        m.setdefault("edge_meta", {})[k] = {"source": "observed", "conf": 1.0, "ts": time.time()}
+        m["blocked"].pop(k, None)
     else:
         m["blocked"][f"{frm}|{direction}"] = time.strftime("%m-%d %H:%M")
     return m
@@ -175,8 +177,17 @@ def _merge_localmap(parsed, source="localmaps"):
             r.setdefault(k, v)
     for k, v in (parsed.get("edges") or {}).items():
         frm, d = k.split("|", 1)
-        if m["edges"].get(k) in (None, "", v):
+        old = m["edges"].get(k)
+        if old in (None, "", v):
             m["edges"][k] = v
+            m.setdefault("edge_meta", {}).setdefault(k, {"source": source, "conf": 0.55, "ts": time.time()})
+        else:
+            meta = (m.get("edge_meta") or {}).get(k) or {}
+            # 亲自走过的边优先；低置信的旧几何边可被新图修正
+            if meta.get("source") == "observed":
+                continue
+            m["edges"][k] = v
+            m.setdefault("edge_meta", {})[k] = {"source": source, "conf": 0.55, "ts": time.time()}
     save(m)
     return {"rooms": len(parsed.get("rooms") or {}), "edges": len(parsed.get("edges") or {}), "source": source}
 

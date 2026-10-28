@@ -82,11 +82,11 @@
  "去补水女浴室": {
   "goal": "去补水（女浴室）",
   "steps": [
-   "east",
-   "look"
+   "north",
+   "north"
   ],
-  "n": 53,
-  "ts": 1793164624.990781,
+  "n": 55,
+  "ts": 1793165750.4473782,
   "pre": {
    "need": "water"
   },
@@ -99,39 +99,44 @@
    },
    {
     "op": "go"
-   },
-   {
-    "op": "scan"
    }
   ]
  },
  "在尚武堂": {
   "goal": "在尚武堂",
   "steps": [
+   "fill hulu",
+   "drink hulu",
+   "drink hulu",
    "eat ye guo",
-   "south",
-   "look"
+   "eat ye guo"
   ],
-  "n": 2,
-  "ts": 1793163530.9360056,
+  "n": 3,
+  "ts": 1793165823.2602954,
   "pre": {},
   "abs": [
+   {
+    "op": "fill"
+   },
+   {
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
+   },
+   {
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
+   },
    {
     "op": "consume",
     "item": "ye guo",
     "how": "eat"
    },
    {
-    "op": "locate"
-   },
-   {
-    "op": "plan"
-   },
-   {
-    "op": "go"
-   },
-   {
-    "op": "scan"
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
    }
   ]
  },
@@ -195,23 +200,40 @@
  "票号": {
   "goal": "票号",
   "steps": [
-   "north",
-   "north"
+   "fill hulu",
+   "drink hulu",
+   "drink hulu",
+   "eat ye guo",
+   "eat ye guo"
   ],
-  "n": 14,
-  "ts": 1793165195.4683154,
+  "n": 15,
+  "ts": 1793165771.9685016,
   "pre": {
    "loc_kind": "food"
   },
   "abs": [
    {
-    "op": "locate"
+    "op": "fill"
    },
    {
-    "op": "plan"
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
    },
    {
-    "op": "go"
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
+   },
+   {
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
+   },
+   {
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
    }
   ]
  },

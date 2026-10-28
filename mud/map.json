@@ -203,17 +203,16 @@
   },
   "尚武堂": {
    "first": "10-28 10:44",
-   "visits": 95,
+   "visits": 105,
    "desc": "",
    "items": [
     "Ye guo"
    ],
    "npcs": [
+    "Foolish",
     "shelf",
     "drink",
     "Wu shi",
-    "Elomeida",
-    "Pitol",
     "Qianjin"
    ],
    "exits": [
@@ -222,11 +221,11 @@
     "east",
     "west"
    ],
-   "last": "10-28 12:59"
+   "last": "10-28 13:37"
   },
   "岩桂花园": {
    "first": "10-28 10:47",
-   "visits": 78,
+   "visits": 82,
    "desc": "",
    "items": [],
    "npcs": [
@@ -240,7 +239,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 13:30",
+   "last": "10-28 13:35",
    "shop": [
     {
      "name": "牛皮酒袋",
