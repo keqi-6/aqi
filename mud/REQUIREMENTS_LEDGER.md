@@ -1805,6 +1805,23 @@ P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合
 
 ---
 
+## 81. P3-F：24h 看护心跳（2026-10-29）
+
+真实现场：
+- daemon 32686 / CLI 14568；cycles `00:25/00:36/00:46/01:03/01:14/01:24`；
+- `healthcheck` 全绿，但 `MUD守护` 只看 `pgrep daemon.sh`，daemon 卡死也会绿；没有“上一轮多久前”。
+
+修复（commit `5a9a3ad`）：
+- `daemon.sh` 启动时 + 每轮 `cycle done` 后写 `/tmp/aqi_mud_cycle.heartbeat`；
+- `healthcheck` 增加 `MUD周期`：心跳/日志 mtime ≤1800s；PID 检查保留；
+- 重启 daemon：PID **26772**，心跳已写，health 全绿（含 MUD周期）；
+- 不改 cadence/预算。
+
+验证：`177/177` + aqi2 **64 套**。
+24h 耐久观察仍在进行，P3-F 不标 complete；下一步 P3-G 反哺。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
