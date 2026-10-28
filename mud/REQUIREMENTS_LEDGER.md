@@ -2196,3 +2196,14 @@ P3-C2 的“水/容器/储备”真机达成；后续再观察 24h 储备。
 - `qq_policy` key 分桶在 100 群规模可用；
 - 未验证真机百人群的消息节奏/延迟；P2 仍不 complete。
 - 测试：`177/177` + aqi2 **79 套**。
+
+---
+
+## 104. P5 真机快照验证（2026-10-29）
+
+执行 `python3 mud/snapshot.py`：
+- 生成 `data/snapshots/snap-20261028-180830.tar.gz`，1.1 MB；
+- 8 个核心文件：`data/store.db`、`mud/card.json`、`state.json`、`self.md`、`commitments/intentions/world/containers`；
+- `manifest.json` 有 sha256；无 token/secret 文件；tar 可读。
+- 结论：跨设备快照可用；daemon 03:00 后会自动跑。
+- 无 live/QQ。
