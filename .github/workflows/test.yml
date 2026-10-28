@@ -33,6 +33,7 @@ jobs:
           python3 mud/aqi2/tests/test_parser_unify.py
           python3 mud/aqi2/tests/test_turn_status.py
           python3 mud/aqi2/tests/test_driver.py
+          python3 mud/aqi2/tests/test_cli_brain_service.py
           python3 mud/aqi2/tests/test_budget_round.py
           python3 mud/aqi2/tests/test_cli_brain_budget.py
           python3 mud/aqi2/tests/test_ask_candidate.py

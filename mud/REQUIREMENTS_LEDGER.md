@@ -1336,6 +1336,24 @@ north → look
 
 ---
 
+## 56. P3-F3 结果：单身体存活门禁（2026-10-28）
+
+真实事故：
+- `cli_service` 进程曾不存在，`/tmp/aqi2_cli.sock` 仍是 stale；
+- `cli.py look` → `BrokenPipeError`；
+- `CLIBody.snapshot` 空 location/wealth/inventory；
+- `world.last_state` 停在尚武堂，实际已在正厅。
+
+修复：
+- `cli_brain._service_ok`：brain 前发只读 `look` preflight；
+- 不可用 → `service_unavailable`，返回 4，不启动 brain、不写 world；
+- 不自动重启 service，避免双登录/竞态。
+
+测试：service gate 阻断；预算测试同步 patch service；`176/176` + aqi2 **44 套**全过；world 不变。
+仍未做：healthcheck 只查 pgrep/socket，stale socket 仍可能假 ✅；下一步改成 look preflight。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。

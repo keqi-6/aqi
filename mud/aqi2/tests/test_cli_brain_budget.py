@@ -7,6 +7,8 @@ from aqi2 import cli_brain
 def test_budget_guard_blocks():
     called = []
     old_ok, old_main, old_acq = cli_brain._budget_ok, cli_brain.brain.main, cli_brain.driver.acquire
+    old_service = cli_brain._service_ok
+    cli_brain._service_ok = lambda: True
     cli_brain._budget_ok = lambda: False
     cli_brain.brain.main = lambda n: called.append(n) or 0
     cli_brain.driver.acquire = lambda: None
@@ -15,6 +17,7 @@ def test_budget_guard_blocks():
         assert called == []
     finally:
         cli_brain._budget_ok, cli_brain.brain.main, cli_brain.driver.acquire = old_ok, old_main, old_acq
+        cli_brain._service_ok = old_service
 
 
 if __name__ == "__main__":

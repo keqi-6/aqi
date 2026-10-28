@@ -40,6 +40,16 @@ def _record_batch(before, after, steps, rc):
         pass
 
 
+def _service_ok():
+    """单身体 preflight：socket/登录可用才允许 brain 启动。"""
+    try:
+        from aqi2 import cli
+        r = cli.send("look", timeout=8, persist=False)
+        return not (r or {}).get("error")
+    except Exception:
+        return False
+
+
 def _budget_ok():
     """批处理前的预算门禁；预算不可读时放行，读得到就严格。"""
     try:
@@ -54,6 +64,9 @@ def _budget_ok():
 
 
 def run(steps=1):
+    if not _service_ok():
+        print("service_unavailable: CLI 身体不可用，不启动 brain")
+        return 4
     if not _budget_ok():
         return 3
     lease = driver.acquire()
