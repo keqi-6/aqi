@@ -335,6 +335,24 @@ def _supply_routine(st, world):
 
 def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
+    # 计划执行：路线已定，就自然走完；只在路断/濒死时退出
+    try:
+        from aqi.mind import plan as _plan
+        if _plan.active(world):
+            _stp = _plan.next_step(world)
+            _ex = set(st.get("exits") or [])
+            _hp = st.get("hp_num") or {}
+            _bad = (not _stp) or (_ex and _stp not in _ex) or ((_hp.get("water") or 999) < 35) or ((_hp.get("food") or 999) < 35)
+            if _bad:
+                _plan.clear(world)
+            else:
+                _goal = (world.get("plan") or {}).get("goal", "")
+                _o = send_wait(_stp[:40])
+                _plan.advance(world)
+                _b, _ = observe(full=True)
+                return True, f"按计划（{_goal[:14]}）：{_stp}", _b, [_stp], _o
+    except Exception:
+        pass
     try:
         pathmem = worldmap.summary(worldmap.load(), st.get("location") or "")
     except Exception:
@@ -442,6 +460,13 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     cmds = clean[:5]
     cands = world.get("candidates") or []
     world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
+    try:
+        from aqi.mind import plan as _plan2
+        _sel = next((c for c in cands if c.get("cmd") == cmds[0]), None)
+        if _sel and len(_sel.get("plan_steps") or []) > 1:
+            _plan2.set(world, _sel["plan_steps"][1:], goal=_sel.get("why", ""), need=_sel.get("need", ""))
+    except Exception:
+        pass
     if not cmds:
         return False, what, st, [], ""
     try:

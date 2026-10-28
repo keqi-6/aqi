@@ -27,7 +27,8 @@ def stage_select(ctx, state, world):
         ok, fail = _history(cmd)
         _info = cmd.split()[0].lower() in ("jq", "look", "hp", "i", "score", "skills", "localmaps", "lm", "help")
         if fail > ok and fail >= 2 and not _info and not _sv.is_survival(cmd): continue
-        cands.append({"cmd": cmd, "why": p.get("why", ""), "kind": p.get("kind", ""), "need": p.get("need", "")})
+        cands.append({"cmd": cmd, "why": p.get("why", ""), "kind": p.get("kind", ""), "need": p.get("need", ""),
+                      "plan_steps": p.get("plan_steps") or []})
     seen, uniq = set(), []
     for c in cands:
         _k = c["cmd"].lower()
@@ -35,5 +36,6 @@ def stage_select(ctx, state, world):
         seen.add(_k); uniq.append(c)
     ranked = U.rank(uniq, state, world, k=6)
     world["candidates"] = [{"cmd": c["cmd"], "why": c.get("why", ""), "score": s,
+                            "plan_steps": c.get("plan_steps") or [],
                             "why_score": U.explain(cons)} for s, c, cons in ranked]
     return len(world["candidates"])

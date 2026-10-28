@@ -36,12 +36,17 @@
   "goal": "去桥头看水里有没有鱼",
   "why": "self",
   "next": "",
-  "progress": 0.0,
+  "progress": 0.023083333333333317,
   "status": "active",
   "created": 1793148272.6952055,
-  "last": 1793148272.695206,
-  "last_progress_at": 1793148272.6952064,
+  "last": 1793148990.2232983,
+  "last_progress_at": 1793148932.8491282,
   "ttl": 259200,
-  "notes": []
+  "notes": [
+   "做了 north → look → jq",
+   "做了 drink hulu → drink hulu → eat ye guo ",
+   "做了 fill hulu → south → look",
+   "做了 drink hulu"
+  ]
  }
 ]

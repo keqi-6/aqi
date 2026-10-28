@@ -55,7 +55,7 @@ def stage_retrieve(ctx, state, world):
             from aqi.mind import navigation as _nav4
             _fi = _nav4.find_item("Ye guo", loc)
             if _fi and not _fi.get("here"):
-                cands.append({"kind": "move", "cmd": _fi["first"], "why": f"去{_fi['room']}摘野果（记忆里那有）", "need": "food"})
+                cands.append({"kind": "move", "cmd": _fi["first"], "why": f"去{_fi['room']}摘野果（记忆里那有）", "need": "food", "plan_steps": _fi.get("steps") or []})
         except Exception:
             pass
     for s in (world.get("shop") or [])[:6]:
@@ -152,7 +152,7 @@ def stage_retrieve(ctx, state, world):
                     from aqi.mind import navigation as _nav3
                     _f = _nav3.find_npc(_npc, state.get("location") or "")
                     if _f:
-                        cands.append({"kind": "move", "cmd": _f["first"], "why": f"去{_f['room']}找{_npc}（上次在那见过）", "need": "quest"})
+                        cands.append({"kind": "move", "cmd": _f["first"], "why": f"去{_f['room']}找{_npc}（上次在那见过）", "need": "quest", "plan_steps": _f.get("steps") or []})
                     else:
                         for _n in (state.get("npcs") or [])[:1]:
                             _c = _ask(_n, _npc, f"打听{_npc}在哪", "quest")
@@ -177,7 +177,7 @@ def stage_retrieve(ctx, state, world):
         _nav = world.get("nav") or {}
         for o in (_nav.get("options") or [])[:2]:
             if o.get("first"):
-                cands.append({"kind": "move", "cmd": o["first"], "why": f"去{o['room']}：{o['route']}", "need": "nav"})
+                cands.append({"kind": "move", "cmd": o["first"], "why": f"去{o['room']}：{o['route']}", "need": "nav", "plan_steps": o.get("steps") or []})
     except Exception:
         pass
     try:

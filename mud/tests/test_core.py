@@ -291,6 +291,15 @@ def test_inner():
     assert inner.recent(3)
     if old: runtime.save("inner", old)
 
+def test_plan():
+    from aqi.mind import plan as P
+    w = {}
+    assert not P.active(w)
+    P.set(w, ["south", "down"], "去未明谷", "food")
+    assert P.active(w) and P.next_step(w) == "south"
+    P.advance(w); assert P.next_step(w) == "down"
+    P.advance(w); assert not P.active(w)
+
 def test_find_item():
     from aqi.mind import navigation as N
     m = {"rooms": {"A": {"items": [], "exits": ["east"]}, "B": {"items": ["Ye guo"]}, "C": {}},

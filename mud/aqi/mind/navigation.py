@@ -4,6 +4,7 @@
 import sys
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
+from aqi.core.paths import MUD
 
 TAGS = {
     "sleep": ("客栈", "厢房", "客房", "旅店"),
@@ -34,7 +35,7 @@ def find_item(item, start, map_data=None):
     rooms = map_data.get("rooms") or {}
     # 先看脚下
     if any(item == str(x).strip().lower() for x in ((rooms.get(start) or {}).get("items") or [])):
-        return {"room": start, "first": "", "here": True}
+        return {"room": start, "first": "", "here": True, "steps": []}
     best = None
     for name, r in rooms.items():
         if not any(item == str(x).strip().lower() for x in (r.get("items") or [])): continue
@@ -43,6 +44,7 @@ def find_item(item, start, map_data=None):
         if best is None or len(seq) < best[0]:
             _f = seq[0]
             best = (len(seq), {"room": name, "first": (_f[0] if isinstance(_f, (list, tuple)) else _f),
+                               "steps": [(x[0] if isinstance(x, (list, tuple)) else x) for x in seq],
                                "route": route.describe_steps(start, name)})
     return best[1] if best else None
 
@@ -60,6 +62,7 @@ def find_npc(npc, start, map_data=None):
             if seq:
                 _f = seq[0]
                 return {"room": name, "first": (_f[0] if isinstance(_f, (list, tuple)) else _f),
+                        "steps": [(x[0] if isinstance(x, (list, tuple)) else x) for x in seq],
                         "route": route.describe_steps(start, name)}
     return None
 
