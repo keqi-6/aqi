@@ -1927,6 +1927,23 @@ host 漂移/线上插件仍待白天同步；QQ 未碰真机。
 
 ---
 
+## 88. PROFILE/VOICE 结果：私聊样例不进群风格（2026-10-29，虚拟隔离）
+
+真实现场：
+- `style.recent_own` 取全部 `out` QQ 事件，**不过滤 private**；
+- `qqprofile` 只有 admin 写头像/签名/状态，没有 read/check；
+- `style.block` 无样例时为空，prompt 已有 `card.register/examples` 但 style 未回退。
+
+修复（commit `d450267`）：
+- `recent_own` 只取 `visibility != private`；`block` 无样例回退 `card.examples()`；
+- 新增 `aqi/social/profile.py`：`desired(card,presence)` 生成昵称/签名/状态建议；`diff(current)` 报告差异；
+- **不写 QQ 头像/签名/状态**，不 live；仅只读投影。
+- 验证：`177/177` + aqi2 **71 套**（private 排除、public 保留、profile diff）。
+
+仍未做：空间/拍一拍/表情包、真正 profile 同步（需白天/获准）。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
