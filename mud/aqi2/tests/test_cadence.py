@@ -55,6 +55,11 @@ def test_legacy_brain_direct_run_guarded():
     assert "AQI_MUD_CLI" in b
 
 
+def test_daemon_writes_start_marker():
+    s = _read("mud/daemon.sh")
+    assert "aqi_daemon_start" in s
+
+
 if __name__ == "__main__":
     test_daemon_uses_cli_brain()
     test_mcp_uses_cli_body()
@@ -63,4 +68,5 @@ if __name__ == "__main__":
     test_daemon_wires_snapshot()
     test_eval_uses_cli_brain()
     test_legacy_brain_direct_run_guarded()
+    test_daemon_writes_start_marker()
     print("cadence tests ok")

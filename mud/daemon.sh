@@ -4,7 +4,9 @@ export TZ=Asia/Shanghai
 cd ${AQI_ROOT:-/opt/qqbot}/mud
 n=0
 HEARTBEAT=/tmp/aqi_mud_cycle.heartbeat
+START=/tmp/aqi_daemon_start
 date +%s > "$HEARTBEAT"
+date +%s > "$START"
 # 节奏：空闲时段 10 分钟一轮，高峰时段 20 分钟一轮（高峰单价翻倍）
 next_sleep() {
   P=$(python3 -c "import sys;sys.path.insert(0,'${AQI_ROOT:-/opt/qqbot}/mud');import budget;print(1 if budget.is_peak() else 0)" 2>/dev/null || echo 0)
