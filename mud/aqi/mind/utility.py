@@ -46,6 +46,10 @@ def considerations(c, state, world, ctx):
         cons["饿"] = _hunger(world) * 0.9
     if kind == "move" and (c.get("need") == "water" or "水" in str(c.get("why") or "")):
         cons["渴"] = _thirst(world) * 0.8
+    if kind == "ask" and (c.get("need") == "water" or c.get("info") == "water_location"):
+        cons["渴"] = max(cons.get("渴", 0), _thirst(world) * 0.7)
+    if kind in ("ask", "get", "move") and (c.get("need") == "food" or c.get("info") == "food_location"):
+        cons["饿"] = max(cons.get("饿", 0), _hunger(world) * 0.7)
     if v == "sleep":
         cons["困"] = _tired(world)
         try:

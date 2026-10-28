@@ -712,6 +712,14 @@ def test_appraise():
     b = A.outcome(False, "问人", "他也不知道", {"hp_num": {"water": 80}}, {"drives": {"口渴": 0.8}}, None)
     assert b["dims"]["一致"] == -1
 
+def test_utility_ask_need():
+    from aqi.mind import utility
+    st = {"location": "空地", "hp_num": {"water": 0, "food": 0, "max_water": 300, "max_food": 300}}
+    w = {"drives": {"口渴": 1.0, "饥饿": 1.0}, "readiness": {"ready": True, "gate_ok": True}}
+    a, _ = utility.score({"kind": "ask", "cmd": "ask 人 about 水", "need": "water", "info": "water_location"}, st, w)
+    b, _ = utility.score({"kind": "ask", "cmd": "ask 人 about 天气", "need": "social"}, st, w)
+    assert a > b
+
 def test_needs():
     from aqi.mind import needs
     a = needs.assess({"drives": {"困": 0.95, "好奇": 0.8}}, {"hp_num": {"water": 90, "food": 300}})
