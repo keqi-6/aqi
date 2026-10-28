@@ -420,15 +420,20 @@ def test_survival():
 def test_jq_exp():
     from aqi.mind import jqexp as J, utility as U
     from aqi.core import runtime
-    old = runtime.load("jq_exp", None)
-    runtime.save("jq_exp", {"checks": 0, "hints": 0, "done": 0, "rewards": 0})
-    assert J.value(True) >= 0.2
-    J.on_jq(True); J.on_done(); J.on_reward()
-    assert "jq" in J.note()
-    st = {"location": "A", "hp_num": {"food": 300, "water": 300}}
-    w = {"drives": {"好奇": 0.5}, "quest": {"has_task": False}}
-    assert U.score({"cmd": "jq", "kind": "jq"}, st, w)[0] > 0.2
-    runtime.save("jq_exp", {"checks": 0, "hints": 0, "done": 0, "rewards": 0})
+    _l, _s = runtime.load, runtime.save
+    _mem = {}
+    runtime.load = lambda k, d=None: _mem.get(k, d)
+    runtime.save = lambda k, v: _mem.__setitem__(k, v)
+    try:
+        _mem["jq_exp"] = {"checks": 0, "hints": 0, "done": 0, "rewards": 0}
+        assert J.value(True) >= 0.2
+        J.on_jq(True); J.on_done(); J.on_reward()
+        assert "jq" in J.note()
+        st = {"location": "A", "hp_num": {"food": 300, "water": 300}}
+        w = {"drives": {"好奇": 0.5}, "quest": {"has_task": False}}
+        assert U.score({"cmd": "jq", "kind": "jq"}, st, w)[0] > 0.2
+    finally:
+        runtime.load, runtime.save = _l, _s
 
 def test_quest_any():
     from aqi.mind import quest as q
