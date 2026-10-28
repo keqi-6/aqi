@@ -1738,6 +1738,28 @@ QQ 边界：仅虚拟隔离；线上 AstrBot 未动。
 
 ---
 
+## 77. P3-C 部分：10 回合生存通过（2026-10-29）
+
+真实现场（MUD，未碰 QQ）：
+- 修复前 10 回合：水 84→72、葫芦空；`fill hulu` → “这里没有地方可以装水”；`navigation.advise` → water/unknown。
+- 同房间 `drink`（不带 hulu）→ 水 68→162，证明茶水在房间里。
+
+修复（commit `15386a4`）：
+- `advise`：`info.known_water()==here` → 本地 water 选项，`first="drink"`；
+- `commands.sanitize`：`drink hulu/jiudai` 且容器空 + 当前已知水源 → 改成 `drink`；
+- 不写死房间/路线；`fill` 仍按游戏反馈失败。
+
+10 回合复测：
+- 水 132→**220**、食物 180、状态「健康、疲倦」；
+- 第一步候选 `drink` 被执行，水回补；10 回合未渴死/饿死。
+- 但 `drink` 这一步 judge 返回 `ok=False`（水实际涨了）——**R1 的 false-negative 又出现**，需要下一步修；葫芦仍空，`fill` 未解决。
+
+验证：`177/177` + aqi2 **62 套**。
+
+P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合生存已通过。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
