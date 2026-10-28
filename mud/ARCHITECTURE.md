@@ -117,7 +117,9 @@ ActionResult(
 - [x] P3b-1 执行/命令：`game/execution.py`、`game/commands.py`
 - [x] P3b-2 学习：`game/learning.py`（补水/食物/移动）
 - [x] P3b-3 `_record` 返回真实 ok，main 不再打印旧值
-- [ ] P3b-4 `_decide` 候选/计划拆分
-- [ ] P3b-5 `_record` 剩余：技能/教训/意图/事件
+- [x] P3b-4 动作效应/教训/意图进展：`game/learning.learn_action_effects`
+- [x] P3b-5 语义裁判移出 core：`mind/worldguard.py`
+- [ ] P3b-6 `_decide` 候选/计划拆分
+- [ ] P3b-7 `_record` 剩余：事件/任务/承诺
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
