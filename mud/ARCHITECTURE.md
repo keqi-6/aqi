@@ -135,7 +135,9 @@ ActionResult(
 - [x] P4-1 地点单一模型：`aqi/world/places.py`；place_learned 唯一入口
 - [x] P4-2 地图核心：`aqi/world/map.py`；`mind/worldmap` 仅语义/兼容
 - [x] P4-3 删除 world.rooms 死副本；地图插件依赖 world.map
-- [ ] P4-4 信念/来源统一
+- [x] P4-3 地图读取统一走 world.map
+- [x] P4-4 房间只读 facade；belief 依赖 world.map
+- [ ] P4-5 信念/来源完全分离
 - [x] P5-1 插件契约文档
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
