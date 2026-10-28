@@ -97,11 +97,22 @@ def record_gate(m, frm, direction, to, ttl=15):
 def record_move(m, frm, direction, to, ok=True):
     """记一条路：从 frm 往 direction 到 to；走不通也记，免得再撞。"""
     if not frm or frm == "未知": return m
+    OPP = {"north": "south", "south": "north", "east": "west", "west": "east",
+           "northeast": "southwest", "southwest": "northeast",
+           "northwest": "southeast", "southeast": "northwest",
+           "up": "down", "down": "up",
+           "n": "s", "s": "n", "e": "w", "w": "e",
+           "ne": "sw", "sw": "ne", "nw": "se", "se": "nw", "u": "d", "d": "u"}
     if ok and to and to != "未知":
         k = f"{frm}|{direction}"
         m["edges"][k] = to
         m.setdefault("edge_meta", {})[k] = {"source": "observed", "conf": 1.0, "ts": time.time()}
         m["blocked"].pop(k, None)
+        rev = OPP.get(str(direction).lower())
+        rk = f"{to}|{rev}" if rev else ""
+        if rk and rk not in m["edges"] and rk not in m.setdefault("blocked", {}):
+            m["edges"][rk] = frm
+            m["edge_meta"][rk] = {"source": "reverse", "conf": 0.8, "ts": time.time()}
     else:
         m["blocked"][f"{frm}|{direction}"] = time.strftime("%m-%d %H:%M")
     return m
