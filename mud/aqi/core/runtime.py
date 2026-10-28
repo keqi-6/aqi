@@ -15,7 +15,6 @@ FILES = {
     "state": "state.json",
     "map": "map.json",
     "affect": "affect.json",
-    "objectives": "objectives.json",
     "people": "people.json",
     "group_memory": "group_memory.json",
     "group_style": "group_style.json",

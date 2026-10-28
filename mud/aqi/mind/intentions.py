@@ -63,7 +63,7 @@ def prune(keep=5):
     save(rest[-10:])
     return out
 
-def add(goal, why="", next_step="", ttl=3 * 86400):
+def add(goal, why="", next_step="", ttl=3 * 86400, source="self", kind="other"):
     g = str(goal).strip()[:60]
     if not g: return None
     items = all()
@@ -74,7 +74,7 @@ def add(goal, why="", next_step="", ttl=3 * 86400):
     it = {"id": uuid.uuid4().hex[:8], "goal": g, "why": str(why)[:80],
           "next": str(next_step)[:60], "progress": 0.0, "status": "active",
           "created": time.time(), "last": time.time(), "last_progress_at": time.time(),
-          "ttl": ttl, "notes": []}
+          "ttl": ttl, "source": source, "kind": kind, "notes": []}
     items.append(it); save(items)
     return it
 

@@ -28,7 +28,8 @@ def add(what, to="", when="", source=""):
     try:
         from aqi.mind import intentions as I
         c["intent_goal"] = "答应：" + what[:30]
-        I.add(c["intent_goal"], why="我答应过" + (("：" + to) if to else ""), ttl=3 * 86400)
+        _it = I.add(c["intent_goal"], why="我答应过" + (("：" + to) if to else ""), ttl=3 * 86400, source="promise", kind="social")
+        if _it: c["intent_id"] = _it["id"]
     except Exception:
         pass
     return c
@@ -105,7 +106,7 @@ def close(cid, why=""):
     try:
         from aqi.mind import intentions as I
         for it in I.all():
-            if it.get("status") == "active" and it.get("goal") == c.get("intent_goal"):
+            if it.get("status") == "active" and (it.get("id") == c.get("intent_id") or it.get("goal") == c.get("intent_goal")):
                 I.complete(it["id"], "承诺有进展"); break
     except Exception:
         pass

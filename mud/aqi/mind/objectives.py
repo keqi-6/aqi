@@ -21,44 +21,40 @@ def _llm(sys, user, mx=120):
     return llmcfg.ask_system(sys, user, temp=0.2, max_tokens=mx, module="objectives", timeout=30)
 
 def load():
-    from aqi.core import runtime
-    return runtime.load("objectives", [])
+    """视图：不再另存一份，直接映射 intentions。"""
+    from aqi.mind import intentions as I
+    return [{"id": i["id"], "text": i["goal"], "kind": i.get("kind", "other"),
+             "status": "done" if i.get("status") == "done" else ("todo" if i.get("status") == "active" else "dropped"),
+             "source": i.get("source", "self"), "ts": i.get("created", 0),
+             "created": time.strftime("%m-%d %H:%M", time.localtime(i.get("created", 0)))}
+            for i in I.all()]
 
 def save(items):
-    from aqi.core import runtime
-    runtime.save("objectives", items[-50:])
+    return None
 
 def add(text, kind="other", source="chat"):
-    items = load()
-    if any(i.get("status") in ("todo", "doing") and i["text"][:12] == text[:12] for i in items):
-        return None
-    it = {"id": int(time.time() * 1000), "text": text[:120], "kind": kind,
-          "status": "todo", "source": source, "outcome": "",
-          "created": time.strftime("%m-%d %H:%M"), "ts": time.time()}
-    items.append(it); save(items)
-    return it
+    from aqi.mind import intentions as I
+    return I.add(text, why="我在群里说过", source=source, kind=kind)
 
 def pending():
-    now = time.time()
-    return [i for i in load() if i.get("status") in ("todo", "doing")
-            and now - float(i.get("ts") or 0) < 24 * 3600]
+    from aqi.mind import intentions as I
+    return [{"id": i["id"], "text": i["goal"], "kind": i.get("kind", "other"),
+             "status": "todo", "source": i.get("source", "self")}
+            for i in I.all() if i.get("status") == "active" and i.get("source") in ("chat", "promise", "nav")]
 
 def close(oid, outcome=""):
-    items = load()
-    for i in items:
-        if i["id"] == oid:
-            i["status"] = "done"; i["outcome"] = outcome[:200]
-    save(items)
+    from aqi.mind import intentions as I
+    return I.complete(oid, outcome) if any(i["id"] == oid for i in I.all()) else None
 
 def extract(reply):
-    """模型驱动：从她的话里读出计划。"""
+    """模型驱动：从她的话里读出计划，直接进 intentions。"""
     try:
         out = _llm(EXTRACT_SYS, reply[:800])
         s = out[out.find("{"):out.rfind("}") + 1]
         d = json.loads(s)
         plan = d.get("plan")
         if plan and plan.get("text"):
-            return add(plan["text"], plan.get("kind", "other"))
+            return add(plan["text"], plan.get("kind", "other"), source="chat")
     except Exception:
         return None
     return None
