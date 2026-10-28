@@ -228,8 +228,11 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             return _r
     except Exception:
         pass
-    from aqi.game.context import build as _build_ctx
-    pathmem = _build_ctx(st, world)
+    try:
+        from aqi.game.context import build as _build_ctx
+        pathmem = _build_ctx(st, world)
+    except Exception:
+        pathmem = ""
     try:
         from aqi.mind import intentions as _I3, behavior as _bh3
         _cur = _I3.current()
@@ -245,57 +248,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     _r = _supply_habit(st, world, send_wait, observe, _supply_routine)
     if _r is not None:
         return _r
-    d = mind.decide(st, world, drv,
-                    memory=(hint or "") + ("\n" + pathmem if pathmem else ""),
-                    recent=world.get("last_out", ""), heard=heard)
-    world["think"] = d.get("think", "")
-    act = d.get("action")
-    what = d.get("think", "")[:40] or str(d.get("cmd", ""))[:30]
-    try:
-        _cmds_now = d.get("plan") or [d.get("cmd")]
-        _txt = (what or "") + str(d.get("think", ""))
-        for o in (world.get("opportunities") or []):
-            if o.get("kind") not in ("intent", "explore", "talk", "try"):
-                continue
-            if (o.get("cmd") and any(o["cmd"] in c for c in _cmds_now)) or \
-               (o.get("text", "")[:6] and o["text"][:6] in _txt):
-                world["self_choice_ts"] = time.time()
-                break
-    except Exception:
-        pass
-    if act == "say" and d.get("text"):
-        send_wait("say " + str(d["text"])[:80])
-        world["last_talk_ts"] = time.time()
-        return True, what, st, [], ""
-    if act != "mud" or not (d.get("plan") or d.get("cmd")):
-        bus.push("mud", "idle", d.get("think", "")[:60])
-        return False, what, st, [], ""
-
-    from aqi.game.commands import sanitize
-    clean = sanitize(d.get("plan") or [d.get("cmd")], st, world)
-    cmds = clean[:5]
-    cands = world.get("candidates") or []
-    world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
-    try:
-        from aqi.mind import plan as _plan2
-        _sel = next((c for c in cands if c.get("cmd") == cmds[0]), None)
-        if _sel and len(_sel.get("plan_steps") or []) > 1:
-            _plan2.set(world, _sel["plan_steps"][1:], goal=_sel.get("goal") or _sel.get("why", ""), need=_sel.get("need", ""))
-    except Exception:
-        pass
-    if not cmds:
-        return False, what, st, [], ""
-    try:
-        from aqi.mind import tasks as _tasks
-        _d, _s = _tasks.peek()
-        if _s and cmds and cmds[0].lower() == str(_s).lower():
-            _tasks.advance()
-    except Exception:
-        pass
-    from aqi.game.action_runner import run_commands
-    before, allout = run_commands(cmds, st, world, send_wait, observe)
-    _res = judge(cmds[0] if cmds else "", st, before, allout)
-    return _res.ok, " → ".join(cmds), before, cmds, allout
+    from aqi.game.turn import take as _take_turn
+    return _take_turn(st, world, drv, pending, hint, heard, pathmem, send_wait, observe)
 
 
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
