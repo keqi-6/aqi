@@ -183,6 +183,11 @@ def quest(st, world, read_jq):
         if hint:
             world["jq_hint"] = hint
             world["jq_ts"] = time.time()
+            try:
+                from aqi.mind import jqexp as _jq
+                _jq.on_jq(True)
+            except Exception:
+                pass
     try:
         from aqi.mind import quest as _quest, understand, questflow, jqexp
         prev = world.get("quest") or {}
