@@ -88,23 +88,3 @@ def context_with_body(surface="qq", body=""):
     return context(surface) + "\n" + describe(surface, body)
 
 
-def boundary_check(text, surface="qq"):
-    """语义裁判：这句话是否在要求做另一个世界的动作。失败退化为保守判断。"""
-    t = str(text or "").strip()
-    if not t: return {"violation": False, "reason": ""}
-    try:
-        from aqi.mind import understand
-        r = understand.parse("world", t, {}, {})
-        if r:
-            _need = bool(r.get("needs_game_action"))
-            _act = str(r.get("speech_act") or "statement").lower()
-            _tgt = str(r.get("target") or "none").lower()
-            # 自述游戏经历是允许的；要求/询问别人做游戏动作才违规
-            bad = bool(surface == "qq" and _need and _tgt != "self" and _act in ("question", "request"))
-            return {"violation": bad, "world": r.get("world"), "speech_act": _act, "target": _tgt,
-                    "reason": r.get("reason") or "", "source": "llm"}
-    except Exception:
-        pass
-    # 语义层不可用时，用动作能力做保守兜底
-    w = world_of_action(t)
-    return {"violation": bool(w and w != surface), "world": w, "reason": "动作动词与当前界面不符", "source": "fallback"}

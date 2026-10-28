@@ -748,66 +748,8 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     try:
-        # 直接多步成功也 chunking（不只在计划里学）
-        if ok and not world.get("plan") and len(cmds or []) >= 2:
-            from aqi.mind import behavior as _bh4, intentions as _I6
-            _it6 = _I6.current()
-            _g6 = (_it6 or {}).get("goal") or ((world.get("quest") or {}).get("name") or ("在" + (before.get("location") or "")))
-            _bh4.record(_g6, cmds, state=st, world=world)
-    except Exception:
-        pass
-    try:
-        if not ok and cmds:
-            from aqi.memory import lessons as _ls
-            _ls.record(cmds[0], allout, before.get("location") or "")
-            from aqi.mind import intentions as _I7
-            _it7 = _I7.current()
-            if _it7 and _it7.get("next") and _v(cmds[0]) == _v(_it7["next"]):
-                _kind = "info" if re.search(r"不知道|没听说|打听|问", allout or "") else "ability"
-                _I7.fail(_it7["id"], (allout or "")[:60], _kind)
-    except Exception:
-        pass
-    try:
-        _eats = sum(1 for c in (cmds or []) if c.lower().startswith("eat "))
-        if _eats and ok:
-            from aqi.mind import outcome as _oc
-            _oc.learn_food(st.get("hp_num"), before.get("hp_num"), _eats)
-    except Exception:
-        pass
-    try:
-        from aqi.mind import intentions as _I, outcome as _oc
-        _it = _I.current()
-        if _it:
-            _pr = 0.0
-            for _c in (cmds or []): _pr = max(_pr, _oc.progress_toward(_c, st, world, _it))
-            _newp = min(1.0, float(_it.get("progress", 0)) + _pr * 0.25)
-            _nxt = _it.get("next")
-            if _nxt and any(_v(_c) == _v(_nxt) for _c in (cmds or [])): _nxt = None
-            _I.touch(_it["id"], progress=_newp, next_step=_nxt, note=("做了 " + " → ".join(cmds or []))[:40])
-            if _newp >= 0.9: _I.complete(_it["id"], "做成了")
-    except Exception:
-        pass
-    try:
-        if ok:
-            from aqi.mind import needs as _nd2
-            for _c in (cmds or []):
-                _l = _c.lower()
-                if _l.startswith("drink") or _l.startswith("fill"): _nd2.satisfy("water", 0.4)
-                elif _l.startswith("eat"): _nd2.satisfy("food", 0.5)
-                elif _l.startswith("sleep"): _nd2.satisfy("sleep", 0.8)
-    except Exception:
-        pass
-    try:
-        _drinks = sum(1 for c in (cmds or []) if c.lower().startswith(("drink ", "he ")))
-        if _drinks and ok:
-            from aqi.body import containers as _ct
-            _g = _ct.learn_sip_gain(st.get("hp_num"), before.get("hp_num"), _drinks)
-            if _g: world["sip_gain"] = _g
-    except Exception:
-        pass
-    try:
-        from aqi.mind import explore as _ex
-        _ex.visit(before.get("location") or before.get("room") or "")
+        from aqi.game.learning import learn_action_effects
+        world["learn_result"] = learn_action_effects(world, st, before, ok, cmds, allout)
     except Exception:
         pass
     try:

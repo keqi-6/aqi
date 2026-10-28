@@ -1439,7 +1439,7 @@ def test_worlds_provenance():
     assert "不是你的经历" in worlds.provenance_note("heard")
 
 def test_world_self_statement():
-    from aqi.core import worlds
+    from aqi.mind import worldguard as worlds
     import aqi.mind.understand as U
     old = U.parse
     U.parse = lambda *a, **k: {"world": "mud", "speech_act": "statement",
@@ -1450,7 +1450,7 @@ def test_world_self_statement():
         U.parse = old
 
 def test_world_boundary():
-    from aqi.core import worlds
+    from aqi.mind import worldguard as worlds
     import aqi.mind.understand as U
     old = U.parse
     U.parse = lambda *a, **k: {"world": "mud", "speech_act": "question",

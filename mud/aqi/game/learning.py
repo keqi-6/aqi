@@ -84,3 +84,80 @@ def learn_move(world, st, before, cmds):
         worldmap.save(m)
     world["last_dir"] = dirs[0] if dirs else ""
     return {"from": prev, "to": loc, "dir": world["last_dir"]}
+
+def _verb(c):
+    return str(c or "").split()[0].lower() if str(c or "").strip() else ""
+
+def learn_action_effects(world, st, before, ok, cmds, allout):
+    """成功/失败带来的行为、教训、意图进展、饱足、饮水收益。"""
+    try:
+        if ok and not world.get("plan") and len(cmds or []) >= 2:
+            from aqi.mind import behavior as _bh, intentions as _I
+            _it = _I.current()
+            _goal = (_it or {}).get("goal") or ((world.get("quest") or {}).get("name")
+                                                or ("在" + (before.get("location") or "")))
+            _bh.record(_goal, cmds, state=st, world=world)
+    except Exception:
+        pass
+    try:
+        if not ok and cmds:
+            from aqi.memory import lessons as _ls
+            _ls.record(cmds[0], allout, before.get("location") or "")
+            from aqi.mind import intentions as _I
+            _it = _I.current()
+            if _it and _it.get("next") and _verb(cmds[0]) == _verb(_it["next"]):
+                _kind = "info" if re.search(r"不知道|没听说|打听|问", allout or "") else "ability"
+                _I.fail(_it["id"], (allout or "")[:60], _kind)
+    except Exception:
+        pass
+    try:
+        _eats = sum(1 for c in (cmds or []) if c.lower().startswith("eat "))
+        if _eats and ok:
+            from aqi.mind import outcome as _oc
+            _oc.learn_food(st.get("hp_num"), before.get("hp_num"), _eats)
+    except Exception:
+        pass
+    try:
+        from aqi.mind import intentions as _I, outcome as _oc
+        _it = _I.current()
+        if _it:
+            _pr = 0.0
+            for _c in (cmds or []):
+                _pr = max(_pr, _oc.progress_toward(_c, st, world, _it))
+            _newp = min(1.0, float(_it.get("progress", 0)) + _pr * 0.25)
+            _nxt = _it.get("next")
+            if _nxt and any(_verb(_c) == _verb(_nxt) for _c in (cmds or [])):
+                _nxt = None
+            _I.touch(_it["id"], progress=_newp, next_step=_nxt,
+                     note=("做了 " + " → ".join(cmds or []))[:40])
+            if _newp >= 0.9:
+                _I.complete(_it["id"], "做成了")
+    except Exception:
+        pass
+    try:
+        if ok:
+            from aqi.mind import needs as _nd
+            for _c in (cmds or []):
+                _l = _c.lower()
+                if _l.startswith("drink") or _l.startswith("fill"):
+                    _nd.satisfy("water", 0.4)
+                elif _l.startswith("eat"):
+                    _nd.satisfy("food", 0.5)
+                elif _l.startswith("sleep"):
+                    _nd.satisfy("sleep", 0.8)
+    except Exception:
+        pass
+    try:
+        _drinks = sum(1 for c in (cmds or []) if c.lower().startswith(("drink ", "he ")))
+        if _drinks and ok:
+            from aqi.body import containers as _ct
+            _g = _ct.learn_sip_gain(st.get("hp_num"), before.get("hp_num"), _drinks)
+            if _g:
+                world["sip_gain"] = _g
+    except Exception:
+        pass
+    try:
+        from aqi.mind import explore as _ex
+        _ex.visit(before.get("location") or before.get("room") or "")
+    except Exception:
+        pass

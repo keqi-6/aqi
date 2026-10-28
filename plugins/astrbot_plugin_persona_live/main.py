@@ -438,9 +438,9 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.core import worlds as _wd3
+                from aqi.mind import worldguard as _wg3
                 from aqi.mind import surface as _sf3
-                _bc = _wd3.boundary_check(t, "qq") if t else {"violation": False}
+                _bc = _wg3.boundary_check(t, "qq") if t else {"violation": False}
                 _bad = bool(_bc.get("violation")) or _sf3.asking_group_for_directions(t, event.message_str or "")
                 if _bad:
                     from aqi.core import llmcfg as _lc3
