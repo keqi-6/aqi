@@ -274,7 +274,18 @@ def _refresh(st, world):
             world["jq_hint"] = hint; world["jq_ts"] = time.time()
         try:
             from aqi.mind import quest as _quest
-            _q = _quest.parse(hint)
+            _q = None
+            try:
+                from aqi.mind import understand as _und
+                _u = _und.parse("jq", hint, st, world)
+                if _u and (_u.get("has_task") is not None):
+                    _q = {"has_task": bool(_u.get("has_task")), "finished": bool(_u.get("finished")),
+                          "name": _u.get("target") or "", "kind": "", "remaining": "",
+                          "raw": hint, "action": _u.get("action") or "", "lines": [hint]}
+            except Exception:
+                _q = None
+            if not _q:
+                _q = _quest.parse(hint)
             _prev = world.get("quest") or {}
             try:
                 from aqi.mind import questflow as _qf
@@ -507,6 +518,15 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     for c in (d.get("plan") or [d.get("cmd")]):
         c = str(c).strip()
         if not c: continue
+        _ma = re.match(r"^ask\s+(.+?)\s+about\s+(.+)$", c.strip(), re.I)
+        if _ma:
+            try:
+                from aqi.social import npc_ask as _na9
+                if str(_ma.group(2)).strip() in (_na9.tried(_ma.group(1).strip()) or []):
+                    world.setdefault("notices", []).append(f"问过{_ma.group(1)}「{_ma.group(2)}」了，换个问法")
+                    continue
+            except Exception:
+                pass
         if c.strip().lower() == "sleep":
             try:
                 from aqi.mind import info as _info_s
@@ -575,7 +595,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         try:
             if c.lower().startswith("ask ") and " about " in c:
                 _parts = c.split(" about ", 1)
-                _npc = _parts[0].split()[1]
+                _npc = _parts[0][4:].strip()   # 去掉 ask，保留带空格的名字
                 _topic = _parts[1].strip()
                 from aqi.social import npc_ask as _na
                 _na.parse(_npc, _topic, _o)
@@ -601,7 +621,12 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                                 _info_w2.learn_place("water_location", "water", _pl)
                             if _nu.get("is_shop"): _nv3.learn("shop", _pl)
                             if _nu.get("is_bed"):
-                                world["bed_hint"] = _pl or _nu.get("note") or ""
+                                _ev = (_pl + " " + str(_nu.get("note") or "") + " " + str(_nu.get("about") or ""))
+                                if _pl and any(w in _ev for w in ("厢房", "客房", "客栈", "床", "卧房")):
+                                    from aqi.mind import info as _info3
+                                    _info3.learn_bed(_pl)
+                                else:
+                                    world["bed_hint"] = _pl or _nu.get("note") or ""
                 except Exception:
                     pass
         except Exception:
@@ -885,6 +910,15 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                     autonomy.close_intent(t)
                     bus.push("mud", "intent_done", t[:40])
                     break
+    except Exception:
+        pass
+    try:
+        from aqi.mind import questflow as _qf5
+        _qa5 = (world.get("quest") or {}).get("action") or ""
+        if (ok and _qa5 and any(_qf5.same(c, _qa5) for c in (cmds or []))
+                and not re.search(r"什么？|你不能|没有这样|对不起|不知道", allout or "")):
+            _qf5.note_action(world, _qa5)
+            world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
     except Exception:
         pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)

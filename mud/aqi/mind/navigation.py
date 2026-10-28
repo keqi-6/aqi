@@ -48,6 +48,9 @@ def find_item(item, start, map_data=None):
                                "route": route.describe_steps(start, name)})
     return best[1] if best else None
 
+def norm_name(x):
+    return "".join(str(x or "").lower().split())
+
 def find_npc(npc, start, map_data=None):
     """去记忆里上次见到这个 NPC 的房间。"""
     from aqi.mind import route
@@ -57,7 +60,7 @@ def find_npc(npc, start, map_data=None):
         except Exception: map_data = {}
     npc = str(npc or "").strip().lower()
     for name, r in (map_data.get("rooms") or {}).items():
-        if any(npc == str(x).strip().lower() for x in (r.get("npcs") or [])):
+        if any(norm_name(npc) == norm_name(x) for x in (r.get("npcs") or [])):
             seq = route.steps(start, name)
             if seq:
                 _f = seq[0]

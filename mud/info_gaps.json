@@ -28,5 +28,14 @@
   "explored": [],
   "jq": 0,
   "closed": true
+ },
+ "npc:Youkunyi": {
+  "goal": "找到Youkunyi",
+  "question": "Youkunyi在哪",
+  "known": "",
+  "ts": 1793156337.7609239,
+  "asked": [],
+  "explored": [],
+  "jq": 0
  }
 }

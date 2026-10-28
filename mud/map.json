@@ -203,7 +203,7 @@
   },
   "尚武堂": {
    "first": "10-28 10:44",
-   "visits": 6,
+   "visits": 12,
    "desc": "",
    "items": [
     "Ye guo"
@@ -218,7 +218,45 @@
     "east",
     "west"
    ],
-   "last": "10-28 10:46"
+   "last": "10-28 11:00"
+  },
+  "岩桂花园": {
+   "first": "10-28 10:47",
+   "visits": 42,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "A shu",
+    "You kunyi"
+   ],
+   "exits": [
+    "south",
+    "north",
+    "east",
+    "west"
+   ],
+   "last": "10-28 10:58",
+   "shop": [
+    {
+     "name": "牛皮酒袋",
+     "id": "Jiudai",
+     "price": "二十文铜板"
+    }
+   ]
+  },
+  "西厢房": {
+   "first": "10-28 11:00",
+   "visits": 4,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "bed"
+   ],
+   "exits": [
+    "east",
+    "north"
+   ],
+   "last": "10-28 11:01"
   }
  },
  "edges": {
@@ -250,7 +288,10 @@
   "集镇小道|northeast": "药铺",
   "药铺|southwest": "集镇小道",
   "山庄大门|north": "尚武堂",
-  "尚武堂|south": "岩桂花园"
+  "尚武堂|south": "岩桂花园",
+  "岩桂花园|north": "尚武堂",
+  "尚武堂|west": "西厢房",
+  "西厢房|north": "女浴室"
  },
  "blocked": {}
 }

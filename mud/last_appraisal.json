@@ -1,15 +1,15 @@
 {
  "dims": {
-  "相关": 0.95,
+  "相关": 0.8,
   "一致": 1.0,
   "能动": "self",
   "确定": 0.7,
   "新颖": 0.0
  },
  "emotions": {
-  "play": 0.0775,
-  "seeking": 0.0485
+  "play": 0.07,
+  "seeking": 0.044
  },
- "importance": 0.77,
- "why": "south → sleep → look"
+ "importance": 0.7,
+ "why": "north → look"
 }

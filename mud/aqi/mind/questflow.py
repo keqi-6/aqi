@@ -16,4 +16,4 @@ def clear(world):
     world.pop("quest_report_action", None)
 
 def same(a, b):
-    return str(a or "").strip().lower() == str(b or "").strip().lower()
+    return "".join(str(a or "").lower().split()) == "".join(str(b or "").lower().split())

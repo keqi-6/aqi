@@ -179,11 +179,22 @@ def stage_retrieve(ctx, state, world):
         if _qf.pending(world):
             cands.append({"kind": "quest", "cmd": "jq", "why": "这一步做完了，看看下一步/复命", "need": "quest"})
             _act = ""
+        if _q.get("has_task") and _act and not _act.lower().startswith("ask "):
+            _tgt2 = _act.split()[1] if len(_act.split()) > 1 else ""
+            if _tgt2 and _tgt2 not in (state.get("npcs") or []):
+                from aqi.mind import navigation as _nav5
+                _f2 = _nav5.find_npc(_tgt2, state.get("location") or "")
+                if _f2 and _f2.get("first"):
+                    cands.append({"kind": "move", "cmd": _f2["first"], "why": f"去{_f2['room']}做：{_act}",
+                                  "need": "quest", "goal": "任务动作", "plan_steps": _f2.get("steps") or []})
+                    _act = ""
         if _q.get("has_task") and _act:
             _ok = True
             if _act.lower().startswith("ask ") and " about " in _act:
                 _npc = _act.split()[1]
-                _ok = _npc in (state.get("npcs") or [])
+                from aqi.mind import navigation as _nvn
+                _real = next((x for x in (state.get("npcs") or []) if _nvn.norm_name(x) == _nvn.norm_name(_npc)), None)
+                _ok = bool(_real)
                 if not _ok:
                     from aqi.mind import navigation as _nav3
                     _pl = (world.get("npc_places") or {}).get(_npc) or ""
@@ -216,7 +227,11 @@ def stage_retrieve(ctx, state, world):
                             _c = _ask(_n, _npc, f"打听{_npc}在哪", "quest")
                             if _c: cands.append(_c)
             if _ok:
-                cands.append({"kind": "quest", "cmd": _act, "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
+                _cmd = _act
+                if _act.lower().startswith("ask ") and " about " in _act and _real:
+                    _topic2 = _act.split(" about ", 1)[1]
+                    _cmd = f"ask {_real} about {_topic2}"
+                cands.append({"kind": "quest", "cmd": _cmd, "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
     except Exception:
         pass
     # 正常玩家会做的：看面板、看技能、问路、看地图

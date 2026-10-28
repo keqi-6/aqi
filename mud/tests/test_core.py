@@ -731,6 +731,11 @@ def test_npc_place():
     assert w["npc_places"]["yahuan"] == "山庄大门"
     runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
 
+def test_quest_give():
+    from aqi.mind import quest as q
+    a = q.parse("give hulu to you kunyi，把葫芦交给游鲲翼")
+    assert a["has_task"] and a["action"].startswith("give hulu to")
+
 def test_quest_paren():
     from aqi.mind import quest as q
     a = q.parse("再次敲门(knock gate)，去见山庄庄主")

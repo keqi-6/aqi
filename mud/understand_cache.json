@@ -118,5 +118,99 @@
    "note": "你向游鲲翼打听任务，他皱眉让你去问别人。"
   },
   "ts": 1793155536.151911
+ },
+ "a365cdf448037e18": {
+  "out": {
+   "about": "想向阿舒询问厢房的事，但对方不在",
+   "place": "",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "想找阿舒打听厢房，却没找到这个人。"
+  },
+  "ts": 1793155679.318694
+ },
+ "5495ac680fb12369": {
+  "out": {
+   "about": "向阿姝打听厢房的消息，但对方正忙没理会",
+   "place": "",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向阿姝询问厢房的事，她不耐烦地表示自己正忙。"
+  },
+  "ts": 1793155816.9346435
+ },
+ "bab8d758b38f1e31": {
+  "out": {
+   "about": "向阿姝打听厢房的消息，但对方表示无可奉告",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖向阿姝询问厢房的情况，阿姝耸耸肩说无可奉告。"
+  },
+  "ts": 1793155859.1707044
+ },
+ "b112e9db49c73e4c": {
+  "out": {
+   "about": "询问阿叔关于厢房的事，但对方不在；闲聊里提到牛皮酒袋、铜板和葫芦的来历",
+   "place": "",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "想找阿叔问厢房，人不在，闲聊中有人提到酒袋和葫芦像是鄱阳湖的。"
+  },
+  "ts": 1793155933.668281
+ },
+ "23b6424254437eef": {
+  "out": {
+   "has_task": true,
+   "task": "向游鲲翼依次打听 here、name、葫芦、闯荡江湖",
+   "action": "ask you kunyi about here",
+   "target": "游鲲翼",
+   "finished": false,
+   "note": "回显要求依次向游鲲翼打听四项内容，当前应先问 here。"
+  },
+  "ts": 1793156187.3833077
+ },
+ "bfbb560665129527": {
+  "out": {
+   "about": "向阿姝打听睡觉的地方",
+   "place": "",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖向阿姝询问睡觉的消息，阿姝让她去问别人。"
+  },
+  "ts": 1793156310.7605612
+ },
+ "f6153f25b0720a2c": {
+  "out": {
+   "has_task": true,
+   "task": "向游鲲翼依次打听 here、name、葫芦、闯荡江湖",
+   "action": "ask Youkunyi about here",
+   "target": "游鲲翼",
+   "finished": false,
+   "note": "回显要求依次向游鲲翼打听四项内容，当前尚未开始或未完成。"
+  },
+  "ts": 1793156337.7594972
+ },
+ "480c3e60b13c91b1": {
+  "out": {
+   "about": "向游鲲翼打听此地的风土人情",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖问游鲲翼这里有什么风土人情，对方回答说这里是柳秀山庄。"
+  },
+  "ts": 1793156430.0869386
  }
 }

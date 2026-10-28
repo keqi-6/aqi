@@ -96,7 +96,7 @@ def _cache_get(kind, raw):
     try:
         from aqi.core import runtime
         import hashlib
-        h = hashlib.md5((kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v2|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         return d.get(h)
     except Exception:
@@ -106,7 +106,7 @@ def _cache_put(kind, raw, out):
     try:
         from aqi.core import runtime
         import hashlib, time
-        h = hashlib.md5((kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v2|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         d[h] = {"out": out, "ts": time.time()}
         d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < 86400}
