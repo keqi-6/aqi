@@ -291,6 +291,40 @@ def test_inner():
     assert inner.recent(3)
     if old: runtime.save("inner", old)
 
+def test_behavior():
+    from aqi.mind import behavior as B
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        import aqi.memory.recipes as R
+        _rs = R.save
+        R.save = lambda *a, **k: None
+        try:
+            B.record("找吃的", ["south", "get guo", "eat guo"])
+            assert B.lookup("找吃的") == ["south", "get guo", "eat guo"]
+            B.record("找吃的", ["south", "get guo", "eat guo"])
+            assert len(B.lookup("找吃的")) >= 2
+        finally:
+            R.save = _rs
+    finally:
+        runtime.load, runtime.save = _l, _s
+
+def test_practice_learn():
+    from aqi.social import practices as P
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        P.note_pending("安慰", "g"); P.observe("谢谢", "g")
+        assert P._stats().get("安慰", {}).get("ok", 0) == 1
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_practices():
     from aqi.social import practices as P
     assert P.choose("你吃了吗？", addressed=True, has_question=True)["move"] == "回答"

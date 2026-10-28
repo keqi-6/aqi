@@ -28,14 +28,22 @@ def stage_select(ctx, state, world):
         _info = cmd.split()[0].lower() in ("jq", "look", "hp", "i", "score", "skills", "localmaps", "lm", "help")
         if fail > ok and fail >= 2 and not _info and not _sv.is_survival(cmd): continue
         cands.append({"cmd": cmd, "why": p.get("why", ""), "kind": p.get("kind", ""), "need": p.get("need", ""),
-                      "plan_steps": p.get("plan_steps") or []})
+                      "plan_steps": p.get("plan_steps") or [], "goal": p.get("goal", "")})
     seen, uniq = set(), []
     for c in cands:
         _k = c["cmd"].lower()
         if _k in seen: continue
         seen.add(_k); uniq.append(c)
     ranked = U.rank(uniq, state, world, k=6)
+    # Sims 式：前几名里按分差软随机，避免每轮都做"最优解"
+    if len(ranked) >= 2:
+        import random
+        top = ranked[:3]
+        wts = [max(0.05, s) ** 2 for s, _, _ in top]
+        pick = random.choices(range(len(top)), weights=wts, k=1)[0]
+        if pick:
+            ranked[0], ranked[pick] = ranked[pick], ranked[0]
     world["candidates"] = [{"cmd": c["cmd"], "why": c.get("why", ""), "score": s,
-                            "plan_steps": c.get("plan_steps") or [],
+                            "plan_steps": c.get("plan_steps") or [], "goal": c.get("goal", ""),
                             "why_score": U.explain(cons)} for s, c, cons in ranked]
     return len(world["candidates"])

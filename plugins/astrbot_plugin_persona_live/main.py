@@ -150,6 +150,7 @@ class PersonaLive(Star):
                                  group_mood=("轻松" if "轻松" in _qm else ""))
                 if _mv.get("move") != "安静":
                     parts.append("【这轮的做法】" + _mv["move"] + "：" + _mv["why"])
+                    _pr.note_pending(_mv["move"], event.get_group_id())
             except Exception:
                 pass
             try:
@@ -304,6 +305,11 @@ class PersonaLive(Star):
             from aqi.social import people
             if not (event.message_str or "").strip():
                 return
+            try:
+                from aqi.social import practices as _pr2
+                _pr2.observe(event.message_str, event.get_group_id())
+            except Exception:
+                pass
             bus.push("qq", "in", event.message_str, event.get_sender_id())
             try:
                 from aqi.social import qq_policy as _qp

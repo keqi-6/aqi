@@ -15,6 +15,26 @@ MOVES = {
     "安静": "这轮不用接",
 }
 
+import time
+from aqi.core import runtime
+
+def _stats():
+    return runtime.load("practice_stats", {})
+
+def note_pending(move, group=""):
+    runtime.save("practice_pending", {"move": move, "group": str(group), "ts": time.time()})
+
+def observe(text, group=""):
+    """后面有人接话，就算这次做法落地；慢慢调整同类做法的偏好。"""
+    p = runtime.load("practice_pending", {})
+    if not p or time.time() - p.get("ts", 0) > 300: return
+    if not str(text or "").strip(): return
+    d = _stats(); m = p.get("move", "")
+    e = d.setdefault(m, {"ok": 0, "no": 0})
+    e["ok"] = int(e.get("ok", 0)) + 1
+    runtime.save("practice_stats", d)
+    runtime.save("practice_pending", {})
+
 def choose(message="", addressed=False, mood="", valence=0.0, has_question=False, group_mood=""):
     m = str(message or "")
     if not m and not addressed:
@@ -23,8 +43,12 @@ def choose(message="", addressed=False, mood="", valence=0.0, has_question=False
         return {"move": "回答", "why": "他在问你，先答"}
     if addressed:
         return {"move": "接话", "why": "他在跟你说话"}
+    st = _stats()
     if valence < -0.3 or mood in ("低落", "难受", "烦"):
-        return {"move": "安慰", "why": "气氛低，先接住"}
+        m = "安慰"
+        if st.get(m, {}).get("no", 0) > st.get(m, {}).get("ok", 0) + 1:
+            m = "接话"
+        return {"move": m, "why": "气氛低" if m == "安慰" else "安慰没接住过，先顺着说"}
     if group_mood == "轻松":
         return {"move": "打趣", "why": "气氛松，可以损一句"}
     if has_question:

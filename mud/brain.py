@@ -349,8 +349,15 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 _plan.clear(world)
             else:
                 _goal = (world.get("plan") or {}).get("goal", "")
+                _all_steps = list((world.get("plan") or {}).get("steps") or [])
                 _o = send_wait(_stp[:40])
                 _plan.advance(world)
+                if not _plan.active(world):
+                    try:
+                        from aqi.mind import behavior as _bh
+                        _bh.record(_goal, _all_steps, ok=not re.search(r"什么？|你不能|没有这样", _o or ""))
+                    except Exception:
+                        pass
                 _b, _ = observe(full=True)
                 return True, f"按计划（{_goal[:14]}）：{_stp}", _b, [_stp], _o
     except Exception:
@@ -393,6 +400,14 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     except Exception:
         world["wm"] = []
 
+    try:
+        from aqi.mind import intentions as _I3, behavior as _bh3
+        _cur = _I3.current()
+        if _cur and not _cur.get("next"):
+            _ch = _bh3.lookup(_cur.get("goal", ""))
+            if _ch: _I3.touch(_cur["id"], next_step=_ch[0])
+    except Exception:
+        pass
     try:
         from aqi.mind import readiness as _rd
         _r = _rd.state(st)
@@ -466,7 +481,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         from aqi.mind import plan as _plan2
         _sel = next((c for c in cands if c.get("cmd") == cmds[0]), None)
         if _sel and len(_sel.get("plan_steps") or []) > 1:
-            _plan2.set(world, _sel["plan_steps"][1:], goal=_sel.get("why", ""), need=_sel.get("need", ""))
+            _plan2.set(world, _sel["plan_steps"][1:], goal=_sel.get("goal") or _sel.get("why", ""), need=_sel.get("need", ""))
     except Exception:
         pass
     if not cmds:
