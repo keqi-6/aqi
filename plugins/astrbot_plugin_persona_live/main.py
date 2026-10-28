@@ -397,8 +397,7 @@ class PersonaLive(Star):
                 pass
             try:
                 from aqi.social import qq_policy as _qp
-                _gid1 = event.get_group_id()
-                if _gid1: _qp.mark_msg(_gid1)
+                _qp.mark_msg(_qp.chat_key(event.get_group_id() or "", event.get_sender_id()))
             except Exception:
                 pass
             try:
@@ -507,7 +506,15 @@ class PersonaLive(Star):
             try:
                 from aqi.core.envelope import Envelope
                 from aqi.core.router import route as _route
+                from aqi.social import qq_policy as _qp
                 import bus as _bus
+                _pkey = _qp.chat_key(event.get_group_id() or "", event.get_sender_id())
+                _pok, _pwhy = _qp.allow(_pkey, proactive=False)
+                if not _pok:
+                    logger.info(f"[qq_policy] {_pkey} drop: {_pwhy}")
+                    resp.completion_text = ""
+                    return
+                _qp.mark_reply(_pkey)
                 _cur = "qq:private" if event.is_private_chat() else "qq:group"
                 _vis = "private" if _cur == "qq:private" else "public"
                 _rid = event.get_extra("aqi_event_id", "") or ""
