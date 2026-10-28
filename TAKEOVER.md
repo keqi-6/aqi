@@ -284,7 +284,7 @@ python3 mud/budget.py                   # 2.784 / 1.0 元，超支
 | 阶段 | 做什么 | 验收 |
 |---|---|---|
 | **P0 需求基线**（1–2 天） | 以 `REQUIREMENTS_LEDGER.md` 为准，逐条标证据；做旧 aqi→aqi2 能力对照；冻结新功能 | 每条 R 有文件/测试/真实样本；Top 10 断点可复现 |
-| **P1 真相层**（第 1 周） | aqi2 成为唯一身体：Observation → `world.last_state`（带 `observed_at`）；DSH 走 CLI socket；人格单一源；体检进程感知；测试隔离。**P1.1–P1.6 冻结；P3 已接 CLIBody + brain/turn；driver lease、解析统一、hp TTL、localmap guidance/出口观察、needs/affect/appraisal、ask absent、生存路线去硬编码/自动 intent 已落地；当前尚武堂水 114/食物 202，现金 53 白银 90 铜板，jq 帮武师买钢剑/烧刀子** | 只有一个进程写 world；QQ 读到新鲜状态；无强制行为；地图/记忆仍待接 |
+| **P1 真相层**（第 1 周） | aqi2 成为唯一身体：Observation → `world.last_state`（带 `observed_at`）；DSH 走 CLI socket；人格单一源；体检进程感知；测试隔离。**P1.1–P1.6 冻结；P3 已接 CLIBody + brain/turn；driver lease、解析统一、hp TTL、localmap guidance/出口观察、needs/affect/appraisal、ask absent、生存路线去硬编码/自动 intent 已落地；当前尚武堂水 114/食物 202，jq 帮武师买钢剑/烧刀子；P3 代码已提交 b6f14df** | 只有一个进程写 world；QQ 读到新鲜状态；无强制行为；地图/记忆仍待接 |
 | **P2 QQ 像真人**（第 2 周） | 7 天真实群聊样本；p95 延迟/字数/气泡/接话时机/跨世界问路；2 气泡、无空行、私聊独立、统一语域 | p95 < 10s；无 3 条挤 1 气泡；无群里问游戏路；人工评分达标 |
 | **P3 MUD 像真人玩家**（第 3–4 周） | 补全 CLI 观测；world/map → 需求/意图 → 动作 → 结果/反馈 → 记忆；配方原子化；路线承诺；禁源码作弊 | 24h ≤ 1 元；无打转/重复问/渴死；完成一条 jq 链；无强制命令 |
 | **P4 动态人设 + 自进化**（第 5 周） | 动作级 + 夜间两级反哺；群友卡；承诺；有限自改先过评测 | 一周后能引用经历/价值；技术话题不污染自我 |
