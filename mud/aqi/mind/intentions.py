@@ -112,6 +112,28 @@ def stalled(hours=2.0):
             and float(i.get("progress", 0)) < 0.9
             and now - float(i.get("last_progress_at") or i.get("created") or now) > hours * 3600]
 
+def fail(iid, reason="", kind="ability"):
+    """失败归因：ability（做不动）/ info（不知道）/ world（世界变了）。
+    info 不放弃，只换策略；ability 连续两次且没进展才放弃。"""
+    items = all()
+    for it in items:
+        if it.get("id") != iid: continue
+        it["fails"] = int(it.get("fails", 0)) + 1
+        it["last_fail"] = time.time()
+        it["last_fail_kind"] = kind
+        it.setdefault("notes", []).append((reason or kind)[:60])
+        it["notes"] = it["notes"][-6:]
+        if kind == "ability" and it["fails"] >= 2 and float(it.get("progress", 0)) < 0.3:
+            it["status"] = "abandoned"
+        elif kind == "world":
+            it["next"] = ""
+        save(items[-10:])
+        return it
+    return None
+
+def abandoned():
+    return [i for i in all() if i.get("status") == "abandoned"]
+
 def complete(iid, note=""):
     items = all()
     for it in items:

@@ -642,6 +642,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         if not ok and cmds:
             from aqi.memory import lessons as _ls
             _ls.record(cmds[0], allout, before.get("location") or "")
+            from aqi.mind import intentions as _I7
+            _it7 = _I7.current()
+            if _it7 and _it7.get("next") and _v(cmds[0]) == _v(_it7["next"]):
+                _kind = "info" if re.search(r"不知道|没听说|打听|问", allout or "") else "ability"
+                _I7.fail(_it7["id"], (allout or "")[:60], _kind)
     except Exception:
         pass
     try:
@@ -662,6 +667,16 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             if _nxt and any(_v(_c) == _v(_nxt) for _c in (cmds or [])): _nxt = None
             _I.touch(_it["id"], progress=_newp, next_step=_nxt, note=("做了 " + " → ".join(cmds or []))[:40])
             if _newp >= 0.9: _I.complete(_it["id"], "做成了")
+    except Exception:
+        pass
+    try:
+        if ok:
+            from aqi.mind import needs as _nd2
+            for _c in (cmds or []):
+                _l = _c.lower()
+                if _l.startswith("drink") or _l.startswith("fill"): _nd2.satisfy("water", 0.4)
+                elif _l.startswith("eat"): _nd2.satisfy("food", 0.5)
+                elif _l.startswith("sleep"): _nd2.satisfy("sleep", 0.8)
     except Exception:
         pass
     try:

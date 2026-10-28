@@ -48,6 +48,30 @@ def assess(world, state):
         weights[x["name"]] = w
     return {"levels": levels, "dominant": dom["name"] if dom else "", "weights": weights}
 
+SAT_KEY = "satiety"
+SAT_HALF_MIN = 45.0
+
+def satisfy(key, amount=0.6):
+    """记录一次满足；同类需求短时间内的边际效用会下降。"""
+    from aqi.core import runtime
+    import time
+    d = runtime.load(SAT_KEY, {})
+    e = d.setdefault(str(key), {"lvl": 0.0, "ts": 0})
+    age = max(0.0, (time.time() - float(e.get("ts") or 0)) / 60.0)
+    lvl = float(e.get("lvl") or 0) * (0.5 ** (age / SAT_HALF_MIN))
+    e["lvl"] = max(0.0, min(1.0, lvl + float(amount)))
+    e["ts"] = time.time()
+    runtime.save(SAT_KEY, d)
+    return e
+
+def satiation(key):
+    from aqi.core import runtime
+    import time
+    e = (runtime.load(SAT_KEY, {}) or {}).get(str(key)) or {}
+    if not e: return 0.0
+    age = max(0.0, (time.time() - float(e.get("ts") or 0)) / 60.0)
+    return max(0.0, min(1.0, float(e.get("lvl") or 0) * (0.5 ** (age / SAT_HALF_MIN))))
+
 def weight_for(cons, world, state):
     """给效用里的需求项乘层级权重（只压非主导层，不硬删）。"""
     if not cons: return cons

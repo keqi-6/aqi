@@ -17,9 +17,16 @@ def _ratio(state, k):
     return (v / m) if (v is not None and m) else None
 
 def _curiosity(world): return _clamp((world.get("drives") or {}).get("好奇", 0))
-def _thirst(world): return _clamp((world.get("drives") or {}).get("口渴", 0))
-def _hunger(world): return _clamp((world.get("drives") or {}).get("饥饿", 0))
-def _tired(world): return _clamp((world.get("drives") or {}).get("困", 0))
+def _sat(k):
+    try:
+        from aqi.mind import needs as _nd
+        return _nd.satiation(k)
+    except Exception:
+        return 0.0
+
+def _thirst(world): return _clamp((world.get("drives") or {}).get("口渴", 0) * (1 - 0.65 * _sat("water")))
+def _hunger(world): return _clamp((world.get("drives") or {}).get("饥饿", 0) * (1 - 0.65 * _sat("food")))
+def _tired(world): return _clamp((world.get("drives") or {}).get("困", 0) * (1 - 0.5 * _sat("sleep")))
 def _social(world): return _clamp(max((world.get("drives") or {}).get("想说话", 0), (world.get("drives") or {}).get("关系", 0)))
 def _money(world): return _clamp((world.get("drives") or {}).get("想挣钱", 0))
 

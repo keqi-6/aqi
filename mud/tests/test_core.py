@@ -440,6 +440,19 @@ def test_stalled():
     assert not I.stalled()
     I.save(old)
 
+def test_intent_fail():
+    from aqi.mind import intentions as I
+    from aqi.core import runtime
+    old = runtime.load("intentions", [])
+    runtime.save("intentions", [])
+    it = I.add("做不动的事", "测试", "north")
+    I.fail(it["id"], "不知道", "info")
+    assert I.all()[-1]["status"] == "active"
+    I.fail(it["id"], "走不通", "ability")
+    I.fail(it["id"], "还是走不通", "ability")
+    assert I.all()[-1]["status"] == "abandoned"
+    runtime.save("intentions", old)
+
 def test_intent_dedupe():
     from aqi.mind import intentions as I
     a = "往东走找水源或补给点"
