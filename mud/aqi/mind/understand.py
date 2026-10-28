@@ -32,6 +32,12 @@ SPECS = {
         "why": "str，一句判断依据",
         "confidence": "float 0~1",
     },
+    "world": {
+        "world": "str，mud/qq/none，这句话主要属于哪个世界",
+        "speech_act": "str，question/request/statement",
+        "needs_game_action": "bool，是否在要求/暗示做只有游戏里能做的动作（走路、喝水、问NPC、打怪、做任务）",
+        "reason": "str，一句判断依据",
+    },
     "directions": {
         "target": "str，指引要去的地方",
         "steps": "list[{dir, landmark, to}]，按顺序的每一步；dir 是 north/south/east/west/up/down，landmark 是路标/特征，to 是预计到达房间名（不确定就空）",
@@ -98,6 +104,12 @@ def _norm(kind, out):
     if kind == "commit_done":
         return {"done": _bool(out.get("done", False)), "why": str(out.get("why") or ""),
                 "confidence": max(0.0, min(1.0, float(out.get("confidence") or 0)))}
+    if kind == "world":
+        w = str(out.get("world") or "none").lower()
+        if w not in ("mud", "qq", "none"): w = "none"
+        return {"world": w, "speech_act": str(out.get("speech_act") or "statement"),
+                "needs_game_action": _bool(out.get("needs_game_action", False)),
+                "reason": str(out.get("reason") or "")}
     if kind == "directions":
         D = {"n":"north","s":"south","e":"east","w":"west","u":"up","d":"down"}
         steps = []

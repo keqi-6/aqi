@@ -1370,6 +1370,24 @@ def test_worlds_provenance():
     assert "听说的" in worlds.source_label("qq")
     assert "不是你的经历" in worlds.provenance_note("heard")
 
+def test_world_boundary():
+    from aqi.core import worlds
+    import aqi.mind.understand as U
+    old = U.parse
+    U.parse = lambda *a, **k: {"world": "mud", "speech_act": "question",
+                               "needs_game_action": True, "reason": "在要求游戏动作"}
+    try:
+        assert worlds.boundary_check("你那边水源在哪", "qq")["violation"]
+    finally:
+        U.parse = old
+
+def test_world_action():
+    from aqi.core import worlds
+    assert worlds.can("drink hulu", "mud")[0]
+    assert not worlds.can("drink hulu", "qq")[0]
+    assert worlds.can("reply", "qq")[0]
+    assert "身体在江湖" in worlds.describe("qq", "长廊")
+
 def test_worlds():
     from aqi.core import worlds
     qq, mud = worlds.context("qq"), worlds.context("mud")

@@ -105,6 +105,12 @@ class PersonaLive(Star):
             if not os.path.exists(STATE):
                 return
             d = json.load(open(STATE, encoding="utf-8"))
+            _where0 = ""
+            try:
+                _w0 = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state") or {}
+                _where0 = _w0.get("location") or ""
+            except Exception:
+                pass
             live_s = ""
             try:
                 _wj = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
@@ -142,7 +148,11 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                parts = ["【你在哪】你只有一个自己：身体在江湖，朋友在 QQ。人过不去，路不能互用；但记忆和心情是同一个你的。"]
+                try:
+                    from aqi.core import worlds as _wd
+                    parts = ["【世界模型】" + _wd.context_with_body("qq", _where0)]
+                except Exception:
+                    parts = ["【你在哪】你只有一个自己：身体在江湖，朋友在 QQ。人过不去，路不能互用；但记忆和心情是同一个你的。"]
             except Exception:
                 parts = []
             try:
@@ -452,8 +462,11 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
+                from aqi.core import worlds as _wd3
                 from aqi.mind import surface as _sf3
-                if _sf3.asking_group_for_directions(t, event.message_str or ""):
+                _bc = _wd3.boundary_check(t, "qq") if t else {"violation": False}
+                _bad = bool(_bc.get("violation")) or _sf3.asking_group_for_directions(t, event.message_str or "")
+                if _bad:
                     from aqi.core import llmcfg as _lc3
                     _fix = await asyncio.wait_for(asyncio.to_thread(
                         _lc3.ask_system,
