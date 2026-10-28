@@ -24,5 +24,18 @@
   "last_progress_at": 1793152354.0023773,
   "ttl": 259200,
   "notes": []
+ },
+ {
+  "id": "ce93680f",
+  "goal": "去睡一觉（山庄大门）",
+  "why": "想睡；山庄大门（往 north 到 山庄大门）",
+  "next": "north",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793155025.8490272,
+  "last": 1793155025.8490274,
+  "last_progress_at": 1793155025.8490274,
+  "ttl": 259200,
+  "notes": []
  }
 ]

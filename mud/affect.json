@@ -1,12 +1,12 @@
 {
- "valence": 0.03,
- "arousal": 0.32,
- "why": "north → look",
- "seeking": 1.0,
+ "valence": 0.0,
+ "arousal": 0.3,
+ "why": "测试",
+ "seeking": 0.98,
  "play": 1.0,
  "care": 0.03,
  "panic": 0.0,
  "fear": 0.0,
  "rage": 0.0,
- "ts": 1793154641.5419164
+ "ts": 1793155091.2984078
 }

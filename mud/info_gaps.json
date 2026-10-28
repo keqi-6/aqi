@@ -2,17 +2,28 @@
  "bed_location": {
   "goal": "找到能睡的地方",
   "question": "哪里有床/客栈",
-  "known": "",
-  "ts": 1793151044.7670457,
+  "known": "山庄大门",
+  "ts": 1793155011.6414292,
   "asked": [],
   "explored": [],
-  "jq": 0
+  "jq": 0,
+  "closed": true
  },
  "water_location": {
   "goal": "找到水源",
   "question": "哪里有水/井/河",
-  "known": "青石桥头",
-  "ts": 1793154421.9879453,
+  "known": "集镇小道",
+  "ts": 1793154824.866136,
+  "asked": [],
+  "explored": [],
+  "jq": 0,
+  "closed": true
+ },
+ "npc:yahuan": {
+  "goal": "找到yahuan",
+  "question": "yahuan在哪",
+  "known": "山庄大门",
+  "ts": 1793154897.538891,
   "asked": [],
   "explored": [],
   "jq": 0,

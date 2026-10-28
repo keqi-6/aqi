@@ -619,7 +619,15 @@ def test_explore():
     runtime.save("card", old)
 
 def test_utility():
-    from aqi.mind import utility as U
+    from aqi.mind import utility as U, needs as _N
+    _old_sat = _N.satiation
+    _N.satiation = lambda k: 0.0
+    try:
+        _test_utility_body(U)
+    finally:
+        _N.satiation = _old_sat
+
+def _test_utility_body(U):
     st = {"location": "未明谷", "hp_num": {"water": 90, "max_water": 300, "food": 250, "max_food": 300}}
     w = {"drives": {"口渴": 0.9, "好奇": 0.2}, "readiness": {"ready": False, "gate_ok": False},
          "water_here": "未明谷", "food_here": "未明谷", "frontier": ["east"]}

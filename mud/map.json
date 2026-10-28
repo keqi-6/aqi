@@ -78,11 +78,12 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 52,
+   "visits": 64,
    "desc": "",
    "items": [],
    "npcs": [
-    "xinyipopo"
+    "gate",
+    "Laisira"
    ],
    "exits": [
     "northeast",
@@ -92,7 +93,7 @@
     "north",
     "east"
    ],
-   "last": "10-27 22:52"
+   "last": "10-28 10:37"
   },
   "杂货铺": {
    "first": "10-27 13:29",
@@ -112,11 +113,12 @@
   },
   "山庄大门": {
    "first": "10-27 14:52",
-   "visits": 7,
+   "visits": 21,
    "desc": "",
    "items": [],
    "npcs": [
-    "gate"
+    "gate",
+    "Laisira"
    ],
    "exits": [
     "south",
@@ -124,7 +126,7 @@
     "west",
     "north"
    ],
-   "last": "10-27 15:02"
+   "last": "10-28 10:36"
   },
   "酒铺": {
    "first": "10-27 15:07",
@@ -185,7 +187,7 @@
   },
   "药铺": {
    "first": "10-27 22:41",
-   "visits": 6,
+   "visits": 8,
    "desc": "",
    "items": [],
    "npcs": [
@@ -196,7 +198,7 @@
    "exits": [
     "southwest"
    ],
-   "last": "10-27 22:43"
+   "last": "10-28 10:32"
   }
  },
  "edges": {

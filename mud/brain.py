@@ -299,6 +299,15 @@ def _refresh(st, world):
                 except Exception: pass
                 bus.push("mud", "quest_done", _q.get("name", ""))
             world["quest"] = _q
+            try:
+                _act = str(_q.get("action") or "")
+                if _act.lower().startswith("ask ") and " about " in _act:
+                    _tgt = _act.split()[1]
+                    if _tgt not in (st.get("npcs") or []) and not (world.get("npc_places") or {}).get(_tgt):
+                        from aqi.mind import info as _info_q
+                        _info_q.want("npc:" + _tgt, "找到" + _tgt, _tgt + "在哪")
+            except Exception:
+                pass
         except Exception:
             pass
     else:
@@ -545,17 +554,6 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         except Exception:
             pass
         try:
-            if c.strip().lower() == "sleep":
-                from aqi.mind import info as _info1
-                if not re.search(r"不能睡|不是睡|睡不着", _o or ""):
-                    _info1.learn_bed(st.get("location") or "")
-            if c.lower().startswith("ask ") and _o:
-                from aqi.mind import info as _info2
-                _b = _info2.known("bed_location")
-                if _b: _info2.learn_bed(_b)
-        except Exception:
-            pass
-        try:
             if c.strip().lower().startswith("help "):
                 from aqi.mind import learn_cmd as _lc2
                 _lc2.record(c.split(maxsplit=1)[1], _o)
@@ -587,6 +585,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                                 if _qa2.lower().startswith("ask ") and " about " in _qa2:
                                     _tgt = _qa2.split()[1]
                                     world.setdefault("npc_places", {})[_tgt] = _pl
+                                    from aqi.mind import info as _info_q2
+                                    _info_q2.learn_place("npc:" + _tgt, "npc", _pl)
                             except Exception:
                                 pass
                             if _nu.get("is_water"):
@@ -595,8 +595,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                                 _info_w2.learn_place("water_location", "water", _pl)
                             if _nu.get("is_shop"): _nv3.learn("shop", _pl)
                             if _nu.get("is_bed"):
-                                from aqi.mind import info as _info3
-                                _info3.learn_bed(_pl)
+                                world["bed_hint"] = _pl or _nu.get("note") or ""
                 except Exception:
                     pass
         except Exception:

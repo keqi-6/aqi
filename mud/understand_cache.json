@@ -22,5 +22,65 @@
    "note": "阿栖在向Qianjin询问客栈，似乎想找个能睡觉的地方。"
   },
   "ts": 1793150956.144307
+ },
+ "3809d961ab57df1f": {
+  "out": {
+   "about": "向薛慕华打听客栈的消息，对方表示没听说过",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖向薛慕华询问客栈，薛慕华摇头说没听说过。"
+  },
+  "ts": 1793154747.5975108
+ },
+ "60a60958d4202e42": {
+  "out": {
+   "about": "想向 xinyipopo 打听客栈，但对方不在",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "想找 xinyipopo 问客栈的事，却没找到这个人。"
+  },
+  "ts": 1793154777.4995525
+ },
+ "e637cc89e1b5447a": {
+  "out": {
+   "about": "想找 xinyipopo 询问睡觉的地方，但对方不在",
+   "place": "",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖想向 xinyipopo 打听睡觉的地方，却没找到这个人。"
+  },
+  "ts": 1793154781.5141573
+ },
+ "8b918a2746a0eb11": {
+  "out": {
+   "about": "想向药铺伙计打听客栈，但这里没有这个人",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖想找药铺伙计问客栈的事，却没找到人。"
+  },
+  "ts": 1793154817.9809642
+ },
+ "d0f2e5f0ec42b826": {
+  "out": {
+   "about": "想向 gate 询问睡觉的地方，但被告知没有这个人",
+   "place": "山庄大门",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "对方想找人问睡觉的地方，却找不到 gate 这个人。"
+  },
+  "ts": 1793154897.5319586
  }
 }
