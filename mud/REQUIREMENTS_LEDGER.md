@@ -1658,6 +1658,26 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 73. MEM3 结果：ContextPack + 跨源 provenance（2026-10-29）
+
+真实现场（临时 DB，不碰线上 QQ）：
+- 写 fact「西门有水井」、event「在酒铺买酒」；
+- `memories.recall("水井")` → `[]`（events-only）；
+- `facade.recall("水井")` → fact，带 meta/source/score；
+- `game/context` 决策前只调 `memories.recall`，**facts/self 进不了工作记忆**。
+
+修复（commit `04f6507`）：
+- `facade.recall` 增加 `age_days/why`；跨 facts/events/self；
+- `facade.context_pack(query,world,k,budget_chars)`：按 score 填预算，返回 `items/chars/sources`；
+- `game/context` memory 候选改走 context_pack（facts/self 可进）；
+- `mind/context` 增加「相关记忆」块（同一 pack）；
+- 不新建记忆库；无 QQ 真机测试。
+
+验证：`177/177` + aqi2 **58 套**。
+仍未做：MEM8 SelfView；memory_index 的字符串 `updated` 小修。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
