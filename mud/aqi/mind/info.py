@@ -61,6 +61,14 @@ def known_water():
     except Exception:
         return ""
 
+def known_food():
+    try:
+        from aqi.mind import navigation as nav
+        arr = (nav.learned() or {}).get("food") or []
+        return arr[-1] if arr else ""
+    except Exception:
+        return ""
+
 def known_bed():
     k = known("bed_location")
     if k: return k

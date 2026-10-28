@@ -1531,6 +1531,19 @@ def test_shop():
     s = parse.shop(raw)
     assert len(s) == 2 and s[0]["id"] == "Shaodaozi"
 
+def test_food_route_not_get():
+    import importlib.util, os
+    _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")
+    spec = importlib.util.spec_from_file_location("sr_f", _p)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    w = {"quest": {"has_task": False}, "drives": {"饥饿": 0.5}}
+    st = {"location": "西厢房", "exits": ["east"], "npcs": [], "inventory": ["Hulu"],
+          "hp_num": {"water": 100, "food": 100}, "room_items": []}
+    m.stage_retrieve({}, st, w)
+    cmds = [c.get("cmd") for c in (w.get("candidates_raw") or [])]
+    assert "get ye guo" not in cmds
+    assert any(c.get("goal") == "找吃的" for c in (w.get("candidates_raw") or []))
+
 def test_failed_move_blocked():
     from aqi.mind import worldmap, route
     old_load, old_save = worldmap.load, worldmap.save

@@ -38,12 +38,28 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "use", "cmd": f"eat {it}", "why": "看着能吃", "need": "food"})
     _inv0 = [str(x).lower() for x in (state.get("inventory") or [])]
     _has_food = any(any(f in x for f in FOODS) for x in _inv0)
-    if (world.get("drives", {}).get("饥饿") or 0) > 0.25 and not _has_food:
+    if (world.get("drives", {}).get("饥饿") or 0) > 0.2 and not _has_food:
         try:
             from aqi.mind import navigation as _nav4
             _fi = _nav4.find_item("Ye guo", loc)
             if _fi and not _fi.get("here"):
                 cands.append({"kind": "move", "cmd": _fi["first"], "why": f"去{_fi['room']}摘野果（记忆里那有）", "need": "food", "goal": "找吃的", "plan_steps": _fi.get("steps") or []})
+            elif _fi and _fi.get("here"):
+                pass
+            else:
+                from aqi.mind import info as _info_f
+                _kf = _info_f.known_food()
+                if _kf and _kf != loc:
+                    from aqi.mind import route as _rtf
+                    _sf = _rtf.steps(loc, _kf)
+                    if _sf:
+                        cands.append({"kind": "move", "cmd": _sf[0][0], "why": f"去记得有吃的：{_kf}",
+                                      "need": "food", "goal": "找吃的",
+                                      "plan_steps": [x[0] if isinstance(x, (list, tuple)) else x for x in _sf]})
+                else:
+                    _info_f.want("food_location", "找到吃的", "哪里有吃的")
+                    for _cf in _info_f.choose("food_location", state, world, npcs, topics=("吃的", "食物", "野果"), need="food", why_ask="哪有吃的"):
+                        cands.append(_cf)
         except Exception:
             pass
     _shop_now = world.get("shop") or []
@@ -353,7 +369,7 @@ def stage_retrieve(ctx, state, world):
         if _hb.check_due(world):
             cands.append({"kind": "habit", "cmd": "hp", "why": "游侠习惯：先看看自己什么状态", "need": "care"})
             cands.append({"kind": "habit", "cmd": "i", "why": "游侠习惯：清点身上的家当", "need": "care"})
-        if _stk.get("food_items", 0) < 2:
+        if _stk.get("food_items", 0) < 2 and any("Ye guo" in str(x) for x in ((state.get("room_items") or state.get("items") or []))):
             cands.append({"kind": "habit", "cmd": "get ye guo", "why": "干粮不够，看到就多摘两颗", "need": "stock"})
         if _stk.get("containers", 1) < 2:
             cands.append({"kind": "habit", "cmd": "get hulu", "why": "多备一个容器，路上才够喝", "need": "stock"})
@@ -373,7 +389,7 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"cmd": "look hulu", "why": "先看看壶里还剩多少", "need": "water"})
             else:
                 cands.append({"cmd": "fill hulu", "why": "灌满再走", "need": "water"})
-    if num(_hp, "food") < 200:
+    if num(_hp, "food") < 200 and any("Ye guo" in str(x) for x in (state.get("room_items") or state.get("items") or [])):
         cands.append({"cmd": "get ye guo", "why": "多摘几颗带着，别只吃一口", "need": "food"})
     if not (world.get("quest") or {}).get("has_task"):
         cands.append({"cmd": "jq", "why": "还没接任务，先看看有什么活", "need": "money"})
