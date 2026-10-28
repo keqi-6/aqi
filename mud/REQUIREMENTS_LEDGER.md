@@ -1789,6 +1789,22 @@ P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合
 
 ---
 
+## 80. P3-E 结果：jq 提示计数回写（2026-10-29）
+
+真实现场：
+- `jq_exp={"checks":2,"hints":1,"done":0,"rewards":21}`，但 `jq` 已被多次读取；
+- `jqexp.on_jq()` **没有任何调用方**；`refresh.quest` 只在完成时 `on_done`，奖励时 `on_reward`。
+- 结论：jq 的“有效线索”经验没有记录，`value(idle)` 无法反映真实兑现率。
+
+修复（commit `b6706f5`）：
+- `refresh.quest` 在真正读到新 hint 时调用 `jqexp.on_jq(True)`；
+- `on_done`/`on_reward` 路径不变；不写死任务/路线；
+- 测试：`refresh.quest` 触发 on_jq(True)；`177/177` + aqi2 **64 套**。
+
+仍未做：P3-F 24h 验证、P3-G 反哺、P3-C2 容器。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
