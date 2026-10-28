@@ -7,17 +7,17 @@
   "knows": [],
   "note": "",
   "who": "柯祁",
-  "ts": 1793164327.1643271
+  "ts": 1793164631.9619172
  },
  "柯祁.": {
-  "addressed": true,
+  "addressed": false,
   "sentiment": 0.0,
   "intent": "闲聊",
-  "about": "诶，现在你问出来了吗",
+  "about": "可以可以",
   "knows": [],
   "note": "",
   "who": "柯祁.",
-  "ts": 1793163736.7434762
+  "ts": 1793164570.0723107
  },
  "shunny.": {
   "addressed": false,

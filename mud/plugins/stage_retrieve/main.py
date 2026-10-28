@@ -186,6 +186,20 @@ def stage_retrieve(ctx, state, world):
                     cands.append({"kind": "move", "cmd": _f2["first"], "why": f"去{_f2['room']}做：{_act}",
                                   "need": "quest", "goal": "任务动作", "plan_steps": _f2.get("steps") or []})
                     _act = ""
+                elif _act.lower().startswith("go ") and _tgt2 and state.get("location") != _tgt2:
+                    # 目标地点不在已知地图里：先补信息（问人/本地地图），不硬走
+                    try:
+                        from aqi.mind import info as _info_go
+                        _key_go = "room:" + _tgt2
+                        _info_go.want(_key_go, "找到" + _tgt2, _tgt2 + "在哪")
+                        cands += _info_go.choose(_key_go, state, world, state.get("npcs") or [],
+                                                 topics=(_tgt2, "路", "怎么走"), need="quest",
+                                                 why_ask="怎么走")
+                    except Exception:
+                        pass
+                    cands.append({"kind": "info", "cmd": "localmaps", "why": "看看本地地图，找" + _tgt2,
+                                  "need": "quest"})
+                    _act = ""
                 elif _act.lower().startswith("go ") and state.get("location") == _tgt2:
                     world["jq_ts"] = 0  # 已到达，下一轮必须刷新任务
                     cands.append({"kind": "quest", "cmd": "jq", "why": "已经到了，看看下一步", "need": "quest"})

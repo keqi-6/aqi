@@ -1292,6 +1292,17 @@ def test_shop():
     s = parse.shop(raw)
     assert len(s) == 2 and s[0]["id"] == "Shaodaozi"
 
+def test_unknown_destination():
+    import importlib.util, os
+    _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")
+    spec = importlib.util.spec_from_file_location("sr_go", _p)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    w = {"quest": {"has_task": True, "raw": "到票号取钱", "action": "go 票号", "tags": ["go"]}, "jq_ts": 1}
+    st = {"location": "正厅", "exits": ["south"], "npcs": ["You kunyi"], "inventory": [], "hp_num": {}, "room_items": []}
+    m.stage_retrieve({}, st, w)
+    cmds = [c.get("cmd") for c in (w.get("candidates_raw") or [])]
+    assert "localmaps" in cmds
+
 def test_go_arrival_refresh():
     import importlib.util, os
     _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")

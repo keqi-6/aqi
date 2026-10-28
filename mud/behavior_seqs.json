@@ -85,8 +85,8 @@
    "east",
    "look"
   ],
-  "n": 50,
-  "ts": 1793164313.8937662,
+  "n": 53,
+  "ts": 1793164624.990781,
   "pre": {
    "need": "water"
   },
@@ -197,10 +197,10 @@
   "steps": [
    "west",
    "south",
-   "fill hulu"
+   "look"
   ],
-  "n": 9,
-  "ts": 1793164208.1568408,
+  "n": 11,
+  "ts": 1793164597.2327495,
   "pre": {
    "loc_kind": "food"
   },
@@ -215,7 +215,39 @@
     "op": "go"
    },
    {
+    "op": "scan"
+   }
+  ]
+ },
+ "去补水西厢房": {
+  "goal": "去补水（西厢房）",
+  "steps": [
+   "west",
+   "fill hulu",
+   "drink hulu"
+  ],
+  "n": 1,
+  "ts": 1793164444.2126932,
+  "pre": {
+   "need": "water"
+  },
+  "abs": [
+   {
+    "op": "locate"
+   },
+   {
+    "op": "plan"
+   },
+   {
+    "op": "go"
+   },
+   {
     "op": "fill"
+   },
+   {
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
    }
   ]
  }

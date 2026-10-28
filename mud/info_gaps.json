@@ -56,5 +56,23 @@
   "asked": [],
   "explored": [],
   "jq": 0
+ },
+ "room:西厢房": {
+  "goal": "找到西厢房",
+  "question": "西厢房在哪",
+  "known": "",
+  "ts": 1793164412.7969165,
+  "asked": [],
+  "explored": [],
+  "jq": 0
+ },
+ "room:票号": {
+  "goal": "找到票号",
+  "question": "票号在哪",
+  "known": "",
+  "ts": 1793164414.2597158,
+  "asked": [],
+  "explored": [],
+  "jq": 0
  }
 }

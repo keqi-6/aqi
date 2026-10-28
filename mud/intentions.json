@@ -1,5 +1,20 @@
 [
  {
+  "id": "be0d92f6",
+  "goal": "去补水（女浴室）",
+  "why": "水不够；女浴室（往 south 到 女浴室）",
+  "next": "south",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793164602.4835474,
+  "last": 1793164602.4835477,
+  "last_progress_at": 1793164602.483548,
+  "ttl": 259200,
+  "source": "self",
+  "kind": "other",
+  "notes": []
+ },
+ {
   "id": "907ae52a",
   "goal": "答应：回头去看看",
   "why": "我答应过：柯祁",
