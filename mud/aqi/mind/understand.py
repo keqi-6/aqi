@@ -117,7 +117,7 @@ def _cache_get(kind, raw):
     try:
         from aqi.core import runtime
         import hashlib
-        h = hashlib.md5(("v3|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v4|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         return d.get(h)
     except Exception:
@@ -127,7 +127,7 @@ def _cache_put(kind, raw, out):
     try:
         from aqi.core import runtime
         import hashlib, time
-        h = hashlib.md5(("v3|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v4|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         d[h] = {"out": out, "ts": time.time()}
         d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < 86400}
@@ -139,7 +139,13 @@ def parse(kind, raw, state=None, world=None, timeout=15):
     raw = str(raw or "").strip()
     if not raw or kind not in SPECS: return None
     _c = _cache_get(kind, raw)
-    if _c: return _c
+    if _c:
+        # 兼容旧缓存：曾经把结果包在 {"out": ...} 里
+        if isinstance(_c, dict) and "out" in _c:
+            _c = _norm(kind, _c.get("out"))
+            if _c: _cache_put(kind, raw, _c)
+            return _c
+        return _c
     try:
         if not llmcfg.creds(): return None
         spec = SPECS[kind]
