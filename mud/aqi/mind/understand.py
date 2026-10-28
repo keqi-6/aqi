@@ -25,6 +25,7 @@ SPECS = {
         "what": "str，答应了什么",
         "to": "str，答应给谁",
         "when": "str，时间/条件，没有就空",
+        "concrete": "bool，是否是具体的、未来要兑现的承诺；寒暄/道别/马上要做的动作不算",
     },
     "commit_done": {
         "done": "bool，证据是否足以说明这个承诺已经兑现",
@@ -92,7 +93,8 @@ def _norm(kind, out):
                 "risk": str(out.get("risk") or "")}
     if kind == "commitment":
         return {"has": _bool(out.get("has", False)), "what": str(out.get("what") or ""),
-                "to": str(out.get("to") or ""), "when": str(out.get("when") or "")}
+                "to": str(out.get("to") or ""), "when": str(out.get("when") or ""),
+                "concrete": _bool(out.get("concrete", True))}
     if kind == "commit_done":
         return {"done": _bool(out.get("done", False)), "why": str(out.get("why") or ""),
                 "confidence": max(0.0, min(1.0, float(out.get("confidence") or 0)))}

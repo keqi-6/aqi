@@ -16,9 +16,11 @@ def keywords(what):
     t = "".join(ch for ch in str(what or "") if ch not in STOP and ch.strip())
     return t[:20]
 
+_NON = ("动身", "走了", "我去了", "回来再", "再聊", "回见", "先这样", "去去就回", "待会说", "回头聊")
+
 def add(what, to="", when="", source=""):
     what = str(what or "").strip()
-    if not what: return None
+    if not what or len(what) <= 3 or what in _NON or any(x in what for x in _NON): return None
     d = load()
     for c in d:
         if c.get("what") == what and c.get("status") == "open": return c
@@ -119,7 +121,7 @@ def extract(text, who=""):
     try:
         from aqi.mind import understand
         out = understand.parse("commitment", t, {}, {})
-        if out and out.get("has") and out.get("what"):
+        if out and out.get("has") and out.get("what") and out.get("concrete", True):
             return add(out["what"], out.get("to") or who, out.get("when") or "", t[:60])
     except Exception:
         pass

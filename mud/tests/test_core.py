@@ -401,6 +401,20 @@ def test_habit_guard():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_commitment_concrete():
+    from aqi.social import commitments as C
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        assert C.add("动身") is None
+        assert C.add("回来再跟你说话") is None
+        assert C.add("回头帮你去票号看看") is not None
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_commit_persist():
     from aqi.social import commitments as C
     from aqi.core import runtime
