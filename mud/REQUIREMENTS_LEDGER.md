@@ -1409,6 +1409,30 @@ QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
 
 ---
 
+## 59. P3-C 第一刀：动作成败契约统一 + eat 假失败（2026-10-28）
+
+真机（23:40，0/0 状态，1 步）：
+- 她选 `eat jitui → west`；日志 `ok=False`；
+- 但 `hp` 从 食物 0 → **39**，raw 明确写「你拿起烤鸡腿咬了几口。」——**动作成功，判定失败**；
+- 根因：`brain/turn/action_runner` 用 `aqi.game.result.judge`（无 `known`、无成功短语表），
+  `aqi2/cli_service/loop` 用 `aqi2.result.judge`（有 `known`+`SUCCESS`）。同一条 raw 两套判据。
+
+修复（commit `593349a`，已 push）：
+- 契约唯一实现移到 `aqi/game/result.py`；`aqi2/result.py` 变成 re-export；
+- `SUCCESS` 增加真机回显「咬了几口 / 啃了几口」；`ERROR` 取两套并集；
+- `_changed` 同时读顶层字段与 `hp_num`，并保留 `inventory_counts`；
+- `test_core.test_action_result` 改为「明确成功回显就是成功」，不再把“没看到 delta”判失败。
+
+验证：
+- 真机 raw 现在 `ok=True, known=True`；
+- `176/176` + aqi2 **46 套**全过；
+- 这一刀只修判据，不强制动作。
+
+仍未做：水 **0/300**、23 个空葫芦、无持续 loop；`eat` 之后她去了西厢房，不是水源。
+下一刀 P3-C：水/容器/储备进入决策（仍不写死水源、不强制）。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
