@@ -2,7 +2,7 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 261,
+   "visits": 269,
    "desc": "",
    "items": [
     "Hulu"
@@ -15,11 +15,11 @@
     "south",
     "west"
    ],
-   "last": "10-28 10:22"
+   "last": "10-28 10:29"
   },
   "乱石阵": {
    "first": "10-27 12:52",
-   "visits": 53,
+   "visits": 55,
    "desc": "",
    "items": [],
    "npcs": [
@@ -28,17 +28,17 @@
    "exits": [
     "west"
    ],
-   "last": "10-28 10:21"
+   "last": "10-28 10:28"
   },
   "青石桥头": {
    "first": "10-27 12:56",
-   "visits": 266,
+   "visits": 276,
    "desc": "",
    "items": [
     "Ye guo"
    ],
    "npcs": [
-    "hainiao"
+    "sthn"
    ],
    "exits": [
     "north",
@@ -46,7 +46,7 @@
     "east",
     "south"
    ],
-   "last": "10-28 10:13"
+   "last": "10-28 10:27"
   },
   "树林": {
    "first": "10-27 13:00",
@@ -65,16 +65,16 @@
   },
   "缓坡": {
    "first": "10-27 13:08",
-   "visits": 7,
+   "visits": 9,
    "desc": "",
    "items": [],
    "npcs": [
-    "kanhuaren"
+    "word"
    ],
    "exits": [
     "north"
    ],
-   "last": "10-27 22:39"
+   "last": "10-28 10:30"
   },
   "集镇小道": {
    "first": "10-27 13:11",

@@ -1,10 +1,10 @@
 {
  "focus": {
-  "kind": "mud",
-  "text": "fill hulu → drink hulu → drink hulu → south",
-  "score": 0.5,
-  "source": "mud",
-  "since": 1793154156.3722568,
+  "kind": "attention",
+  "text": "objective:去镇上看看有没有活接",
+  "score": 0.9,
+  "why": "她自己说要做的",
+  "since": 1793154529.5451393,
   "ttl": 120
  },
  "candidates": [
@@ -34,10 +34,10 @@
   },
   {
    "kind": "attention",
-   "text": "去west看看",
+   "text": "去north看看",
    "score": 0.6,
    "why": "待了太久，该走走了"
   }
  ],
- "updated": 1793154156.3722615
+ "updated": 1793154628.501782
 }

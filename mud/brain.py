@@ -328,12 +328,14 @@ def _supply_routine(st, world):
     cmds = []
     water = hp.get("water") or 0
     food = hp.get("food") or 0
-    if water < 290:
+    wmax = hp.get("max_water") or 300
+    fmax = hp.get("max_food") or 300
+    if water < wmax * 0.9:
         if cname and left:
-            cmds += [f"drink {cname}"] * min(4, max(1, int((300 - water) / 40)))
+            cmds += [f"drink {cname}"] * min(4, max(1, int((wmax * 0.9 - water) / 40)))
         elif any("Hulu" in x for x in inv):
             cmds += ["fill hulu", "drink hulu", "drink hulu"]
-    if food < 290:
+    if food < fmax * 0.9:
         if any("ye guo" in x.lower() for x in inv): cmds += ["eat ye guo", "eat ye guo"]
         elif any("ye guo" in x.lower() for x in items): cmds += ["get ye guo", "eat ye guo"]
     return cmds[:5]

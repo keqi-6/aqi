@@ -11,10 +11,11 @@
  "water_location": {
   "goal": "找到水源",
   "question": "哪里有水/井/河",
-  "known": "",
-  "ts": 1793154166.5435343,
+  "known": "青石桥头",
+  "ts": 1793154421.9879453,
   "asked": [],
   "explored": [],
-  "jq": 0
+  "jq": 0,
+  "closed": true
  }
 }
