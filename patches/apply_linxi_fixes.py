@@ -110,6 +110,17 @@ def main():
                       "            _priv_split = not bool(event.get_group_id())\n"
                       "        if self.splitter_enabled and (event.is_at_or_wake_command or _priv_split):\n"
                       "            await self._splitter_process(event)")
+    if "outer private gate" not in s:
+        s = s.replace("        if not event.get_extra(\"smart_wakeup_triggered\"):\n            return\n\n"
+                      "        # 清除 LLM 执行中标志",
+                      "        try:\n"
+                      "            _is_private_evt0 = bool(event.is_private_chat())\n"
+                      "        except Exception:\n"
+                      "            _is_private_evt0 = not bool(getattr(event.message_obj, \"group_id\", \"\"))\n"
+                      "        # 群聊只处理主动唤醒；私聊是直接对话，也要进入发送前处理/分段\n"
+                      "        if not event.get_extra(\"smart_wakeup_triggered\") and not _is_private_evt0:\n"
+                      "            return\n\n"
+                      "        # 清除 LLM 执行中标志")
     if "private_max_segments" not in s:
         s = s.replace("        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))",
                       "        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))\n"
