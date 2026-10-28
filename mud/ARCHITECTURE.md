@@ -107,3 +107,13 @@ ActionResult(
 - 不整体改 Rust
 - 不在重构同时重写行为策略
 - 不保留无法解释的兼容层；兼容层必须标 TODO 和移除条件
+
+## 进度
+
+- [x] P0 基线：153/154 测试、真实 CLI 登录
+- [x] P1 传输：`aqi/transport/mud.py` 独立；`aqi/body/cli.py` 兼容层
+- [x] P2 动作契约：`aqi/game/result.py` 的 `ActionResult/judge`
+- [x] P3a 观察：`aqi/game/observer.py`，`brain.observe` 只做兼容入口
+- [ ] P3b `brain._decide/_record` 拆分
+- [ ] P4 事实模型统一
+- [ ] P5 插件/服务边界

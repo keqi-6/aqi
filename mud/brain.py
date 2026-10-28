@@ -89,28 +89,10 @@ ACT_SYS = """你要先解释、再计划、最后给命令。
 """ + COMMANDS
 
 def observe(full=None):
-    """观察走 body 接口：raw 全保留，parsed 是视图；缺字段才回退上次。"""
-    st = BODY.snapshot(full)
-    prev = runtime.load("world", {}).get("last_state", {}) or {}
-    _prev_loc = prev.get("location") or ""
-    _look_ok = bool(st.get("look_ok"))
-    for k in ("exits", "items", "npcs", "status_text"):
-        if not st.get(k):
-            # look 成功时，空就是空；只有解析失败才回填旧值
-            if k == "status_text" or not _look_ok:
-                st[k] = prev.get(k)
-            else:
-                st[k] = []
-    if not st.get("location"):
-        st["location"] = _prev_loc or runtime.load("world", {}).get("last_known_location") or "未知"
-    # 背包跨房间保留
-    if not st.get("inventory"):
-        st["inventory"] = prev.get("inventory") or []
-    if not st.get("location"):
-        st["location"] = runtime.load("world", {}).get("last_known_location") or "未知"
-    st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})
-    st["inventory_count"] = len(st.get("inventory") or [])
-    return st, st.get("raw", "")
+    # 兼容入口；规则在 aqi.game.observer.Observer
+    from aqi.game.observer import Observer
+    return Observer(BODY).observe(full)
+
 
 class Skills:
     """技能库外观（真实数据在 aqi.memory.skills / store）。"""
