@@ -89,11 +89,15 @@ def main():
         print("反思解析失败，保留旧状态"); return
     if not d.get("recent"):
         print("反思为空，保留旧状态"); return
-    traits = [t for t in (old.get("traits") or []) if t]
+    from aqi.mind import card as _card0
+    for t in (old.get("traits") or []):
+        if str(t).strip():
+            _card0.add("traits", str(t))
     for t in d.get("self_facts") or []:
         t = str(t).strip()
-        if t and t not in traits:
-            traits.append(t)
+        if t:
+            _card0.add("traits", t)
+    traits = list((_card0.load().get("grown") or {}).get("traits") or [])
     try:
         with open(MUD + "/persona_history.jsonl", "a", encoding="utf-8") as _h:
             _h.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M"), "old": old}, ensure_ascii=False) + "\n")
@@ -141,6 +145,7 @@ def main():
         from aqi.mind import card as _card
         _card.merge_delta(d.get("card_delta") or {})
         if d.get("chapter"): _card.merge_delta({"chapter": d["chapter"]})
+        _card.sync_state()
         try:
             from aqi.mind import narrative as _nar
             _nar.update(d.get("chapter") or d.get("title") or "", traits, insights)

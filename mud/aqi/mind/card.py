@@ -100,5 +100,26 @@ def merge_delta(delta):
         d = load(); d["chapter"] = str(delta["chapter"])[:20]; save(d)
     return load()
 
+def persona():
+    """单一人格视图：core 是不易变正文，grown/chapter 是经历 delta。"""
+    d = load()
+    core = dict(d.get("core") or {})
+    grown = {k: list((d.get("grown") or {}).get(k) or [])
+             for k in ("traits", "habits", "rules", "bonds")}
+    text = "；".join(x for x in (core.get("identity"), core.get("voice"), summary(5)) if x)
+    return {"core": core, "grown": grown, "chapter": d.get("chapter", ""), "text": text}
+
+
+def sync_state():
+    """把 card 的 grown traits 投影到 state；state 不再是 traits 真源。"""
+    d = load()
+    st = runtime.load("state", {}) or {}
+    st["traits"] = list((d.get("grown") or {}).get("traits") or [])[-8:]
+    st["persona_chapter"] = d.get("chapter", "")
+    st["persona_source"] = "card"
+    runtime.save("state", st)
+    return st
+
+
 if __name__ == "__main__":
     print(summary())
