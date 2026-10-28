@@ -129,6 +129,9 @@ ActionResult(
 - [x] P3d-1 决策上下文：`game/context.py`
 - [x] P3d-2 习惯/整备：`game/habits_runner.py`
 - [x] `_decide` 162→92 行
-- [ ] P3d-3 LLM 选择/计划建立拆分
+- [x] P3d-3 一回合：`game/turn.py`
+- [x] P3d-4 上下文学习：`game/context_learning.py`
+- [x] `_decide` 43 行，`_record` 80 行
+- [ ] P4 世界/地图/信念统一
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
