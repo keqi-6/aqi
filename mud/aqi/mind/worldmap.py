@@ -48,6 +48,15 @@ def known(m, room):
     untried = [d for d in exits if d not in learned and d not in blocked]
     return {"出口": exits, "走过的": learned, "走不通的": blocked, "没试过的": untried}
 
+def record_shop(name, shop):
+    """把某家店的货架/价格记在房间上，下次不用重新 list。"""
+    try:
+        m = load(); r = m["rooms"].setdefault(name, {"first": "", "visits": 0, "desc": "", "items": [], "npcs": [], "exits": []})
+        r["shop"] = [{"name": x.get("name"), "id": x.get("id"), "price": x.get("price")} for x in (shop or [])][:20]
+        save(m)
+    except Exception:
+        pass
+
 def summary(m, room):
     k = known(m, room)
     parts = []

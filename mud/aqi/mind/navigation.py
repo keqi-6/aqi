@@ -7,6 +7,7 @@ from aqi.core import runtime
 
 TAGS = {
     "sleep": ("客栈", "厢房", "客房", "旅店"),
+    "shop": ("铺", "店", "行", "楼"),
     "water": ("溪", "河", "湖", "桥", "井", "泉", "谷"),
     "food": ("林", "树", "果", "山", "谷"),
     "shop": ("铺", "店", "行", "楼", "馆"),
@@ -21,6 +22,23 @@ def learn(kind, room):
     d = learned(); arr = d.setdefault(kind, [])
     if room not in arr: arr.append(room); arr[:] = arr[-20:]
     runtime.save("place_learned", d)
+
+def find_npc(npc, start, map_data=None):
+    """去记忆里上次见到这个 NPC 的房间。"""
+    from aqi.mind import route
+    if map_data is None:
+        import json, os
+        try: map_data = json.load(open(MUD + "/map.json", encoding="utf-8"))
+        except Exception: map_data = {}
+    npc = str(npc or "").strip().lower()
+    for name, r in (map_data.get("rooms") or {}).items():
+        if any(npc == str(x).strip().lower() for x in (r.get("npcs") or [])):
+            seq = route.steps(start, name)
+            if seq:
+                _f = seq[0]
+                return {"room": name, "first": (_f[0] if isinstance(_f, (list, tuple)) else _f),
+                        "route": route.describe_steps(start, name)}
+    return None
 
 def places(kind, start, map_data=None):
     from aqi.mind import route

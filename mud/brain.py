@@ -538,13 +538,13 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         if _filled:
             world["water_here"] = _loc
             try:
-                from aqi.social import navigation as _nav2
+                from aqi.mind import navigation as _nav2
                 _nav2.learn("water", _loc)
             except Exception: pass
         if _got_food:
             world["food_here"] = _loc
             try:
-                from aqi.social import navigation as _nav2
+                from aqi.mind import navigation as _nav2
                 _nav2.learn("food", _loc)
             except Exception: pass
         world["supply_here"] = world.get("water_here") or world.get("food_here")
@@ -622,7 +622,13 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     try:
         shop = gparse.shop(allout or "")
-        if shop: world["shop"] = shop
+        if shop:
+            world["shop"] = shop
+            try:
+                from aqi.mind import worldmap as _wm
+                _wm.record_shop(st.get("location") or "", shop)
+            except Exception:
+                pass
     except Exception:
         pass
     try:

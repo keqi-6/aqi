@@ -138,9 +138,14 @@ def stage_retrieve(ctx, state, world):
                 _npc = _act.split()[1]
                 _ok = _npc in (state.get("npcs") or [])
                 if not _ok:
-                    for _n in (state.get("npcs") or [])[:1]:
-                        _c = _ask(_n, _npc, f"打听{_npc}在哪", "quest")
-                        if _c: cands.append(_c)
+                    from aqi.mind import navigation as _nav3
+                    _f = _nav3.find_npc(_npc, state.get("location") or "")
+                    if _f:
+                        cands.append({"kind": "move", "cmd": _f["first"], "why": f"去{_f['room']}找{_npc}（上次在那见过）", "need": "quest"})
+                    else:
+                        for _n in (state.get("npcs") or [])[:1]:
+                            _c = _ask(_n, _npc, f"打听{_npc}在哪", "quest")
+                            if _c: cands.append(_c)
             if _ok:
                 cands.append({"kind": "quest", "cmd": _act, "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
     except Exception:

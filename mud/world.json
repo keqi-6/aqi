@@ -375,38 +375,29 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "room": "未明谷",
+  "room": "青石桥头",
   "exits": [
-   "south",
-   "west",
-   "east"
+   "north"
   ],
-  "items": [
-   "Ye guo",
-   "Hulu"
-  ],
-  "npcs": [
-   "Qianjin"
-  ],
-  "location": "未明谷",
-  "food": 337,
+  "location": "青石桥头",
+  "food": 330,
   "max_food": 300,
-  "water": 247,
+  "water": 240,
   "max_water": 300,
   "qi": 100,
   "max_qi": 100,
   "jing": 125,
   "jingli": 1030,
   "max_jingli": 100,
-  "status_text": "健康、极度疲倦、大快朵颐",
+  "status_text": "健康、极度疲倦",
   "inventory": [
    "Ye guo",
    "Hulu"
   ],
   "hp_num": {
-   "food": 337,
+   "food": 330,
    "max_food": 300,
-   "water": 247,
+   "water": 240,
    "max_water": 300,
    "qi": 100,
    "max_qi": 100,
@@ -414,41 +405,34 @@
    "jingli": 1030,
    "max_jingli": 100
   },
-  "room_items": [
+  "room_items": [],
+  "screen": "\n>>> look\n                            未明谷              \n                              ｜     \n                           青石桥头             \n青石桥头 - \n    这是一座断了的石桥。桥下流水缓缓流过，似乎有呜咽之声。远处深草间有座坟，想\n那夜晚周遭必是磷炎抖动，凄凉无比。不知道怎么，你一来到这里，似乎就有种英雄垂泪\n的无奈和悲凉之感。\n    你可以看看(look):〈air〉。\n    「早春」: 太阳正高挂在西方的天空中。\n\n    这里唯一的方向有 north。\n> ",
+  "raw": "\n>>> look\n                            未明谷              \n                              ｜     \n                           青石桥头             \n青石桥头 - \n    这是一座断了的石桥。桥下流水缓缓流过，似乎有呜咽之声。远处深草间有座坟，想\n那夜晚周遭必是磷炎抖动，凄凉无比。不知道怎么，你一来到这里，似乎就有种英雄垂泪\n的无奈和悲凉之感。\n    你可以看看(look):〈air〉。\n    「早春」: 太阳正高挂在西方的天空中。\n\n    这里唯一的方向有 north。\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 1030    / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 60%                [正常]  │\n│【食物】 330     / 300      [很饱]    │【潜能】 3218                       │\n│【饮水】 240     / 300      [缺水]    │【经验】 100                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、极度疲倦                                                     │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十八件器物，负重约二十七斤，一成有余。                            │\n├─────────────────[装  备]─────────────────┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│        紫纱小夹衫   (+1) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│野果(Ye guo)             葫芦(Hulu)×24                                     │\n└─────────────────────────────北大侠客行────┘\n\n> ",
+  "items": [
    "Ye guo",
    "Hulu"
   ],
-  "screen": "\n>>> look\n                    树林----未明谷----乱石阵    \n                              ｜     \n                           青石桥头             \n未明谷 - \n    山谷中绿树成荫，却不见有多么明媚的花开于此，但你仍能闻见了远远飘来的花香。\n耳边听到了溪水叮咚的声音，原来不远处有一条蜿蜒的小溪(river)，岸边似乎散落了一些\n物什。在山谷的北侧有条陡峭的山坡(path)隐隐可以通向外界。\n    你可以看看(look):river，path，〈air〉。\n    「早春」: 太阳正高挂在西方的天空中。\n\n    这里明显的方向有 south、west 和 east。\n\n    二枚野果(Ye guo)\n    二个葫芦(Hulu)\n    普通百姓 前进(Qianjin)\n> ",
-  "raw": "\n>>> look\n                    树林----未明谷----乱石阵    \n                              ｜     \n                           青石桥头             \n未明谷 - \n    山谷中绿树成荫，却不见有多么明媚的花开于此，但你仍能闻见了远远飘来的花香。\n耳边听到了溪水叮咚的声音，原来不远处有一条蜿蜒的小溪(river)，岸边似乎散落了一些\n物什。在山谷的北侧有条陡峭的山坡(path)隐隐可以通向外界。\n    你可以看看(look):river，path，〈air〉。\n    「早春」: 太阳正高挂在西方的天空中。\n\n    这里明显的方向有 south、west 和 east。\n\n    二枚野果(Ye guo)\n    二个葫芦(Hulu)\n    普通百姓 前进(Qianjin)\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 1030    / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 60%                [正常]  │\n│【食物】 337     / 300      [很饱]    │【潜能】 3218                       │\n│【饮水】 247     / 300      [缺水]    │【经验】 100                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、极度疲倦、大快朵颐                                           │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十八件器物，负重约二十七斤，一成有余。                            │\n├─────────────────[装  备]─────────────────┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│        紫纱小夹衫   (+1) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│野果(Ye guo)             葫芦(Hulu)×24                                     │\n└─────────────────────────────北大侠客行────┘\n\n> ",
+  "npcs": [
+   "Qianjin"
+  ],
   "changes": {
+   "location": [
+    "未明谷",
+    "青石桥头"
+   ],
+   "exits": true,
    "food": [
-    239,
-    337
+    331,
+    330
    ],
    "water": [
-    159,
-    247
-   ],
-   "status": "健康、极度疲倦、大快朵颐"
+    241,
+    240
+   ]
   },
   "inventory_count": 2
  },
  "log": [
-  {
-   "t": "01:56",
-   "task": "fill hulu → drink hulu → west",
-   "ok": true
-  },
-  {
-   "t": "01:56",
-   "task": "east → look",
-   "ok": true
-  },
-  {
-   "t": "01:57",
-   "task": "south → look",
-   "ok": true
-  },
   {
    "t": "02:19",
    "task": "north → look",
@@ -633,6 +617,21 @@
    "t": "08:43",
    "task": "整备 → drink hulu → drink hulu → drink hulu → eat ye guo → eat ye guo",
    "ok": true
+  },
+  {
+   "t": "08:43",
+   "task": "ask Qianjin about 客栈 → south",
+   "ok": true
+  },
+  {
+   "t": "08:44",
+   "task": "north → look → jq",
+   "ok": true
+  },
+  {
+   "t": "08:44",
+   "task": "ask Qianjin about 客栈 → south",
+   "ok": true
   }
  ],
  "critiques": [
@@ -703,13 +702,13 @@
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.34,
-  "饥饿": 0.02,
+  "口渴": 0.05,
+  "饥饿": 0.0,
   "想挣钱": 0.35,
   "自主": 0.35,
-  "胜任": 0.75,
+  "胜任": 0.76,
   "关系": 0.5,
-  "意外": 0.39,
+  "意外": 0.0,
   "好奇": 0.9,
   "疲惫": 0.6,
   "想说话": 0.42,
@@ -717,12 +716,12 @@
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "困得眼睛都睁不开了，乱石阵里没床，先看石头上的字，再往西走找能睡的地方。",
+ "think": "困得眼皮直打架，谷里没床，得赶紧找柳秀山庄的厢房睡一觉——但先跟前进问一句客栈在哪，别白跑。",
  "last_proactive_ts": 1793143300.7933898,
  "last_known_location": "未明谷",
  "last_new_room_ts": 1793112088.3755383,
- "last_status_text": "健康、极度疲倦、大快朵颐",
- "last_out": "\n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> \n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> \n>>> drink hulu\n你拿起葫芦咕噜噜地喝了几口清水。\n> \n>>> eat ye guo\n你拿起野果咬了几口。\n> \n>>> eat ye guo\n你已经吃太饱了，再也塞不下任何东西了。\n> ",
+ "last_status_text": "健康、极度疲倦",
+ "last_out": "\n>>> ask qianjin about 客栈\n你向前进打听有关『客栈』的消息。\n> \n>>> south\n                            未明谷              \n                              ｜     \n                           青石桥头             \n青石桥头 - \n    这是一座断了的石桥。桥下流水缓缓流过，似乎有呜咽之声。远处深草间有座坟，想\n那夜晚周遭必是磷炎抖动，凄凉无比。不知道怎么，你一来到这里，似乎就有种英雄垂泪\n的无奈和悲凉之感。\n    「早春」: 太阳正高挂在西方的天空中。\n\n    这里唯一的方向有 north。\n> ",
  "last_talk_ts": 1793120366.3039358,
  "kb_hints": [
   "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
@@ -730,22 +729,23 @@
   "fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。"
  ],
  "last_plan": [
-  "drink hulu",
-  "drink hulu",
-  "drink hulu",
-  "eat ye guo",
-  "eat ye guo"
+  "ask Qianjin about 客栈",
+  "south"
  ],
  "plan_hist": [
-  "north look",
-  "fill hulu drink hulu east",
-  "look word west",
-  "drink hulu drink hulu drink hulu eat ye guo eat ye guo"
+  "drink hulu drink hulu drink hulu eat ye guo eat ye guo",
+  "ask Qianjin about 客栈 south",
+  "north look jq",
+  "ask Qianjin about 客栈 south"
  ],
  "aims": [
   {
    "id": "sleep",
    "aim": "找有床的地方（客栈/厢房）睡一觉"
+  },
+  {
+   "id": "full",
+   "aim": "吃住都稳了，可以往没去过的地方走"
   }
  ],
  "wm": [
@@ -756,7 +756,7 @@
   },
   {
    "kind": "recent",
-   "text": "刚发生：散落了一些\n物什。在山谷的北侧有条陡峭的山坡(path)隐隐可以通向外界。\n    「早春」: 现在是正午时分，阳光下的一整片绿，延绵无际。\n\n    这里明显的方向有 south、east 和 west。\n\n    二枚野果(Ye guo)\n    二个葫芦(Hulu)\n    普通百姓 前进(Qianjin)\n> ",
+   "text": "刚发生：east、south 和 west。\n\n    二枚野果(Ye guo)\n    二个葫芦(Hulu)\n    普通百姓 前进(Qianjin)\n> 【北侠QQ群】胖鸭的低等吓人(3348832080): 【图片[动画表情]】 \n\n>>> jq\nask yahuan about 葫芦，向丫鬟询问有关“葫芦”的事情\n> ",
    "salience": 0.85
   },
   {
@@ -803,7 +803,7 @@
    "ready": true
   }
  ],
- "last_dir": "",
+ "last_dir": "south",
  "route": "",
  "candidates_raw": [
   {
@@ -814,13 +814,13 @@
   },
   {
    "kind": "move",
-   "cmd": "west",
+   "cmd": "east",
    "why": "出口",
    "need": "explore"
   },
   {
    "kind": "move",
-   "cmd": "east",
+   "cmd": "west",
    "why": "出口",
    "need": "explore"
   },
@@ -906,7 +906,7 @@
   {
    "kind": "ready",
    "cmd": "hp",
-   "why": "整备：水还差 47%、食物还差 20%；没到谷口要求的八成",
+   "why": "整备：水还差 20%",
    "need": "ready"
   },
   {
@@ -930,7 +930,7 @@
   {
    "kind": "jq",
    "cmd": "jq",
-   "why": "原打算一直没进展（去镇上打听客栈和任务的消），看看 jq（经验：jq 一般会给一条能做的线索）",
+   "why": "原打算一直没进展（往东走找水源或补给点），看看 jq（经验：jq 一般会给一条能做的线索）",
    "need": "quest"
   },
   {
@@ -964,16 +964,28 @@
    "need": "info"
   },
   {
-   "kind": "ask",
-   "cmd": "ask Qianjin about 客栈",
-   "why": "问问哪里有床/客栈",
-   "need": "sleep"
+   "kind": "move",
+   "cmd": "west",
+   "why": "这方向没走过，去看看",
+   "need": "curious"
+  },
+  {
+   "kind": "move",
+   "cmd": "east",
+   "why": "这方向没走过，去看看",
+   "need": "curious"
+  },
+  {
+   "kind": "move",
+   "cmd": "south",
+   "why": "这方向没走过，去看看",
+   "need": "curious"
   },
   {
    "kind": "ask",
    "cmd": "ask Qianjin about 客栈",
-   "why": "问问附近还有什么去处",
-   "need": "curious"
+   "why": "问问哪里有床/客栈",
+   "need": "sleep"
   },
   {
    "kind": "habit",
@@ -1020,13 +1032,13 @@
    "need": "explore"
   },
   {
-   "cmd": "west",
+   "cmd": "east",
    "why": "出口",
    "kind": "move",
    "need": "explore"
   },
   {
-   "cmd": "east",
+   "cmd": "west",
    "why": "出口",
    "kind": "move",
    "need": "explore"
@@ -1105,7 +1117,7 @@
   },
   {
    "cmd": "hp",
-   "why": "整备：水还差 47%、食物还差 20%；没到谷口要求的八成",
+   "why": "整备：水还差 20%",
    "kind": "ready",
    "need": "ready"
   },
@@ -1129,7 +1141,7 @@
   },
   {
    "cmd": "jq",
-   "why": "原打算一直没进展（去镇上打听客栈和任务的消），看看 jq（经验：jq 一般会给一条能做的线索）",
+   "why": "原打算一直没进展（往东走找水源或补给点），看看 jq（经验：jq 一般会给一条能做的线索）",
    "kind": "jq",
    "need": "quest"
   },
@@ -1164,16 +1176,28 @@
    "need": "info"
   },
   {
+   "cmd": "west",
+   "why": "这方向没走过，去看看",
+   "kind": "move",
+   "need": "curious"
+  },
+  {
+   "cmd": "east",
+   "why": "这方向没走过，去看看",
+   "kind": "move",
+   "need": "curious"
+  },
+  {
+   "cmd": "south",
+   "why": "这方向没走过，去看看",
+   "kind": "move",
+   "need": "curious"
+  },
+  {
    "cmd": "ask Qianjin about 客栈",
    "why": "问问哪里有床/客栈",
    "kind": "ask",
    "need": "sleep"
-  },
-  {
-   "cmd": "ask Qianjin about 客栈",
-   "why": "问问附近还有什么去处",
-   "kind": "ask",
-   "need": "curious"
   },
   {
    "cmd": "hp",
@@ -1220,38 +1244,40 @@
    "why_score": "困+0.9"
   },
   {
-   "cmd": "eat Ye guo",
-   "why": "看着能吃",
-   "score": 0.72,
-   "why_score": "整备+0.7，饿+0.0"
-  },
-  {
-   "cmd": "drink Hulu",
-   "why": "容器",
-   "score": 0.616,
-   "why_score": "渴+0.3，进展+0.3，整备+0.0"
+   "cmd": "jq",
+   "why": "看看有没有活接",
+   "score": 0.95,
+   "why_score": "任务+0.6，钱+0.3"
   },
   {
    "cmd": "ask Qianjin about 客栈",
    "why": "打听yahuan在哪",
-   "score": 0.4,
-   "why_score": "社交+0.5，风险-0.4，未知+0.3"
+   "score": 0.8,
+   "why_score": "社交+0.5，未知+0.3"
   },
   {
-   "cmd": "fill Hulu",
-   "why": "先灌满带走",
-   "score": 0.34,
-   "why_score": "渴+0.3，整备+0.0"
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
+   "score": 0.7,
+   "why_score": "整备+0.7，饿+0.0"
   },
   {
-   "cmd": "get Ye guo",
-   "why": "地上有",
-   "score": 0.02,
-   "why_score": "饿+0.0，整备+0.0"
+   "cmd": "buy Shaodaozi",
+   "why": "货架：九十文铜板",
+   "score": 0.35,
+   "why_score": "钱+0.3"
+  },
+  {
+   "cmd": "buy Jitui",
+   "why": "货架：三十文铜板",
+   "score": 0.35,
+   "why_score": "钱+0.3"
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
- "cand_used": [],
+ "cand_used": [
+  "ask Qianjin about 客栈"
+ ],
  "bad_dir": "这间房没有 north 这个方向，能走的是 ['east', 'south', 'west']",
  "shop": [
   {
@@ -1314,12 +1340,12 @@
   }
  ],
  "heard_qq": [],
- "last_surprise": 0.3,
- "last_surprise_why": "喝到了；状态意外变化",
- "last_surprise_ts": 1793148196.0689306,
+ "last_surprise": 0.5,
+ "last_surprise_why": "问了之后世界有点变化；状态意外变化",
+ "last_surprise_ts": 1793148268.6265552,
  "surprise_stats": {
-  "n": 194,
-  "sum": 35.8
+  "n": 197,
+  "sum": 36.8
  },
  "chat_availability": 1.0,
  "ctx_blocks": [
@@ -1339,7 +1365,7 @@
   "look"
  ],
  "jq_hint": "ask yahuan about 葫芦，向丫鬟询问有关“葫芦”的事情",
- "jq_ts": 1793148177.3549602,
+ "jq_ts": 1793148255.0544875,
  "notices": [
   "群里安静快一小时了，没什么人说话"
  ],
@@ -1360,36 +1386,33 @@
   "hint": "刚醒，先吃喝、看看四周，别急着赶路"
  },
  "recent_cmds": [
-  "look",
-  "north",
-  "look",
-  "fill hulu",
-  "drink hulu",
-  "east",
-  "look word",
-  "west",
-  "drink hulu",
-  "drink hulu",
   "drink hulu",
   "eat ye guo",
-  "eat ye guo"
+  "eat ye guo",
+  "ask Qianjin about 客栈",
+  "south",
+  "north",
+  "look",
+  "jq",
+  "ask Qianjin about 客栈",
+  "south"
  ],
  "water_left": "hulu（满）",
  "stock": {
-  "water": 0.53,
-  "food": 0.7966666666666666,
+  "water": 0.8033333333333333,
+  "food": 1.1033333333333333,
   "food_items": 1,
   "containers": 1
  },
  "readiness": {
-  "water": 0.53,
-  "food": 0.7966666666666666,
+  "water": 0.8033333333333333,
+  "food": 1.1033333333333333,
   "gaps": {
-   "water": 0.47,
-   "food": 0.20333333333333337
+   "water": 0.19666666666666666,
+   "food": 0.0
   },
   "ready": false,
-  "gate_ok": false
+  "gate_ok": true
  },
  "supply_here": "未明谷",
  "sip_gain": 27.7,
@@ -1408,7 +1431,7 @@
   "还惦记着：去镇上打听客栈和任务的消息",
   "在乱石阵待了 6 分钟，还没动"
  ],
- "self_brief": "此刻：自己：去镇上打听客栈和任务的消息；身体在未明谷（江湖；水159/食物239）；屏幕里（QQ）：最近说话：1234567890；气氛：轻松；你上回说：在桥头转了一圈，东边摘了点野果。水还剩两口，喝完就得找水源了；前情：群里最近在聊跨会话记忆不保存的问题，有；想玩：想逗两句，放松；刚想：还惦记着：去镇上打听客栈和任务的消息；在乱石阵待了 6 分钟，还没动；经验：jq 一般会给一条能做的线索",
+ "self_brief": "此刻：自己：去镇上打听客栈和任务的消息；身体在未明谷（江湖；水241/食物331）；屏幕里（QQ）：最近说话：1234567890；气氛：轻松；你上回说：在桥头转了一圈，东边摘了点野果。水还剩两口，喝完就得找水源了；前情：群里最近在聊跨会话记忆不保存的问题，有；想探索：心里痒，想去看看没去过的地方；刚想：还惦记着：去镇上打听客栈和任务的消息；在乱石阵待了 6 分钟，还没动；经验：jq 一般会给一条能做的线索",
  "food_here": "未明谷",
- "stay_count": 1
+ "stay_count": 0
 }
