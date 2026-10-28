@@ -64,15 +64,16 @@ def _budget_ok():
 
 
 def run(steps=1):
-    if not _service_ok():
-        print("service_unavailable: CLI 身体不可用，不启动 brain")
-        return 4
     if not _budget_ok():
         return 3
     lease = driver.acquire()
     if lease is None:
         print("driver_busy: 已有驱动者在跑")
         return 2
+    if not _service_ok():
+        print("service_unavailable: CLI 身体不可用，不启动 brain")
+        lease.release()
+        return 4
     before = _snapshot()
     try:
         brain.BODY = CLIBody()
