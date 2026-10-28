@@ -11,15 +11,17 @@ def _rel(text, world):
     """这件事跟当前意图/需求的关联度（0~1）。"""
     t = set(str(text or "")) - STOP
     if not t: return 0.15
+    rel = 0.0
     try:
         from aqi.mind import intentions as I
         it = I.current()
         g = set(str((it or {}).get("goal") or "")) - STOP
-        if g: return min(1.0, len(t & g) / max(1, len(g)) * 1.4)
+        if g: rel = min(1.0, len(t & g) / max(1, len(g)) * 1.4)
     except Exception:
         pass
     d = (world or {}).get("drives") or {}
-    return max([float(v) for v in d.values()] or [0.2])
+    need = max([float(v) for v in d.values()] or [0.0])
+    return max(rel, need)
 
 def outcome(ok, what, out, state, world, cmds=None, source="mud"):
     rel = _rel(what, world)

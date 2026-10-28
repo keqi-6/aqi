@@ -2,27 +2,24 @@
  "葫芦": {
   "goal": "葫芦",
   "steps": [
-   "south",
-   "jq"
+   "drink hulu",
+   "drink hulu"
   ],
-  "n": 3,
-  "ts": 1793151086.375386,
+  "n": 6,
+  "ts": 1793152349.5665684,
   "pre": {
-   "loc_kind": "food"
+   "loc_kind": "water"
   },
   "abs": [
    {
-    "op": "locate"
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
    },
    {
-    "op": "plan"
-   },
-   {
-    "op": "go"
-   },
-   {
-    "op": "cmd",
-    "cmd": "jq"
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
    }
   ]
  }

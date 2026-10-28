@@ -1,1 +1,28 @@
-[]
+[
+ {
+  "id": "ec58ad70",
+  "goal": "往东走探新区域，找水源或补给点。",
+  "why": "self",
+  "next": "",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793152353.9716291,
+  "last": 1793152353.9716296,
+  "last_progress_at": 1793152353.9716299,
+  "ttl": 259200,
+  "notes": []
+ },
+ {
+  "id": "81f780be",
+  "goal": "去桥头看看水里有没有鱼。",
+  "why": "self",
+  "next": "",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793152354.0023766,
+  "last": 1793152354.002377,
+  "last_progress_at": 1793152354.0023773,
+  "ttl": 259200,
+  "notes": []
+ }
+]
