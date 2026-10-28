@@ -25,6 +25,19 @@ def _action(text):
     if m and any(k in t for k in ("找", "打听", "看看", "一趟", "救", "送")): return None
     return None
 
+def ask_topics(text):
+    t = str(text or "")
+    m = re.search(r"(?:依次打听|分别打听|打听)[，,、：:]?\s*(.+)", t)
+    if not m: return []
+    parts = re.split(r"[、，,；;\s]+", m.group(1))
+    out = []
+    for x in parts:
+        x = x.strip()
+        if not x or len(x) > 8: continue
+        if any(k in x for k in ("【", "】", "QQ", "图片", "群", "：", ":")): continue
+        if x not in out: out.append(x)
+    return out[:8]
+
 def parse(text):
     t = str(text or "")
     lines = [l.strip() for l in t.splitlines() if l.strip()]
@@ -32,7 +45,7 @@ def parse(text):
     raw = " ".join(body)[:400]
     has = bool(raw) and not (raw.count("未接受任务") and len(raw) < 30)
     out = {"has_task": has, "finished": False, "name": "", "kind": "", "remaining": "",
-           "raw": raw, "action": "", "lines": body[:6]}
+           "raw": raw, "action": "", "topics": ask_topics(raw), "lines": body[:6]}
     if not has: return out
     # 完成/复命
     if "复命" in raw or "任务完成" in raw or "已经完成" in raw:

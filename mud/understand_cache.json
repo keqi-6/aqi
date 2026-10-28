@@ -212,5 +212,75 @@
    "note": "阿栖问游鲲翼这里有什么风土人情，对方回答说这里是柳秀山庄。"
   },
   "ts": 1793156430.0869386
+ },
+ "da915ec1ded2631c": {
+  "out": {
+   "has_task": true,
+   "task": "向游鲲翼依次打听 here、name、葫芦、闯荡江湖",
+   "action": "ask youkunyi about here",
+   "target": "游鲲翼",
+   "finished": false,
+   "note": "回显显示需依次向游鲲翼打听四项内容，尚未开始或未完成。"
+  },
+  "ts": 1793156618.2257357
+ },
+ "e0414450bec8dd38": {
+  "out": {
+   "about": "向女侍童打听水的消息，对方不耐烦地拒绝回答",
+   "place": "女浴室",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": true,
+   "note": "你在女浴室向女侍童问水，她忙着没理你。"
+  },
+  "ts": 1793156641.017435
+ },
+ "d837312051fceff0": {
+  "out": {
+   "about": "向女侍童打听『这里』的消息，对方表示不清楚，建议问别人",
+   "place": "女浴室",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖向女侍童询问这里的情况，女侍童说不清楚，让她去问别人。"
+  },
+  "ts": 1793156654.509766
+ },
+ "8fc5acea23a027e5": {
+  "out": {
+   "about": "向游鲲翼询问姓名，对方自报是柳秀山庄庄主",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你问游鲲翼尊姓大名，他说自己是柳秀山庄庄主游鲲翼，附近百里都归他打点。"
+  },
+  "ts": 1793156705.3863294
+ },
+ "b5d7a4aaea76b681": {
+  "out": {
+   "about": "向游鲲翼打听葫芦的消息，对方说葫芦只是庄内仆人的用具",
+   "place": "西厢房",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖向游鲲翼询问葫芦的来历，游鲲翼回答说那只是庄内仆人的用具。"
+  },
+  "ts": 1793156709.4057493
+ },
+ "56d68a9808ee6a61": {
+  "out": {
+   "has_task": true,
+   "task": "向游鲲翼依次打听 here、name、葫芦、闯荡江湖",
+   "action": "ask you kunyi about here",
+   "target": "You kunyi",
+   "finished": false,
+   "note": "回显要求向游鲲翼依次打听四项内容，当前尚未开始。"
+  },
+  "ts": 1793156738.3912694
  }
 }

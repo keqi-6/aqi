@@ -52,13 +52,43 @@
  "去睡一觉山庄大门": {
   "goal": "去睡一觉（山庄大门）",
   "steps": [
+   "ask Nv shitong about 水",
+   "ask Nv shitong about 这里",
+   "south"
+  ],
+  "n": 36,
+  "ts": 1793156663.805929,
+  "pre": {
+   "need": "sleep"
+  },
+  "abs": [
+   {
+    "op": "ask"
+   },
+   {
+    "op": "ask"
+   },
+   {
+    "op": "locate"
+   },
+   {
+    "op": "plan"
+   },
+   {
+    "op": "go"
+   }
+  ]
+ },
+ "去补水女浴室": {
+  "goal": "去补水（女浴室）",
+  "steps": [
    "north",
    "look"
   ],
-  "n": 35,
-  "ts": 1793156519.9567387,
+  "n": 5,
+  "ts": 1793156811.1951997,
   "pre": {
-   "need": "sleep"
+   "need": "water"
   },
   "abs": [
    {

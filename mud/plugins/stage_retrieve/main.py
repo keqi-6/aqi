@@ -230,8 +230,20 @@ def stage_retrieve(ctx, state, world):
                 _cmd = _act
                 if _act.lower().startswith("ask ") and " about " in _act and _real:
                     _topic2 = _act.split(" about ", 1)[1]
-                    _cmd = f"ask {_real} about {_topic2}"
-                cands.append({"kind": "quest", "cmd": _cmd, "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
+                    _tops = _q.get("topics") or []
+                    try:
+                        from aqi.social import npc_ask as _na5
+                        _tried = set(_na5.tried(str(_real)) or [])
+                        _nextt = next((x for x in _tops if x not in _tried), None)
+                        if _nextt: _topic2 = _nextt
+                        elif _tops:
+                            cands.append({"kind": "quest", "cmd": "jq", "why": "都问完了，看看下一步", "need": "quest"})
+                            _act = ""
+                    except Exception:
+                        pass
+                    if _act: _cmd = f"ask {_real} about {_topic2}"
+                if _act:
+                    cands.append({"kind": "quest", "cmd": _cmd, "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
     except Exception:
         pass
     # 正常玩家会做的：看面板、看技能、问路、看地图

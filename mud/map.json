@@ -222,7 +222,7 @@
   },
   "岩桂花园": {
    "first": "10-28 10:47",
-   "visits": 42,
+   "visits": 44,
    "desc": "",
    "items": [],
    "npcs": [
@@ -235,7 +235,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 10:58",
+   "last": "10-28 11:06",
    "shop": [
     {
      "name": "牛皮酒袋",
@@ -246,17 +246,47 @@
   },
   "西厢房": {
    "first": "10-28 11:00",
-   "visits": 4,
+   "visits": 10,
    "desc": "",
    "items": [],
    "npcs": [
-    "bed"
+    "A shu",
+    "You kunyi"
    ],
    "exits": [
     "east",
+    "north",
+    "west",
+    "south"
+   ],
+   "last": "10-28 11:05"
+  },
+  "女浴室": {
+   "first": "10-28 11:03",
+   "visits": 2,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "Nv shitong"
+   ],
+   "exits": [
+    "south"
+   ],
+   "last": "10-28 11:03"
+  },
+  "长廊": {
+   "first": "10-28 11:06",
+   "visits": 2,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "gate",
+    "Ya huan"
+   ],
+   "exits": [
     "north"
    ],
-   "last": "10-28 11:01"
+   "last": "10-28 11:06"
   }
  },
  "edges": {
@@ -291,7 +321,11 @@
   "尚武堂|south": "岩桂花园",
   "岩桂花园|north": "尚武堂",
   "尚武堂|west": "西厢房",
-  "西厢房|north": "女浴室"
+  "西厢房|north": "女浴室",
+  "女浴室|south": "西厢房",
+  "西厢房|south": "岩桂花园",
+  "岩桂花园|south": "长廊",
+  "长廊|north": "岩桂花园"
  },
  "blocked": {}
 }

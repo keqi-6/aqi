@@ -281,7 +281,8 @@ def _refresh(st, world):
                 if _u and (_u.get("has_task") is not None):
                     _q = {"has_task": bool(_u.get("has_task")), "finished": bool(_u.get("finished")),
                           "name": _u.get("target") or "", "kind": "", "remaining": "",
-                          "raw": hint, "action": _u.get("action") or "", "lines": [hint]}
+                          "raw": hint, "action": _u.get("action") or "",
+                          "topics": _quest.ask_topics(hint), "lines": [hint]}
             except Exception:
                 _q = None
             if not _q:
@@ -917,8 +918,20 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         _qa5 = (world.get("quest") or {}).get("action") or ""
         if (ok and _qa5 and any(_qf5.same(c, _qa5) for c in (cmds or []))
                 and not re.search(r"什么？|你不能|没有这样|对不起|不知道", allout or "")):
-            _qf5.note_action(world, _qa5)
-            world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
+            _tops5 = (world.get("quest") or {}).get("topics") or []
+            _done5 = True
+            if _tops5:
+                try:
+                    from aqi.social import npc_ask as _na6
+                    _cmd5 = next((x for x in (cmds or []) if _qf5.same(x, _qa5)), "")
+                    _who = _cmd5[4:].split(" about ")[0].strip() if _cmd5.lower().startswith("ask ") else ""
+                    _tr = set(_na6.tried(_who) or [])
+                    _done5 = all(t in _tr for t in _tops5)
+                except Exception:
+                    _done5 = True
+            if _done5:
+                _qf5.note_action(world, _qa5)
+                world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
     except Exception:
         pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)

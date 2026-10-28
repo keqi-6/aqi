@@ -625,7 +625,13 @@ def test_explore_no_bfs():
 def test_explore():
     from aqi.mind import explore as e, card
     m = {"rooms": {"A": {"exits": ["east"]}}, "edges": {"A|east": "B"}}
-    assert e.stuck({"location": "A", "hp_num": {"water": 80, "food": 80}}, {"water_here": "B", "food_here": "B", "quest": {}, "drives": {"困": 0.2}})
+    from aqi.core import runtime
+    _pl = runtime.load("place_learned", {})
+    runtime.save("place_learned", {"water": [], "food": [], "sleep": [], "shop": []})
+    try:
+        assert e.stuck({"location": "A", "hp_num": {"water": 80, "food": 80}}, {"water_here": "B", "food_here": "B", "quest": {}, "drives": {"困": 0.2}})
+    finally:
+        runtime.save("place_learned", _pl)
     old = card.load()
     from aqi.core import runtime
     runtime.load("card", None)
@@ -730,6 +736,12 @@ def test_npc_place():
     w = runtime.load("world", {})
     assert w["npc_places"]["yahuan"] == "山庄大门"
     runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
+
+def test_quest_topics():
+    from aqi.mind import quest as q
+    t = q.parse("向游鲲翼依次打听，here、name、葫芦、闯荡江湖")
+    assert t["topics"] == ["here", "name", "葫芦", "闯荡江湖"]
+    assert q.ask_topics("向X依次打听，a、b、c") == ["a", "b", "c"]
 
 def test_quest_give():
     from aqi.mind import quest as q

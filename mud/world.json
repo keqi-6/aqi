@@ -161,6 +161,12 @@
     "south"
    ],
    "walked": []
+  },
+  "长廊": {
+   "exits": [
+    "north"
+   ],
+   "walked": []
   }
  },
  "history": [
@@ -402,17 +408,15 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "room": "女浴室",
+  "room": "岩桂花园",
   "exits": [
+   "north",
    "south"
   ],
-  "npcs": [
-   "Nv shitong"
-  ],
-  "location": "女浴室",
-  "food": 144,
+  "location": "岩桂花园",
+  "food": 216,
   "max_food": 300,
-  "water": 114,
+  "water": 116,
   "max_water": 300,
   "qi": 100,
   "max_qi": 100,
@@ -425,9 +429,9 @@
    "Hulu"
   ],
   "hp_num": {
-   "food": 144,
+   "food": 216,
    "max_food": 300,
-   "water": 114,
+   "water": 116,
    "max_water": 300,
    "qi": 100,
    "max_qi": 100,
@@ -436,63 +440,33 @@
    "max_jingli": 100
   },
   "room_items": [],
-  "screen": "\n>>> look\n                            女浴室              \n                              ｜     \n                            西厢房              \n女浴室 - \n    这里是女子浴室，浴室很开阔，浴桶(yutong)一字排开，摆了十余具，底下还有可以\n加热生火的小灶。看来山庄的女仆都在此处洗浴。\n    你可以看看(look):yutong。\n\n    这里唯一的出口有 south。\n\n    柳秀山庄 女侍童(Nv shitong)\n> ",
-  "raw": "\n>>> look\n                            女浴室              \n                              ｜     \n                            西厢房              \n女浴室 - \n    这里是女子浴室，浴室很开阔，浴桶(yutong)一字排开，摆了十余具，底下还有可以\n加热生火的小灶。看来山庄的女仆都在此处洗浴。\n    你可以看看(look):yutong。\n\n    这里唯一的出口有 south。\n\n    柳秀山庄 女侍童(Nv shitong)\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 1030    / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 65%                [正常]  │\n│【食物】 144     / 300      [缺食]    │【潜能】 4733                       │\n│【饮水】 114     / 300      [缺水]    │【经验】 160                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、精力充沛                                                     │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十七件器物，负重约二十六斤，一成有余。                            │\n├─────────────────[装  备]─────────────────┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│        紫纱小夹衫   (+1) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│野果(Ye guo)             葫芦(Hulu)×23                                     │\n└─────────────────────────────北大侠客行────┘\n\n> ",
+  "screen": "\n>>> look\n                          柳秀山庄正厅            \n                              ｜     \n                           岩桂花园             \n                              ｜     \n                             长廊               \n岩桂花园 - \n    柳秀山庄的岩桂花园可谓一处胜景。园内主要种植了岩桂花。海棠和茶花也点缀其间\n，海棠和茶花的味道均淡雅不馥的品类，所以四周全是岩桂花的香气。各类花开得并不十\n分繁盛，甚至在春日也不繁茂。但那一段段断断续续，若有若无的花香却是四时飘散弥漫\n在整个山庄。\n\n    这里明显的出口有 north 和 south。\n> ",
+  "raw": "\n>>> look\n                          柳秀山庄正厅            \n                              ｜     \n                           岩桂花园             \n                              ｜     \n                             长廊               \n岩桂花园 - \n    柳秀山庄的岩桂花园可谓一处胜景。园内主要种植了岩桂花。海棠和茶花也点缀其间\n，海棠和茶花的味道均淡雅不馥的品类，所以四周全是岩桂花的香气。各类花开得并不十\n分繁盛，甚至在春日也不繁茂。但那一段段断断续续，若有若无的花香却是四时飘散弥漫\n在整个山庄。\n\n    这里明显的出口有 north 和 south。\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 1030    / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 65%                [正常]  │\n│【食物】 216     / 300      [缺食]    │【潜能】 4733                       │\n│【饮水】 116     / 300      [缺水]    │【经验】 160                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、精力充沛                                                     │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十七件器物，负重约二十六斤，一成有余。                            │\n├─────────────────[装  备]─────────────────┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│        紫纱小夹衫   (+1) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│野果(Ye guo)             葫芦(Hulu)×23                                     │\n└─────────────────────────────北大侠客行────┘\n\n> ",
   "items": [
    "Ye guo"
   ],
+  "npcs": [
+   "gate",
+   "Ya huan"
+  ],
   "changes": {
    "location": [
-    "西厢房",
-    "女浴室"
+    "长廊",
+    "岩桂花园"
    ],
    "exits": true,
-   "lost": [
-    "Foolish",
-    "iknowalot"
-   ],
    "food": [
-    146,
-    144
+    217,
+    216
    ],
    "water": [
-    116,
-    114
+    117,
+    116
    ]
   },
   "inventory_count": 2
  },
  "log": [
-  {
-   "t": "10:35",
-   "task": "knock gate → look",
-   "ok": true
-  },
-  {
-   "t": "10:36",
-   "task": "ask yahuan about 睡觉 → look gate",
-   "ok": true
-  },
-  {
-   "t": "10:36",
-   "task": "ask yahuan about 厢房 → south → jq",
-   "ok": true
-  },
-  {
-   "t": "10:36",
-   "task": "south → sleep",
-   "ok": true
-  },
-  {
-   "t": "10:37",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "10:40",
-   "task": "south → sleep",
-   "ok": true
-  },
   {
    "t": "10:40",
    "task": "north → look",
@@ -662,6 +636,36 @@
    "t": "11:02",
    "task": "north → look",
    "ok": true
+  },
+  {
+   "t": "11:04",
+   "task": "ask Nv shitong about 水 → ask Nv shitong about 这里 → south",
+   "ok": true
+  },
+  {
+   "t": "11:04",
+   "task": "drink hulu → east → look",
+   "ok": true
+  },
+  {
+   "t": "11:05",
+   "task": "ask You kunyi about name → ask You kunyi about 葫芦 → east",
+   "ok": true
+  },
+  {
+   "t": "11:06",
+   "task": "eat ye guo → south → look",
+   "ok": true
+  },
+  {
+   "t": "11:06",
+   "task": "south → look",
+   "ok": true
+  },
+  {
+   "t": "11:06",
+   "task": "north → look",
+   "ok": true
   }
  ],
  "critiques": [
@@ -732,47 +736,47 @@
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.63,
-  "饥饿": 0.24,
+  "口渴": 0.62,
+  "饥饿": 0.04,
   "想挣钱": 0.1,
-  "自主": 0.57,
+  "自主": 0.55,
   "胜任": 0.8,
-  "关系": 0.71,
-  "意外": 0.1,
-  "好奇": 0.36,
+  "关系": 0.69,
+  "意外": 0.0,
+  "好奇": 0.0,
   "疲惫": 0.16,
-  "想说话": 0.12,
+  "想说话": 0.15,
   "困": 0.04,
   "惦记事": 0.7
  },
  "objectives_pending": true,
- "think": "睡醒一觉，精神回来了，可出门还差不少水。这屋里没水，得先往北回正厅那边找找水源，顺便把惦记的事办了。",
+ "think": "长廊北头飘来岩桂花香，渴是渴，可那香气勾得我想去看看——先往北走，顺便瞧瞧有没有水。",
  "last_proactive_ts": 1793155308.5104692,
- "last_known_location": "西厢房",
- "last_new_room_ts": 1793156519.9728026,
+ "last_known_location": "长廊",
+ "last_new_room_ts": 1793156792.4872563,
  "last_status_text": "健康、精力充沛",
- "last_out": "是女子浴室，浴室很开阔，浴桶(yutong)一字排开，摆了十余具，底下还有可以\n加热生火的小灶。看来山庄的女仆都在此处洗浴。\n\n    这里唯一的出口有 south。\n\n    柳秀山庄 女侍童(Nv shitong)\n> \n>>> look\n                            女浴室              \n                              ｜     \n                            西厢房              \n女浴室 - \n    这里是女子浴室，浴室很开阔，浴桶(yutong)一字排开，摆了十余具，底下还有可以\n加热生火的小灶。看来山庄的女仆都在此处洗浴。\n    你可以看看(look):yutong。\n\n    这里唯一的出口有 south。\n\n    柳秀山庄 女侍童(Nv shitong)\n> ",
+ "last_out": "和 south。\n> \n>>> look\n                          柳秀山庄正厅            \n                              ｜     \n                           岩桂花园             \n                              ｜     \n                             长廊               \n岩桂花园 - \n    柳秀山庄的岩桂花园可谓一处胜景。园内主要种植了岩桂花。海棠和茶花也点缀其间\n，海棠和茶花的味道均淡雅不馥的品类，所以四周全是岩桂花的香气。各类花开得并不十\n分繁盛，甚至在春日也不繁茂。但那一段段断断续续，若有若无的花香却是四时飘散弥漫\n在整个山庄。\n\n    这里明显的出口有 north 和 south。\n> ",
  "last_talk_ts": 1793155379.1789868,
  "kb_hints": [
   "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。",
-  "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
-  "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。"
+  "商店由老板经营：输入 list 看货，buy <物品> [数量] 买，sell <物品> 卖。对老板 say 不会成交。",
+  "杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。"
  ],
  "last_plan": [
   "north",
   "look"
  ],
  "plan_hist": [
-  "fill hulu south",
-  "ask You kunyi about here west",
-  "sleep",
+  "ask You kunyi about name ask You kunyi about 葫芦 east",
+  "eat ye guo south look",
+  "south look",
   "north look"
  ],
  "aims": [],
  "wm": [
   {
    "kind": "recent",
-   "text": "刚发生：\n>>> sleep\n你往床上一躺，开始睡觉。\n不一会儿，你就进入了梦乡。\n",
+   "text": "刚发生：影壁，绕过影壁便是长长的回廊。回廊两侧柳树和竹子交映，廊檐雕着儒释道三家的\n古老故事，画风是粗线条的大写意。长廊的北头似乎有淡淡的岩桂花香飘了过来。面对着\n那气势恢宏的大门，你不禁想仔细的看看。\n    你可以看看(look):gate。\n\n    这里唯一的出口有 north。\n\n    丫鬟(Ya huan)\n> ",
    "salience": 0.85
   },
   {
@@ -782,18 +786,8 @@
   },
   {
    "kind": "memory",
-   "text": "在西厢房：sleep",
+   "text": "在长廊：south → look",
    "salience": 0.6
-  },
-  {
-   "kind": "memory",
-   "text": "在西厢房：ask You kunyi about here → west",
-   "salience": 0.59
-  },
-  {
-   "kind": "memory",
-   "text": "在岩桂花园：ask A shu about 厢房",
-   "salience": 0.51
   },
   {
    "kind": "knowledge",
@@ -802,17 +796,17 @@
   },
   {
    "kind": "knowledge",
-   "text": "sleep 只能在有 sleep_room 的房间使用（客栈、厢房），野外不行；睡觉才能恢复精力。未明谷没有床，谷外的柳秀山庄有厢房。",
+   "text": "商店由老板经营：输入 list 看货，buy <物品> [数量] 买，sell <物品> 卖。对老板 say 不会成交。",
    "salience": 0.48
   },
   {
    "kind": "knowledge",
-   "text": "sleep 睡觉（要有床：客栈、厢房；野外不行）睡觉，是快速恢复精神和体力的方法。",
+   "text": "杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。",
    "salience": 0.48
   },
   {
    "kind": "quest",
-   "text": "任务提示：向游鲲翼依次打听，here、name、葫芦、闯荡江湖",
+   "text": "任务提示：【北侠QQ群】龌龊（北侠最霉之人）(1036306221): 【回复@大华山-真不错 (947402157)：出差只能挂机】 挂机好啊 向游鲲翼依次打听，her",
    "salience": 0.48
   }
  ],
@@ -823,12 +817,6 @@
   {
    "kind": "move",
    "cmd": "north",
-   "why": "出口",
-   "need": "explore"
-  },
-  {
-   "kind": "move",
-   "cmd": "east",
    "why": "出口",
    "need": "explore"
   },
@@ -851,6 +839,12 @@
    "need": "water"
   },
   {
+   "kind": "info",
+   "cmd": "list",
+   "why": "记忆里的货过期了，重新看看",
+   "need": "info"
+  },
+  {
    "kind": "buy",
    "cmd": "buy Jiudai",
    "why": "货架：二十文铜板",
@@ -863,28 +857,37 @@
    "need": "stock"
   },
   {
-   "kind": "know",
-   "cmd": "sleep",
-   "why": "记得这儿能这么走",
-   "need": "goal"
-  },
-  {
    "kind": "quest",
    "cmd": "jq",
    "why": "看看有没有活接",
    "need": "quest"
   },
   {
-   "kind": "skill",
-   "cmd": "north → ask You kunyi about 厢房 → look",
-   "why": "以前这么做成过",
-   "need": "goal"
+   "kind": "interact",
+   "cmd": "gate",
+   "why": "这里能：gate",
+   "need": "quest",
+   "goal": "找you"
   },
   {
-   "kind": "skill",
-   "cmd": "ask A shu about 厢房 → north",
-   "why": "以前这么做成过",
-   "need": "goal"
+   "kind": "interact",
+   "cmd": "look",
+   "why": "这里能：look",
+   "need": "quest",
+   "goal": "找you"
+  },
+  {
+   "kind": "ask",
+   "cmd": "ask gate about you",
+   "why": "问gate在哪",
+   "need": "quest",
+   "info": "npc:you"
+  },
+  {
+   "kind": "ask",
+   "cmd": "ask gate about 睡觉",
+   "why": "打听you在哪",
+   "need": "quest"
   },
   {
    "kind": "info",
@@ -897,24 +900,6 @@
    "cmd": "skills",
    "why": "看看自己会什么",
    "need": "info"
-  },
-  {
-   "kind": "ask",
-   "cmd": "ask bed about 任务",
-   "why": "问问有没有活",
-   "need": "quest"
-  },
-  {
-   "kind": "ask",
-   "cmd": "ask bed about 这里",
-   "why": "打听这一带",
-   "need": "info"
-  },
-  {
-   "kind": "ask",
-   "cmd": "ask bed about 客栈",
-   "why": "问问哪里有床/客栈",
-   "need": "sleep"
   },
   {
    "kind": "habit",
@@ -948,12 +933,6 @@
    "need": "explore"
   },
   {
-   "cmd": "east",
-   "why": "出口",
-   "kind": "move",
-   "need": "explore"
-  },
-  {
    "cmd": "get Ye guo",
    "why": "地上有",
    "kind": "get",
@@ -972,6 +951,12 @@
    "need": "water"
   },
   {
+   "cmd": "list",
+   "why": "记忆里的货过期了，重新看看",
+   "kind": "info",
+   "need": "info"
+  },
+  {
    "cmd": "buy Jiudai",
    "why": "货架：二十文铜板",
    "kind": "buy",
@@ -984,28 +969,34 @@
    "need": "stock"
   },
   {
-   "cmd": "sleep",
-   "why": "记得这儿能这么走",
-   "kind": "know",
-   "need": "goal"
-  },
-  {
    "cmd": "jq",
    "why": "看看有没有活接",
    "kind": "quest",
    "need": "quest"
   },
   {
-   "cmd": "north → ask You kunyi about 厢房 → look",
-   "why": "以前这么做成过",
-   "kind": "skill",
-   "need": "goal"
+   "cmd": "gate",
+   "why": "这里能：gate",
+   "kind": "interact",
+   "need": "quest"
   },
   {
-   "cmd": "ask A shu about 厢房 → north",
-   "why": "以前这么做成过",
-   "kind": "skill",
-   "need": "goal"
+   "cmd": "look",
+   "why": "这里能：look",
+   "kind": "interact",
+   "need": "quest"
+  },
+  {
+   "cmd": "ask gate about you",
+   "why": "问gate在哪",
+   "kind": "ask",
+   "need": "quest"
+  },
+  {
+   "cmd": "ask gate about 睡觉",
+   "why": "打听you在哪",
+   "kind": "ask",
+   "need": "quest"
   },
   {
    "cmd": "score",
@@ -1018,24 +1009,6 @@
    "why": "看看自己会什么",
    "kind": "info",
    "need": "info"
-  },
-  {
-   "cmd": "ask bed about 任务",
-   "why": "问问有没有活",
-   "kind": "ask",
-   "need": "quest"
-  },
-  {
-   "cmd": "ask bed about 这里",
-   "why": "打听这一带",
-   "kind": "ask",
-   "need": "info"
-  },
-  {
-   "cmd": "ask bed about 客栈",
-   "why": "问问哪里有床/客栈",
-   "kind": "ask",
-   "need": "sleep"
   },
   {
    "cmd": "hp",
@@ -1066,50 +1039,50 @@
   {
    "cmd": "north",
    "why": "出口",
-   "score": 1.185,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "未知+0.7，意图+0.6，风险-0.1"
-  },
-  {
-   "cmd": "ask A shu about 厢房 → north",
-   "why": "以前这么做成过",
-   "score": 0.526,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "未知+0.3，社交+0.2，风险-0.1"
-  },
-  {
-   "cmd": "ask bed about 任务",
-   "why": "问问有没有活",
-   "score": 0.526,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "未知+0.3，社交+0.2，风险-0.1"
-  },
-  {
-   "cmd": "ask bed about 这里",
-   "why": "打听这一带",
-   "score": 0.526,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "未知+0.3，社交+0.2，风险-0.1"
-  },
-  {
-   "cmd": "ask bed about 客栈",
-   "why": "问问哪里有床/客栈",
-   "score": 0.526,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "未知+0.3，社交+0.2，风险-0.1"
-  },
-  {
-   "cmd": "north → ask You kunyi about 厢房 → look",
-   "why": "以前这么做成过",
    "score": 0.477,
    "plan_steps": [],
    "goal": "",
-   "why_score": "意图+0.6，风险-0.1，好奇+0.0"
+   "why_score": "意图+0.6，风险-0.1，整备-0.1"
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "容器",
+   "score": 0.342,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "渴+0.2，进展+0.1，好奇+0.0"
+  },
+  {
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "score": 0.245,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "渴+0.2，好奇+0.0，整备+0.0"
+  },
+  {
+   "cmd": "jq",
+   "why": "看看有没有活接",
+   "score": 0.223,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "任务+0.2，风险-0.1，节奏+0.1"
+  },
+  {
+   "cmd": "ask gate about you",
+   "why": "问gate在哪",
+   "score": 0.219,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "社交+0.2，风险-0.1，节奏+0.1"
+  },
+  {
+   "cmd": "ask gate about 睡觉",
+   "why": "打听you在哪",
+   "score": 0.219,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "社交+0.2，风险-0.1，节奏+0.1"
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
@@ -1143,17 +1116,17 @@
  "opportunities": [
   {
    "kind": "intent",
-   "text": "往东走探新区域，找水源或补给点。",
-   "why": "你自己想做的"
-  },
-  {
-   "kind": "intent",
    "text": "去桥头看看水里有没有鱼。",
    "why": "你自己想做的"
   },
   {
    "kind": "intent",
    "text": "去睡一觉（山庄大门）",
+   "why": "你自己想做的"
+  },
+  {
+   "kind": "intent",
+   "text": "去补水（女浴室）",
    "why": "你自己想做的"
   },
   {
@@ -1177,10 +1150,10 @@
  ],
  "last_surprise": 0.0,
  "last_surprise_why": "走到了新地方",
- "last_surprise_ts": 1793156520.007405,
+ "last_surprise_ts": 1793156811.2245646,
  "surprise_stats": {
-  "n": 287,
-  "sum": 53.8
+  "n": 293,
+  "sum": 54.8
  },
  "chat_availability": 1.0,
  "ctx_blocks": [
@@ -1190,12 +1163,12 @@
   "整备",
   "储备"
  ],
- "recipe_index": "找水喝（渴了附近有水源）；补水到满（渴了在水边一次补足）；葫芦（葫芦）；去桥头看看水里有没有鱼。（去桥头看看水里有没有鱼。）；去睡一觉（山庄大门）（去睡一觉（山庄大门））",
+ "recipe_index": "找水喝（渴了附近有水源）；补水到满（渴了在水边一次补足）；葫芦（葫芦）；去桥头看看水里有没有鱼。（去桥头看看水里有没有鱼。）；去睡一觉（山庄大门）（去睡一觉（山庄大门））；去补水（女浴室）（去补水（女浴室））",
  "recipe_steps": [],
- "memory_index": "哪里能装水：fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。；装水位置：fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。；出谷去镇上：从缓坡往 north 到集镇小道；镇上有杂货铺（东）、酒铺（西北）、杏子林（西）、铁匠铺（杂货铺西）。；晋升：酒铺不是水源，渴了先问老汉哪儿有水，顺便看他卖不卖酒。；睡觉：sleep 只能在有床的房间用（客栈、厢房）；镇上的客栈要花点钱，柳秀山庄的厢房也能睡。",
+ "memory_index": "哪里能装水：fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。；装水位置：fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。；睡觉：sleep 只能在有床的房间用（客栈、厢房）；镇上的客栈要花点钱，柳秀山庄的厢房也能睡。；修正：杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。；出谷去镇上：从缓坡往 north 到集镇小道；镇上有杂货铺（东）、酒铺（西北）、杏子林（西）、铁匠铺（杂货铺西）。",
  "recipe_match": [],
- "jq_hint": "向游鲲翼依次打听，here、name、葫芦、闯荡江湖",
- "jq_ts": 1793156336.2385392,
+ "jq_hint": "【北侠QQ群】龌龊（北侠最霉之人）(1036306221): 【回复@大华山-真不错 (947402157)：出差只能挂机】 挂机好啊 向游鲲翼依次打听，here、name、葫芦、闯荡江湖",
+ "jq_ts": 1793156736.8926864,
  "notices": [
   "群里安静快一小时了，没什么人说话",
   "这里补水没涨，可能不是水源，先换个地方",
@@ -1214,13 +1187,19 @@
  "quest": {
   "has_task": true,
   "finished": false,
-  "name": "游鲲翼",
+  "name": "You kunyi",
   "kind": "",
   "remaining": "",
-  "raw": "向游鲲翼依次打听，here、name、葫芦、闯荡江湖",
-  "action": "ask Youkunyi about here",
+  "raw": "【北侠QQ群】龌龊（北侠最霉之人）(1036306221): 【回复@大华山-真不错 (947402157)：出差只能挂机】 挂机好啊 向游鲲翼依次打听，here、name、葫芦、闯荡江湖",
+  "action": "ask you kunyi about here",
+  "topics": [
+   "here",
+   "name",
+   "葫芦",
+   "闯荡江湖"
+  ],
   "lines": [
-   "向游鲲翼依次打听，here、name、葫芦、闯荡江湖"
+   "【北侠QQ群】龌龊（北侠最霉之人）(1036306221): 【回复@大华山-真不错 (947402157)：出差只能挂机】 挂机好啊 向游鲲翼依次打听，here、name、葫芦、闯荡江湖"
   ]
  },
  "agenda": {
@@ -1228,30 +1207,30 @@
   "hint": "白天该进城、找活、见人；别在野地里耗"
  },
  "recent_cmds": [
-  "north",
-  "north",
-  "look",
-  "fill hulu",
+  "ask You kunyi about name",
+  "ask You kunyi about 葫芦",
+  "east",
+  "eat ye guo",
   "south",
-  "ask You kunyi about here",
-  "west",
-  "sleep",
+  "look",
+  "south",
+  "look",
   "north",
   "look"
  ],
  "water_left": "",
  "stock": {
-  "water": 0.38666666666666666,
-  "food": 0.4866666666666667,
+  "water": 0.39,
+  "food": 0.7233333333333334,
   "food_items": 1,
   "containers": 1
  },
  "readiness": {
-  "water": 0.38666666666666666,
-  "food": 0.4866666666666667,
+  "water": 0.39,
+  "food": 0.7233333333333334,
   "gaps": {
-   "water": 0.5133333333333334,
-   "food": 0.41333333333333333
+   "water": 0.51,
+   "food": 0.17666666666666664
   },
   "ready": false,
   "gate_ok": false
@@ -1260,35 +1239,47 @@
  "sip_gain": 27.8,
  "habit_supply": true,
  "frontier": [
-  "east",
   "north"
  ],
- "mental_map": "你在西厢房；没走过：east/north",
+ "mental_map": "你在长廊；没走过：north",
  "nav": {
   "need": "water",
-  "here": "西厢房",
-  "options": [],
-  "unknown": true
+  "here": "长廊",
+  "options": [
+   {
+    "room": "女浴室",
+    "conf": 0.49,
+    "route": "往 north 到 岩桂花园，再往 north 到 尚武堂，再往 west 到 西厢房，再往 north 到 女浴室",
+    "first": "north",
+    "steps": [
+     "north",
+     "north",
+     "west",
+     "north"
+    ]
+   }
+  ],
+  "unknown": false
  },
- "nav_text": "水不够；地图上没有已知的地方，得问人或往没走过的地方走",
+ "nav_text": "水不够；女浴室（往 north 到 岩桂花园，再往 north 到 尚武堂，再往 west 到 西厢房，再往 north 到 女浴室）",
  "inner_thoughts": [
-  "还惦记着：去睡一觉（山庄大门），下一步 north",
-  "还惦记着：去睡一觉（山庄大门），下一步 north",
-  "还没接活，得找人问问"
+  "还没接活，得找人问问",
+  "水快见底了（剩 33%），得想办法",
+  "还惦记着：去补水（女浴室），下一步 north"
  ],
- "self_brief": "此刻：自己：去睡一觉（山庄大门）；身体在西厢房（江湖；水116/食物146）；屏幕里（QQ）：在聊：天早亮了 我才刚下课；最近说话：1234567890；气氛：轻松；你上回说：脑子转冒烟了这是（笑）\n\n考完就成这模样，也值了；前情：群里最近在聊跨会话记忆；想探索：心里痒，想去看看没去过的地方；这一路：在未明谷找水问路，顺带被念叨还没修好；你看重：好奇、从容；刚想：还惦记着：去睡一觉（山庄大门），下一步 north；还没接活，得找人问问；经验：jq 一般会给一条能做的线索",
+ "self_brief": "此刻：自己：去补水（女浴室）；身体在长廊（江湖；水117/食物217）；屏幕里（QQ）：在聊：天早亮了 我才刚下课；最近说话：1234567890；气氛：轻松；你上回说：脑子转冒烟了这是（笑）\n\n考完就成这模样，也值了；前情：群里最近在聊跨会话记忆；想探索：心里痒，想去看看没去过的地方；这一路：在未明谷找水问路，顺带被念叨还没修好；你看重：好奇、从容；此刻注意：objective:去镇上看看有没有活接；刚想：水快见底了（剩 33%），得想办法；还惦记着：去补水（女浴室），下一步 north；经验：jq 一般会给一条能做的线索",
  "food_here": "未明谷",
  "stay_count": 0,
  "water_here": null,
  "shop_memory": [],
- "npc_hint": "阿栖问游鲲翼这里有什么风土人情，对方回答说这里是柳秀山庄。",
+ "npc_hint": "阿栖向游鲲翼询问葫芦的来历，游鲲翼回答说那只是庄内仆人的用具。",
  "workspace": {
   "focus": {
    "kind": "attention",
    "text": "objective:去镇上看看有没有活接",
    "score": 0.9,
    "why": "她自己说要做的",
-   "since": 1793156395.3881452,
+   "since": 1793156738.4444034,
    "ttl": 120
   },
   "candidates": [
@@ -1306,7 +1297,7 @@
    },
    {
     "kind": "attention",
-    "text": "去睡一觉（山庄大门）",
+    "text": "去补水（女浴室）",
     "score": 0.85,
     "why": "她在聊天里答应了这件事"
    },
@@ -1317,13 +1308,13 @@
     "why": "不知道才要找"
    },
    {
-    "kind": "attention",
-    "text": "去north看看",
-    "score": 0.6,
-    "why": "待了太久，该走走了"
+    "kind": "info",
+    "text": "补信息：you在哪",
+    "score": 0.7,
+    "why": "不知道才要找"
    }
   ],
-  "updated": 1793156500.989879
+  "updated": 1793156797.4301198
  },
  "habit": null,
  "supply_cooldown": 1793156418.8446867,

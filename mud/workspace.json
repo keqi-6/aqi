@@ -1,10 +1,10 @@
 {
  "focus": {
-  "kind": "mud",
-  "text": "north → look",
-  "score": 0.5,
-  "source": "mud",
-  "since": 1793156520.0172703,
+  "kind": "attention",
+  "text": "objective:去镇上看看有没有活接",
+  "score": 0.9,
+  "why": "她自己说要做的",
+  "since": 1793156738.4444034,
   "ttl": 120
  },
  "candidates": [
@@ -22,7 +22,7 @@
   },
   {
    "kind": "attention",
-   "text": "去睡一觉（山庄大门）",
+   "text": "去补水（女浴室）",
    "score": 0.85,
    "why": "她在聊天里答应了这件事"
   },
@@ -33,11 +33,11 @@
    "why": "不知道才要找"
   },
   {
-   "kind": "attention",
-   "text": "去north看看",
-   "score": 0.6,
-   "why": "待了太久，该走走了"
+   "kind": "info",
+   "text": "补信息：you在哪",
+   "score": 0.7,
+   "why": "不知道才要找"
   }
  ],
- "updated": 1793156520.017275
+ "updated": 1793156797.4301198
 }
