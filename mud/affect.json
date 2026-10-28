@@ -1,12 +1,12 @@
 {
  "valence": 0.03,
  "arousal": 0.32,
- "why": "drink hulu → north",
+ "why": "north → look",
  "seeking": 1.0,
  "play": 1.0,
  "care": 0.03,
  "panic": 0.0,
  "fear": 0.0,
  "rage": 0.0,
- "ts": 1793157085.2805595
+ "ts": 1793157504.640071
 }

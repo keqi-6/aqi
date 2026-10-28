@@ -179,6 +179,7 @@ def stage_retrieve(ctx, state, world):
         if _qf.pending(world):
             cands.append({"kind": "quest", "cmd": "jq", "why": "这一步做完了，看看下一步/复命", "need": "quest"})
             _act = ""
+        from aqi.mind import navigation as _nvn
         if _q.get("has_task") and _act and not _act.lower().startswith("ask "):
             if _act.lower().startswith("follow "):
                 _tgt2 = _act[7:].strip()
@@ -363,10 +364,16 @@ def stage_retrieve(ctx, state, world):
         pass
     t = world.get("try_cmd")
     if t: cands.append({"kind": "learn", "cmd": f"help {t}", "why": "没试过的命令", "need": "curiosity"})
-    _seen, _uniq = set(), []
+    _prio = {"quest": 5, "safety": 5, "water": 4, "food": 4, "sleep": 4, "money": 3}
+    _idx, _uniq = {}, []
     for _c in cands:
         _k = str(_c.get("cmd") or "").lower()
-        if _k and _k in _seen: continue
-        _seen.add(_k); _uniq.append(_c)
+        if not _k: continue
+        if _k in _idx:
+            _old = _uniq[_idx[_k]]
+            if _prio.get(_c.get("need"), 1) > _prio.get(_old.get("need"), 1):
+                _uniq[_idx[_k]] = _c
+            continue
+        _idx[_k] = len(_uniq); _uniq.append(_c)
     world["candidates_raw"] = _uniq
     return len(cands)

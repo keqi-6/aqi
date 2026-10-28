@@ -1,15 +1,15 @@
 {
  "dims": {
-  "相关": 0.8,
+  "相关": 0.84,
   "一致": 1.0,
   "能动": "self",
   "确定": 0.7,
-  "新颖": 0.0
+  "新颖": 0.5
  },
  "emotions": {
-  "play": 0.07,
-  "seeking": 0.044
+  "play": 0.07200000000000001,
+  "seeking": 0.0952
  },
- "importance": 0.7,
- "why": "drink hulu → north"
+ "importance": 0.87,
+ "why": "north → look"
 }

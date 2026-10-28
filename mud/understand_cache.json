@@ -305,5 +305,41 @@
    "note": "你向阿姝询问山庄的事，她只说了句对不起就继续忙自己的了。"
   },
   "ts": 1793157039.7262206
+ },
+ "2b10bd91bd7afa8d": {
+  "out": {
+   "about": "向武师打听山庄的消息，但武师不愿回答",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向武师询问山庄的事，他皱眉让你去问别人。"
+  },
+  "ts": 1793157236.5685794
+ },
+ "b2a2f0dce445af72": {
+  "out": {
+   "about": "向游鲲翼打听山庄的消息，对方表示不清楚",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向游鲲翼打听山庄的事，他说不清楚，让你问别人。"
+  },
+  "ts": 1793157317.0601
+ },
+ "1ed2544c1be14ab6": {
+  "out": {
+   "about": "向武师打听『这里』的消息，但武师让他去问别人",
+   "place": "尚武堂",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖向武师询问这里的情况，武师皱眉推脱，让他去问别人。"
+  },
+  "ts": 1793157469.458378
  }
 }

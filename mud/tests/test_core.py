@@ -737,6 +737,17 @@ def test_npc_place():
     assert w["npc_places"]["yahuan"] == "山庄大门"
     runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
 
+def test_follow_state():
+    from aqi.mind import follow as F
+    w = {}
+    assert not F.active(w)
+    F.start(w, "A shu")
+    assert F.active(w) and w["follow"]["target"] == "A shu"
+    assert not F.should_stop(w, {"raw": "使用follow a shu命令"})[0]
+    assert F.should_stop(w, {"raw": "去别的地方"})[0]
+    F.stop(w)
+    assert not F.active(w)
+
 def test_quest_follow():
     from aqi.mind import quest as q
     a = q.parse("使用follow a shu命令跟随丫鬟阿姝，然后她会带你熟悉一下山庄")

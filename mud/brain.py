@@ -377,6 +377,18 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             return False, "注意力在群里，先回人", st, [], ""
     except Exception:
         pass
+    # 持续动作：跟随中
+    try:
+        from aqi.mind import follow as _fw
+        if _fw.active(world):
+            _stop, _why = _fw.should_stop(world, world.get("quest") or {})
+            if _stop:
+                _fw.stop(world, _why)
+            else:
+                _b, _ = observe(full=True)
+                return True, "跟随中：" + str((world.get("follow") or {}).get("target", "")), _b, [], ""
+    except Exception:
+        pass
     # 计划执行：路线已定，就自然走完；只在路断/濒死时退出
     try:
         from aqi.mind import plan as _plan
@@ -930,8 +942,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                 except Exception:
                     _done5 = True
             if _done5:
-                _qf5.note_action(world, _qa5)
-                world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
+                if str(_qa5).lower().startswith("follow "):
+                    from aqi.mind import follow as _fw2
+                    _fw2.start(world, _qa5[7:].strip())
+                else:
+                    _qf5.note_action(world, _qa5)
+                    world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
     except Exception:
         pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)

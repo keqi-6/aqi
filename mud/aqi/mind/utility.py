@@ -6,7 +6,7 @@ import time
 VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
          "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list",
          "score","skills","localmaps","lm","say","drop","examine","open","enter","out","sit","stand",
-         "dazuo","tuna","wake","give","put","team","skill"}
+         "dazuo","tuna","wake", "follow", "knock", "kill", "fight", "practice", "learn", "search", "swim", "kneel", "bow", "join", "apprentice","give","put","team","skill"}
 SURV = {"drink","fill","eat","get"}
 
 def _v(cmd): return str(cmd or "").split()[0].lower() if str(cmd or "").strip() else ""
@@ -83,7 +83,8 @@ def considerations(c, state, world, ctx):
     if v == "ask": cons["社交"] = _social(world)
     if v in ("buy", "sell", "jq"): cons["钱"] = _money(world)
     q = world.get("quest") or {}
-    if v == "jq" or (q.get("has_task") and not q.get("finished") and c.get("why","").find("任务") >= 0):
+    if (v == "jq" or (q.get("has_task") and not q.get("finished")
+                      and (c.get("why", "").find("任务") >= 0 or c.get("need") == "quest"))):
         cons["任务"] = 0.6 if q.get("has_task") else 0.4
 
     # 意图承诺 + 预期进展
