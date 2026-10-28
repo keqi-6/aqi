@@ -291,6 +291,15 @@ def test_inner():
     assert inner.recent(3)
     if old: runtime.save("inner", old)
 
+def test_intent_dedupe():
+    from aqi.mind import intentions as I
+    a = "往东走找水源或补给点"
+    b = "往东走，看看有没有水源或补给点"
+    c = "再问问路上的人，客栈怎么走。"
+    d = "去镇上打听客栈和任务的消息"
+    assert I._similar(a, b)
+    assert I._similar(c, d)
+
 def test_intentions():
     from aqi.mind import intentions as I, outcome as O
     from aqi.core import runtime

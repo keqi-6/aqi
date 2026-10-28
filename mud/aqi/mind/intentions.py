@@ -13,14 +13,41 @@ def all():
 def save(items):
     runtime.save(KEY, items[-10:])
 
+import re as _re
+
+def _norm(t):
+    """去标点/空白 + 同义词归一，避免同义说法被当成两件事。"""
+    t = _re.sub(r"[^\u4e00-\u9fa5A-Za-z0-9]", "", str(t))
+    for a, b in (("打听", "问"), ("询问", "问"), ("寻", "找"), ("瞧瞧", "看"), ("看看", "看")):
+        t = t.replace(a, b)
+    return t
+
 def _grams(t):
-    t = str(t); return {t[i:i+2] for i in range(max(0, len(t) - 1))}
+    t = _norm(t)
+    return {t[i:i+2] for i in range(max(0, len(t) - 1))}
 
 def _similar(a, b):
-    a, b = str(a), str(b)
-    if a[:5] == b[:5]: return True
+    a, b = _norm(a), _norm(b)
+    if not a or not b: return False
+    if a[:4] == b[:4]: return True
     ga, gb = _grams(a), _grams(b)
-    return bool(ga and gb and len(ga & gb) / len(ga | gb) >= 0.5)
+    if ga and gb and len(ga & gb) / len(ga | gb) >= 0.45: return True
+    # 动作+对象相同也算同一件：往东/找水源
+    KEYS = ("往东","往西","找水源","找客栈","任务","客栈","水源","镇上","问","打听","找","去","走")
+    ka = {w for w in KEYS if w in a}
+    kb = {w for w in KEYS if w in b}
+    return bool(ka and kb and len(ka & kb) >= 2)
+
+def _cos_dup(a, b):
+    try:
+        from aqi.core import store as S
+        va, vb = S.embed(a, timeout=0.5), S.embed(b, timeout=0.5)
+        if not va or not vb: return False
+        dot = sum(x * y for x, y in zip(va, vb))
+        na = sum(x * x for x in va) ** 0.5; nb = sum(y * y for y in vb) ** 0.5
+        return dot / (na * nb + 1e-9) > 0.82
+    except Exception:
+        return False
 
 def prune(keep=5):
     items = [i for i in all() if i.get("status") == "active"]
@@ -41,7 +68,8 @@ def add(goal, why="", next_step="", ttl=3 * 86400):
     if not g: return None
     items = all()
     for it in items:
-        if it.get("goal") == g or (it.get("status") == "active" and _similar(it.get("goal", ""), g)):
+        if it.get("goal") == g or (it.get("status") == "active" and
+                                   (_similar(it.get("goal", ""), g) or _cos_dup(it.get("goal", ""), g))):
             return it
     it = {"id": uuid.uuid4().hex[:8], "goal": g, "why": str(why)[:80],
           "next": str(next_step)[:60], "progress": 0.0, "status": "active",
