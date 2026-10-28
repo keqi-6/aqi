@@ -239,9 +239,14 @@ def social(world):
         hint = world.get("jq_hint") or ""
         pending = ([{"id": 0, "text": hint, "status": "todo"}] if hint else []) + objectives.pending()
         world["objectives_pending"] = bool(pending)
-        # QQ 不进入游戏操作上下文：同一份自我由 selfstate 合并，
-        # 但群聊内容不作为游戏动作依据。
-        world["heard_qq"] = []
+        # 单流+标签：QQ 事件先由注意力选 top-k；闲聊可被知道，但不自动成动作。
+        try:
+            import bus
+            from aqi.mind import attention as _att
+            evs = [m for m in bus.recent(3600, "qq") if m.get("kind") == "in"]
+            world["heard_qq"] = _att.select_events(evs, current="mud", k=3)
+        except Exception:
+            world["heard_qq"] = []
         return pending, ""
     except Exception:
         return [], ""

@@ -178,7 +178,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
     try:
         from aqi.mind import workspace as _ws
-        world["workspace"] = _ws.tick(st, world, qq=[])
+        world["workspace"] = _ws.tick(st, world, qq=world.get("heard_qq") or [])
     except Exception:
         world["workspace"] = {}
     # 死亡：不抢操作，只观察等复活

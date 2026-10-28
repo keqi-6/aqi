@@ -61,14 +61,15 @@ def opportunities(state, world):
             out.append({"kind": "promise", "text": "你之前说过的：" + o["text"][:40], "why": "你答应过"})
     except Exception:
         pass
-    # 3) 群里刚在聊的
-    try:
-        import bus
-        chats = [m for m in bus.recent(1800, "qq") if m.get("kind") == "in"][-2:]
-        for m in chats:
-            out.append({"kind": "chat", "text": "群里刚说：" + str(m.get("text"))[:40], "why": "你听到了"})
-    except Exception:
-        pass
+    # 3) 注意力选中的 QQ 事件：只有点名/承诺才成为机会，闲聊不驱动动作
+    for m in (world.get("heard_qq") or []):
+        if not isinstance(m, dict) or m.get("visibility") == "private":
+            continue
+        if not (m.get("addressed") or m.get("commitment")):
+            continue
+        out.append({"kind": "chat", "text": "有人提到你：" + str(m.get("text"))[:40],
+                    "why": "你听到了"})
+        break
     # 4) 没走过的出口
     try:
         from aqi.mind import worldmap

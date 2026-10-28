@@ -1587,14 +1587,15 @@ def test_mind_ctx():
     st = {"location": "未明谷", "hp_num": {"food": 50, "water": 50, "max_food": 300, "max_water": 300},
           "exits": [], "screen": "", "inventory": [], "room_items": [], "npcs": []}
     w = {"opportunities": [{"text": "往东看看"}], "last_surprise": 0.6, "last_surprise_why": "以为能走通，没动",
-         "heard_qq": ["柯祁说：慢点走"]}
+         "heard_qq": [{"who": "柯祁", "text": "慢点走", "channel": "qq:group",
+                       "addressed": True, "visibility": "public"}]}
     mind.decide(st, w, {"口渴": 0.3})
     import json
     ctx = json.loads(seen["user"])
     for k in ("眼前可以做的事", "刚才的意外",
               "你此刻的情绪", "你对自己的了解", "你在意的人"):
         assert k in ctx, k
-    assert ctx.get("别人的话") == ""
+    assert any("慢点走" in str(x) for x in (ctx.get("别人的话") or []))
     assert ctx.get("群里听说的（只是听说，他们不在你身边）") == []
     assert "你只有一个「自己」" in seen["sys"]
 

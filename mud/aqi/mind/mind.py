@@ -156,6 +156,24 @@ def decide(state, world, drv, memory="", recent="", heard=""):
     except Exception:
         _ctx = {}
     heard_qq = world.get("heard_qq") or []
+
+    def _qq_view(items):
+        if isinstance(items, str):
+            items = [{"text": items, "addressed": True, "channel": "qq:group"}] if items else []
+        addr, known = [], []
+        for m in (items if isinstance(items, list) else []):
+            if not isinstance(m, dict) or m.get("visibility") == "private":
+                continue
+            text = str(m.get("text") or "")[:60]
+            if not text:
+                continue
+            if m.get("addressed") or m.get("commitment"):
+                addr.append(f"{m.get('who') or 'QQ'}：{text}")
+            else:
+                known.append(text)
+        return addr[:2], known[:3]
+
+    _qq_addr, _qq_known = _qq_view(heard_qq)
     ctx = {"眼前的景象": (state.get("screen") or "")[-600:],
            "身体": state.get("status_words") or state.get("status_text", ""),
            "所在": state.get("location"),
@@ -222,9 +240,9 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "会做的配方": _ctx.get("会做的配方", {}),
            "通知": _ctx.get("通知", []),
            "刚发生": recent[-300:],
-           # QQ 内容不进游戏操作上下文；群聊由 selfstate 单独承载
-           "别人的话": "",
-           "群里听说的（只是听说，他们不在你身边）": []}
+           # 单流+标签：点名/承诺进“别人的话”，闲聊只作“听说”，私聊不跨到 MUD
+           "别人的话": _qq_addr,
+           "群里听说的（只是听说，他们不在你身边）": _qq_known}
     try:
         sys_model = worlds.context("mud")
     except Exception:

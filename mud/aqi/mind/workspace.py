@@ -93,12 +93,12 @@ def focus(name=None):
     b = broadcast()
     return b[0] if b else {}
 
-def _mud_candidates(state, world, now):
+def _mud_candidates(state, world, now, qq=None):
     from aqi.mind import attention, intentions, plan, info
     cands = []
     try:
         cands += [{"kind": "attention", "text": n, "score": s, "why": w}
-                  for n, s, w in attention.candidates(state, world, [], None,
+                  for n, s, w in attention.candidates(state, world, qq or [], None,
                      intent=(intentions.current() or {}).get("goal"),
                      objectives=__import__("aqi.mind.objectives", fromlist=["pending"]).pending(),
                      hp_status=None)]
@@ -122,7 +122,7 @@ def _mud_candidates(state, world, now):
 def tick(state, world, qq=None):
     """每个决策周期：只刷新本进程所属通道（默认 mud），并重算广播。"""
     now = time.time(); d = _load()
-    cands = _mud_candidates(state, world, now)
+    cands = _mud_candidates(state, world, now, qq=qq)
     if not cands:
         cands = [{"kind": "idle", "text": "没什么非做不可的", "score": 0.1}]
     cands.sort(key=lambda x: -x.get("score", 0))
