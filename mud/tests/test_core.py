@@ -1261,6 +1261,14 @@ def test_interview():
     c = interview.check("我在正厅", {})
     assert "covered" in c and "missing" in c
 
+def test_selfstate_hulu():
+    from aqi.mind import selfstate
+    from aqi.core import runtime
+    old = runtime.load("selfstate", {})
+    selfstate.tick({"last_state": {"location": "长廊", "hp_num": {"water": 100, "food": 100}}}, {})
+    assert "葫芦" in selfstate.brief()
+    runtime.save("selfstate", old)
+
 def test_selfstate_private_key():
     from aqi.mind import selfstate
     from aqi.core import runtime

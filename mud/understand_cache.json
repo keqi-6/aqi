@@ -521,5 +521,35 @@
    "reason": "叙述自己补了两口并判断余量不够撑到票号，是自身状态陈述，未要求他人行动或提供信息。"
   },
   "ts": 1793167701.9081738
+ },
+ "7c8c336ab22be2df": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793167703.6228542
+ },
+ "735fec51c3f036bf": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己走远心里没底、灌满再动身的打算，未要求或询问他人做游戏动作"
+  },
+  "ts": 1793167748.9484785
+ },
+ "0abbb1c01c0c13ad": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793167750.3518102
  }
 }

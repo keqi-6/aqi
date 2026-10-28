@@ -17,7 +17,15 @@ def tick(world=None, state=None, group="987654321"):
     _q = world.get("quest") or {}
     _log = (world.get("log") or [])
     _last = _log[-1] if _log else {}
+    _hulu = ""
+    try:
+        from aqi.body import containers as _ct
+        _h = _ct.peek("hulu") or {}
+        _hulu = str(_h.get("level") or "")
+    except Exception:
+        pass
     out["mud"] = {"在": loc, "水": hp.get("water"), "食物": hp.get("food"),
+                  "葫芦": _hulu,
                   "任务": _q.get("name", ""),
                   "任务提示": str(world.get("jq_hint") or "")[:80],
                   "任务动作": str(_q.get("action") or "")[:40],
@@ -74,6 +82,7 @@ def brief():
     m = d.get("mud") or {}
     if m.get("在"):
         _line = f"身体在{m['在']}（江湖；水{m.get('水')}/食物{m.get('食物')}）"
+        if m.get("葫芦"): _line += f"；葫芦：{m['葫芦']}"
         if m.get("任务"): _line += f"；手头任务：{m['任务']}"
         if m.get("任务提示"): _line += f"；任务提示：{m['任务提示']}"
         if m.get("刚做"): _line += f"；刚在游戏里：{m['刚做']}"
@@ -133,6 +142,6 @@ def now():
     d = load()
     m = d.get("mud") or {}
     return {"where": m.get("在"), "task": m.get("任务"), "task_hint": m.get("任务提示"),
-            "last_action": m.get("刚做"), "focus": d.get("焦点"),
+            "last_action": m.get("刚做"), "focus": d.get("焦点"), "hulu": m.get("葫芦"),
             "commitments": d.get("承诺") or [], "mood": d.get("心情"),
             "updated": d.get("updated")}
