@@ -65,6 +65,11 @@ def brief():
     if d.get("qq"): parts.append("屏幕里（QQ）：" + d["qq"][:80])
     if d.get("心情"): parts.append(d["心情"])
     if d.get("刚才在想"): parts.append("刚想：" + "；".join(d["刚才在想"]))
+    try:
+        from aqi.mind import jqexp as _jq
+        if _jq.note(): parts.append(_jq.note())
+    except Exception:
+        pass
     return "；".join(parts)
 
 if __name__ == "__main__":

@@ -417,6 +417,20 @@ def test_survival():
     assert crit2["level"] == 2
     assert sv.multiplier(2, "drink hulu") > sv.multiplier(2, "east")
 
+def test_jq_exp():
+    from aqi.mind import jqexp as J, utility as U
+    from aqi.core import runtime
+    old = runtime.load("jq_exp", None)
+    runtime.save("jq_exp", {"checks": 0, "hints": 0, "done": 0, "rewards": 0})
+    assert J.value(True) >= 0.2
+    J.on_jq(True); J.on_done(); J.on_reward()
+    assert "jq" in J.note()
+    st = {"location": "A", "hp_num": {"food": 300, "water": 300}}
+    w = {"drives": {"好奇": 0.5}, "quest": {"has_task": False}}
+    assert U.score({"cmd": "jq", "kind": "jq"}, st, w)[0] > 0.2
+    if old: runtime.save("jq_exp", old)
+    else: runtime.save("jq_exp", {"checks": 0, "hints": 0, "done": 0, "rewards": 0})
+
 def test_quest_any():
     from aqi.mind import quest as q
     a = q.parse("ask yahuan about 葫芦，向丫鬟询问有关“葫芦”的事情")

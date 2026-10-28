@@ -456,6 +456,12 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         _o = send_wait(c[:40])
         allout += _o
         try:
+            if any(k in _o for k in ("获得", "得到", "奖励", "给你")):
+                from aqi.mind import jqexp as _jx3
+                _jx3.on_reward()
+        except Exception:
+            pass
+        try:
             if c.strip().lower() == "jq":
                 world["jq_ts"] = 0
         except Exception:

@@ -113,6 +113,13 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"kind": "ready", "cmd": "eat ye guo", "why": "吃到饱再走", "need": "ready"})
     except Exception:
         pass
+    # 没头绪时，看一眼 jq（她从经验里学到这有用）
+    try:
+        if not (world.get("quest") or {}).get("has_task") and not world.get("nav"):
+            from aqi.mind import jqexp as _jq
+            cands.append({"kind": "jq", "cmd": "jq", "why": "没头绪，看看 jq（" + (_jq.note() or "通常有线索") + "）", "need": "quest"})
+    except Exception:
+        pass
     # jq 给出的动作：直接作为候选
     try:
         _q = world.get("quest") or {}
