@@ -6,6 +6,7 @@
 import sys, json, os
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
+from aqi.core.num import num
 
 VISITS = "room_visits"
 MAP = os.path.join(os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json")
@@ -55,9 +56,9 @@ def search_needs(state, world):
     drv = world.get("drives") or {}
     loc = state.get("location") or ""
     out = []
-    if (hp.get("water") or 999) < 150 and world.get("water_here") != loc and not known_places("water"):
+    if num(hp, "water") < 150 and world.get("water_here") != loc and not known_places("water"):
         out.append("水")
-    if (hp.get("food") or 999) < 150 and world.get("food_here") != loc and not known_places("food"):
+    if num(hp, "food") < 150 and world.get("food_here") != loc and not known_places("food"):
         out.append("吃的")
     bed = any(k in loc for k in ("客栈", "厢房", "客房", "旅店"))
     if (drv.get("困") or 0) > 0.85 and not bed and not known_places("sleep"):

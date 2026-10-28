@@ -36,6 +36,16 @@ def close(key, known=""):
         save(d)
     return known
 
+def reset(key):
+    d = gaps()
+    if key in d:
+        d[key]["known"] = ""
+        d[key]["closed"] = False
+        d[key]["ts"] = time.time()
+        save(d)
+        return True
+    return False
+
 def known(key):
     return (gaps().get(key) or {}).get("known") or ""
 

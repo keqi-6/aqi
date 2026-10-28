@@ -4,6 +4,7 @@
 import sys, time
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.core.num import num
 
 NS = "recipes"
 
@@ -17,9 +18,9 @@ def _pre_ok(pre, state, world):
     drv = world.get("drives") or {}
     need = pre.get("need")
     if need == "water":
-        if not ((drv.get("口渴") or 0) > 0.2 or (hp.get("water") or 999) < 180): return False
+        if not ((drv.get("口渴") or 0) > 0.2 or num(hp, "water") < 180): return False
     elif need == "food":
-        if not ((drv.get("饥饿") or 0) > 0.15 or (hp.get("food") or 999) < 200): return False
+        if not ((drv.get("饥饿") or 0) > 0.15 or num(hp, "food") < 200): return False
     elif need == "sleep":
         if (drv.get("困") or 0) < 0.5: return False
     kind = pre.get("loc_kind")

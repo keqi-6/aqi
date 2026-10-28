@@ -12,12 +12,12 @@
  "water_location": {
   "goal": "找到水源",
   "question": "哪里有水/井/河",
-  "known": "西厢房",
-  "ts": 1793164312.1096678,
+  "known": "",
+  "ts": 1793169686.5712867,
   "asked": [],
   "explored": [],
   "jq": 0,
-  "closed": true
+  "closed": false
  },
  "npc:yahuan": {
   "goal": "找到yahuan",

@@ -1531,6 +1531,39 @@ def test_shop():
     s = parse.shop(raw)
     assert len(s) == 2 and s[0]["id"] == "Shaodaozi"
 
+def test_failed_move_blocked():
+    from aqi.mind import worldmap, route
+    old_load, old_save = worldmap.load, worldmap.save
+    mem = {"rooms": {}, "edges": {"甲|east": "乙", "甲|west": "丙", "丙|south": "丁"},
+           "blocked": {}}
+    worldmap.load = lambda: mem
+    worldmap.save = lambda d: None
+    try:
+        worldmap.record_move(mem, "甲", "east", "乙", ok=False)
+        assert "甲|east" in mem["blocked"]   # 失败方向已记录，route 会读 blocked
+    finally:
+        worldmap.load, worldmap.save = old_load, old_save
+
+def test_water_route_not_empty_drink():
+    import importlib.util, os
+    from aqi.mind import info
+    from aqi.core import runtime
+    _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")
+    spec = importlib.util.spec_from_file_location("sr_w", _p)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    old = info.known_water
+    info.known_water = lambda: "女浴室"
+    try:
+        w = {"quest": {"has_task": True, "raw": "去票号", "action": "go 票号"}}
+        st = {"location": "岩桂花园", "exits": ["north"], "npcs": [], "inventory": ["Hulu"],
+              "hp_num": {"water": 0, "max_water": 300}, "room_items": []}
+        m.stage_retrieve({}, st, w)
+        cmds = [c.get("cmd") for c in (w.get("candidates_raw") or [])]
+        assert "drink Hulu" not in cmds
+        assert any(c.get("goal") == "补水" for c in (w.get("candidates_raw") or []))
+    finally:
+        info.known_water = old
+
 def test_unknown_destination():
     import importlib.util, os
     _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")

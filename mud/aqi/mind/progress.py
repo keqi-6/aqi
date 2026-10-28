@@ -4,6 +4,7 @@
 import sys, time
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
+from aqi.core.num import num
 
 KEY = "progress"
 
@@ -25,7 +26,7 @@ def opportunities(state, world):
     out = []
     hp = state.get("hp_num") or {}
     drv = world.get("drives") or {}
-    safe = (hp.get("water") or 999) > 100 and (hp.get("food") or 999) > 100
+    safe = num(hp, "water") > 100 and num(hp, "food") > 100
     if fighting(state):
         npcs = state.get("npcs") or []
         if npcs:

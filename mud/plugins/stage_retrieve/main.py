@@ -1,5 +1,6 @@
 from aqi.memory import knowledge
 import re, time
+from aqi.core.num import num
 
 def _ask(n, want, why, need):
     try:
@@ -26,6 +27,12 @@ def stage_retrieve(ctx, state, world):
     for it in (state.get("inventory") or [])[:10]:
         low = str(it).lower()
         if any(c in low for c in CONTAINERS):
+            try:
+                from aqi.body import containers as _ct0
+                if str((_ct0.peek(it) or {}).get("level") or "") == "空":
+                    continue
+            except Exception:
+                pass
             cands.append({"kind": "use", "cmd": f"drink {it}", "why": "容器", "need": "water"})
         elif any(f in low for f in FOODS):
             cands.append({"kind": "use", "cmd": f"eat {it}", "why": "看着能吃", "need": "food"})
@@ -61,18 +68,30 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "sell", "cmd": f"sell {_it}", "why": f"缺钱，把{_it}卖了", "need": "money"})
     hp = state.get("hp_num") or {}
     npcs = state.get("npcs") or []
-    if (hp.get("water") or 999) < 150:
+    if num(hp, "water") < 150:
         from aqi.mind import info as _info_w
-        if not _info_w.known_water():
+        _kw = _info_w.known_water()
+        if not _kw:
             _info_w.want("water_location", "找到水源", "哪里有水/井/河")
             for _c in _info_w.choose("water_location", state, world, npcs,
                                      topics=("水", "水源", "井", "河"), need="water", why_ask="哪有水"):
                 cands.append(_c)
-    if (hp.get("water") or 999) < 60 and npcs:
+        elif _kw != loc:
+            try:
+                from aqi.mind import route as _rt_w
+                _seq = _rt_w.steps(loc, _kw)
+                if _seq:
+                    cands.append({"kind": "move", "cmd": _seq[0][0], "why": f"去已知道的水源：{_kw}",
+                                  "need": "water", "goal": "补水", "plan_steps": [x[0] if isinstance(x, (list, tuple)) else x for x in _seq]})
+                else:
+                    _info_w.want("water_location", "找到水源", "哪里有水/井/河")
+            except Exception:
+                pass
+    if num(hp, "water") < 60 and npcs:
         for n in npcs[:2]:
             _c = _ask(n, "水", "渴死了，问人", "water")
             if _c: cands.append(_c)
-    if (hp.get("food") or 999) < 60 and npcs:
+    if num(hp, "food") < 60 and npcs:
         for n in npcs[:2]:
             _c = _ask(n, "吃的", "饿，问人", "food")
             if _c: cands.append(_c)
@@ -82,7 +101,13 @@ def stage_retrieve(ctx, state, world):
     for it in (state.get("inventory") or [])[:6]:
         low = str(it).lower()
         if any(c in low for c in CONTAINERS):
-            cands.append({"kind": "stock", "cmd": f"fill {it}", "why": "先灌满带走", "need": "stock"})
+            try:
+                from aqi.mind import info as _iw1
+                _known_w2 = _iw1.known_water()
+            except Exception:
+                _known_w2 = ""
+            if world.get("water_here") == loc or _known_w2 == loc:
+                cands.append({"kind": "stock", "cmd": f"fill {it}", "why": "先灌满带走", "need": "stock"})
             break
     drv = world.get("drives") or {}
     if (drv.get("困") or 0) > 0.85 or (drv.get("疲惫") or 0) > 0.8:
@@ -131,7 +156,13 @@ def stage_retrieve(ctx, state, world):
         world["readiness"] = _r
         _loc = state.get("location") or ""
         _cool = time.time() - float(world.get("supply_cooldown") or 0) < 600
-        _at_supply = ((world.get("water_here") == _loc) or (world.get("food_here") == _loc)) and not _cool
+        try:
+            from aqi.mind import info as _iw0
+            _known_w = _iw0.known_water()
+        except Exception:
+            _known_w = ""
+        _at_supply = ((world.get("water_here") == _loc) or (world.get("food_here") == _loc)
+                      or _known_w == _loc) and not _cool
         if not _r["ready"]:
             cands.append({"kind": "ready", "cmd": "hp", "why": "整备：" + _rd.summary(state), "need": "ready"})
             if _at_supply:
@@ -329,7 +360,7 @@ def stage_retrieve(ctx, state, world):
     except Exception:
         pass
     _hp = (state.get("hp_num") or {})
-    if (_hp.get("water") or 999) < 250:
+    if num(_hp, "water") < 250:
         try:
             from aqi.body import containers as _ct
             _n, _name, _lvl = _ct.best()
@@ -342,14 +373,14 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"cmd": "look hulu", "why": "先看看壶里还剩多少", "need": "water"})
             else:
                 cands.append({"cmd": "fill hulu", "why": "灌满再走", "need": "water"})
-    if (_hp.get("food") or 999) < 200:
+    if num(_hp, "food") < 200:
         cands.append({"cmd": "get ye guo", "why": "多摘几颗带着，别只吃一口", "need": "food"})
     if not (world.get("quest") or {}).get("has_task"):
         cands.append({"cmd": "jq", "why": "还没接任务，先看看有什么活", "need": "money"})
     try:
         from aqi.mind import learn_cmd as _lc
         _hp7 = state.get("hp_num") or {}
-        if ((_hp7.get("water") or 999) > 100 and (_hp7.get("food") or 999) > 100
+        if (num(_hp7, "water") > 100 and num(_hp7, "food") > 100
                 and not (world.get("quest") or {}).get("has_task")):
             _t = _lc.next_topic()
             if _t: cands.append({"kind": "help", "cmd": f"help {_t}", "why": f"学一下 {_t} 是干什么的", "need": "grow"})

@@ -28,6 +28,7 @@ from aqi.mind import attention, objectives, status as gstatus, mind, worldmap
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = MUD + "/world.json"; BLOG = "/tmp/brain.log"
 from aqi.core import llmcfg
+from aqi.core.num import num
 def load_commands():
     try:
         return open(MUD + "/commands.txt", encoding="utf-8").read().strip()
@@ -210,7 +211,7 @@ def _refresh(st, world):
         _hp2 = st.get("hp_num") or {}
         _sw = st.get("status_words") or st.get("status_text") or ""
         _av = 1.0
-        if (_hp2.get("food") or 999) < 25 or (_hp2.get("water") or 999) < 25: _av = 0.7
+        if num(_hp2, "food") < 25 or num(_hp2, "water") < 25: _av = 0.7
         if any(w in _sw for w in ("战斗", "昏迷", "不能动", "重伤")): _av = 0.45
         world["chat_availability"] = _av
     except Exception:
@@ -418,6 +419,44 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             return bool(_v.get("ok")), "按指引：" + _stp["dir"], _bf, [_stp["dir"]], _o
     except Exception:
         pass
+    # 生理见底：先中断计划，去已知水源/找水；这不是任务脚本，是活命
+    try:
+        _hpc = st.get("hp_num") or {}
+        if num(_hpc, "water") <= 0 or num(_hpc, "food") <= 0:
+            try:
+                from aqi.mind import plan as _pc0
+                _pc0.clear(world)
+            except Exception:
+                pass
+            _kw = ""
+            try:
+                from aqi.mind import info as _ic0
+                _kw = _ic0.known_water() if num(_hpc, "water") <= 0 else ""
+            except Exception:
+                pass
+            if _kw and _kw != (st.get("location") or ""):
+                try:
+                    from aqi.mind import route as _rc0
+                    _seq = _rc0.steps(st.get("location") or "", _kw)
+                    if _seq:
+                        _bf, _ = observe(full=True)
+                        _o = send_wait(_seq[0][0])
+                        return True, "渴急了，去" + _kw, _bf, [_seq[0][0]], _o
+                except Exception:
+                    pass
+            if _kw and _kw == (st.get("location") or ""):
+                try:
+                    from aqi.body import containers as _ctc
+                    _hv = str((_ctc.peek("hulu") or {}).get("level") or "")
+                    _cmd = "drink hulu" if _hv not in ("", "空") else "fill hulu"
+                    _bf, _ = observe(full=True)
+                    _o = send_wait(_cmd)
+                    return True, "在水边：" + _cmd, _bf, [_cmd], _o
+                except Exception:
+                    pass
+            # 没有已知水源/可执行动作时，不在这里 return，交给后面的问人/探索候选
+    except Exception:
+        pass
     # 计划执行：路线已定，就自然走完；只在路断/濒死时退出
     try:
         from aqi.mind import plan as _plan
@@ -426,8 +465,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             _ex = set(st.get("exits") or [])
             _hp = st.get("hp_num") or {}
             _age = time.time() - float((world.get("plan") or {}).get("ts") or 0)
-            _bad = ((not _stp) or (_ex and _stp not in _ex) or ((_hp.get("water") or 999) < 35)
-                    or ((_hp.get("food") or 999) < 35) or _age > 1200)
+            _bad = ((not _stp) or (_ex and _stp not in _ex) or (num(_hp, "water") < 35)
+                    or (num(_hp, "food") < 35) or _age > 1200)
             if _bad:
                 _plan.clear(world)
             else:
@@ -475,8 +514,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     try:
         hp = st.get("hp_num") or {}
         need = []
-        if (hp.get("water") or 999) < 30: need.append("装水 水源 河边 溪水")
-        if (hp.get("food") or 999) < 30: need.append("找吃的 野果 食物")
+        if num(hp, "water") < 30: need.append("装水 水源 河边 溪水")
+        if num(hp, "food") < 30: need.append("找吃的 野果 食物")
         if (world.get("drives") or {}).get("困", 0) > 0.8: need.append("睡觉 客栈 厢房")
         q = " ".join([st.get("location") or "", world.get("body_blocked") or ""] + need + ["商店 出门"])
         world["kb_hints"] = [k["text"][:80] for k in knowledge.search(q)[:3]]
@@ -514,7 +553,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         _h = _hb.best(st, world)
         world["habit"] = _h
         _hp9 = st.get("hp_num") or {}
-        if (_h and not world.get("plan") and min((_hp9.get("water") or 999), (_hp9.get("food") or 999)) > 35
+        if (_h and not world.get("plan") and min(num(_hp9, "water"), num(_hp9, "food")) > 35
                 and _hb.allow(_h["cmd"], st)):
             _o = send_wait(_h["cmd"][:40])
             _b, _ = observe(full=True)
@@ -764,6 +803,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                 _rtX.save("place_learned", d)
             except Exception:
                 pass
+            try:
+                from aqi.mind import info as _ifx
+                _ifx.reset("water_location")
+            except Exception:
+                pass
             world.setdefault("notices", []).append("这里灌不上水，可能不是水源，先换个地方")
         if _filled:
             world["water_here"] = _loc
@@ -965,7 +1009,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             from aqi.mind import appraise as _ap
             _apv = _ap.outcome(ok, what, allout, st, world, cmds=cmds, source="mud")
             _ap.apply(_apv)
-            if (_hp.get("food") or 999) < 15 or (_hp.get("water") or 999) < 15:
+            if num(_hp, "food") < 15 or num(_hp, "water") < 15:
                 affect.feel("fear", 0.10, "身体撑不住")
             if world.get("dead"): affect.feel("panic", 0.4, "死过一次")
         except Exception:

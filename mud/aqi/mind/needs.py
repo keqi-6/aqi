@@ -7,6 +7,7 @@ L5 自我实现：好奇、探索、任务、武学
 低层缺口大时，高层需求让位；低层满足后，高层才抬头。
 """
 import sys
+from aqi.core.num import num
 sys.path.insert(0, "/opt/qqbot/mud")
 
 LEVELS = [
@@ -25,8 +26,8 @@ def assess(world, state):
     # 游戏补丁：身体比 drives 更硬
     body = 0.0
     if hp:
-        body = max(1 - _clamp((hp.get("water") or 999) / 300.0),
-                   1 - _clamp((hp.get("food") or 999) / 300.0))
+        body = max(1 - _clamp(num(hp, "water") / 300.0),
+                   1 - _clamp(num(hp, "food") / 300.0))
     levels = []
     for i, L in enumerate(LEVELS):
         if L["name"] == "生理":
