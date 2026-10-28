@@ -72,7 +72,9 @@ def summary(group_id):
     d = _load(); g = expire(group_id) or {}
     if not g: return ""
     parts = []
-    if g.get("topics"): parts.append("在聊：" + g["topics"][-1]["text"][:60])
+    if g.get("topics"):
+        parts.append("在聊：" + g["topics"][-1]["text"][:60])
+        if len(g["topics"]) >= 2: parts.append("前一段：" + g["topics"][-2]["text"][:40])
     qs = [q for q in g.get("questions", []) if not q.get("answered")]
     if qs:
         q = qs[-1]; parts.append(f"还悬着：{q['who']} 问「{q['text'][:30]}」")

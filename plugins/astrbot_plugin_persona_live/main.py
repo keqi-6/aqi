@@ -259,6 +259,12 @@ class PersonaLive(Star):
                 parts.append("【你此刻的情绪】" + _af.tone())
             except Exception as _e:
                 logger.warning(f"[persona_live] 情绪注入失败: {_e}")
+            try:
+                from aqi.social import commitments as _cmt
+                _cb = _cmt.brief()
+                if _cb: parts.append("【你答应过】" + _cb)
+            except Exception:
+                pass
             if d.get("mem"):
                 parts.append("【你记得的事】" + "；".join(d["mem"][-2:]))
             if not parts:
@@ -474,6 +480,12 @@ class PersonaLive(Star):
                 except Exception:
                     pass
                 _memout.remember("我在群里说：" + text, 0.3, kind="chat", world="qq")
+                try:
+                    import threading as _th
+                    from aqi.social import commitments as _cmt2
+                    _th.Thread(target=_cmt2.extract, args=(text, event.get_sender_name() or ""), daemon=True).start()
+                except Exception:
+                    pass
             except Exception:
                 pass
             import threading

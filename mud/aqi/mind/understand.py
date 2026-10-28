@@ -20,6 +20,12 @@ SPECS = {
     "shop": {
         "items": [{"name": "中文名", "id": "英文id", "price": "价格原文"}],
     },
+    "commitment": {
+        "has": "bool，这句话里有没有答应/承诺",
+        "what": "str，答应了什么",
+        "to": "str，答应给谁",
+        "when": "str，时间/条件，没有就空",
+    },
     "social": {
         "addressed_to_aqi": "bool，是否在对阿栖说",
         "sentiment": "float -1~1，对阿栖的态度",
@@ -69,6 +75,9 @@ def _norm(kind, out):
         return {"command": str(out.get("command") or ""), "what": str(out.get("what") or ""),
                 "syntax": str(out.get("syntax") or ""), "effect": str(out.get("effect") or ""),
                 "risk": str(out.get("risk") or "")}
+    if kind == "commitment":
+        return {"has": _bool(out.get("has", False)), "what": str(out.get("what") or ""),
+                "to": str(out.get("to") or ""), "when": str(out.get("when") or "")}
     if kind == "social":
         return {"addressed": _bool(out.get("addressed_to_aqi", False)),
                 "sentiment": max(-1.0, min(1.0, float(out.get("sentiment") or 0))),
