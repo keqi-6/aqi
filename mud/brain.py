@@ -12,24 +12,20 @@ try: _time.tzset()
 except Exception: pass
 import json, os, re, sys, time, datetime
 sys.path.insert(0, MUD + "")
-from aqi.body import canon
-from aqi.body import parse as gparse, body as gbody
-from aqi.social import affect
-from aqi.mind import wm, route, predict
+from aqi.body import body as gbody
 from aqi.memory import actions, skills as skills_module
 from aqi.core import loop as cogloop
 from aqi.memory import memory_os
 from aqi.core.registry import Registry
 from aqi.core import runtime
 import bus
-from aqi.memory import knowledge, memories
-from aqi.mind import attention, objectives, status as gstatus, mind, worldmap
+from aqi.mind import objectives, status as gstatus, worldmap
 
 LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = MUD + "/world.json"; BLOG = "/tmp/brain.log"
 from aqi.core import llmcfg
 from aqi.core.num import num
-from aqi.game.result import judge, error_of
+from aqi.game.result import judge
 def load_commands():
     try:
         return open(MUD + "/commands.txt", encoding="utf-8").read().strip()
