@@ -1,155 +1,155 @@
-﻿{
-  "basic": {
-    "bot_name": "阿栖|小栖|k Ashton",
-    "keywords": "阿栖|小栖",
-    "keyword_reply_prob": 1.0,
-    "enable_private_chat": false,
-    "context_messages_count": 6,
-    "context_truncation_enabled": true,
-    "context_truncation_max_len": 60,
-    "context_truncation_keep_len": 30,
-    "context_min_length": 3,
-    "compression_model": "",
-    "model_routing_enabled": false,
-    "routing_small_model": "",
-    "anomaly_detection_enabled": true,
-    "anomaly_sigma_threshold": 2.0,
-    "anomaly_prompt_ratio_threshold": 0.95,
-    "conversation_memory_enabled": true,
-    "presence_window_minutes": 30,
-    "rhythm_annotation_enabled": true,
-    "image_caption_wait_enabled": true,
-    "image_caption_wait_timeout": 1.0,
-    "image_caption_recent_window": 10,
-    "recent_rounds_keep": 8,
-    "summary_rounds_max": 20,
-    "summary_model": "",
-    "probability_wakeup": true,
-    "command_prefix_enabled": true,
-    "command_prefix": "/",
-    "ignore_media_messages": true,
-    "media_message_patterns": "[图片]|[动画表情]|[表情]|[视频]|[语音]|Sticker:",
-    "repeat_suppress_enabled": true,
-    "repeat_suppress_factor": 0.1,
-    "repeat_min_length": 4,
-    "wake_command_prefix": "",
-    "debug_mode": false
-  },
-  "group_filter": {
-    "whitelist_enabled": true,
-    "enabled_groups": [
-      "987654321"
-    ],
-    "blocked_groups": []
-  },
-  "energy": {
-    "energy_decay_rate": 0.15,
-    "energy_recovery_rate": 0.02
-  },
-  "flow": {
-    "flow_bystander_prob": 0.12,
-    "flow_attentive_prob": 0.3,
-    "flow_flow_prob": 0.5,
-    "engagement_decay_per_minute": 0.08,
-    "engagement_refresh_on_reply": 0.3,
-    "fatigue_coefficient": 0.3,
-    "fatigue_max_multiplier": 3.0
-  },
-  "rescue": {
-    "rescue_enabled": true,
-    "rescue_idle_threshold": 300,
-    "rescue_cooldown": 1800
-  },
-  "proactive_speak": {
-    "proactive_enabled": true,
-    "proactive_check_interval": 600,
-    "proactive_model": "",
-    "proactive_cooldown": 3600,
-    "proactive_daily_limit": 6,
-    "proactive_topic_dedup": true,
-    "proactive_probability": 0.2,
-    "proactive_min_energy": 0.15,
-    "proactive_time_window_start": "10:00",
-    "proactive_time_window_end": "23:30",
-    "proactive_quiet_hours": "23:30-09:30",
-    "proactive_min_context_messages": 1,
-    "proactive_idle_threshold": 900,
-    "proactive_self_talk_ratio": 0.8,
-    "proactive_self_talk_hours": 2.0,
-    "proactive_topic_categories": "分享想法|提问讨论|回忆过去|关注某人|活跃气氛|科技资讯|游戏八卦|沙雕新闻|热点事件|游戏|数码科技|开发者",
-    "proactive_custom_topics": "",
-    "proactive_target_groups": "987654321",
-    "proactive_retreat_active_surge_secs": 3600,
-    "proactive_retreat_consecutive_skip_secs": 3600,
-    "proactive_retreat_no_response_max_secs": 86400,
-    "proactive_retreat_annoyed_secs": 86400
-  },
-  "debounce": {
-    "debounce_enabled": true,
-    "force_debounce": true,
-    "debounce_wait_name": 0.5,
-    "debounce_wait_prob": 3.0,
-    "debounce_wait_rescue": 1.5,
-    "debounce_merge_same_user": true,
-    "debounce_cross_user_label": true
-  },
-  "filter_settings": {
-    "filter_thinking_tags": true
-  },
-  "reply_suppression": {
-    "reply_suppression_enabled": false,
-    "reply_suppression_mode": "keyword",
-    "reply_suppression_keyword": "[SKIP]",
-    "reply_suppression_judge_model": "",
-    "reply_suppression_judge_prompt": ""
-  },
-  "light_response": {
-    "light_response_enabled": true,
-    "light_response_prob": 0.15,
-    "light_response_cooldown": 300,
-    "light_response_max_per_hour": 3,
-    "light_response_pool": "确实|是这样的|嗯|有道理|哈哈|学到了|原来如此|有点意思"
-  },
-  "splitter": {
-    "enabled": true,
-    "strip_trailing_punct_enabled": true,
-    "strip_trailing_punct_chars": "。；;：:、",
-    "split_regex": "[。？！?!.\\n…]+",
-    "enable_smart_split": true,
-    "balanced_split_mode": false,
-    "trim_segment_edge_blank_lines": true,
-    "delay_strategy": "linear",
-    "tts_mode": "last",
-    "tts_probability": 0.3,
-    "tts_max_per_reply": 0,
-    "tts_min_chars": 4
-  },
-  "advanced": {
-    "group_overrides": [],
-    "user_prob_overrides": [],
-    "splitter_advanced": {
-      "max_segments": 7,
-      "min_segment_length": 10,
-      "linear_base": 0.5,
-      "linear_factor": 0.1,
-      "log_base": 0.5,
-      "log_factor": 0.8,
-      "random_min": 1.0,
-      "random_max": 3.0,
-      "fixed_delay": 1.5
-    }
-  },
-  "fetcher": {
-    "fetcher_enabled": false,
-    "fetcher_rss_enabled": true,
-    "fetcher_rss_feeds": "",
-    "fetcher_api_provider": "",
-    "fetcher_api_key": "",
-    "fetcher_api_key_env": "",
-    "fetcher_cache_ttl": 21600,
-    "fetcher_max_items_per_fetch": 3,
-    "fetcher_pool_size": 15,
-    "fetcher_proxy": "",
-    "fetcher_send_first_image": false
+{
+ "basic": {
+  "bot_name": "阿栖|小栖|k Ashton",
+  "keywords": "阿栖|小栖",
+  "keyword_reply_prob": 1.0,
+  "enable_private_chat": false,
+  "context_messages_count": 6,
+  "context_truncation_enabled": true,
+  "context_truncation_max_len": 60,
+  "context_truncation_keep_len": 30,
+  "context_min_length": 3,
+  "compression_model": "",
+  "model_routing_enabled": false,
+  "routing_small_model": "",
+  "anomaly_detection_enabled": true,
+  "anomaly_sigma_threshold": 2.0,
+  "anomaly_prompt_ratio_threshold": 0.95,
+  "conversation_memory_enabled": true,
+  "presence_window_minutes": 30,
+  "rhythm_annotation_enabled": true,
+  "image_caption_wait_enabled": true,
+  "image_caption_wait_timeout": 1.0,
+  "image_caption_recent_window": 10,
+  "recent_rounds_keep": 8,
+  "summary_rounds_max": 20,
+  "summary_model": "",
+  "probability_wakeup": true,
+  "command_prefix_enabled": true,
+  "command_prefix": "/",
+  "ignore_media_messages": true,
+  "media_message_patterns": "[图片]|[动画表情]|[表情]|[视频]|[语音]|Sticker:",
+  "repeat_suppress_enabled": true,
+  "repeat_suppress_factor": 0.1,
+  "repeat_min_length": 4,
+  "wake_command_prefix": "",
+  "debug_mode": false
+ },
+ "group_filter": {
+  "whitelist_enabled": true,
+  "enabled_groups": [
+   "987654321"
+  ],
+  "blocked_groups": []
+ },
+ "energy": {
+  "energy_decay_rate": 0.15,
+  "energy_recovery_rate": 0.02
+ },
+ "flow": {
+  "flow_bystander_prob": 0.12,
+  "flow_attentive_prob": 0.3,
+  "flow_flow_prob": 0.5,
+  "engagement_decay_per_minute": 0.08,
+  "engagement_refresh_on_reply": 0.3,
+  "fatigue_coefficient": 0.3,
+  "fatigue_max_multiplier": 3.0
+ },
+ "rescue": {
+  "rescue_enabled": true,
+  "rescue_idle_threshold": 300,
+  "rescue_cooldown": 1800
+ },
+ "proactive_speak": {
+  "proactive_enabled": true,
+  "proactive_check_interval": 600,
+  "proactive_model": "",
+  "proactive_cooldown": 3600,
+  "proactive_daily_limit": 6,
+  "proactive_topic_dedup": true,
+  "proactive_probability": 0.2,
+  "proactive_min_energy": 0.15,
+  "proactive_time_window_start": "10:00",
+  "proactive_time_window_end": "23:30",
+  "proactive_quiet_hours": "23:30-09:30",
+  "proactive_min_context_messages": 1,
+  "proactive_idle_threshold": 900,
+  "proactive_self_talk_ratio": 0.8,
+  "proactive_self_talk_hours": 2.0,
+  "proactive_topic_categories": "分享想法|提问讨论|回忆过去|关注某人|活跃气氛|科技资讯|游戏八卦|沙雕新闻|热点事件|游戏|数码科技|开发者",
+  "proactive_custom_topics": "",
+  "proactive_target_groups": "987654321",
+  "proactive_retreat_active_surge_secs": 3600,
+  "proactive_retreat_consecutive_skip_secs": 3600,
+  "proactive_retreat_no_response_max_secs": 86400,
+  "proactive_retreat_annoyed_secs": 86400
+ },
+ "debounce": {
+  "debounce_enabled": true,
+  "force_debounce": true,
+  "debounce_wait_name": 0.5,
+  "debounce_wait_prob": 3.0,
+  "debounce_wait_rescue": 1.5,
+  "debounce_merge_same_user": true,
+  "debounce_cross_user_label": true
+ },
+ "filter_settings": {
+  "filter_thinking_tags": true
+ },
+ "reply_suppression": {
+  "reply_suppression_enabled": false,
+  "reply_suppression_mode": "keyword",
+  "reply_suppression_keyword": "[SKIP]",
+  "reply_suppression_judge_model": "",
+  "reply_suppression_judge_prompt": ""
+ },
+ "light_response": {
+  "light_response_enabled": true,
+  "light_response_prob": 0.15,
+  "light_response_cooldown": 300,
+  "light_response_max_per_hour": 3,
+  "light_response_pool": "确实|是这样的|嗯|有道理|哈哈|学到了|原来如此|有点意思"
+ },
+ "splitter": {
+  "enabled": true,
+  "strip_trailing_punct_enabled": true,
+  "strip_trailing_punct_chars": "。；;：:、",
+  "split_regex": "[。？！?!.\\n…]+",
+  "enable_smart_split": true,
+  "balanced_split_mode": false,
+  "trim_segment_edge_blank_lines": true,
+  "delay_strategy": "linear",
+  "tts_mode": "last",
+  "tts_probability": 0.3,
+  "tts_max_per_reply": 0,
+  "tts_min_chars": 4
+ },
+ "advanced": {
+  "group_overrides": [],
+  "user_prob_overrides": [],
+  "splitter_advanced": {
+   "max_segments": 2,
+   "min_segment_length": 10,
+   "linear_base": 0.5,
+   "linear_factor": 0.1,
+   "log_base": 0.5,
+   "log_factor": 0.8,
+   "random_min": 1.0,
+   "random_max": 3.0,
+   "fixed_delay": 1.5
   }
+ },
+ "fetcher": {
+  "fetcher_enabled": false,
+  "fetcher_rss_enabled": true,
+  "fetcher_rss_feeds": "",
+  "fetcher_api_provider": "",
+  "fetcher_api_key": "",
+  "fetcher_api_key_env": "",
+  "fetcher_cache_ttl": 21600,
+  "fetcher_max_items_per_fetch": 3,
+  "fetcher_pool_size": 15,
+  "fetcher_proxy": "",
+  "fetcher_send_first_image": false
+ }
 }
