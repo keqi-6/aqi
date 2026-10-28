@@ -670,6 +670,13 @@ def test_jq_exp():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_npc_place():
+    from aqi.core import runtime
+    runtime.save("world", {**runtime.load("world", {}), "npc_places": {"yahuan": "山庄大门"}})
+    w = runtime.load("world", {})
+    assert w["npc_places"]["yahuan"] == "山庄大门"
+    runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
+
 def test_questflow():
     from aqi.mind import questflow as Q
     w = {}

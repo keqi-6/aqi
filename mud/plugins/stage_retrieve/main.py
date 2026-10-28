@@ -177,6 +177,14 @@ def stage_retrieve(ctx, state, world):
                 _ok = _npc in (state.get("npcs") or [])
                 if not _ok:
                     from aqi.mind import navigation as _nav3
+                    _pl = (world.get("npc_places") or {}).get(_npc) or ""
+                    if _pl:
+                        from aqi.mind import route as _rt
+                        _seq = _rt.steps(state.get("location") or "", _pl)
+                        if _seq:
+                            cands.append({"kind": "move", "cmd": _seq[0][0], "why": f"去{_pl}找{_npc}（问到的）",
+                                          "need": "quest", "goal": f"找{_npc}",
+                                          "plan_steps": [(x[0] if isinstance(x, (list, tuple)) else x) for x in _seq]})
                     _f = _nav3.find_npc(_npc, state.get("location") or "")
                     if _f:
                         cands.append({"kind": "move", "cmd": _f["first"], "why": f"去{_f['room']}找{_npc}（上次在那见过）", "need": "quest", "goal": f"找{_npc}", "plan_steps": _f.get("steps") or []})

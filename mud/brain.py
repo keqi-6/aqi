@@ -577,6 +577,13 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                         world["npc_hint"] = _nu.get("note") or _nu.get("about") or ""
                         _pl = _nu.get("place") or ""
                         if _pl:
+                            try:
+                                _qa2 = (world.get("quest") or {}).get("action") or ""
+                                if _qa2.lower().startswith("ask ") and " about " in _qa2:
+                                    _tgt = _qa2.split()[1]
+                                    world.setdefault("npc_places", {})[_tgt] = _pl
+                            except Exception:
+                                pass
                             if _nu.get("is_water"): _nv3.learn("water", _pl)
                             if _nu.get("is_shop"): _nv3.learn("shop", _pl)
                             if _nu.get("is_bed"):
