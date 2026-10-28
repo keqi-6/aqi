@@ -2,10 +2,20 @@
 import re
 
 def run_commands(cmds, st, world, send, observe):
+    from aqi.game.result import judge
     allout = ""
+    results = []
+    prev = st
     for c in (cmds or []):
         _o = send(c[:40])
         allout += _o
+        try:
+            after, _ = observe(full=True)
+        except Exception:
+            after = prev
+        _r = judge(c, prev, after, _o)
+        results.append({"cmd": c, "ok": _r.ok, "error": _r.error, "changes": _r.changes})
+        prev = after
         try:
             if any(k in _o for k in ("获得", "得到", "奖励", "给你")):
                 from aqi.mind import jqexp
@@ -85,5 +95,5 @@ def run_commands(cmds, st, world, send, observe):
                 actions.learn_help(c.split()[1], allout)
             except Exception:
                 pass
-    before, _ = observe(full=True)
-    return before, allout
+    before = prev
+    return before, allout, results

@@ -223,10 +223,14 @@ def _decide(st, world, skills, drv, pending, hint, heard):
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
     try:
-        _res = judge(cmds[0] if cmds else what, st, before, allout)
-        ok = _res.ok
-        world["last_result"] = {"cmd": _res.cmd, "ok": _res.ok, "error": _res.error,
-                                "changes": _res.changes, "raw": _res.raw[-300:]}
+        _tr = world.pop("turn_results", None)
+        if _tr is not None:
+            ok = bool(_tr) and all(r.get("ok") for r in _tr)
+        else:
+            _res = judge(cmds[0] if cmds else what, st, before, allout)
+            ok = _res.ok
+        world["last_result"] = {"cmd": (cmds[0] if cmds else what), "ok": ok,
+                                "raw": (allout or "")[-300:]}
     except Exception:
         pass
     if ok and pending:

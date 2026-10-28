@@ -1571,14 +1571,25 @@ def test_action_runner():
         sent.append(cmd); return "你看了看四周。\n> "
     def observe(full=None):
         return {"location": "厅", "hp_num": {}}, ""
-    before, out = run_commands(["look"], {}, {}, send, observe)
+    before, out, results = run_commands(["look"], {}, {}, send, observe)
     assert sent == ["look"] and "看了看" in out and before["location"] == "厅"
+    assert results and results[0]["ok"]
 
 def test_no_forced_behavior():
     from aqi.game import reflexes
     from aqi.game import habits_runner
     assert not hasattr(reflexes, "survival")
     assert not hasattr(habits_runner, "supply")
+
+def test_runner_multi_fail():
+    from aqi.game.action_runner import run_commands
+    def send(cmd):
+        return "什么？\n> " if "drink" in cmd else "你看了看四周。\n> "
+    def observe(full=None):
+        return {"location": "厅", "hp_num": {}, "inventory": []}, ""
+    before, out, results = run_commands(["look", "drink hulu"], {}, {}, send, observe)
+    assert [r["ok"] for r in results] == [True, False]
+    assert not all(r["ok"] for r in results)
 
 def test_commands_sanitize():
     from aqi.game.commands import sanitize

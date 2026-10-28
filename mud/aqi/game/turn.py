@@ -51,6 +51,11 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
             tasks.advance()
     except Exception:
         pass
-    before, allout = run_commands(cmds, st, world, send, observe)
-    res = judge(cmds[0] if cmds else "", st, before, allout)
-    return res.ok, " → ".join(cmds), before, cmds, allout
+    before, allout, results = run_commands(cmds, st, world, send, observe)
+    ok = bool(results) and all(r.get("ok") for r in results)
+    if results:
+        world["turn_results"] = results
+        first = results[0]
+        world["last_result"] = {"cmd": first["cmd"], "ok": first["ok"], "error": first["error"],
+                                "changes": first["changes"], "raw": allout[-300:]}
+    return ok, " → ".join(cmds), before, cmds, allout
