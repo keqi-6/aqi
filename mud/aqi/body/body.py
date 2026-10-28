@@ -103,6 +103,7 @@ class Body:
                 inv_raw, inv_p = self.inventory()
 
         st = {}
+        st["look_ok"] = bool(look_p)
         st.update(look_p)
         st["location"] = st.get("room")
         st.update(hp_p)

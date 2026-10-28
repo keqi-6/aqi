@@ -671,5 +671,25 @@
    "concrete": false
   },
   "ts": 1793168689.5196798
+ },
+ "740f74e4e12aed1f": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己转了一圈回来，属于自身行动描述，未要求他人做游戏动作"
+  },
+  "ts": 1793168837.3198028
+ },
+ "3dd4c136575a2e0d": {
+  "out": {
+   "has": true,
+   "what": "转了回来跟你说",
+   "to": "对方",
+   "when": "转完一圈后",
+   "concrete": true
+  },
+  "ts": 1793168838.8347864
  }
 }

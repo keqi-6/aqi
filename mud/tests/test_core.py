@@ -1508,7 +1508,7 @@ def test_observe_room_isolation():
     old_body = brain.BODY
     class _B:
         def snapshot(self, full=None):
-            return {"location": "岩桂花园", "npcs": [], "items": [], "exits": ["north"], "hp_num": {}}
+            return {"location": "岩桂花园", "look_ok": True, "npcs": [], "items": [], "exits": ["north"], "hp_num": {}}
     brain.BODY = _B()
     w = brain.runtime.load("world", {})
     old = w.get("last_state")

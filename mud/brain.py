@@ -91,11 +91,11 @@ def observe(full=None):
     st = BODY.snapshot(full)
     prev = runtime.load("world", {}).get("last_state", {}) or {}
     _prev_loc = prev.get("location") or ""
-    _same_room = bool(st.get("location")) and st.get("location") == _prev_loc
+    _look_ok = bool(st.get("look_ok"))
     for k in ("exits", "items", "npcs", "status_text"):
         if not st.get(k):
-            # 房间相关的字段只在同一房间回填；换房间后不能拿旧房间的 NPC/物品
-            if k == "status_text" or _same_room:
+            # look 成功时，空就是空；只有解析失败才回填旧值
+            if k == "status_text" or not _look_ok:
                 st[k] = prev.get(k)
             else:
                 st[k] = []
