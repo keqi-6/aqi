@@ -145,14 +145,16 @@ def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect"), world=None):
 
 def recent(ns, n=3, world=None, include=("active",)):
     c = _conn()
-    sql = "SELECT id,kind,text,conf,importance,status,source,created FROM docs WHERE ns=? AND status IN (%s)" % ",".join("?" * len(include))
+    sql = ("SELECT id,kind,text,conf,importance,status,source,created,updated "
+           "FROM docs WHERE ns=? AND status IN (%s)") % ",".join("?" * len(include))
     args = [ns] + list(include)
     if world:
         sql += " AND (world=? OR world='')"; args.append(world)
-    sql += " ORDER BY updated DESC LIMIT ?"; args.append(int(n))
     rows = c.execute(sql, args).fetchall(); c.close()
+    # 老库 updated 是字符串、新写入是 float；SQL 混合排序会把文字排到数字前。
+    rows.sort(key=lambda r: (_ts(r[8]), r[0]), reverse=True)
     return [{"id": r[0], "kind": r[1], "text": r[2], "conf": r[3], "importance": r[4],
-             "status": r[5], "source": r[6], "created": r[7]} for r in rows]
+             "status": r[5], "source": r[6], "created": r[7]} for r in rows[:int(n)]]
 
 def touch(i):
     c = _conn()

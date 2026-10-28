@@ -73,3 +73,17 @@ if __name__ == "__main__":
     test_conflict_marks_old_suspect()
     test_forget_invalidates()
     print("memory facade tests ok")
+
+
+def test_recent_mixed_timestamp_types():
+    """老库 updated 是字符串、新写入是 float；新事件不能被文字时间藏住。"""
+    def go():
+        c = S._conn()
+        c.execute("INSERT INTO docs(ns,kind,text,meta,source,conf,importance,created,updated,access,status,world) "
+                  "VALUES('events','event','老事件','{}','',0.5,0.5,1.0,?,'[]','active','mud')",
+                  ("2026-10-27 16:20:23.0",))
+        c.commit(); c.close()
+        new = S.put("events", "新事件", kind="event", world="mud")
+        r = S.recent("events", n=1)
+        assert r and r[0]["id"] == new, r
+    _with_db(go)
