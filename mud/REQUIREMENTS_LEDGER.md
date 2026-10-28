@@ -1996,6 +1996,24 @@ P2 仍不 complete（p95/2 气泡/100 人群待真机）；下一步 P4/P5 或 P
 
 ---
 
+## 92. P5 部分：跨设备快照（2026-10-29）
+
+真实现场：
+- `data/backup` 只有 `store-*.jsonl` + token usage；**card/state/self/commitments 不在**；
+- 直接 `cp store.db` 有半写风险；无 manifest/校验。
+
+实现（commit `cca6cf4`）：
+- `mud/snapshot.py:create(root,out_dir,keep,tag)`：
+  - `sqlite3.backup()` 到临时文件（非 cp）；
+  - 收 `store.db/card/state/self/commitments/intentions/world/containers`（存在才收）；
+  - `manifest.json` 带每个文件 sha256；tar.gz；保留最近 N；
+  - 不碰 QQ/token/secrets。
+- 测试：临时 root 快照含 manifest/core、retention；`177/177` + aqi2 **74 套**。
+
+未做：daemon 每日接线；旧 loop 退役。P5 不标 complete。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
