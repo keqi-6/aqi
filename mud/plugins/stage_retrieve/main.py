@@ -58,7 +58,13 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"kind": "move", "cmd": _fi["first"], "why": f"去{_fi['room']}摘野果（记忆里那有）", "need": "food", "goal": "找吃的", "plan_steps": _fi.get("steps") or []})
         except Exception:
             pass
-    for s in (world.get("shop") or [])[:6]:
+    _shop_now = world.get("shop") or []
+    _shop_mem = world.get("shop_memory") or []
+    if not _shop_now and any(w in loc for w in ("铺", "店", "行")) and not _shop_mem:
+        cands.append({"kind": "info", "cmd": "list", "why": "进店了，先看看卖什么", "need": "info"})
+    elif not _shop_now and _shop_mem:
+        cands.append({"kind": "info", "cmd": "list", "why": "记忆里有货，先看看价变了没", "need": "info"})
+    for s in _shop_now[:6]:
         cands.append({"kind": "buy", "cmd": f"buy {s['id']}", "why": f"货架：{s.get('price','')}", "need": "food"})
     hp = state.get("hp_num") or {}
     npcs = state.get("npcs") or []
@@ -80,18 +86,7 @@ def stage_retrieve(ctx, state, world):
             break
     drv = world.get("drives") or {}
     if (drv.get("困") or 0) > 0.85 or (drv.get("疲惫") or 0) > 0.8:
-        from aqi.mind import sleep as _sl
-        if _sl.bed_here(state):
-            cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，这有床", "need": "sleep"})
-        else:
-            if npcs:
-                for _n in npcs[:1]:
-                    _c = _ask(_n, "睡觉", "问哪有床/客栈", "sleep")
-                    if _c: cands.append(_c)
-                    _c = _ask(_n, "客栈", "问客栈在哪", "sleep")
-                    if _c: cands.append(_c)
-            if not _sl.known_beds():
-                cands.append({"kind": "explore", "cmd": "look", "why": "找找附近有没有客栈/住处", "need": "sleep"})
+        cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，找床", "need": "sleep"})
     # 知识里若提到"这个房间 + 某个动作"，把它变成候选（她自己的经验优先）
     try:
         loc = state.get("location") or ""

@@ -334,7 +334,7 @@ def test_practice_learn():
     runtime.load = lambda k, d=None: mem.get(k, d)
     runtime.save = lambda k, v: mem.__setitem__(k, v)
     try:
-        P.note_pending("安慰", "g"); P.observe("谢谢", "g")
+        P.note_pending("安慰", "g"); P.observe("谢谢", "g", addressed=True)
         assert P._stats().get("安慰", {}).get("ok", 0) == 1
     finally:
         runtime.load, runtime.save = _l, _s

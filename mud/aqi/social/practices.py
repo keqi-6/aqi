@@ -24,11 +24,13 @@ def _stats():
 def note_pending(move, group=""):
     runtime.save("practice_pending", {"move": move, "group": str(group), "ts": time.time()})
 
-def observe(text, group=""):
-    """后面有人接话，就算这次做法落地；慢慢调整同类做法的偏好。"""
+def observe(text, group="", addressed=False):
+    """被叫到/提到她，才算这次做法落地；单纯群友聊天不算。"""
     p = runtime.load("practice_pending", {})
     if not p or time.time() - p.get("ts", 0) > 300: return
-    if not str(text or "").strip(): return
+    text = str(text or "")
+    if not text.strip(): return
+    if not (addressed or any(k in text for k in ("你", "阿栖", "小栖"))): return
     d = _stats(); m = p.get("move", "")
     e = d.setdefault(m, {"ok": 0, "no": 0})
     e["ok"] = int(e.get("ok", 0)) + 1
@@ -60,6 +62,9 @@ def choose(message="", addressed=False, mood="", valence=0.0, has_question=False
             m = "接话"
         return {"move": m, "why": "气氛低" if m == "安慰" else "安慰没接住过，先顺着说"}
     if group_mood == "轻松":
+        st = _stats()
+        if st.get("打趣", {}).get("no", 0) > st.get("打趣", {}).get("ok", 0) + 1:
+            return {"move": "接话", "why": "打趣没接住过，先顺着说"}
         return {"move": "打趣", "why": "气氛松，可以损一句"}
     if has_question:
         return {"move": "问一句", "why": "话题还开着，问具体的"}

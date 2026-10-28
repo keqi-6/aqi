@@ -113,7 +113,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "刚才的意外": (world.get("last_surprise_why", "") if (world.get("last_surprise") or 0) >= 0.4 else ""),
            "眼前可以做的事": world.get("opportunities", []),
            "工作记忆": world.get("wm", []),
-           "店里的东西": world.get("shop", []),
+           "店里的东西": (world.get("shop") or world.get("shop_memory") or []),
            "值得注意": (world.get("notable") or [])[-3:],
            "路线": world.get("route", ""),
            "最近琢磨": (world.get("focal") or []),

@@ -7,7 +7,7 @@ from aqi.core import runtime
 from aqi.core.paths import MUD
 
 TAGS = {
-    "sleep": ("客栈", "厢房", "客房", "旅店", "床", "炕", "卧房"),
+    "sleep": ("客栈", "厢房", "客房", "旅店"),
     "shop": ("铺", "店", "行", "楼"),
     "water": ("溪", "河", "湖", "桥", "井", "泉", "谷"),
     "food": ("林", "树", "果", "山", "谷"),

@@ -48,6 +48,12 @@ def known(m, room):
     untried = [d for d in exits if d not in learned and d not in blocked]
     return {"出口": exits, "走过的": learned, "走不通的": blocked, "没试过的": untried}
 
+def get_shop(name):
+    try:
+        return list(((load().get("rooms") or {}).get(name) or {}).get("shop") or [])
+    except Exception:
+        return []
+
 def record_shop(name, shop):
     """把某家店的货架/价格记在房间上，下次不用重新 list。"""
     try:

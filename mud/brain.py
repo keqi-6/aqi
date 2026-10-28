@@ -274,11 +274,6 @@ def _refresh(st, world):
             world["jq_hint"] = hint; world["jq_ts"] = time.time()
         try:
             from aqi.mind import quest as _quest
-            try:
-                from aqi.mind import sleep as _sl0
-                _sl0.ensure_intention(st, world)
-            except Exception:
-                pass
             _q = _quest.parse(hint)
             _prev = world.get("quest") or {}
             if _quest.completed(_prev, _q):
@@ -508,15 +503,6 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         except Exception:
             pass
         try:
-            if c.strip().lower() == "sleep":
-                from aqi.mind import sleep as _sl1
-                _sl1.note_sleep_result(not re.search(r"不能睡|不是睡|睡不着", _o or ""), _o, st.get("location") or "")
-            if c.lower().startswith("ask ") and _o:
-                from aqi.mind import sleep as _sl2
-                _sl2.learn_from_text(_o)
-        except Exception:
-            pass
-        try:
             if c.strip().lower() == "jq":
                 world["jq_ts"] = 0
                 if "任务" in _o or "打听" in _o or "未接受" in _o:
@@ -683,6 +669,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             world["broke"] = True
     except Exception:
         pass
+    try:
+        from aqi.mind import worldmap as _wm2
+        world["shop_memory"] = _wm2.get_shop(st.get("location") or "")
+    except Exception:
+        world["shop_memory"] = []
     try:
         shop = gparse.shop(allout or "")
         if shop:
