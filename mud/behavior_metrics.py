@@ -29,6 +29,13 @@ def compute():
         rooms = {}
     revives = [r for r in _rows(2000) if r.get("kind") == "revive"]
     buys = [str(e.get("task") or "") for e in log if "buy " in str(e.get("task") or "").lower()]
+    try:
+        from aqi.mind import interview as _iv
+        _snap = _iv.snapshot()
+        _age = _snap.get("selfstate_age_s")
+        _recent_n = len(_snap.get("recent_game") or [])
+    except Exception:
+        _age, _recent_n = None, 0
     return {
         "最近动作数": len(log),
         "重复最多的一句": (repeats.most_common(1)[0] if repeats else ("", 0)),
@@ -40,6 +47,8 @@ def compute():
         "已知房间": len(rooms),
         "死亡/复活记录": len(revives),
         "购买次数": len(buys),
+        "selfstate年龄s": _age,
+        "最近游戏事实数": _recent_n,
     }
 
 def report():

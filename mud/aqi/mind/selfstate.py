@@ -46,6 +46,11 @@ def tick(world=None, state=None, group="987654321"):
         out["打算"] = {"目标": it["goal"], "下一步": it.get("next", "")} if it else None
     except Exception:
         out["打算"] = None
+    try:
+        from aqi.social import commitments as _cm
+        out["承诺"] = [x.get("what") for x in _cm.open_items()[:3]]
+    except Exception:
+        out["承诺"] = []
     # 焦点：身体所在优先；群聊只是屏幕里的背景
     focus = ""
     if loc:
@@ -89,6 +94,7 @@ def brief():
             parts.append("此刻注意：" + "；".join(f"[{x.get('channel','')}] {str(x.get('text') or '')[:30]}" for x in _bs[:3]))
     except Exception:
         pass
+    if d.get("承诺"): parts.append("答应过：" + "；".join(str(x) for x in d["承诺"][:3]))
     if d.get("刚才在想"): parts.append("刚想：" + "；".join(d["刚才在想"]))
     try:
         from aqi.mind import jqexp as _jq
@@ -120,3 +126,13 @@ def recent_game(n=3, seconds=1800):
                     "age": ("刚刚" if age < 1 else f"{int(age)}分钟前")})
         if len(out) >= n: break
     return out
+
+
+def now():
+    """当前自我（给访谈/评估用）：只读，不写。"""
+    d = load()
+    m = d.get("mud") or {}
+    return {"where": m.get("在"), "task": m.get("任务"), "task_hint": m.get("任务提示"),
+            "last_action": m.get("刚做"), "focus": d.get("焦点"),
+            "commitments": d.get("承诺") or [], "mood": d.get("心情"),
+            "updated": d.get("updated")}

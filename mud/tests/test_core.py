@@ -1169,6 +1169,31 @@ def test_recent_game():
     finally:
         _bus.recent = old
 
+def test_interview():
+    from aqi.mind import interview
+    s = interview.snapshot()
+    assert "where" in s and "selfstate_age_s" in s
+    c = interview.check("我在正厅", {})
+    assert "covered" in c and "missing" in c
+
+def test_selfstate_commitments():
+    from aqi.mind import selfstate
+    from aqi.core import runtime
+    old = runtime.load("selfstate", {})
+    from aqi.social import commitments as C
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        C.add("回头去票号看看", "柯祁")
+        selfstate.tick({"last_state": {"location": "正厅", "hp_num": {"water": 100, "food": 100}}}, {})
+        assert "答应过" in selfstate.brief()
+        assert selfstate.now()["where"] == "正厅"
+    finally:
+        runtime.load, runtime.save = _l, _s
+        runtime.save("selfstate", old)
+
 def test_selfstate_recent_action():
     from aqi.mind import selfstate
     from aqi.core import runtime
