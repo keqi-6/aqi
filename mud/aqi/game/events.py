@@ -11,11 +11,20 @@ def publish_action(world, ok, what, cmds, loc, allout=""):
             workspace.offer("mud", what or "在江湖里", 0.5, "mud")
     except Exception:
         pass
-    try:
-        if ok and what:
-            from aqi.core import runtime
-            from aqi.memory import memories
-            imp = float((runtime.load("last_appraisal", {}) or {}).get("importance") or 0.4)
-            memories.remember(f"在{loc}：{what}", min(1.0, imp))
-    except Exception:
-        pass
+def remember_results(world, results, loc=""):
+    """逐命令写情景；旧 publish_action 的整轮聚合写退役，避免双写。"""
+    from aqi.memory import facade
+    n = 0
+    for r in (results or []):
+        if not isinstance(r, dict):
+            continue
+        try:
+            if facade.remember_action(
+                    r.get("cmd"), ok=bool(r.get("ok")),
+                    known=bool(r.get("known", False)),
+                    changes=r.get("changes") or {}, raw=r.get("raw") or "",
+                    loc=loc):
+                n += 1
+        except Exception:
+            continue
+    return n

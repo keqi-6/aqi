@@ -267,6 +267,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     try:
+        from aqi.game.events import remember_results
+        _loc = (before or {}).get("location") or (st or {}).get("location") or ""
+        remember_results(world, _tr or [], _loc)
+    except Exception:
+        pass
+    try:
         from aqi.game.learning import learn_appraisal
         learn_appraisal(world, list(_tr or []), bool(world.get("turn_ok", ok)),
                         bool(world.get("progress_ok", ok)))

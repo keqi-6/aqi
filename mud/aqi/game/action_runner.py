@@ -26,7 +26,7 @@ def run_commands(cmds, st, world, send, observe):
                 habits.learn(c, prev, world)
         except Exception:
             pass
-        results.append({"cmd": c, "ok": _r.ok, "error": _r.error,
+        results.append({"cmd": c, "ok": _r.ok, "known": _r.known, "error": _r.error,
                         "changes": _r.changes, "raw": (_o or "")[-500:]})
         prev = after
         # 通用出口校正：动作后 look 的 exits 决定边是否仍可用；不写死门/方向/秒数

@@ -28,6 +28,20 @@ def remember_event(text, world="mud", source="", refs=None, importance=0.5,
                  importance=importance, ts=ts, world=world)
 
 
+def remember_action(cmd, ok=False, known=True, changes=None, raw="", loc="",
+                    world="mud", refs=None, importance=0.5):
+    """逐命令情景：known 才写成败；unknown 只写“试过”。"""
+    cmd = str(cmd or "").strip()
+    if not cmd:
+        return None
+    state = ("成功" if ok else "失败") if known else "结果未知"
+    text = f"在{loc}：{cmd} {state}" if loc else f"{cmd} {state}"
+    meta = {"cmd": cmd, "ok": bool(ok), "known": bool(known),
+            "changes": changes or {}, "loc": loc, "raw": str(raw or "")[-200:]}
+    return remember_event(text, world=world, source=cmd, refs=refs,
+                          importance=importance, kind="action", meta=meta)
+
+
 def remember_fact(text, world="mud", source="", subject="", predicate="", object="",
                   conf=0.7, importance=0.6, tags=None, ts=None, meta=None):
     # 同一 subject+predicate 的旧事实先标 suspect，再写新事实；不静默覆盖
