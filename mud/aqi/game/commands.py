@@ -6,6 +6,7 @@ from aqi.body import canon
 from aqi.core.num import num
 
 def sanitize(raw_commands, state, world):
+    loc = state.get("location") or ""
     out = []
     for c in (raw_commands or []):
         c = str(c).strip()
@@ -38,6 +39,16 @@ def sanitize(raw_commands, state, world):
         m = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
         if m:
             c = m.group(1).lower() + " " + m.group(2).lower()
+            if m.group(1).lower() == "drink":
+                try:
+                    from aqi.body import containers as _ct
+                    from aqi.mind import info as _info
+                    if (_ct.peek(m.group(2)).get("level") == "空"
+                            and _info.known_water() == loc):
+                        world.setdefault("notices", []).append("壶空，直接喝本地水")
+                        c = "drink"
+                except Exception:
+                    pass
         out.append(c)
 
     allowed = set(state.get("exits") or [])

@@ -114,6 +114,15 @@ def advise(state, world):
     here = state.get("location") or ""
     need = _h.choose_need(state, world)
     if not need: return None
+    if need == "water":
+        try:
+            from aqi.mind import info as _info
+            if here and _info.known_water() == here:
+                return {"need": "water", "here": here, "unknown": False,
+                        "options": [{"room": here, "here": True, "first": "drink",
+                                     "steps": [], "route": "就在这儿喝"}]}
+        except Exception:
+            pass
     opts = places(need, here)
     return {"need": need, "here": here, "options": opts, "unknown": not opts}
 
