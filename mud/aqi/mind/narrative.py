@@ -28,8 +28,11 @@ def _values(chapter, traits, insights):
         if any(w in text for w in words): out.append(k)
     return out[:4]
 
+BAD = ("修好", "程序", "插件", "世界书", "长期记忆", "接入", "系统", "模型", "代码")
+
 def update(chapter="", traits=None, insights=None):
     d = load(); ch = str(chapter or "").strip()[:30]
+    if any(k in ch for k in BAD): ch = ""
     if ch and (not d["chapters"] or d["chapters"][-1].get("title") != ch):
         d["chapters"].append({"title": ch, "ts": time.time()})
         d["chapters"] = d["chapters"][-12:]
