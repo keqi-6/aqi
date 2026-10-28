@@ -668,13 +668,16 @@ def test_workspace():
     runtime.save = lambda k, v: mem.__setitem__(k, v)
     try:
         W.offer("qq", "有人在叫你", 1.0, "qq")
-        assert W.focus()["kind"] == "qq"
-        W.offer("mud", "走两步", 0.6, "mud")   # 差距不够，保持
-        assert W.focus()["kind"] == "qq"
+        assert W.focus("qq")["text"] == "有人在叫你"
+        W.offer("mud", "走两步", 0.6, "mud")
+        assert W.focus("mud")["text"] == "走两步"       # 不再被 QQ 抢占
+        assert W.focus("qq")["text"] == "有人在叫你"
+        assert {b["channel"] for b in W.broadcast()} == {"qq", "mud"}
         W.offer("qq", "更强的急事", 1.5, "qq")
-        assert W.focus()["text"] == "更强的急事"
+        assert W.focus("qq")["text"] == "更强的急事"
     finally:
         runtime.load, runtime.save = _l, _s
+
 
 def test_appraise():
     from aqi.mind import appraise as A

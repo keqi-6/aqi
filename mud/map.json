@@ -247,7 +247,7 @@
   },
   "西厢房": {
    "first": "10-28 11:00",
-   "visits": 38,
+   "visits": 40,
    "desc": "",
    "items": [],
    "npcs": [
@@ -259,7 +259,7 @@
     "west",
     "south"
    ],
-   "last": "10-28 12:37"
+   "last": "10-28 12:50"
   },
   "女浴室": {
    "first": "10-28 11:03",
@@ -290,12 +290,13 @@
   },
   "柳秀山庄正厅": {
    "first": "10-28 04:32",
-   "visits": 21,
+   "visits": 23,
    "desc": "",
    "items": [],
    "npcs": [
     "A shu",
-    "You kunyi"
+    "You kunyi",
+    "Elomeida"
    ],
    "exits": [
     "north",
@@ -303,7 +304,7 @@
     "south",
     "east"
    ],
-   "last": "10-28 12:46"
+   "last": "10-28 12:51"
   }
  },
  "edges": {

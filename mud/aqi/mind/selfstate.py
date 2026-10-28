@@ -76,8 +76,9 @@ def brief():
         pass
     try:
         from aqi.mind import workspace as _ws3
-        _f = _ws3.focus()
-        if _f: parts.append("此刻注意：" + str(_f.get("text") or "")[:40])
+        _bs = _ws3.broadcast()
+        if _bs:
+            parts.append("此刻注意：" + "；".join(f"[{x.get('channel','')}] {str(x.get('text') or '')[:30]}" for x in _bs[:3]))
     except Exception:
         pass
     if d.get("刚才在想"): parts.append("刚想：" + "；".join(d["刚才在想"]))
