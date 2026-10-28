@@ -428,8 +428,7 @@ def test_jq_exp():
     st = {"location": "A", "hp_num": {"food": 300, "water": 300}}
     w = {"drives": {"好奇": 0.5}, "quest": {"has_task": False}}
     assert U.score({"cmd": "jq", "kind": "jq"}, st, w)[0] > 0.2
-    if old: runtime.save("jq_exp", old)
-    else: runtime.save("jq_exp", {"checks": 0, "hints": 0, "done": 0, "rewards": 0})
+    runtime.save("jq_exp", {"checks": 0, "hints": 0, "done": 0, "rewards": 0})
 
 def test_quest_any():
     from aqi.mind import quest as q
