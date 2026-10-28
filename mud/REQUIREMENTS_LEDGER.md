@@ -1619,6 +1619,25 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 70. ATT1 结果：全来源注意力 top-k（2026-10-29）
+
+真实现场：
+- `brain.py:181` 硬传 `qq=[]`；`workspace._mud_candidates` 也传 `[]`；`refresh.social` 写 `heard_qq=[]`；
+- `mind.decide` 的「别人的话」/「群里听说的」硬空；
+- `autonomy.opportunities` 又把最近 2 条 QQ 闲聊无条件当机会——三套注意力。
+
+修复（commit `238d59f`）：
+- `attention.select_events(events,current,k)`：`addressed +2.0`、`commitment +1.5`、同频道 +0.5、MUD 看 QQ +0.1、新近 +0.5；private 不跨到 MUD；
+- `refresh.social` 用 select 填 `world["heard_qq"]`；
+- `brain` → `workspace.tick(qq=heard_qq)` → `attention.candidates`；
+- candidates 只对 addressed/commitment 生成「回应聊天」，不再对闲聊生成动作；
+- `mind.decide`：点名/承诺 →「别人的话」，其余 →「群里听说的」；
+- `autonomy` 只把 addressed 且非 private 的聊天当机会。
+
+验证：`177/177` + aqi2 **55 套**。下一轮 cadence 起生效；私聊不进 MUD 注意力。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
