@@ -1909,6 +1909,24 @@ host 漂移是真实待办（需白天/获准 reload 时同步）；QQ 侧仍未
 
 ---
 
+## 87. PERSONA-1 结果：card 为 traits 真源（2026-10-29）
+
+真实现场：
+- `card.grown.traits` 7 条、`state.traits` 8 条，`same=False`；
+- `persona_live` 注入的是 `state.json` traits；AstrBot `persona` list 空；
+- 同一“她”两份 traits 已漂移。
+
+修复（commit `73c5a55`）：
+- `card.persona()`：`core+grown+chapter` 单一视图；
+- `card.sync_state()`：把 card traits 投影到 `state.traits`（`persona_source=card`）；
+- `reflect3`：先把旧 state traits 合并进 card，再写 card，最后 `sync_state`；
+- 不写 AstrBot persona 配置、不 live reload。
+
+验证：`177/177` + aqi2 **70 套**。
+host 漂移/线上插件仍待白天同步；QQ 未碰真机。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
