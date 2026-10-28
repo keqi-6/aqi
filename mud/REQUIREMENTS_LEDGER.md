@@ -2207,3 +2207,13 @@ P3-C2 的“水/容器/储备”真机达成；后续再观察 24h 储备。
 - `manifest.json` 有 sha256；无 token/secret 文件；tar 可读。
 - 结论：跨设备快照可用；daemon 03:00 后会自动跑。
 - 无 live/QQ。
+
+---
+
+## 105. P3-F 24h 观察点（2026-10-29 02:09）
+
+- daemon PID 9488 / CLI 14568；`cycle done` 累计 **93** 次；
+- 最近 cycle 02:04；health 全绿（含 MUD周期）；
+- snapshot `snap-20261028-180830.tar.gz` 1.1MB；
+- 距首轮 00:25 约 1h44，**未满 24h**；P3-F 不标 complete。
+- 无 QQ 操作；等白天/满 24h 再验收。
