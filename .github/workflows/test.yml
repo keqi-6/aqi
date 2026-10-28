@@ -17,3 +17,4 @@ jobs:
           python3 mud/aqi2/tests/test_observe.py
           python3 mud/aqi2/tests/test_layers.py
           python3 mud/aqi2/tests/test_feedback.py
+          python3 mud/aqi2/tests/test_mind.py
