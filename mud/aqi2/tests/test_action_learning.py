@@ -18,6 +18,13 @@ def test_contract():
     assert not judge("fill hulu", a, a, "这里没有地方可以装水。").ok
     assert judge("fill hulu", a, a, "你将葫芦装满清水。").ok
     assert judge("sleep", a, a, "你一觉醒来，精神抖擞。").ok
+    # 真机 raw：吃成功但没触发状态差时的回显
+    r = judge("eat jitui", a, a, "你拿起烤鸡腿咬了几口。\n> ")
+    assert r.ok and r.known, (r.ok, r.known)
+    # 与 brain 实际使用的 judge 必须是同一份契约
+    from aqi.game.result import judge as brain_judge
+    rb = brain_judge("eat jitui", a, a, "你拿起烤鸡腿咬了几口。\n> ")
+    assert rb.ok and getattr(rb, "known", False), (rb.ok, getattr(rb, "known", None))
 
 
 def test_learning_only_known():

@@ -1754,7 +1754,8 @@ def test_action_result():
     assert judge("north", a, b, "正厅\n> ").ok
     c = dict(a); c["hp_num"] = {"water": 10, "food": 10}
     assert judge("drink hulu", a, c, "你喝了一口水。").ok
-    assert not judge("eat ye guo", a, a, "你吃了一口野果。").ok
+    # 明确成功回显就是成功；不能因为“没看到状态差”判失败
+    assert judge("eat ye guo", a, a, "你吃了一口野果。").ok
 
 def test_cli_socket():
     import socket, threading
