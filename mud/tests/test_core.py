@@ -326,6 +326,22 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_habit_engine():
+    from aqi.mind import habits as H
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        st = {"location": "河边", "inventory": ["Hulu"], "hp_num": {"water": 100}}
+        w = {"water_here": "河边", "drives": {"口渴": 0.7}}
+        assert H.best(st, w) is None
+        for _ in range(3): H.learn("fill hulu", st, w)
+        assert H.best(st, w)["cmd"] == "fill hulu"
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_belief():
     from aqi.mind import belief as B
     from aqi.core import runtime

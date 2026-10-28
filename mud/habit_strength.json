@@ -1,0 +1,22 @@
+{
+ "loc:河边|fill hulu": {
+  "s": 1.0,
+  "ts": 1793152509.0024712
+ },
+ "at:water|fill hulu": {
+  "s": 1.0,
+  "ts": 1793152509.002473
+ },
+ "need:water|fill hulu": {
+  "s": 1.0,
+  "ts": 1793152509.002475
+ },
+ "stock:food|fill hulu": {
+  "s": 1.0,
+  "ts": 1793152509.0024765
+ },
+ "stock:container|fill hulu": {
+  "s": 1.0,
+  "ts": 1793152509.0024781
+ }
+}

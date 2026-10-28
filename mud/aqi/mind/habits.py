@@ -31,3 +31,74 @@ def needs_restock(st):
 
 def check_due(world):
     return time.time() - float(world.get("last_check") or 0) > CHECK_EVERY
+
+
+# ── 习惯强度（系统1）────────────────────────────────────────────
+HKEY = "habit_strength"
+HALF_DAYS = 14.0
+THRESH = 0.55
+
+def _clamp(x): return max(0.0, min(1.0, float(x or 0)))
+
+def _cues(state, world):
+    loc = str(state.get("location") or "")
+    drv = world.get("drives") or {}
+    hp = state.get("hp_num") or {}
+    out = [f"loc:{loc}"]
+    if world.get("water_here") == loc: out.append("at:water")
+    if world.get("food_here") == loc: out.append("at:food")
+    if any(w in loc for w in ("铺", "店", "行")): out.append("at:shop")
+    if (drv.get("口渴") or 0) > 0.3: out.append("need:water")
+    if (drv.get("饥饿") or 0) > 0.2: out.append("need:food")
+    if (drv.get("困") or 0) > 0.6: out.append("need:sleep")
+    if food_count(state) < 2: out.append("stock:food")
+    if containers_count(state) < 2: out.append("stock:container")
+    return out
+
+def learn(action, state, world, reward=1.0):
+    from aqi.core import runtime
+    d = runtime.load(HKEY, {})
+    for cue in _cues(state, world):
+        k = f"{cue}|{str(action)[:30]}"
+        e = d.setdefault(k, {"s": 0.0, "ts": 0})
+        e["s"] = _clamp(float(e.get("s", 0)) + 0.35 * float(reward))
+        e["ts"] = time.time()
+    d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < 60 * 86400}
+    runtime.save(HKEY, d)
+
+def strength(cue, action):
+    from aqi.core import runtime
+    e = (runtime.load(HKEY, {}) or {}).get(f"{cue}|{str(action)[:30]}")
+    if not e: return 0.0
+    age = max(0.0, (time.time() - float(e.get("ts", 0))) / 86400.0)
+    return _clamp(float(e.get("s", 0)) * (0.5 ** (age / HALF_DAYS)))
+
+def _food_item(state):
+    for x in (state.get("inventory") or []):
+        if any(k in str(x).lower() for k in FOOD_ITEMS): return str(x)
+    return ""
+
+def _room_item(state):
+    for x in (state.get("room_items") or state.get("items") or []):
+        if any(k in str(x).lower() for k in FOOD_ITEMS): return str(x)
+    return ""
+
+def best(state, world):
+    """返回一个足够强的习惯动作；没有就到 None，交回深思。"""
+    loc = str(state.get("location") or "")
+    drv = world.get("drives") or {}
+    hp = state.get("hp_num") or {}
+    cands = []
+    if world.get("water_here") == loc and containers_count(state):
+        if (hp.get("water") or 0) < 280: cands.append(("fill hulu", "at:water"))
+        cands.append(("drink hulu", "at:water"))
+    fi = _food_item(state)
+    if fi and (drv.get("饥饿") or 0) > 0.25: cands.append((f"eat {fi}", "need:food"))
+    ri = _room_item(state)
+    if ri and food_count(state) < 2: cands.append((f"get {ri}", "stock:food"))
+    if any(w in loc for w in ("铺", "店", "行")): cands.append(("list", "at:shop"))
+    bestc, bs = None, 0.0
+    for cmd, cue in cands:
+        s = strength(cue, cmd)
+        if s > bs: bestc, bs = cmd, s
+    return {"cmd": bestc, "strength": round(bs, 2), "threshold": THRESH} if bestc and bs >= THRESH else None

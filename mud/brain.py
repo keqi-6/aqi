@@ -421,6 +421,18 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             if _ch: _I3.touch(_cur["id"], next_step=_ch[0])
     except Exception:
         pass
+    # 习惯（系统1）：线索足够强，直接做，不进入深思
+    try:
+        from aqi.mind import habits as _hb
+        _h = _hb.best(st, world)
+        world["habit"] = _h
+        _hp9 = st.get("hp_num") or {}
+        if (_h and not world.get("plan") and min((_hp9.get("water") or 999), (_hp9.get("food") or 999)) > 35):
+            _o = send_wait(_h["cmd"][:40])
+            _b, _ = observe(full=True)
+            return True, f"习惯：{_h['cmd']}（{_h['strength']}）", _b, [_h["cmd"]], _o
+    except Exception:
+        world["habit"] = None
     try:
         from aqi.mind import readiness as _rd
         _r = _rd.state(st)
@@ -786,6 +798,14 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             if world.get("dead"): affect.feel("panic", 0.4, "死过一次")
         except Exception:
             pass
+    except Exception:
+        pass
+    try:
+        if ok and len(cmds or []) == 1:
+            from aqi.mind import habits as _hb2
+            _c0 = str(cmds[0]).lower()
+            if any(_c0.startswith(x) for x in ("fill", "drink", "eat", "get", "list", "sleep")):
+                _hb2.learn(cmds[0], before, world)
     except Exception:
         pass
     try:

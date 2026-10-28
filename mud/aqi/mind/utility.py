@@ -152,6 +152,14 @@ def considerations(c, state, world, ctx):
     if phase == "白天" and (kind == "move" or v in ("ask", "jq", "buy")): cons["节奏"] = 0.1
     if phase == "夜里" and v == "sleep": cons["节奏"] = 0.2
 
+    # 习惯：线索对上了，做起来更顺
+    try:
+        _h = world.get("habit") or {}
+        if _h.get("cmd") and str(_h["cmd"]).lower() == str(c.get("cmd")).lower():
+            cons["习惯"] = 0.3 * float(_h.get("strength") or 0)
+    except Exception:
+        pass
+
     # 重复代价
     recent = (world.get("recent_cmds") or [])[-6:]
     if recent.count(c.get("cmd")) >= 2: cons["重复"] = -0.12 * min(3, recent.count(c.get("cmd")))
