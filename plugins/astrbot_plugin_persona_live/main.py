@@ -499,6 +499,11 @@ class PersonaLive(Star):
                         t = _out
             except Exception:
                 pass
+            t = str(t or "").strip()
+            from aqi.social import reply as _reply
+            if not _reply.has_content(t):
+                resp.completion_text = ""
+                return
             if t.endswith("。") and "。" not in t[:-1]:
                 t = t[:-1]
             try:
