@@ -148,6 +148,13 @@ def _b_reg(state, world):
     except Exception:
         return "", 0.0
 
+def _b_exp(state, world):
+    try:
+        from aqi.mind import experience
+        return experience.brief(state, world), 0.5
+    except Exception:
+        return "", 0.0
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自我的认识": (180, _b_self),
@@ -162,6 +169,7 @@ BLOCKS = {
     "你现在的样子": (120, _b_card),
     "走过的路": (150, _b_map),
     "语域": (80, _b_reg),
+    "经验": (110, _b_exp),
     "找地方": (90, _b_nav),
     "教训": (70, _b_lesson),
 }

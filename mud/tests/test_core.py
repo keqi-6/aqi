@@ -373,6 +373,17 @@ def test_commit_semantic():
     finally:
         C._verify = old; runtime.load, runtime.save = _l, _s
 
+def test_experience():
+    from aqi.mind import experience
+    from aqi.memory import lessons
+    old = lessons.recent
+    lessons.recent = lambda n=2: ["在青石桥头做「fill hulu」不行：没有水源"]
+    try:
+        b = experience.brief({}, {})
+        assert "教训" in b and "fill" in b
+    finally:
+        lessons.recent = old
+
 def test_people_summary():
     from aqi.social import people
     from aqi.core import runtime
