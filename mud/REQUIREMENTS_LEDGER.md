@@ -1638,6 +1638,26 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 71. MEM1 结果：单库记忆门面（2026-10-29）
+
+真实现场：
+- `store.stats()`：events 543 / facts 129 / self 211 / notes 192；skills 56 active、157 invalid；facts suspect 1。
+- `bus` 1331 条、QQ in 289；同一 QQ 消息还进 `memories`、`qq_mind`、`group_memory`；`knowledge._supersede` 直接 SQL 改 invalid。
+- 结论：记忆量已大，但入口分散；先做门面，不迁移全部调用点。
+
+修复（commit `c3859d9`）：
+- `store.get` 增加 `source`；`store.mark_status(id,status,reason)` 成为唯一状态迁移；
+- 新增 `aqi/memory/facade.py`：
+  - `remember_event/fact/self`、`recall`（跨 facts/events/self + budget + provenance）、`forget`；
+  - meta 带 `refs/subject/predicate/object/observed_at/tags`；
+  - 同 subject+predicate、不同 object → 旧事实 `suspect`，不静默覆盖；
+  - `bus` 仍是事件流，不是记忆；不新增 DB/JSON 记忆。
+- 测试：临时 DB 写入/provenance、world 过滤、冲突 suspect、forget invalid；`177/177` + aqi2 **56 套**。
+
+仍未做：MEM2 把动作/QQ 写入切到门面；MEM3 检索；MEM8 SelfView。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
