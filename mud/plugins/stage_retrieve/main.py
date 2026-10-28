@@ -116,8 +116,18 @@ def stage_retrieve(ctx, state, world):
     # jq 给出的动作：直接作为候选
     try:
         _q = world.get("quest") or {}
-        if _q.get("has_task") and _q.get("action"):
-            cands.append({"kind": "quest", "cmd": _q["action"], "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
+        _act = str(_q.get("action") or "")
+        if _q.get("has_task") and _act:
+            _ok = True
+            if _act.lower().startswith("ask ") and " about " in _act:
+                _npc = _act.split()[1]
+                _ok = _npc in (state.get("npcs") or [])
+                if not _ok:
+                    for _n in (state.get("npcs") or [])[:1]:
+                        _c = _ask(_n, _npc, f"打听{_npc}在哪", "quest")
+                        if _c: cands.append(_c)
+            if _ok:
+                cands.append({"kind": "quest", "cmd": _act, "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
     except Exception:
         pass
     # 正常玩家会做的：看面板、看技能、问路、看地图

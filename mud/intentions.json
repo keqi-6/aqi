@@ -4,18 +4,18 @@
   "goal": "去镇上打听客栈和任务的消息",
   "why": "self",
   "next": "",
-  "progress": 0.27524999999999994,
+  "progress": 0.2982499999999999,
   "status": "active",
   "created": 1793117995.4620378,
-  "last": 1793147505.054513,
+  "last": 1793147696.554548,
   "ttl": 259200,
   "notes": [
-   "做了 east → look",
-   "做了 south → look",
-   "做了 drink hulu → drink hulu → eat ye guo ",
-   "做了 north → look",
    "做了 look river → south",
-   "做了 north → look"
+   "做了 north → look",
+   "做了 fill hulu → get ye guo → ask Qianjin ",
+   "做了 south → look",
+   "做了 north → look",
+   "做了 fill hulu → drink hulu → east"
   ]
  },
  {
