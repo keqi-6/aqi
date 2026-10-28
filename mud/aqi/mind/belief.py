@@ -44,9 +44,9 @@ def note_landmark(room):
 
 def scent(state, world):
     """给当前未知方向打"信息气味"分：目的地像不像我要找的地方。"""
-    from aqi.core.paths import MUD
+    from aqi.world import map as worldmap
     try:
-        m = json.load(open(MUD + "/map.json", encoding="utf-8"))
+        m = worldmap.load()
     except Exception:
         return []
     here = state.get("location") or ""

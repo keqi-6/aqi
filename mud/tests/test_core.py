@@ -1175,6 +1175,14 @@ def test_social_bridge():
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 
+def test_rooms_facade():
+    from aqi.world import rooms
+    m = {"rooms": {"厅": {"exits": ["north"], "items": ["Ye guo"], "npcs": ["A shu"]}}}
+    assert rooms.exists("厅", m) and not rooms.exists("谷", m)
+    assert rooms.exits("厅", m) == ["north"]
+    assert rooms.has_item("厅", "ye guo", m)
+    assert rooms.npcs("厅", m) == ["A shu"]
+
 def test_map_schema():
     from aqi.world import map as wm
     d = wm._normalize({"rooms": None, "edges": {"a": "b"}})
