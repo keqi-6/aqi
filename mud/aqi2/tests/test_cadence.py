@@ -48,6 +48,13 @@ def test_eval_uses_cli_brain():
     assert "/mud/brain.py" not in s
 
 
+def test_legacy_brain_direct_run_guarded():
+    s = _read("mud/brain.py")
+    assert "AQI_ALLOW_LEGACY_BRAIN" in s
+    b = _read("mud/boot.sh")
+    assert "AQI_MUD_CLI" in b
+
+
 if __name__ == "__main__":
     test_daemon_uses_cli_brain()
     test_mcp_uses_cli_body()
@@ -55,4 +62,5 @@ if __name__ == "__main__":
     test_daemon_writes_cycle_heartbeat()
     test_daemon_wires_snapshot()
     test_eval_uses_cli_brain()
+    test_legacy_brain_direct_run_guarded()
     print("cadence tests ok")

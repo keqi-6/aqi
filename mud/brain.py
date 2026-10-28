@@ -390,6 +390,9 @@ def main(steps):
 
 
 if __name__ == "__main__":
+    if os.environ.get("AQI_ALLOW_LEGACY_BRAIN") != "1":
+        print("legacy brain.py disabled: use aqi2/cli_brain.py (single body)")
+        raise SystemExit(2)
     if any(k in tail(220) for k in ("请输入密码", "英文名字", "Input 1 for GBK")):
         print("会话不在游戏内，先 boot")
         raise SystemExit(1)
