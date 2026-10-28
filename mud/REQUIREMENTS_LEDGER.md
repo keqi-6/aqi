@@ -1384,6 +1384,31 @@ QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
 
 ---
 
+## 58. P1-3 结果：测试不再写生产运行态（2026-10-28）
+
+真实现场：
+- `AQI_DATA=$(mktemp -d)` 时 `runtime.BASE` 仍是 `/opt/qqbot/mud`，`runtime.path("world")` 仍指生产；
+- 单独跑 `test_core.test_inner()`：`mud/inner.json` 内容 hash 相同（写后恢复），**mtime 改变**；
+  窗口内是空 thoughts，live `inner_tick`/QQ 若读到就是空自我；崩溃则直接丢；
+- CI 只设 `AQI_DATA`，同样隔离不了 runtime。
+
+修复（commit `f58307c`，已 push）：
+- `runtime.BASE = AQI_RUNTIME or MUD`；生产默认不变，测试/CI 显式注入 temp；
+- `test_core.py` 在 import 前 `setdefault` 临时 `AQI_DATA/AQI_RUNTIME`，直接运行也隔离；
+- `test_qq_policy` / `test_selfstate_hulu` 改用隔离 runtime 内 fixture，不再读生产文件；
+- CI 增加 `AQI_RUNTIME`；新增 `test_runtime_isolation.py`（子进程验证路径契约）。
+
+验证：
+- 隔离前 174/176（两个测试依赖生产数据）→ 改 fixture 后 **176/176**；
+- aqi2 **46 套**全过；
+- 全量隔离跑前后 `world.json` / `commitments.json` / `data/store.db` 的 mtime+sha256 完全不变；
+- 直接 `python3 mud/tests/test_core.py`（不带 env）同样不变。
+
+仍未做：67 个 tracked `mud/*.json` 与 `data/store.db` 仍未从 git 索引移除（M7/P5 的
+“运行态入库/快照恢复”问题，不是本次测试隔离能替代的）。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
