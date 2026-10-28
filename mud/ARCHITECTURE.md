@@ -141,3 +141,12 @@ ActionResult(
 - [x] P5-1 插件契约文档
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
+
+
+## 验收（20轮）
+
+- `brain.py`: 1152 → 337 行
+- 新分层：`transport / body / world / game / mind / memory / social`
+- 真实 CLI：登录、look、hp、i、eat、地图插件均通过
+- 测试：164/164
+- 未完成：belief 事实/置信彻底分离、服务生命周期长期验证、P2 游戏进度
