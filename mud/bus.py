@@ -2,7 +2,7 @@
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
-import json, os, time, threading
+import json, os, time, threading, uuid
 
 BUS = MUD + "/bus.jsonl"
 _lock = threading.Lock()
@@ -24,9 +24,16 @@ def qq_out_tags(group_id="", private=False):
     return out
 
 
+def private_refs(seconds=86400):
+    """窗口内私聊事件的 id 集合；用于拒绝 private→public 引用。"""
+    return {r.get("id") for r in recent(seconds)
+            if r.get("id") and r.get("visibility") == "private"}
+
+
 def push(source, kind, text, who="", **fields):
     """所有经历的统一入口。fields 可带 type/refs/salience/confidence/world 等结构化信息。"""
-    rec = {"ts": time.time(), "t": time.strftime("%m-%d %H:%M"), "source": source,
+    rec = {"id": fields.pop("id", None) or uuid.uuid4().hex,
+           "ts": time.time(), "t": time.strftime("%m-%d %H:%M"), "source": source,
            "kind": kind, "who": who, "text": str(text)[:300]}
     rec.update({k: v for k, v in fields.items() if v is not None})
     with _lock:

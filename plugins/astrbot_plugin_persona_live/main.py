@@ -389,8 +389,12 @@ class PersonaLive(Star):
             except Exception:
                 _priv = False
             _addressed = bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or ""))
-            bus.push("qq", "in", event.message_str, event.get_sender_id(),
-                     **bus.qq_tags(_gid, private=_priv, addressed=_addressed))
+            _in_rec = bus.push("qq", "in", event.message_str, event.get_sender_id(),
+                               **bus.qq_tags(_gid, private=_priv, addressed=_addressed))
+            try:
+                event.set_extra("aqi_event_id", (_in_rec or {}).get("id") or "")
+            except Exception:
+                pass
             try:
                 from aqi.social import qq_policy as _qp
                 _gid1 = event.get_group_id()
@@ -497,10 +501,14 @@ class PersonaLive(Star):
             try:
                 from aqi.core.envelope import Envelope
                 from aqi.core.router import route as _route
+                import bus as _bus
                 _cur = "qq:private" if event.is_private_chat() else "qq:group"
                 _vis = "private" if _cur == "qq:private" else "public"
+                _rid = event.get_extra("aqi_event_id", "") or ""
+                _refs = [_rid] if _rid else []
                 _r = _route(Envelope(target=_cur, kind="reply", text=t,
-                                     visibility=_vis), _cur)
+                                     visibility=_vis, responds_to=_refs),
+                            _cur, private_refs=_bus.private_refs(3600))
                 if not _r["ok"]:
                     logger.warning(f"[route_drop] {_r['reason']}")
                     resp.completion_text = ""
