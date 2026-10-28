@@ -15,6 +15,7 @@ SERVICES = {
     "panel":     ["python3", ROOT + "/panel.py"],
     "pilot":     ["bash", MUD + "/pilot_loop.sh"],
     "inner":     ["python3", MUD + "/inner_tick.py"],
+    "cli":       ["python3", MUD + "/aqi2/cli_service.py"],
 }
 
 def procs():
