@@ -8,6 +8,7 @@
 import time
 
 from aqi.core import runtime
+from aqi.body import state as gstate
 
 SOURCE = "aqi2.cli"
 BODY_KEYS = ("water", "max_water", "food", "max_food", "qi", "max_qi",
@@ -48,7 +49,6 @@ def _merge_last_state(st, obs):
                 st["weather"] = dict(p.get("weather") or {})
             st["screen"] = raw[-600:]
             st["raw"] = raw
-            st["look_at"] = at
 
     elif cmd == "hp":
         nums = _ints(p, BODY_KEYS)
@@ -57,7 +57,6 @@ def _merge_last_state(st, obs):
             hp.update(nums)
             st["hp_num"] = hp
             st.update(nums)
-            st["body_at"] = at
         if p.get("status_text"):
             st["status_text"] = str(p["status_text"])
 
@@ -73,7 +72,6 @@ def _merge_last_state(st, obs):
         if "inventory" in p:
             st["inventory"] = list(p.get("inventory") or [])
             st["inventory_count"] = len(st["inventory"])
-            st["inventory_at"] = at
         if "equipment" in p:
             st["equipment"] = list(p.get("equipment") or [])
         if "carry" in p:
@@ -128,7 +126,12 @@ def _merge_last_state(st, obs):
 
     status = _status(obs)
     ok, reason = _success(cmd, p, obs, status, raw)
-    st["last_attempt_at"] = at
+    look_ok = cmd == "look" and bool(p.get("room"))
+    body_fresh = cmd == "hp" and bool(_ints(p, BODY_KEYS))
+    inv_ok = cmd in ("i", "inventory") and "inventory" in p
+    st = gstate.stamp(st, at, look_ok=look_ok,
+                      body_at=(at if body_fresh else st.get("body_at")),
+                      body_fresh=body_fresh, inv_ok=inv_ok, success=bool(ok))
     st["last_attempt_status"] = status
     st["last_attempt_ok"] = bool(ok)
     st["observation_source"] = SOURCE
@@ -136,7 +139,6 @@ def _merge_last_state(st, obs):
     st["last_raw"] = raw[-4000:]
     st["parse_status"] = status
     if ok:
-        st["observed_at"] = at
         st["last_observation_error"] = ""
     else:
         # 空回显/半截回显不是观测：保留旧 observed_at，只记录失败尝试

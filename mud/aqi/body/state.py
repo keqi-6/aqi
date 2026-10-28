@@ -6,6 +6,30 @@ SCHEMA = {
     "inventory": list, "hp_num": dict, "status_text": str, "screen": str,
 }
 
+
+def stamp(st, now, *, look_ok=False, body_at=None, body_fresh=False,
+          inv_ok=False, success=False):
+    """唯一的“事实时间”契约：每个字段只标最近一次成功观测。
+
+    - look_ok → look_at=now
+    - body_fresh → body_at=now；只有旧 hp 时 body_at 保留旧值
+    - inv_ok → inventory_at=now
+    - 任一成功 → observed_at=now；失败只推进 last_attempt_at
+    """
+    out = dict(st or {})
+    if look_ok:
+        out["look_at"] = now
+    if body_at:
+        out["body_at"] = body_at
+    if body_fresh:
+        out["body_at"] = now
+    if inv_ok:
+        out["inventory_at"] = now
+    if success or look_ok or body_fresh or inv_ok:
+        out["observed_at"] = now
+    out["last_attempt_at"] = now
+    return out
+
 def validate(st: dict) -> dict:
     """把不合规的字段修正成合法默认值，并返回副本。"""
     out = dict(st or {})

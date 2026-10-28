@@ -149,6 +149,14 @@ class Body:
         st["room_items"] = st.get("items") or []
         st["screen"] = look_raw[-600:]
         st["raw"] = look_raw + "\n" + hp_raw + ("\n" + inv_raw if inv_raw else "")
+        prev = self.last or {}
+        st = gstate.stamp(
+            st, now,
+            look_ok=bool(look_p.get("room")),
+            body_at=self._hp_at or prev.get("body_at"),
+            body_fresh=bool(hp_raw and hp_p),
+            inv_ok=bool(inv_p),
+        )
         st = gstate.validate(st)
         st["changes"] = effects.diff(self.last, st) if self.last else {}
         self.last = st
