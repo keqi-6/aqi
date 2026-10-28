@@ -326,6 +326,21 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_water_info():
+    from aqi.mind import info as I
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        I.want("water_location", "找水", "哪有水")
+        cs = I.choose("water_location", {"location": "村里", "npcs": ["老汉"]},
+                      {"frontier": ["east"]}, ["老汉"], topics=("水", "水源"), need="water")
+        assert cs and cs[0]["cmd"].startswith("ask 老汉 about")
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_habit_guard():
     from aqi.mind import habits as H
     from aqi.core import runtime
@@ -466,7 +481,8 @@ def test_info_gap():
     runtime.save = lambda k, v: mem.__setitem__(k, v)
     try:
         I.want("bed_location", "找床", "哪有床")
-        cs = I.choose({"location": "未明谷", "npcs": ["Qianjin"]}, {"frontier": ["west"]}, ["Qianjin"])
+        cs = I.choose("bed_location", {"location": "未明谷", "npcs": ["Qianjin"]}, {"frontier": ["west"]},
+                      ["Qianjin"], topics=("睡觉", "客栈", "床"), need="sleep")
         assert cs and cs[0]["cmd"].startswith("ask Qianjin about")
         assert not any(c.get("kind") == "sleep" for c in cs)
     finally:

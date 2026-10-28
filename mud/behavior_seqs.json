@@ -26,15 +26,30 @@
  "去桥头看看水里有没有鱼": {
   "goal": "去桥头看看水里有没有鱼。",
   "steps": [
-   "north",
-   "look"
+   "fill hulu",
+   "drink hulu",
+   "drink hulu",
+   "south"
   ],
-  "n": 7,
-  "ts": 1793153689.534946,
+  "n": 12,
+  "ts": 1793154156.3047926,
   "pre": {
    "need": "water"
   },
   "abs": [
+   {
+    "op": "fill"
+   },
+   {
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
+   },
+   {
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
+   },
    {
     "op": "locate"
    },
@@ -43,9 +58,6 @@
    },
    {
     "op": "go"
-   },
-   {
-    "op": "scan"
    }
   ]
  }

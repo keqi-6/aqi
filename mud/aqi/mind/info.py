@@ -43,6 +43,14 @@ def bed_here(state):
     s = str((state or {}).get("location") or "") + " " + str((state or {}).get("desc") or "")
     return any(w in s for w in BED_WORDS)
 
+def known_water():
+    try:
+        from aqi.mind import navigation as nav
+        arr = (nav.learned() or {}).get("water") or []
+        return arr[-1] if arr else ""
+    except Exception:
+        return ""
+
 def known_bed():
     k = known("bed_location")
     if k: return k
@@ -56,6 +64,15 @@ def known_bed():
         if any(w in str(name) or w in str(r.get("desc") or "") for w in BED_WORDS):
             return name
     return ""
+
+def learn_place(key, kind, place):
+    if not place: return
+    try:
+        from aqi.mind import navigation as nav
+        nav.learn(kind, place)
+    except Exception:
+        pass
+    close(key, place)
 
 def learn_bed(place):
     if not place: return
@@ -73,25 +90,24 @@ def learn_bed(place):
     except Exception:
         pass
 
-def choose(state, world, npcs=None):
-    """返回下一步补信息的候选（不直接 sleep）。"""
+def choose(key, state, world, npcs=None, topics=None, need="sleep", why_ask="打听在哪"):
+    """通用补信息：先问没问过的人，再按气味探索，再看 jq，最后 look。"""
     npcs = list(npcs if npcs is not None else (state.get("npcs") or []))
-    # 1) 记忆里已知 → 交给导航
-    if known_bed():
-        return []
-    # 2) 问没问过的人
+    g = gaps().get(key) or {}
+    if g.get("known") or g.get("closed"): return []
+    topics = topics or ("在哪里",)
     try:
         from aqi.social import npc_ask
         for n in npcs[:2]:
-            for topic in ("睡觉", "客栈", "床"):
+            for topic in topics:
                 if topic in (npc_ask.tried(str(n)) or []): continue
-                g = want("bed_location", "找到能睡的地方", "哪里有床/客栈")
-                g["asked"].append(f"{n}:{topic}")
+                want(key, g.get("goal") or key, g.get("question") or key)
+                g2 = gaps().get(key) or {}
+                g2.setdefault("asked", []).append(f"{n}:{topic}")
                 save(gaps())
-                return [{"kind": "ask", "cmd": f"ask {n} about {topic}", "why": f"问{n}哪有床", "need": "sleep", "info": "bed_location"}]
+                return [{"kind": "ask", "cmd": f"ask {n} about {topic}", "why": f"问{n}{why_ask}", "need": need, "info": key}]
     except Exception:
         pass
-    # 3) 探索：按信息气味排序；久待同一处先换地方
     fr = world.get("frontier") or []
     if fr:
         try:
@@ -103,9 +119,7 @@ def choose(state, world, npcs=None):
             _d, _why = fr[0], "没信息，往没走过的地方找"
         if int(world.get("stay_count") or 0) >= 6:
             _why = "在一个地方待太久了，换个方向"
-        return [{"kind": "move", "cmd": _d, "why": _why, "need": "sleep", "info": "bed_location"}]
-    # 4) 看 jq（可能给隐藏线索）
+        return [{"kind": "move", "cmd": _d, "why": _why, "need": need, "info": key}]
     if time.time() - float(world.get("jq_ts") or 0) > 600:
-        return [{"kind": "jq", "cmd": "jq", "why": "问不到床，看看任务有没有线索", "need": "sleep", "info": "bed_location"}]
-    # 5) 最后看看四周
-    return [{"kind": "look", "cmd": "look", "why": "再确认一下周围有没有住处", "need": "sleep", "info": "bed_location"}]
+        return [{"kind": "jq", "cmd": "jq", "why": "问不到，看看任务有没有线索", "need": need, "info": key}]
+    return [{"kind": "look", "cmd": "look", "why": "再确认一下周围", "need": need, "info": key}]

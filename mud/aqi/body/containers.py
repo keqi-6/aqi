@@ -53,6 +53,12 @@ def on_drink(name, out=""):
         c["level"] = "空"
     save(d); return c
 
+def mark_empty(name="hulu"):
+    d = load(); k = _key(name)
+    c = d.setdefault(k, {})
+    c["level"] = "空"; c["ts"] = time.time()
+    save(d); return c
+
 def peek(name=""):
     d = load()
     return d.get(_key(name), {}) if name else d

@@ -7,5 +7,14 @@
   "asked": [],
   "explored": [],
   "jq": 0
+ },
+ "water_location": {
+  "goal": "找到水源",
+  "question": "哪里有水/井/河",
+  "known": "",
+  "ts": 1793154166.5435343,
+  "asked": [],
+  "explored": [],
+  "jq": 0
  }
 }

@@ -587,7 +587,10 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                                     world.setdefault("npc_places", {})[_tgt] = _pl
                             except Exception:
                                 pass
-                            if _nu.get("is_water"): _nv3.learn("water", _pl)
+                            if _nu.get("is_water"):
+                                _nv3.learn("water", _pl)
+                                from aqi.mind import info as _info_w2
+                                _info_w2.learn_place("water_location", "water", _pl)
                             if _nu.get("is_shop"): _nv3.learn("shop", _pl)
                             if _nu.get("is_bed"):
                                 from aqi.mind import info as _info3
@@ -655,15 +658,35 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         _got_food = any(str(c).lower().startswith("get") for c in (cmds or [])) and len(_post_inv) > len(_pre_inv)
         _loc = before.get("location") or st.get("location")
         _w0, _w1 = (_pre.get("water") or 0), (_post.get("water") or 0)
-        if any(str(c).lower().startswith(("fill", "drink")) for c in (cmds or [])) and _w1 <= _w0:
+        _cmds_l = [str(c).lower() for c in (cmds or [])]
+        # 文案没给“灌满”，但水位确实涨了，也算这个水点有效
+        if any(c.startswith("fill") for c in _cmds_l) and _w1 > _w0:
+            _filled = True
+        # 喝不到：可能只是葫芦空了，别冤枉水源
+        if any(c.startswith("drink") for c in _cmds_l) and _w1 <= _w0:
+            try:
+                from aqi.body import containers as _ct0
+                _ct0.mark_empty("hulu")
+            except Exception:
+                pass
+        # 灌失败：这才说明这里不是水源
+        if any(c.startswith("fill") for c in _cmds_l) and not _filled:
             world["water_here"] = None
             world["supply_cooldown"] = time.time()
-            world.setdefault("notices", []).append("这里补水没涨，可能不是水源，先换个地方")
+            try:
+                from aqi.mind import navigation as _navX
+                d = _navX.learned(); d["water"] = [x for x in (d.get("water") or []) if x != _loc]
+                from aqi.core import runtime as _rtX
+                _rtX.save("place_learned", d)
+            except Exception:
+                pass
+            world.setdefault("notices", []).append("这里灌不上水，可能不是水源，先换个地方")
         if _filled:
             world["water_here"] = _loc
             try:
-                from aqi.mind import navigation as _nav2
+                from aqi.mind import navigation as _nav2, info as _info_f
                 _nav2.learn("water", _loc)
+                _info_f.learn_place("water_location", "water", _loc)
             except Exception: pass
         if _got_food:
             world["food_here"] = _loc

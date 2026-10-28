@@ -1,10 +1,10 @@
 {
  "focus": {
   "kind": "mud",
-  "text": "north → look",
+  "text": "fill hulu → drink hulu → drink hulu → south",
   "score": 0.5,
   "source": "mud",
-  "since": 1793153689.5652447,
+  "since": 1793154156.3722568,
   "ttl": 120
  },
  "candidates": [
@@ -34,10 +34,10 @@
   },
   {
    "kind": "attention",
-   "text": "去north看看",
+   "text": "去west看看",
    "score": 0.6,
    "why": "待了太久，该走走了"
   }
  ],
- "updated": 1793153689.565249
+ "updated": 1793154156.3722615
 }

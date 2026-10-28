@@ -80,6 +80,13 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "sell", "cmd": f"sell {_it}", "why": f"缺钱，把{_it}卖了", "need": "money"})
     hp = state.get("hp_num") or {}
     npcs = state.get("npcs") or []
+    if (hp.get("water") or 999) < 150:
+        from aqi.mind import info as _info_w
+        if not _info_w.known_water():
+            _info_w.want("water_location", "找到水源", "哪里有水/井/河")
+            for _c in _info_w.choose("water_location", state, world, npcs,
+                                     topics=("水", "水源", "井", "河"), need="water", why_ask="哪有水"):
+                cands.append(_c)
     if (hp.get("water") or 999) < 60 and npcs:
         for n in npcs[:2]:
             _c = _ask(n, "水", "渴死了，问人", "water")
@@ -102,7 +109,8 @@ def stage_retrieve(ctx, state, world):
         if _info.bed_here(state):
             cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，这有床", "need": "sleep"})
         elif not _info.known_bed():
-            for _c in _info.choose(state, world, npcs):
+            for _c in _info.choose("bed_location", state, world, npcs, topics=("睡觉", "客栈", "床"),
+                                   need="sleep", why_ask="哪有床"):
                 cands.append(_c)
     # 知识里若提到"这个房间 + 某个动作"，把它变成候选（她自己的经验优先）
     try:
