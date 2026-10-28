@@ -132,6 +132,7 @@ ActionResult(
 - [x] P3d-3 一回合：`game/turn.py`
 - [x] P3d-4 上下文学习：`game/context_learning.py`
 - [x] `_decide` 43 行，`_record` 80 行
-- [ ] P4 世界/地图/信念统一
+- [x] P4-1 地点单一模型：`aqi/world/places.py`；place_learned 唯一入口
+- [ ] P4-2 地图/房间/信念统一
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
