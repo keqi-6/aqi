@@ -59,10 +59,6 @@ def learn_move(world, st, before, cmds):
     from aqi.mind import worldmap
     loc = before.get("location") or before.get("room") or ""
     if loc and loc != "未知":
-        rooms = world.setdefault("rooms", {})
-        if loc not in rooms:
-            rooms[loc] = {"exits": before.get("exits", []), "walked": []}
-            world["last_new_room_ts"] = time.time()
         try:
             if loc not in worldmap.load().get("rooms", {}):
                 world["last_new_room_ts"] = time.time()
