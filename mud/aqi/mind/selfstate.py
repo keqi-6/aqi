@@ -74,7 +74,7 @@ def tick(world=None, state=None, group="987654321"):
 def load():
     return runtime.load(KEY, {})
 
-def brief():
+def brief(surface="qq"):
     d = load()
     if not d: return ""
     parts = []
@@ -88,7 +88,8 @@ def brief():
         if m.get("刚做"): _line += f"；刚在游戏里：{m['刚做']}"
         if m.get("正想去"): _line += f"；正想去：{m['正想去']}"
         parts.append(_line)
-    if d.get("qq"): parts.append("QQ 最近（不一定此刻）：" + d["qq"][:80])
+    if d.get("qq") and not str(surface).startswith("private"):
+        parts.append("QQ 最近（不一定此刻）：" + d["qq"][:80])
     if d.get("心情"): parts.append(d["心情"])
     try:
         from aqi.mind import narrative as _nar2

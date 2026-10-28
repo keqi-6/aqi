@@ -1269,6 +1269,14 @@ def test_selfstate_hulu():
     assert "葫芦" in selfstate.brief()
     runtime.save("selfstate", old)
 
+def test_selfstate_brief_surface():
+    from aqi.mind import selfstate
+    from aqi.core import runtime
+    old = runtime.load("selfstate", {})
+    selfstate.tick({"last_state": {"location": "正厅", "hp_num": {"water": 100, "food": 100}}}, {}, group="109")
+    assert "QQ 最近" not in selfstate.brief("private")
+    runtime.save("selfstate", old)
+
 def test_selfstate_private_key():
     from aqi.mind import selfstate
     from aqi.core import runtime
