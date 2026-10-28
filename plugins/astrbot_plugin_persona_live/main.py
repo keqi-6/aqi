@@ -432,11 +432,13 @@ class PersonaLive(Star):
     @filter.on_llm_response()
     async def fix_period(self, event: AstrMessageEvent, resp):
         """句末去句号；顺手记录端到端延迟。"""
+        _latency_s = 0.0
         try:
             try:
                 _ts = getattr(getattr(event, "message_obj", None), "timestamp", 0) or 0
                 if _ts:
                     _lat = time.time() - _ts
+                    _latency_s = _lat
                     logger.info(f"[persona_live] 端到端延迟 {int(_lat)}s")
                     try:
                         import json as _json
@@ -474,7 +476,8 @@ class PersonaLive(Star):
                 from aqi.social import humanize as _hz
                 _sc = _hz.score(t)
                 t = _hz.clean(t) or t
-                if _sc >= 2:
+                from aqi.social import latency as _lt
+                if _sc >= 2 and _lt.should_rewrite(_latency_s, _sc):
                     from aqi.core import llmcfg
                     _ex = ""
                     try:
