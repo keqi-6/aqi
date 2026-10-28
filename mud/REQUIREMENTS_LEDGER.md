@@ -1978,6 +1978,24 @@ p95 未实测、2 气泡/100 人群仍待办；P2 不标 complete。
 
 ---
 
+## 91. P2 分段审计（2026-10-29，未真机）
+
+源码（AstrBot `result_decorate/stage.py:200-270`）：
+- `segmented_reply.enable=true`，`words_count_threshold=25`；
+- **只有 `len(text) <= 25` 才分段**；更长的文本 `continue` 不分段；
+- 分段后 `seg.strip()`，空段 `if seg` 丢弃；
+- `content_cleanup_rule=""`。
+
+结论：
+- 现有“2 气泡”不是插件控制，AstrBot 按标点切，段数可 >2；
+- 长回复（>25 字）反而 1 条；
+- 空段已由 AstrBot 丢弃，我们加的 `has_content` 是双保险；
+- 是否把 threshold 调大/限制 2 段，需要白天真机样本，不在此静默改配置。
+
+P2 仍不 complete（p95/2 气泡/100 人群待真机）；下一步 P4/P5 或 P3-C2。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
