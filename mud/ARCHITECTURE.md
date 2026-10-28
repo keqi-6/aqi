@@ -126,6 +126,9 @@ ActionResult(
 - [x] P3c-2 前置反射：`game/reflexes.py`（follow/guidance/survival/plan）
 - [x] `_decide` 347→162 行
 - [x] P3c-3 `_refresh` 拆为 `game/refresh.py`（context/quest/social），180→23 行
-- [ ] P3d `_decide` 候选/LLM 选择拆分
+- [x] P3d-1 决策上下文：`game/context.py`
+- [x] P3d-2 习惯/整备：`game/habits_runner.py`
+- [x] `_decide` 162→92 行
+- [ ] P3d-3 LLM 选择/计划建立拆分
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
