@@ -12,6 +12,7 @@ PLAUSIBLE = ["任务", "拜师", "客栈", "水", "吃的", "路"]
 FAIL = ("对不起", "啥也不知道", "听不懂人话", "没有这样", "不知道", "不清楚", "别问我", "什么？",
         "无可奉告", "不感兴趣", "没听说", "问别人", "闲谈", "耸了耸肩", "很抱歉", "不清楚")
 ABSENT = ("这里没有这个人", "没有这个人", "找不到这个人", "此地没有")
+BUSY = ("正忙", "没理你", "没有理", "没空", "顾不上", "改天", "没有回答", "没有反应", "沉默不语")
 
 def load():
     return runtime.load(KEY, {})
@@ -51,10 +52,13 @@ def parse(npc, topic, out):
     d = load(); p = d.setdefault(str(npc), {"topics": [], "tried": [], "ts": 0})
     p["ts"] = time.time(); p.setdefault("topics", []); p.setdefault("tried", [])
     if topic not in p["tried"]: p["tried"].append(topic)
+    raw = str(out or "")
     body = _response_body(out)
     # 人不在场：不要把这个话题记成“问过”，否则以后会跳过
-    if any(k in body for k in ABSENT):
+    if any(k in raw for k in ABSENT):
         return {"topic": topic, "ok": False, "reason": "对象不在场"}
+    if any(k in raw for k in BUSY):
+        return {"topic": topic, "ok": False, "reason": "对方没空/没回应"}
     # 拒绝/敷衍：不算问到
     if any(k in body for k in FAIL):
         d[str(npc)] = p; save(d); return {"topic": topic, "ok": False, "reason": "拒绝/敷衍"}
