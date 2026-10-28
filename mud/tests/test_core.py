@@ -291,6 +291,13 @@ def test_inner():
     assert inner.recent(3)
     if old: runtime.save("inner", old)
 
+def test_practices():
+    from aqi.social import practices as P
+    assert P.choose("你吃了吗？", addressed=True, has_question=True)["move"] == "回答"
+    assert P.choose("烦死了", valence=-0.6)["move"] == "安慰"
+    assert P.choose("在吗", addressed=True)["move"] == "接话"
+    assert P.choose("", addressed=False)["move"] == "安静"
+
 def test_plan():
     from aqi.mind import plan as P
     w = {}

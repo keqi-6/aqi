@@ -342,7 +342,9 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             _stp = _plan.next_step(world)
             _ex = set(st.get("exits") or [])
             _hp = st.get("hp_num") or {}
-            _bad = (not _stp) or (_ex and _stp not in _ex) or ((_hp.get("water") or 999) < 35) or ((_hp.get("food") or 999) < 35)
+            _age = time.time() - float((world.get("plan") or {}).get("ts") or 0)
+            _bad = ((not _stp) or (_ex and _stp not in _ex) or ((_hp.get("water") or 999) < 35)
+                    or ((_hp.get("food") or 999) < 35) or _age > 1200)
             if _bad:
                 _plan.clear(world)
             else:

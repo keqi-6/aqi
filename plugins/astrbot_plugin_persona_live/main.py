@@ -141,6 +141,18 @@ class PersonaLive(Star):
                 parts = []
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
+                from aqi.social import practices as _pr
+                from aqi.mind import selfstate as _ss2
+                _qm = _ss2.load().get("qq", "")
+                _mv = _pr.choose(event.message_str or "", addressed=bool(event.is_at_or_wake_command),
+                                 valence=__import__("aqi.social.affect", fromlist=["x"]).current()["valence"],
+                                 has_question=any(k in (event.message_str or "") for k in ("？", "?", "吗", "怎么", "为什么")),
+                                 group_mood=("轻松" if "轻松" in _qm else ""))
+                if _mv.get("move") != "安静":
+                    parts.append("【这轮的做法】" + _mv["move"] + "：" + _mv["why"])
+            except Exception:
+                pass
+            try:
                 from aqi.memory import memories as _mem2
                 _mud = await asyncio.to_thread(_mem2.latest, world="mud", n=1)
                 if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:60])
