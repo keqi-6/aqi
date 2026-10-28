@@ -1453,6 +1453,22 @@ QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
 
 ---
 
+## 61. P1.1 结果：单 cadence + 24h 常驻（2026-10-29）
+
+- `daemon.sh` 不再直跑 `brain.py`，改为 `cli_brain --steps $STEPS`；`mcp_server` 改 `CLIBody`，pilot/DSH 不再自建第二身体。
+- 测试：`177/177` + aqi2 **47 套**；新增 `test_cadence.py`；route-candidate 测试改自带 fixture，不再依赖生产 `map.json`。
+- 真机：`daemon 32686` + `cli_service 27998` 同时只有一个 MUD 身体；`cli_brain --steps 1` 前后无新 MudCLI。
+- 首轮 24h cadence（00:24-00:25）：
+  - `eat jitui → eat ye guo → look bed`；
+  - `sleep → east → north`；
+  - `drink → drink`、`fill hulu → drink hulu`；
+  - world：尚武堂，**水 0→198，食物 39→132**；不是强制，是她自己选的。
+- `healthcheck` 全绿（含 MUD守护）；新一天预算 0.017/1.0。
+- 冒烟唯一红灯：`人格状态 10.4h 前反思`（reflect3 每两轮一次；下一轮会跑）；P3-G 反哺仍未做。
+- 仍未解决：水 0 时第一步仍选 sleep（NEED 优先级）；`fill/drink` 聚合 `ok=False`（per-step unknown，不是假成功）；P1.2/P1.4；OPS-BUDGET 聊天不设帽。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
