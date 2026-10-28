@@ -35,7 +35,11 @@ class MudCLI:
         if not data:
             self.connected = False
             return ""
-        txt = data.decode("utf-8", errors="ignore")
+        try:
+            txt = data.decode("utf-8")
+        except UnicodeDecodeError:
+            # 首屏菜单是 GBK；选 UTF-8 后服务器才转 UTF-8
+            txt = data.decode("gbk", errors="replace")
         txt = ANSI.sub("", txt)
         txt = re.sub(r"[\x00-\x08\x0b-\x1f]", "", txt)
         self.buf += txt
@@ -63,10 +67,11 @@ class MudCLI:
         """按服务器提示登录；密码只在内存里，不写日志。"""
         from aqi.core.paths import MUD
         self.connect()
-        self.read_until(lambda b: "Input 1 for GBK" in b or "英文名字" in b, 8)
-        if "Input 1 for GBK" in self.buf:
+        self.read_until(lambda b: "Input 1 for GBK" in b or "GBK" in b or "UTF8" in b
+                        or "英文名字" in b or "您的英文名字" in b, 10)
+        if "GBK" in self.buf or "UTF8" in self.buf:
             self._send_raw("2")
-            self.read_until(lambda b: "英文名字" in b, 8)
+            self.read_until(lambda b: "您的英文名字" in b or "英文名字" in b or "密码" in b, 10)
         creds = {}
         for p in (os.path.join(MUD, "_creds.json"), "/opt/qqbot/mud_creds.json"):
             try:
@@ -75,7 +80,7 @@ class MudCLI:
                 continue
         if not creds:
             raise RuntimeError("没有 MUD 凭据，无法自动登录")
-        if "英文名字" in self.buf:
+        if "您的英文名字" in self.buf or "英文名字" in self.buf:
             self._send_raw(str(creds.get("english") or ""))
             self.read_until(lambda b: "密码" in b, 8)
         if "密码" in self.buf:
