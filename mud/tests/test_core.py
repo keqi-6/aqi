@@ -969,6 +969,7 @@ def test_surface_water():
     from aqi.mind import surface
     assert surface.asking_group_for_directions("你那边水源在哪儿来着", "水快见底了")
     assert not surface.asking_group_for_directions("我什么时候问过你水源了", "为什么要问我这边的水源啊")
+    assert surface.asking_group_for_directions("你那边知道哪儿能灌水不", "还在路上吗")
 
 def test_safety():
     from aqi.social import safety

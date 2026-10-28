@@ -4,92 +4,15 @@
    "focus": {
     "channel": "mud",
     "kind": "mud",
-    "text": "补信息：票号在哪",
-    "score": 0.7,
-    "source": "info",
-    "since": 1793167280.2259483,
+    "text": "south → look → south",
+    "score": 0.5,
+    "source": "mud",
+    "since": 1793167296.7882318,
     "ttl": 120,
-    "why": "不知道才要找",
+    "why": "",
     "repeat": 0
    },
    "items": [
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：西厢房在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793167234.6780715,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：票号在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793167234.6780715,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "整备 → fill hulu → drink hulu → drink hulu → eat ye guo → eat ye guo",
-     "score": 0.5,
-     "source": "mud",
-     "since": 1793167272.6053503,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：Youkunyi在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793167280.2259483,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：you在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793167280.2259483,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：西厢房在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793167280.2259483,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：票号在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793167280.2259483,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
     {
      "channel": "mud",
      "kind": "mud",
@@ -106,20 +29,43 @@
   },
   "qq": {
    "focus": null,
-   "items": [],
-   "updated": 1793166903.8636556
+   "items": [
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "我不知道哇",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793167400.5532355,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "我不知道哇",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793167401.0089068,
+     "ttl": 120,
+     "why": "",
+     "repeat": 1
+    }
+   ],
+   "updated": 1793167401.0089068
   }
  },
  "broadcast": [
   {
    "channel": "mud",
    "kind": "mud",
-   "text": "补信息：票号在哪",
-   "score": 0.7,
-   "source": "info",
-   "since": 1793167280.2259483,
+   "text": "south → look → south",
+   "score": 0.5,
+   "source": "mud",
+   "since": 1793167296.7882318,
    "ttl": 120,
-   "why": "不知道才要找",
+   "why": "",
    "repeat": 0
   }
  ],
