@@ -150,7 +150,10 @@ class PersonaLive(Star):
                 from aqi.social import practices as _pr
                 from aqi.mind import selfstate as _ss2
                 _qm = _ss2.load().get("qq", "")
-                _mv = _pr.choose(event.message_str or "", addressed=bool(event.is_at_or_wake_command),
+                from aqi.social import mindreading as _mrd
+                _oth = _mrd.model(event.get_sender_name() or event.get_sender_id() or "")
+                if _oth: parts.append("【他怎么想】" + _mrd.brief(event.get_sender_name() or event.get_sender_id() or ""))
+                _mv = _pr.choose(event.message_str or "", addressed=bool(event.is_at_or_wake_command), other=_oth,
                                  valence=__import__("aqi.social.affect", fromlist=["x"]).current()["valence"],
                                  has_question=any(k in (event.message_str or "") for k in ("？", "?", "吗", "怎么", "为什么")),
                                  group_mood=("轻松" if "轻松" in _qm else ""))
@@ -315,6 +318,13 @@ class PersonaLive(Star):
                 from aqi.mind import workspace as _ws
                 _ws.offer("qq", event.message_str or "群里有人说话", 1.0 if event.is_at_or_wake_command else 0.45, "qq")
                 parts.append("【此刻注意】" + _ws.brief())
+            except Exception:
+                pass
+            try:
+                from aqi.social import mindreading as _mr0
+                _mr0.read(event.message_str or "", event.get_sender_name() or event.get_sender_id() or "",
+                          addressed=bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or "")),
+                          use_llm=False)
             except Exception:
                 pass
             try:

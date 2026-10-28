@@ -18,6 +18,14 @@ SPECS = {
     "shop": {
         "items": [{"name": "中文名", "id": "英文id", "price": "价格原文"}],
     },
+    "social": {
+        "addressed_to_aqi": "bool，是否在对阿栖说",
+        "sentiment": "float -1~1，对阿栖的态度",
+        "intent": "str，闲聊/求助/关心/试探/玩笑/质问/告别",
+        "about": "str，他在说的事",
+        "knows": "list[str]，他明确知道的事实",
+        "note": "str，一句转述",
+    },
     "npc": {
         "about": "str，对方在说什么事",
         "place": "str，提到的地点，必须是上下文中已知房间名之一，否则空",
@@ -46,6 +54,12 @@ def _norm(kind, out):
         items = out.get("items")
         if not isinstance(items, list): return None
         return {"items": [x for x in items if isinstance(x, dict) and x.get("id")]}
+    if kind == "social":
+        return {"addressed": _bool(out.get("addressed_to_aqi", False)),
+                "sentiment": max(-1.0, min(1.0, float(out.get("sentiment") or 0))),
+                "intent": str(out.get("intent") or "闲聊"), "about": str(out.get("about") or ""),
+                "knows": [str(x)[:40] for x in (out.get("knows") or [])][:6],
+                "note": str(out.get("note") or "")}
     if kind == "npc":
         return {"about": str(out.get("about") or ""), "place": str(out.get("place") or ""),
                 "direction": str(out.get("direction") or ""), "is_bed": _bool(out.get("is_bed", False)),

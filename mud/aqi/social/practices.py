@@ -47,8 +47,13 @@ def expire(group=""):
     runtime.save("practice_stats", d)
     runtime.save("practice_pending", {})
 
-def choose(message="", addressed=False, mood="", valence=0.0, has_question=False, group_mood=""):
+def choose(message="", addressed=False, mood="", valence=0.0, has_question=False, group_mood="", other=None):
     m = str(message or "")
+    other = other or {}
+    if addressed and other.get("intent") == "求助":
+        return {"move": "回答", "why": "他在求助，先给能用的"}
+    if addressed and float(other.get("sentiment") or 0) < -0.2:
+        return {"move": "接话", "why": "他态度偏冷，先顺着，不硬开玩笑"}
     if not m and not addressed:
         return {"move": "安静", "why": "没有需要接的话"}
     if addressed and has_question:

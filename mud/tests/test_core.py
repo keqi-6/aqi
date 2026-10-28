@@ -326,6 +326,13 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_mindreading():
+    from aqi.social import mindreading as M
+    a = M.read("你怎么还不睡，早点睡", "柯祁", True, use_llm=False)
+    assert a["intent"] == "关心"
+    b = M.read("帮我看看这个在哪", "柯祁", True, use_llm=False)
+    assert b["intent"] == "求助"
+
 def test_habit_engine():
     from aqi.mind import habits as H
     from aqi.core import runtime
