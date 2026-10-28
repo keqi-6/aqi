@@ -1469,6 +1469,27 @@ QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
 
 ---
 
+## 62. P1.2 结果：单 inventory 解析原语（2026-10-29）
+
+真实现场：
+- 同一条 `i` raw：
+  - `aqi.body.parse.inventory` → `['bedazzle','Ye guo','Bone','Jitui','Shaodaozi','Hulu']`
+  - `aqi2.parsers.inventory` → `['Ye guo','Bone','Jitui','Shaodaozi','Hulu']`
+- `bedazzle` 来自谣言「渡远(bedazzle)」；`Body.snapshot` 曾把它写进背包，`persist` 不写——同一事实两个答案。
+
+修复（commit `5b274dd`）：
+- `aqi.body.parse.inventory_detail` 成为唯一实现：只取 `[食物]` 框；wealth/carry/equipment 同源；
+- `aqi2.parsers.inventory` 只转调，不再有第二份；
+- 新增 `test_inventory_parity.py`：同一 raw 两边相等、无 `bedazzle`。
+
+验证：
+- 真机 `i`：两边都是 5 项，`bedazzle=False`；
+- `177/177` + aqi2 **48 套**全过。
+
+边界：`score/task/skills/help/ask/time/item/hpbrief` 是 aqi2 应用层命令，不是重复；共享原语只在 `aqi.body.parse` 一份。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
