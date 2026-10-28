@@ -1175,6 +1175,12 @@ def test_social_bridge():
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 
+def test_map_schema():
+    from aqi.world import map as wm
+    d = wm._normalize({"rooms": None, "edges": {"a": "b"}})
+    assert d["rooms"] == {} and d["blocked"] == {} and d["edges"] == {"a": "b"}
+    assert wm._normalize("bad")["rooms"] == {}
+
 def test_map_observed_wins():
     from aqi.mind import worldmap
     old_load, old_save = worldmap.load, worldmap.save
@@ -1469,6 +1475,12 @@ def test_action_runner():
         return {"location": "厅", "hp_num": {}}, ""
     before, out = run_commands(["look"], {}, {}, send, observe)
     assert sent == ["look"] and "看了看" in out and before["location"] == "厅"
+
+def test_no_forced_behavior():
+    from aqi.game import reflexes
+    from aqi.game import habits_runner
+    assert not hasattr(reflexes, "survival")
+    assert not hasattr(habits_runner, "supply")
 
 def test_commands_sanitize():
     from aqi.game.commands import sanitize

@@ -32,27 +32,3 @@ def slow(st, world, send, observe):
     except Exception:
         world["habit"] = None
     return None
-
-def supply(st, world, send, observe, routine_fn):
-    try:
-        from aqi.mind import readiness
-        r = readiness.state(st)
-        loc = st.get("location") or ""
-        w_need = (r.get("water") is not None and r["water"] < 0.95)
-        f_need = (r.get("food") is not None and r["food"] < 0.95)
-        cool = __import__("time").time() - float(world.get("supply_cooldown") or 0) < 600
-        at_w = world.get("water_here") == loc and w_need and not cool
-        at_f = world.get("food_here") == loc and f_need and not cool
-        if not r.get("ready") and (at_w or at_f):
-            routine = routine_fn(st, world)
-            if routine:
-                world["habit_supply"] = True
-                out = ""
-                for c in routine:
-                    out += send(c[:40])
-                before, _ = observe(full=True)
-                ok = not re.search(r"什么？|你不能|没有这样", out)
-                return ok, "整备 → " + " → ".join(routine), before, routine, out
-    except Exception:
-        pass
-    return None
