@@ -1698,6 +1698,24 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 75. NEED1/2/4 结果：单一 urgency 引擎（2026-10-29）
+
+真实现场（本地、无身体动作）：
+- state 水 0/300、困 0.95、body_at=now；`navigation.advise` 原返回 `need='sleep'`。
+- 同一状态 body_at 1 小时前，仍按“此刻水 0”处理。
+
+修复（commit `5cd6e87`）：
+- `homeostasis.urgency_scores = deficit × weight × criticality × confidence`：
+  - water/food/sleep/shop 独立；
+  - confidence 由 `body_at` 年龄：≤5min 1.0、≤10min .75、≤30min .45、更旧 .2、无时间 .35；
+- `choose_need` 取最高且 ≥0.18；`navigation.advise` 删除固定 `if 困>0.85` 顺序；
+- 真机 mock 验证：fresh 水 0 + 困 .95 → **water**；stale 1h → **sleep**；
+- 不强制动作、不写死路线；`drives` 曲线/`needs.assess` 层级未动。
+
+验证：`177/177` + aqi2 **60 套**。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
