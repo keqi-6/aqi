@@ -3,10 +3,9 @@
 - 置信度随时间衰减；越新越常走越可信
 - 探索用"信息气味"排序，不是随机
 """
-import sys, time, json
+import sys, time
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
-from aqi.core.paths import MUD
 
 KEY = "belief"
 

@@ -46,11 +46,15 @@ class Registry:
             d = os.path.join(self.root, name)
             if not os.path.isdir(d) or name.startswith("_"): continue
             mf = os.path.join(d, "plugin.json")
-            if not os.path.exists(mf): continue
+            main_py = os.path.join(d, "main.py")
+            if not os.path.exists(mf) or not os.path.exists(main_py):
+                print(f"[registry] 跳过 {name}: 缺 plugin.json 或 main.py"); continue
             try:
                 manifest = json.load(open(mf, encoding="utf-8"))
             except Exception as e:
                 print(f"[registry] 清单坏了: {name}: {e}"); continue
+            if not isinstance(manifest, dict) or not manifest.get("name"):
+                print(f"[registry] 跳过 {name}: 清单缺 name"); continue
             hooks = set(manifest.get("hooks") or [])
             bad = hooks - HOOKS
             if bad: print(f"[registry] {name} 声明了未知钩子 {bad}，已忽略")

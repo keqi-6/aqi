@@ -218,6 +218,18 @@ def test_stock_quest():
     assert any(c == "jq" for c in cmds)
     assert any(c.startswith("sell") for c in cmds)
 
+def test_registry_discover():
+    import tempfile, json, os
+    from aqi.core.registry import Registry
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, "p1"))
+        json.dump({"name": "p1", "hooks": ["on_tick"]}, open(os.path.join(d, "p1", "plugin.json"), "w"))
+        open(os.path.join(d, "p1", "main.py"), "w").write("def on_tick(*a, **k): return None\n")
+        os.makedirs(os.path.join(d, "p2"))
+        json.dump({"name": "p2"}, open(os.path.join(d, "p2", "plugin.json"), "w"))
+        got = Registry(d).discover()
+        assert [x[0] for x in got] == ["p1"]
+
 def test_store_related():
     from aqi.core import store as S
     import time as _t
