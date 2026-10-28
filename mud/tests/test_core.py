@@ -1460,6 +1460,21 @@ def test_world_boundary():
     finally:
         U.parse = old
 
+def test_commands_sanitize():
+    from aqi.game.commands import sanitize
+    st = {"exits": ["north"], "hp_num": {"water": 0, "food": 10}}
+    w = {}
+    out = sanitize(["south", "sleep", "drink Hulu"], st, w)
+    assert "south" not in out and "sleep" not in out
+    assert "drink hulu" in out
+
+def test_execution():
+    from aqi.game.execution import Executor
+    class B:
+        def act(self, cmd, timeout=12):
+            return {"raw": "room\n> ", "cmd": cmd}
+    assert "room" in Executor(B()).send("look")
+
 def test_action_result():
     from aqi.game.result import judge
     a = {"location": "西厢房", "hp_num": {"water": 0, "food": 10}, "inventory": ["Hulu"]}

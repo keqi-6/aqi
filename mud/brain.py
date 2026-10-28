@@ -595,44 +595,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         bus.push("mud", "idle", d.get("think", "")[:60])
         return False, what, st, [], ""
 
-    cmds = []
-    for c in (d.get("plan") or [d.get("cmd")]):
-        c = str(c).strip()
-        if not c: continue
-        _ma = re.match(r"^ask\s+(.+?)\s+about\s+(.+)$", c.strip(), re.I)
-        if _ma:
-            try:
-                from aqi.social import npc_ask as _na9
-                if str(_ma.group(2)).strip() in (_na9.tried(_ma.group(1).strip()) or []):
-                    world.setdefault("notices", []).append(f"问过{_ma.group(1)}「{_ma.group(2)}」了，换个问法")
-                    continue
-            except Exception:
-                pass
-        if c.strip().lower() == "sleep":
-            try:
-                from aqi.mind import info as _info_s
-                _hps = st.get("hp_num") or {}
-                if num(_hps, "water") <= 0 or num(_hps, "food") <= 0: continue
-                if not _info_s.bed_here(st): continue
-            except Exception:
-                pass
-        m = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
-        if m: c = m.group(1).lower() + " " + m.group(2).lower()
-        cmds.append(c)
-    allowed = set(st.get("exits") or [])
-    clean = []
-    for c in cmds:
-        w = c.split()[0].lower()
-        if w in canon.DIR_ALIAS and allowed:
-            full = canon.DIR_ALIAS[w]
-            if full not in allowed:
-                world["bad_dir"] = f"这间房没有 {w} 这个方向，能走的是 {sorted(allowed)}"
-                continue
-        clean.append(c)
-    _rec = world.get("recipe_match") or []
-    if _rec and clean and clean[0].lower() == str(_rec[0]).lower():
-        rest = [c for c in clean[1:] if c.lower() not in [x.lower() for x in _rec]]
-        clean = [str(x) for x in _rec[:3]] + rest
+    from aqi.game.commands import sanitize
+    clean = sanitize(d.get("plan") or [d.get("cmd")], st, world)
     cmds = clean[:5]
     cands = world.get("candidates") or []
     world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
