@@ -631,5 +631,25 @@
    "concrete": false
   },
   "ts": 1793168358.5365825
+ },
+ "efdd7917f0262694": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己往没走过的方向走，属于自我行动陈述，未要求他人做游戏动作"
+  },
+  "ts": 1793168484.2693806
+ },
+ "41d160e84406592c": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793168485.3425577
  }
 }

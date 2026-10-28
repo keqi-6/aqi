@@ -93,6 +93,15 @@ def main():
             self._interject_factor = 1.0''')
         s = s.replace("        return min(prob, 1.0)  # 上限为1",
                       "        try:\n            prob *= float(getattr(self, \"_interject_factor\", 1.0))\n        except Exception:\n            pass\n        return min(prob, 1.0)")
+    if "私聊也要分段" not in s:
+        s = s.replace("        # 仅处理唤醒触发的消息\n        if not event.get_extra(\"smart_wakeup_triggered\"):\n            return",
+                      "        # 群聊仅处理唤醒触发的消息；私聊也要分段，否则三段会带空行挤在一个气泡里\n"
+                      "        try:\n"
+                      "            _is_private_evt = bool(event.is_private_chat())\n"
+                      "        except Exception:\n"
+                      "            _is_private_evt = not bool(event.get_group_id())\n"
+                      "        if not event.get_extra(\"smart_wakeup_triggered\") and not _is_private_evt:\n"
+                      "            return")
     if "private_max_segments" not in s:
         s = s.replace("        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))",
                       "        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))\n"

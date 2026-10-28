@@ -12,12 +12,12 @@
  "柯祁.": {
   "addressed": true,
   "sentiment": 0.0,
-  "intent": "问",
-  "about": "一直回到未明谷去看看呢？",
+  "intent": "闲聊",
+  "about": "那等你先把园子摸清吧，就不要反复兜圈子一直在走已知的路了",
   "knows": [],
   "note": "",
   "who": "柯祁.",
-  "ts": 1793168351.7673573
+  "ts": 1793168479.4111848
  },
  "shunny.": {
   "addressed": false,
