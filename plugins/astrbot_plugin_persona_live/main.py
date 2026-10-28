@@ -141,6 +141,12 @@ class PersonaLive(Star):
                 parts = []
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
+                from aqi.mind import workspace as _ws
+                _ws.offer("qq", event.message_str or "群里有人说话", 1.0 if event.is_at_or_wake_command else 0.45, "qq")
+                parts.append("【此刻注意】" + _ws.brief())
+            except Exception:
+                pass
+            try:
                 from aqi.social import practices as _pr
                 from aqi.mind import selfstate as _ss2
                 _qm = _ss2.load().get("qq", "")
@@ -306,6 +312,12 @@ class PersonaLive(Star):
             if not (event.message_str or "").strip():
                 return
             try:
+                from aqi.mind import workspace as _ws
+                _ws.offer("qq", event.message_str or "群里有人说话", 1.0 if event.is_at_or_wake_command else 0.45, "qq")
+                parts.append("【此刻注意】" + _ws.brief())
+            except Exception:
+                pass
+            try:
                 from aqi.social import practices as _pr2
                 _pr2.observe(event.message_str, event.get_group_id(),
                              addressed=bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or "")))
@@ -407,6 +419,11 @@ class PersonaLive(Star):
                 import bus as _bus
                 from aqi.memory import memories as _memout
                 _bus.push("qq", "out", text)
+                try:
+                    from aqi.mind import workspace as _ws2
+                    _ws2.release("qq")
+                except Exception:
+                    pass
                 try:
                     from aqi.core import runtime as _rt2
                     _qa2 = _rt2.load("qq_activity", {})

@@ -24,6 +24,7 @@ FILES = {
     "containers": "containers.json",
     "inner": "inner.json",
     "selfstate": "selfstate.json",
+    "workspace": "workspace.json",
     "intentions": "intentions.json",
     "tasks": "tasks.json",
     "qq_policy": "qq_policy.json",

@@ -326,6 +326,23 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_workspace():
+    from aqi.mind import workspace as W
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        W.offer("qq", "有人在叫你", 1.0, "qq")
+        assert W.focus()["kind"] == "qq"
+        W.offer("mud", "走两步", 0.6, "mud")   # 差距不够，保持
+        assert W.focus()["kind"] == "qq"
+        W.offer("qq", "更强的急事", 1.5, "qq")
+        assert W.focus()["text"] == "更强的急事"
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_appraise():
     from aqi.mind import appraise as A
     a = A.outcome(True, "找水喝", "溪边有水", {"hp_num": {"water": 80}}, {"drives": {"口渴": 0.8}}, ["look"])

@@ -329,6 +329,20 @@ def _supply_routine(st, world):
 
 def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
+    try:
+        from aqi.mind import workspace as _ws
+        world["workspace"] = _ws.tick(st, world)
+    except Exception:
+        world["workspace"] = {}
+    try:
+        from aqi.mind import workspace as _ws0, plan as _pl0
+        _f0 = _ws0.focus()
+        _hp0 = st.get("hp_num") or {}
+        if (_f0.get("kind") == "qq" and float(_f0.get("score") or 0) >= 0.9
+                and not _pl0.active(world) and (min((_hp0.get("water") or 999), (_hp0.get("food") or 999)) > 60)):
+            return False, "注意力在群里，先回人", st, [], ""
+    except Exception:
+        pass
     # 计划执行：路线已定，就自然走完；只在路断/濒死时退出
     try:
         from aqi.mind import plan as _plan
@@ -772,6 +786,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)
+    try:
+        from aqi.mind import workspace as _ws2
+        _ws2.offer("mud", what or "在江湖里", 0.5, "mud")
+    except Exception:
+        pass
     try:
         if ok and what:
             _imp = float((__import__("aqi.core.runtime", fromlist=["load"]).load("last_appraisal", {}) or {}).get("importance") or 0.4)

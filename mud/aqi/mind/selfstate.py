@@ -64,6 +64,12 @@ def brief():
     if m.get("在"): parts.append(f"身体在{m['在']}（江湖；水{m.get('水')}/食物{m.get('食物')}）")
     if d.get("qq"): parts.append("屏幕里（QQ）：" + d["qq"][:80])
     if d.get("心情"): parts.append(d["心情"])
+    try:
+        from aqi.mind import workspace as _ws3
+        _f = _ws3.focus()
+        if _f: parts.append("此刻注意：" + str(_f.get("text") or "")[:40])
+    except Exception:
+        pass
     if d.get("刚才在想"): parts.append("刚想：" + "；".join(d["刚才在想"]))
     try:
         from aqi.mind import jqexp as _jq
