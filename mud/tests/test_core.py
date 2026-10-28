@@ -356,6 +356,31 @@ def test_habit_guard():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_chat_memory():
+    from aqi.social import chat_memory as C
+    from aqi.memory import memories
+    old = memories.recall
+    memories.recall = lambda *a, **k: [
+        {"text": "柯祁说：还在镇子上吗", "created": 1},
+        {"text": "柯祁说：不打算去睡觉吗", "created": 1},
+    ]
+    try:
+        out = C.recall_for("还在镇子上吗")
+        assert not any("还在镇子上吗" in x for x in out)
+        assert any("睡觉" in x for x in out)
+    finally:
+        memories.recall = old
+
+def test_provenance():
+    from aqi.memory import hygiene as H
+    r = H.clean_provenance(dry_run=True)
+    assert "provenance" in r
+
+def test_semantic_hygiene():
+    from aqi.memory import hygiene as H
+    assert abs(H._cos([1,0],[1,0]) - 1.0) < 1e-6
+    assert abs(H._cos([1,0],[0,1])) < 1e-6
+
 def test_hygiene():
     from aqi.memory import hygiene as H
     assert H._norm("在 尚武堂：eat ye guo！") == H._norm("在尚武堂,eat ye guo")

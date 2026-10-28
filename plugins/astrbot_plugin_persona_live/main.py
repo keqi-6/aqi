@@ -128,11 +128,10 @@ class PersonaLive(Star):
                 pass
             # 记忆：只取最相关的 2 条
             try:
-                from aqi.memory import memories as _mem
-                _hits = await asyncio.to_thread(_mem.recall, event.message_str or "", k=1, world="qq")
-                _hits = [h for h in _hits if h["text"][:10] not in (req.system_prompt or "")][:2]
-                for h in _hits:
-                    d.setdefault("mem", []).append(h["text"][:50])
+                from aqi.social import chat_memory as _cm
+                _hits = await asyncio.to_thread(_cm.recall_for, event.message_str or "", 3, "qq")
+                for _h in _hits:
+                    d.setdefault("mem", []).append(str(_h)[:70])
             except Exception:
                 pass
             try:

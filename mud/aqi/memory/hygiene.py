@@ -20,8 +20,55 @@ def _norm(t):
     t = re.sub(r"[^\u4e00-\u9fa5a-z0-9]", "", t)
     return t[:80]
 
+def _cos(a, b):
+    if not a or not b: return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    na = sum(x * x for x in a) ** 0.5; nb = sum(y * y for y in b) ** 0.5
+    return dot / (na * nb + 1e-9)
+
+def semantic(dry_run=False, threshold=0.95, ns_list=("facts", "notes")):
+    """字面不同、意思近似的合并（本地嵌入）。服务不可用就跳过。"""
+    c = sqlite3.connect(S.DB, timeout=30); stats = {"semantic": 0}
+    for ns in ns_list:
+        rows = c.execute("SELECT id,text,importance,created FROM docs WHERE ns=? AND status='active' ORDER BY created DESC LIMIT 240", (ns,)).fetchall()
+        kept = []  # (id, vec, imp, created)
+        for i, text, imp, created in rows:
+            v = S.embed(str(text)[:300], timeout=1.0)
+            if not v: continue
+            dup = None
+            for j, jv, jimp, jc in kept:
+                if _cos(v, jv) >= threshold:
+                    dup = (j, jimp, jc); break
+            if dup:
+                if (float(imp or 0), float(created or 0)) > (dup[1] or 0, dup[2] or 0):
+                    if not dry_run: c.execute("UPDATE docs SET status='invalid', supersedes=? WHERE id=?", (i, dup[0]))
+                else:
+                    if not dry_run: c.execute("UPDATE docs SET status='invalid', supersedes=? WHERE id=?", (dup[0], i))
+                stats["semantic"] += 1
+            else:
+                kept.append((i, v, float(imp or 0), float(created or 0)))
+    if not dry_run: c.commit()
+    c.close(); return stats
+
+def clean_provenance(dry_run=False):
+    """事实必须带世界来源；群聊/编造地点不留在游戏事实里。"""
+    c = sqlite3.connect(S.DB, timeout=30)
+    bad = [
+        "text LIKE '%镇东%'", "text LIKE '%墙根%'",
+        "(world='' AND (text LIKE '%老师%' OR text LIKE '%手机%' OR text LIKE '%群里%' OR text LIKE '%柯祁%' OR text LIKE '%聊天%'))",
+        "(world='' AND (text LIKE '%程序%' OR text LIKE '%系统%' OR text LIKE '%插件%' OR text LIKE '%世界书%'))",
+    ]
+    n = 0
+    for cond in bad:
+        if dry_run:
+            n += c.execute("SELECT count(*) FROM docs WHERE ns IN ('facts','self') AND status='active' AND " + cond).fetchone()[0]
+        else:
+            n += c.execute("UPDATE docs SET status='invalid' WHERE ns IN ('facts','self') AND status='active' AND " + cond).rowcount
+    if not dry_run: c.commit()
+    c.close(); return {"provenance": n}
+
 def run(dry_run=False):
-    c = sqlite3.connect(S.DB)
+    c = sqlite3.connect(S.DB, timeout=30)
     stats = {"dedupe": 0, "decay": 0}
     now = time.time()
     # 去重
@@ -52,8 +99,14 @@ def run(dry_run=False):
             stats["decay"] += max(0, cur.rowcount)
         else:
             stats["decay"] += c.execute(q.replace("UPDATE docs SET status='invalid'", "SELECT count(*) FROM docs"), (ns, cutoff, rule["imp"], rule["access"])).fetchone()[0]
+    # 时间戳缺失的旧记录补上时间，避免永远不衰减
+    if not dry_run:
+        c.execute("UPDATE docs SET created=updated WHERE status='active' AND (created IS NULL OR created=0) AND updated>0")
     if not dry_run: c.commit()
     c.close()
+    # 不同阶段各自开连接，避免自己锁自己
+    stats.update(clean_provenance(dry_run=dry_run))
+    stats.update(semantic(dry_run=dry_run))
     return stats
 
 if __name__ == "__main__":
