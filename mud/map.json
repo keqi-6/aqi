@@ -2,21 +2,20 @@
  "rooms": {
   "未明谷": {
    "first": "10-27 12:42",
-   "visits": 227,
+   "visits": 233,
    "desc": "",
    "items": [
-    "Ye guo",
-    "Hulu"
+    "Ye guo"
    ],
    "npcs": [
-    "Congcongyu"
+    "Qianjin"
    ],
    "exits": [
     "east",
     "south",
     "west"
    ],
-   "last": "10-28 01:56"
+   "last": "10-28 08:31"
   },
   "乱石阵": {
    "first": "10-27 12:52",
@@ -33,7 +32,7 @@
   },
   "青石桥头": {
    "first": "10-27 12:56",
-   "visits": 212,
+   "visits": 218,
    "desc": "",
    "items": [
     "Ye guo"
@@ -47,7 +46,7 @@
     "east",
     "south"
    ],
-   "last": "10-28 08:11"
+   "last": "10-28 08:31"
   },
   "树林": {
    "first": "10-27 13:00",

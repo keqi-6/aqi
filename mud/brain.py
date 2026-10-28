@@ -114,13 +114,14 @@ def read_jq():
     """游戏自己的任务提示（它会把该做的事写在括号里）。"""
     try:
         out = send_wait("jq", timeout=8)
+        if any(k in out for k in ("请输入密码", "英文名字", "Input 1 for GBK", "编码已改为")):
+            return ""
         keep = []
         for l in out.splitlines():
             t = l.strip()
-            if not t or t.startswith(">>>"): continue
-            if "任务" in t or "复命" in t or "未接受" in t or "完成" in t:
-                keep.append(t)
-        if keep: return " ".join(keep)[:300]
+            if not t or t.startswith((">>>", ">")): continue
+            keep.append(t)
+        if keep: return " ".join(keep)[:400]
     except Exception:
         pass
     return ""
@@ -454,6 +455,11 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     for c in cmds:
         _o = send_wait(c[:40])
         allout += _o
+        try:
+            if c.strip().lower() == "jq":
+                world["jq_ts"] = 0
+        except Exception:
+            pass
         try:
             if c.lower().startswith("ask ") and " about " in c:
                 _parts = c.split(" about ", 1)

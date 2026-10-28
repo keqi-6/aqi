@@ -417,6 +417,15 @@ def test_survival():
     assert crit2["level"] == 2
     assert sv.multiplier(2, "drink hulu") > sv.multiplier(2, "east")
 
+def test_quest_any():
+    from aqi.mind import quest as q
+    a = q.parse("ask yahuan about 葫芦，向丫鬟询问有关“葫芦”的事情")
+    assert a["has_task"] and a["action"].startswith("ask yahuan about")
+    b = q.parse("未接受任务。")
+    assert not b["has_task"]
+    c = q.parse("你的任务是杀了『野狗』。")
+    assert c["has_task"] and c["name"] == "野狗"
+
 def test_quest():
     from aqi.mind import quest as q
     a = q.parse("你的任务是杀了『野狗』。")

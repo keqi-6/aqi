@@ -113,6 +113,13 @@ def stage_retrieve(ctx, state, world):
                 cands.append({"kind": "ready", "cmd": "eat ye guo", "why": "吃到饱再走", "need": "ready"})
     except Exception:
         pass
+    # jq 给出的动作：直接作为候选
+    try:
+        _q = world.get("quest") or {}
+        if _q.get("has_task") and _q.get("action"):
+            cands.append({"kind": "quest", "cmd": _q["action"], "why": "按任务提示：" + str(_q.get("raw", ""))[:40], "need": "quest"})
+    except Exception:
+        pass
     # 正常玩家会做的：看面板、看技能、问路、看地图
     try:
         cands.append({"kind": "info", "cmd": "score", "why": "看看自己的经验、钱和状态", "need": "info"})

@@ -1,28 +1,61 @@
-"""任务状态：解析游戏自己的 jq 输出（源码 cmds/usr/jobquery.c），不自己猜。
-信号：你的任务是… / 你已经…赶快回去复命 / 你还有…完成它 / 未接受任务
+"""任务提示：jq 的输出本身就是任务，不再靠固定句式。
+- 整段保留
+- 抽出可执行动作（ask X about Y / 去某处 / 杀 X / 找 X）
+- 只有明确写着"未接受任务"且没有别的内容，才算没任务
 """
 import re
 
+CMDS = [
+    (re.compile(r"\bask\s+([A-Za-z0-9_]+)\s+about\s+([^\s，。；,;]+)", re.I), lambda m: f"ask {m.group(1)} about {m.group(2)}"),
+    (re.compile(r"向\s*([^\s，。；]{1,12})\s*询问有关[“\"]([^”\"]+)[”\"]"), lambda m: None),
+    (re.compile(r"(?:去|到)([\u4e00-\u9fa5A-Za-z0-9]{1,12})(?:看看|一趟|找他|找她|打听)"), lambda m: None),
+]
+
+def _action(text):
+    t = str(text or "")
+    m = re.search(r"\bask\s+([A-Za-z0-9_]+)\s+about\s+([^\s，。；,;]+)", t, re.I)
+    if m: return f"ask {m.group(1)} about {m.group(2)}"
+    m = re.search(r"(?:去|到)([\u4e00-\u9fa5A-Za-z0-9]{1,10})", t)
+    if m and any(k in t for k in ("找", "打听", "看看", "一趟", "救", "送")): return None
+    return None
+
 def parse(text):
     t = str(text or "")
-    out = {"has_task": False, "finished": False, "name": "", "kind": "", "remaining": "", "raw": t.strip()[:120]}
-    if not t.strip(): return out
-    m = re.search(r"你的任务是(找回|杀了|打扫|送|战胜)『([^』]+)』", t)
-    if m:
-        out.update(has_task=True, kind=m.group(1), name=m.group(2))
-    m2 = re.search(r"你已经(?:杀了|把)『([^』]+)』[^。]*复命", t)
-    if m2:
-        out.update(has_task=True, finished=True, name=out["name"] or m2.group(1))
-    m3 = re.search(r"你还有([^来]+?)来完成它", t)
-    if m3: out["remaining"] = m3.group(1).strip()
-    if "未接受任务" in t:
-        out.update(has_task=False, finished=False)
+    lines = [l.strip() for l in t.splitlines() if l.strip()]
+    body = [l for l in lines if not l.startswith((">>>", ">"))]
+    raw = " ".join(body)[:400]
+    has = bool(raw) and not (raw.count("未接受任务") and len(raw) < 30)
+    out = {"has_task": has, "finished": False, "name": "", "kind": "", "remaining": "",
+           "raw": raw, "action": "", "lines": body[:6]}
+    if not has: return out
+    # 完成/复命
+    if "复命" in raw or "任务完成" in raw or "已经完成" in raw:
+        out["finished"] = True
+    # 可执行动作（目前最可靠的是 ask 形式）
+    out["action"] = _action(raw) or ""
+    # 名字：尽量从“有关X”或任务描述里取
+    m = re.search(r"有关[“\"]([^”\"]+)[”\"]", raw)
+    if m: out["name"] = m.group(1)
+    if not out["name"]:
+        m = re.search(r"『([^』]+)』", raw)
+        if m: out["name"] = m.group(1)
+    m = re.search(r"你还有([^来]+?)完成", raw)
+    if m: out["remaining"] = m.group(1).strip()
+    # 类型：只做粗分，不依赖它
+    for k, w in (("送信", "送信"), ("杀", "杀"), ("找", "找"), ("问", "询问")):
+        if w in raw: out["kind"] = k; break
     return out
 
-def completed(before, after):
-    """游戏自己说"可以复命"= 这一步做完了。"""
-    return bool(after.get("has_task") and after.get("finished") and not before.get("finished"))
+def completed(prev, cur):
+    """这一轮是不是刚把任务做完：前有任务、现在复命/完成。"""
+    prev = prev or {}; cur = cur or {}
+    if not (cur.get("finished") and prev.get("has_task") and not prev.get("finished")):
+        return False
+    a, b = str(prev.get("name") or ""), str(cur.get("name") or "")
+    return (not a) or (not b) or a == b
 
 if __name__ == "__main__":
-    for s in ["你的任务是杀了『野狗』。", "你已经杀了『野狗』,赶快回去复命吧。", "未接受任务。"]:
+    for s in ["ask yahuan about 葫芦，向丫鬟询问有关“葫芦”的事情",
+              "未接受任务。",
+              "你的任务是杀了『野狗』。", "你已经杀了『野狗』,赶快回去复命吧。"]:
         print(s, "->", parse(s))
