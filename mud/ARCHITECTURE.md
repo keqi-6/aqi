@@ -123,7 +123,9 @@ ActionResult(
 - [x] P3b-6 进度/事件：`game/progress.py`、`game/events.py`
 - [x] `_record` 从 353 行降到 181 行
 - [x] P3c-1 执行：`game/action_runner.py`；`_decide` 347→261 行
-- [ ] P3c-2 前置反射：follow/guidance/survival/plan/habit
+- [x] P3c-2 前置反射：`game/reflexes.py`（follow/guidance/survival/plan）
+- [x] `_decide` 347→162 行
 - [ ] P3c-3 候选/LLM 选择拆分
+- [ ] P3d `_refresh` 180 行拆分
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
