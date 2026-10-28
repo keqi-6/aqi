@@ -2074,3 +2074,20 @@ P5 不标 complete（旧 loop 退役/线上接线未完成）。
 
 验证：`177/177` + aqi2 **75 套**（fill 失败抑制、成功清除）。
 P3-C2 未完成：容器仍未灌满；river/fill 能力未打通。
+
+---
+
+## 96. P3-C2：地图反向边（2026-10-29）
+
+真实现场：
+- `record_move` 只写 `frm|dir=to`，不写反向；
+- 地图到 `未明谷` 无路径：`岩桂花园→长廊→山庄大门→集镇小道` 有，但 `集镇小道→缓坡`/`青石桥头→未明谷` 缺反向或冲突；
+- `route.steps(岩桂花园,未明谷)=[]`。
+
+修复（commit `2dfcea1`）：
+- `record_move` 成功后，若反向 `opposite(dir)` 无边且未 blocked，则写 `to|opposite=frm`（`source=reverse`, conf .8）；
+- 已有边不覆盖，冲突保持显式；
+- 不写死房间/路线。
+
+验证：`177/177` + aqi2 **76 套**（A east B → B west A；已有反向不覆盖）。
+不 retroactively 修旧图；她需再走一次才会长出新边；river/fill 仍未打通。
