@@ -1149,6 +1149,20 @@ def test_social_bridge():
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 
+def test_recent_game():
+    import bus as _bus
+    from aqi.mind import selfstate
+    old = _bus.recent
+    _bus.recent = lambda *a, **k: [
+        {"source": "mud", "kind": "act", "text": "ask You kunyi about 闯荡江湖", "t": "13:00", "ts": 1},
+        {"source": "qq", "kind": "in", "text": "在吗", "t": "13:00", "ts": 1},
+    ]
+    try:
+        rows = selfstate.recent_game(3)
+        assert rows and "闯荡江湖" in rows[0]["text"]
+    finally:
+        _bus.recent = old
+
 def test_selfstate_recent_action():
     from aqi.mind import selfstate
     from aqi.core import runtime

@@ -99,3 +99,24 @@ def brief():
 
 if __name__ == "__main__":
     print(brief())
+
+
+def recent_game(n=3, seconds=1800):
+    """游戏侧刚发生的事：给 QQ 侧回答“近况”用。"""
+    try:
+        import bus
+        rows = [m for m in bus.recent(seconds, "mud")
+                if m.get("kind") in ("act", "quest_done", "notice", "quest", "reward") and str(m.get("text") or "").strip()]
+    except Exception:
+        return []
+    out, seen = [], set()
+    for m in reversed(rows):
+        t = str(m.get("text") or "")
+        k = t[:40]
+        if k in seen: continue
+        seen.add(k)
+        age = max(0, (time.time() - float(m.get("ts") or 0)) / 60)
+        out.append({"t": m.get("t") or "", "text": t[:100],
+                    "age": ("刚刚" if age < 1 else f"{int(age)}分钟前")})
+        if len(out) >= n: break
+    return out

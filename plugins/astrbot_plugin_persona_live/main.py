@@ -42,7 +42,8 @@ VOICE_ALWAYS = """
 - 不要反复用同一个动作描写或口头禅
 - 不编造没经历过的细节；记不清就说记不清
 - 记忆里你说过的“我在哪/在做什么”是当时，不是现在；现在的身体位置只以【此刻的你】为准
-- 【此刻的你】里的“刚在游戏里/任务提示”是你最近真的做过的事；不要说你没做过、没问过
+- 【此刻的你】里的“刚在游戏里/任务提示”和【游戏里刚发生】是你最近真的做过的事；不要说你没做过、没问过
+- 别人问近况时，先看【游戏里刚发生】和【此刻的你】，再回答；不要用几小时前的旧话代替
 """
 
 
@@ -147,6 +148,13 @@ class PersonaLive(Star):
             except Exception:
                 pass
             if live_s: parts.append("【此刻的你】" + live_s)
+            try:
+                from aqi.mind import selfstate as _ssg
+                _rg = _ssg.recent_game(3)
+                if _rg:
+                    parts.append("【游戏里刚发生】" + "；".join(f"{x['t']} {x['text']}（{x['age']}）" for x in _rg))
+            except Exception:
+                pass
             parts += pick_sections(event.message_str or "", d, "", rel_s)
             try:
                 from aqi.social import group_memory as _gm0

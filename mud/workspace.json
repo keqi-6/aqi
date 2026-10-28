@@ -7,7 +7,7 @@
     "text": "补信息：you在哪",
     "score": 0.7,
     "source": "info",
-    "since": 1793163796.5005748,
+    "since": 1793163941.3146555,
     "ttl": 120,
     "why": "不知道才要找",
     "repeat": 0
@@ -19,7 +19,7 @@
      "text": "补信息：you在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793163736.6550655,
+     "since": 1793163947.3956294,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -27,10 +27,10 @@
     {
      "channel": "mud",
      "kind": "mud",
-     "text": "east → look",
+     "text": "look You kunyi",
      "score": 0.5,
      "source": "mud",
-     "since": 1793163749.6159365,
+     "since": 1793163957.5254517,
      "ttl": 120,
      "why": "",
      "repeat": 0
@@ -41,7 +41,7 @@
      "text": "补信息：Youkunyi在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793163779.1210423,
+     "since": 1793163964.72554,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -52,7 +52,7 @@
      "text": "补信息：you在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793163779.1210423,
+     "since": 1793163964.72554,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -63,73 +63,50 @@
      "text": "east → look",
      "score": 0.5,
      "source": "mud",
-     "since": 1793163791.7219224,
+     "since": 1793163977.8066401,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "补信息：Youkunyi在哪",
+     "score": 0.7,
+     "source": "info",
+     "since": 1793163982.6429956,
+     "ttl": 120,
+     "why": "不知道才要找",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "补信息：you在哪",
+     "score": 0.7,
+     "source": "info",
+     "since": 1793163982.6429956,
+     "ttl": 120,
+     "why": "不知道才要找",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "east → look",
+     "score": 0.5,
+     "source": "mud",
+     "since": 1793163994.9208457,
      "ttl": 120,
      "why": "",
      "repeat": 1
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：Youkunyi在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793163796.5005748,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：you在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793163796.5005748,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "east → look → jq",
-     "score": 0.5,
-     "source": "mud",
-     "since": 1793163820.974592,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
     }
    ],
-   "updated": 1793163820.974592
+   "updated": 1793163994.9208457
   },
   "qq": {
    "focus": null,
-   "items": [
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "诶，现在你问出来了吗",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793163736.7419636,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "诶，现在你问出来了吗",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793163737.1116593,
-     "ttl": 120,
-     "why": "",
-     "repeat": 1
-    }
-   ],
+   "items": [],
    "updated": 1793163737.1116593
   }
  },
@@ -140,7 +117,7 @@
    "text": "补信息：you在哪",
    "score": 0.7,
    "source": "info",
-   "since": 1793163796.5005748,
+   "since": 1793163941.3146555,
    "ttl": 120,
    "why": "不知道才要找",
    "repeat": 0

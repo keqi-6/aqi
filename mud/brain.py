@@ -970,6 +970,10 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                     _fw2.start(world, _qa5[7:].strip())
                 else:
                     _qf5.note_action(world, _qa5)
+                    try:
+                        bus.push("mud", "quest", "任务推进：" + str(world.get("jq_hint") or _qa5)[:60], loc)
+                    except Exception:
+                        pass
                     world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
     except Exception:
         pass
