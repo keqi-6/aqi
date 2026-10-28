@@ -2,18 +2,15 @@
  "葫芦": {
   "goal": "葫芦",
   "steps": [
-   "ask Qianjin about 客栈",
-   "south"
+   "south",
+   "jq"
   ],
-  "n": 2,
-  "ts": 1793151016.3529813,
+  "n": 3,
+  "ts": 1793151086.375386,
   "pre": {
    "loc_kind": "food"
   },
   "abs": [
-   {
-    "op": "ask"
-   },
    {
     "op": "locate"
    },
@@ -22,6 +19,10 @@
    },
    {
     "op": "go"
+   },
+   {
+    "op": "cmd",
+    "cmd": "jq"
    }
   ]
  }

@@ -1,1 +1,11 @@
-[]
+[
+ {
+  "id": "x",
+  "goal": "找水喝",
+  "status": "active",
+  "progress": 0.2,
+  "last": 0,
+  "created": 0,
+  "last_progress_at": 0
+ }
+]

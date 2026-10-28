@@ -326,6 +326,13 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_appraise():
+    from aqi.mind import appraise as A
+    a = A.outcome(True, "找水喝", "溪边有水", {"hp_num": {"water": 80}}, {"drives": {"口渴": 0.8}}, ["look"])
+    assert a["dims"]["相关"] >= 0 and a["emotions"].get("play", 0) > 0
+    b = A.outcome(False, "问人", "他也不知道", {"hp_num": {"water": 80}}, {"drives": {"口渴": 0.8}}, None)
+    assert b["dims"]["一致"] == -1
+
 def test_needs():
     from aqi.mind import needs
     a = needs.assess({"drives": {"困": 0.95, "好奇": 0.8}}, {"hp_num": {"water": 90, "food": 300}})

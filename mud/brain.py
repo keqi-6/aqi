@@ -749,10 +749,9 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             _hp = (before.get("hp_num") or {})
             _sur = float(world.get("last_surprise") or 0)
             _moved = bool(st.get("location") and loc and st.get("location") != loc)
-            if _moved: affect.feel("seeking", 0.10, "去了新地方")
-            if ok and not _moved: affect.feel("seeking", 0.03, "做成了点事")
-            if not ok: affect.feel("seeking", -0.04, "没做成")
-            if _sur >= 0.4: affect.feel("seeking", 0.06, "出了意外")
+            from aqi.mind import appraise as _ap
+            _apv = _ap.outcome(ok, what, allout, st, world, cmds=cmds, source="mud")
+            _ap.apply(_apv)
             if (_hp.get("food") or 999) < 15 or (_hp.get("water") or 999) < 15:
                 affect.feel("fear", 0.10, "身体撑不住")
             if world.get("dead"): affect.feel("panic", 0.4, "死过一次")
@@ -775,7 +774,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)
     try:
         if ok and what:
-            _imp = (0.4 if ok else 0.2) + 0.4 * float(world.get("last_surprise") or 0)
+            _imp = float((__import__("aqi.core.runtime", fromlist=["load"]).load("last_appraisal", {}) or {}).get("importance") or 0.4)
             memories.remember(f"在{loc}：{what}", min(1.0, _imp))
     except Exception:
         pass
