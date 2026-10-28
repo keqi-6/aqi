@@ -1771,6 +1771,24 @@ P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合
 
 ---
 
+## 79. P3-D 结果：plain drink 可学成习惯（2026-10-29）
+
+真实现场：
+- `habit_strength` 55 条、`recipes` 12 条；当前 `habits.best()` 返回 `None`，`strength("at:water","drink")=0`。
+- `action_runner` 只学习 `drink `（带空格）等前缀，plain `drink` 永不学习。
+- `refresh` 虽然拿到本地 water 选项，但没写 `world.water_here`，habits 看不到。
+
+修复（commit `80ae3a1`）：
+- `refresh`：`nav.need=water` 且本地选项 → `world.water_here=loc`；
+- `habits.best`：本地水源、容器空/未知、水 <290 → 增加 `drink`（cue `at:water`）；
+- `action_runner`：学习条件改为头部 `eat/drink/fill/get`，plain drink 也学；
+- 不写死房间/路线；强度/allow 防循环不变。
+
+验证：`177/177` + aqi2 **63 套**（plain drink 学 3 次可被 best 选中；成功 drink 触发 learn）。
+仍未做：P3-E jq 交付；P3-C2 容器/储备。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
