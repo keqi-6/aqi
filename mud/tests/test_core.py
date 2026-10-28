@@ -1565,11 +1565,23 @@ def test_places_model():
 
 def test_learn_supply():
     from aqi.game.learning import learn_supply
-    w = {}
-    st = {"hp_num": {"water": 10}, "inventory": ["Hulu"]}
-    bef = {"location": "测试井", "hp_num": {"water": 0}, "inventory": ["Hulu"]}
-    r = learn_supply(w, st, bef, ["fill hulu"], "你灌满了水。")
-    assert r["filled"] and w["water_here"] == "测试井"
+    from aqi.world import places
+    from aqi.mind import info
+    old_load, old_save = places.runtime.load, places.runtime.save
+    old_close = info.close
+    mem = {}
+    places.runtime.load = lambda k, d=None: mem.get(k, d)
+    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    info.close = lambda *a, **k: None
+    try:
+        w = {}
+        st = {"hp_num": {"water": 10}, "inventory": ["Hulu"]}
+        bef = {"location": "测试井", "hp_num": {"water": 0}, "inventory": ["Hulu"]}
+        r = learn_supply(w, st, bef, ["fill hulu"], "你灌满了水。")
+        assert r["filled"] and w["water_here"] == "测试井"
+    finally:
+        places.runtime.load, places.runtime.save = old_load, old_save
+        info.close = old_close
 
 def test_action_result():
     from aqi.game.result import judge
