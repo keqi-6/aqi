@@ -2153,3 +2153,18 @@ P3-C2 未完成：容器仍未灌满；river/fill 能力未打通。
 
 验证：`177/177` + aqi2 **77 套**（装满→满；失败不写成满）。
 P3-C2 的“水/容器/储备”真机达成；后续再观察 24h 储备。
+
+---
+
+## 101. MEM3b：memory_index 时间类型修复（2026-10-29）
+
+真实现场：
+- 老库 `updated='2026-10-27 16:20:23.58'`，新写入是 float；
+- `index.build` 直接 `(upd or 0)/1e10` → `TypeError`，被外层 `except` 吞掉，索引为空。
+
+修复（commit `f215ed8`）：
+- `index.build` 用 `S._ts(upd)` 归一；`age_days`，`recency=max(0,1-age/30)`；
+- 权重 `imp*ns_w + 0.2*recency`；索引结构不变。
+
+验证：`177/177` + aqi2 **78 套**（老字符串+新 float 都能生成索引）。
+无 live；QQ 未动。
