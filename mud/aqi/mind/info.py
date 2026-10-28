@@ -79,7 +79,7 @@ def known_bed():
 def learn_place(key, kind, place):
     if not place: return
     from aqi.world import places
-    places.learn(kind, place)
+    places.learn(kind, place, source=("npc" if str(key).startswith("npc:") else "observed"))
     close(key, place)
 
 def learn_bed(place):

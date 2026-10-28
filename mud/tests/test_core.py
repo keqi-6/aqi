@@ -1531,6 +1531,19 @@ def test_execution():
             return {"raw": "room\n> ", "cmd": cmd}
     assert "room" in Executor(B()).send("look")
 
+def test_places_source():
+    from aqi.world import places
+    old = (places.runtime.load, places.runtime.save)
+    mem = {}
+    places.runtime.load = lambda k, d=None: mem.get(k, d)
+    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        places.learn("water", "井", source="npc", conf=0.6)
+        assert places.info("water", "井")["source"] == "npc"
+        assert places.info("water", "井")["conf"] == 0.6
+    finally:
+        places.runtime.load, places.runtime.save = old
+
 def test_places_model():
     from aqi.world import places
     old_load, old_save = places.runtime.load, places.runtime.save

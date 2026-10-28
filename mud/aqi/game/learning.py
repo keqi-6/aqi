@@ -48,7 +48,7 @@ def learn_supply(world, st, before, cmds, allout):
         from aqi.world import places
         places.set_here(world, "food", loc)
         try:
-            places.learn("food", loc)
+            places.learn("food", loc, source="observed")
         except Exception:
             pass
     return {"filled": filled, "got_food": got_food, "water_here": world.get("water_here")}
