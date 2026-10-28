@@ -87,16 +87,20 @@ def test_clibody_uses_cli_client():
 def test_runner_injects_body():
     import brain
     old_main, old_body = brain.main, brain.BODY
+    old_service, old_budget = cli_brain._service_ok, cli_brain._budget_ok
     seen = {}
     def fake_main(steps):
         seen["body"] = brain.BODY
         return 0
     brain.main = fake_main
+    cli_brain._service_ok = lambda: True
+    cli_brain._budget_ok = lambda: True
     try:
         cli_brain.run(1)
         assert isinstance(seen["body"], cli_body.CLIBody)
     finally:
         brain.main, brain.BODY = old_main, old_body
+        cli_brain._service_ok, cli_brain._budget_ok = old_service, old_budget
 
 
 if __name__ == "__main__":
