@@ -27,6 +27,17 @@ def get(uid):
     p["at"] = time.time()
     return p
 
+def set_summary(uid, summary):
+    d = _load(); key = str(uid)
+    p = d.setdefault(key, {"name": "", "warmth": 0.0, "trust": 0.3, "familiarity": 0.0,
+                           "weight": 0.2, "notes": [], "count": 0, "at": time.time()})
+    p["summary"] = str(summary or "")[:200]; p["summary_ts"] = time.time()
+    _save(d); return p
+
+def summary(uid):
+    p = get(uid) or {}
+    return p.get("summary") or ""
+
 def touch(uid, name="", warmth=0.0, trust=0.0, weight=0.0, note="", attitude=None):
     d = _load(); key = str(uid)
     p = d.setdefault(key, {"name": name or "", "warmth": 0.0, "trust": 0.3,

@@ -140,6 +140,12 @@ class PersonaLive(Star):
                 parts = []
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
+                from aqi.social import group_memory as _gm0
+                _blk0 = _gm0.get(event.get_group_id())
+                if _blk0 and _blk0.get("summary"): parts.append("【群里的前情】" + _blk0["summary"][:120])
+            except Exception:
+                pass
+            try:
                 from aqi.social import chat_summary as _cs
                 _cs.add(event.get_sender_id(), event.get_sender_name() or "", event.message_str or "")
                 _sum = _cs.get(event.get_sender_id())
@@ -333,6 +339,12 @@ class PersonaLive(Star):
             from aqi.social import people
             if not (event.message_str or "").strip():
                 return
+            try:
+                from aqi.social import group_memory as _gm0
+                _blk0 = _gm0.get(event.get_group_id())
+                if _blk0 and _blk0.get("summary"): parts.append("【群里的前情】" + _blk0["summary"][:120])
+            except Exception:
+                pass
             try:
                 from aqi.social import chat_summary as _cs
                 _cs.add(event.get_sender_id(), event.get_sender_name() or "", event.message_str or "")

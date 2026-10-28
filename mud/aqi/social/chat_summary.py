@@ -10,8 +10,11 @@ KEY = "chat_summary"
 BUF = "chat_buffer"
 
 def get(uid):
-    e = (runtime.load(KEY, {}) or {}).get(str(uid)) or {}
-    return e.get("summary") or ""
+    try:
+        from aqi.social import people
+        return people.summary(uid)
+    except Exception:
+        return ""
 
 def _buffer(uid):
     return (runtime.load(BUF, {}) or {}).get(str(uid)) or []
@@ -45,9 +48,11 @@ def _update(uid, name):
         summary = ""
     if not summary:
         return
-    s = runtime.load(KEY, {})
-    s[uid] = {"name": name, "summary": summary, "ts": time.time()}
-    runtime.save(KEY, s)
+    try:
+        from aqi.social import people
+        people.set_summary(uid, summary)
+    except Exception:
+        pass
     try:
         from aqi.memory import memories
         memories.remember(f"关于{name}：{summary}", 0.55, kind="person", world="qq")

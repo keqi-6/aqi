@@ -373,6 +373,19 @@ def test_commit_semantic():
     finally:
         C._verify = old; runtime.load, runtime.save = _l, _s
 
+def test_people_summary():
+    from aqi.social import people
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        people.set_summary("1", "他最近在考试，关心阿栖")
+        assert "考试" in people.summary("1")
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_commit_loop():
     from aqi.social import commitments as C
     from aqi.core import runtime
