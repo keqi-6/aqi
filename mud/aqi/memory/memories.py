@@ -20,6 +20,12 @@ def recall(query, k=3, min_conf=0.0, world="mud", expand=True):
                              "ts": time.time(), "imp": 0.5})
         except Exception:
             pass
+    _seen, _uniq = set(), []
+    for r in rows:
+        _k = "".join(str(r.get("text") or "").lower().split())[:60]
+        if _k and _k in _seen: continue
+        _seen.add(_k); _uniq.append(r)
+    rows = _uniq
     for r in rows:
         r["ts"] = r.get("created") or time.time()
         r["imp"] = r.get("importance", 0.5)

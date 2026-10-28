@@ -1,7 +1,7 @@
 """长期记忆的"索引"：开头只给名字+一句话，细节按需再查（airi 的做法）。
 索引来自 facts / notes / self，按重要度和新近取前 N 条。
 """
-import sys, time
+import sys, time, re
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
@@ -20,7 +20,7 @@ def build(n=10):
                 if not text or len(text) < 4: continue
                 if any(k in str(text) for k in ("还没修好", "长期记忆", "插件", "程序", "系统", "世界书", "指代", "接入")):
                     continue
-                name = str(text)[:8]
+                name = re.split(r"[：:，,。；;]", str(text))[0][:10] or str(text)[:10]
                 rows.append({"name": name, "desc": str(text)[:52], "w": imp * w + min(1, (upd or 0) / 1e10)})
         c.close()
     except Exception:

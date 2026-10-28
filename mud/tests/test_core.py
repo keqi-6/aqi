@@ -356,6 +356,14 @@ def test_habit_guard():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_hygiene():
+    from aqi.memory import hygiene as H
+    assert H._norm("在 尚武堂：eat ye guo！") == H._norm("在尚武堂,eat ye guo")
+    from aqi.memory import memories
+    rows = memories.recall("水", k=3)
+    keys = ["".join(str(r.get("text") or "").lower().split())[:60] for r in rows]
+    assert len(keys) == len(set(keys))
+
 def test_affordance():
     from aqi.mind import affordance as A
     from aqi.core import runtime
