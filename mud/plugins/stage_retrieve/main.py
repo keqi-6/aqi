@@ -259,6 +259,23 @@ def stage_retrieve(ctx, state, world):
     if not (world.get("quest") or {}).get("has_task"):
         cands.append({"cmd": "jq", "why": "还没接任务，先看看有什么活", "need": "money"})
     try:
+        from aqi.mind import learn_cmd as _lc
+        _hp7 = state.get("hp_num") or {}
+        if ((_hp7.get("water") or 999) > 100 and (_hp7.get("food") or 999) > 100
+                and not (world.get("quest") or {}).get("has_task")):
+            _t = _lc.next_topic()
+            if _t: cands.append({"kind": "help", "cmd": f"help {_t}", "why": f"学一下 {_t} 是干什么的", "need": "grow"})
+    except Exception:
+        pass
+    try:
+        from aqi.mind import learn_cmd as _lc3
+        _hp8 = state.get("hp_num") or {}
+        _r = _lc3.restorative()
+        if _r and (_hp8.get("water") or 0) > 200 and (_hp8.get("food") or 0) > 200:
+            cands.append({"kind": "grow", "cmd": _r, "why": "学过：这能恢复", "need": "grow"})
+    except Exception:
+        pass
+    try:
         from aqi.mind import progress as _pg
         for _c in _pg.opportunities(state, world):
             cands.append(_c)

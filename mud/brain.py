@@ -540,6 +540,9 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         except Exception:
             pass
         try:
+            if c.strip().lower().startswith("help "):
+                from aqi.mind import learn_cmd as _lc2
+                _lc2.record(c.split(maxsplit=1)[1], _o)
             if c.strip().lower() in ("score", "skills"):
                 from aqi.mind import progress as _pg2
                 _pg2.mark_scan()

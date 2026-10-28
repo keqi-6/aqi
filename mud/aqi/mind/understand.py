@@ -26,6 +26,13 @@ SPECS = {
         "knows": "list[str]，他明确知道的事实",
         "note": "str，一句转述",
     },
+    "help": {
+        "command": "str，命令名",
+        "what": "str，这个命令做什么",
+        "syntax": "str，用法，例如 learn <技能> from <师父>",
+        "effect": "str，执行后会发生什么",
+        "risk": "str，风险/限制，没有就空",
+    },
     "npc": {
         "about": "str，对方在说什么事",
         "place": "str，提到的地点，必须是上下文中已知房间名之一，否则空",
@@ -54,6 +61,10 @@ def _norm(kind, out):
         items = out.get("items")
         if not isinstance(items, list): return None
         return {"items": [x for x in items if isinstance(x, dict) and x.get("id")]}
+    if kind == "help":
+        return {"command": str(out.get("command") or ""), "what": str(out.get("what") or ""),
+                "syntax": str(out.get("syntax") or ""), "effect": str(out.get("effect") or ""),
+                "risk": str(out.get("risk") or "")}
     if kind == "social":
         return {"addressed": _bool(out.get("addressed_to_aqi", False)),
                 "sentiment": max(-1.0, min(1.0, float(out.get("sentiment") or 0))),

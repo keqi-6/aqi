@@ -326,6 +326,20 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_learn_cmd():
+    from aqi.mind import learn_cmd as L
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        assert L.next_topic() == "learn"
+        mem["cmd_help"] = {"learn": {"info": {"what": "x"}}}
+        assert L.next_topic() == "practice"
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_progress():
     from aqi.mind import progress as P
     from aqi.core import runtime
