@@ -1490,6 +1490,29 @@ QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
 
 ---
 
+## 63. P1.4 结果：world/SelfView 分字段新鲜度（2026-10-29）
+
+真实现场（00:31）：
+- `world.last_state`：尚武堂、水 198、食物 132；`observed_at/look_at/body_at` 全 **null**，`hp_at=0`。
+- 同时真机 `hp`：水 **220**、食物 128；`selfstate` 仍说「水198/食物132」——旧快照冒充现在。
+
+修复（commit `1b8e0a0`）：
+- `aqi.body.state.stamp()` 成为唯一时间契约：`look_at/body_at/inventory_at/observed_at/last_attempt_at`；
+- `Body.snapshot` 与 `persist` 都调用 `stamp`；失败只推进 `last_attempt_at`，不改 `observed_at`；
+- 旧 hp 只保留旧 `body_at`，不因“刚 look 过”刷新。
+
+真机验证（00:36）：
+- 一次 brain step 后：`observed_at/look_at/inventory_at` 2.6s 前，`body_at/hp_at` 4.3s 前；
+- world 水 104/食物 70；真机 hp 水 102/食物 69（2 秒差，正常）；
+- `selfstate` 显示「场景观测：刚刚」，不再把旧值说成此刻。
+
+副作用与下一步：
+- 00:35 cadence 因一次 `look` 返回 `empty_raw` 被 preflight 正确拦下，但白丢 10 分钟；
+  下一步给 `cli.alive()` 加一次重试（仍不把空回显当成功）。
+- `177/177` + aqi2 **49 套**全过。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
