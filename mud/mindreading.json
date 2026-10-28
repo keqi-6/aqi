@@ -7,26 +7,26 @@
   "knows": [],
   "note": "",
   "who": "柯祁",
-  "ts": 1793163592.4605327
+  "ts": 1793163879.7120495
  },
  "柯祁.": {
   "addressed": true,
   "sentiment": 0.0,
-  "intent": "问",
-  "about": "可能是问的方法不对？话说你都问了什么？",
+  "intent": "闲聊",
+  "about": "诶，现在你问出来了吗",
   "knows": [],
   "note": "",
   "who": "柯祁.",
-  "ts": 1793163562.9602911
+  "ts": 1793163736.7434762
  },
  "shunny.": {
   "addressed": false,
   "sentiment": 0.0,
-  "intent": "问",
-  "about": "？",
+  "intent": "闲聊",
+  "about": "惊了",
   "knows": [],
   "note": "",
   "who": "shunny.",
-  "ts": 1793163591.0829268
+  "ts": 1793163596.6284409
  }
 }

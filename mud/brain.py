@@ -826,6 +826,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     world["last_out"] = (allout or "")[-400:]
+    try:
+        if any(str(c).strip().lower().split()[0:1] == ["localmaps"] for c in (cmds or [])):
+            world["localmaps_raw"] = (allout or "")[-2000:]
+            world["localmaps_ts"] = time.time()
+    except Exception:
+        pass
     world["last_action_ts"] = time.time()
     try:
         from aqi.mind import growth as _gr

@@ -167,5 +167,56 @@
    "when": ""
   },
   "ts": 1793163565.5116944
+ },
+ "82c7ffced4978cd2": {
+  "out": {
+   "has_task": true,
+   "task": "查看票号的位置",
+   "action": "localmaps",
+   "target": "票号",
+   "finished": false,
+   "note": "回显要求用localmaps查看票号位置，尚未获得结果",
+   "goal": "找到票号所在位置",
+   "tags": [
+    "go"
+   ]
+  },
+  "ts": 1793163677.7507272
+ },
+ "1b1ff66bc0d38505": {
+  "out": {
+   "about": "向游鲲翼打听藏书阁的消息，对方表示没听说过",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向游鲲翼询问藏书阁，他摇头说没听说过。"
+  },
+  "ts": 1793163681.5917027
+ },
+ "53667b1a22c92c40": {
+  "out": {
+   "has_task": true,
+   "task": "去票号把所有的钱取出来",
+   "action": "go 票号",
+   "target": "票号",
+   "finished": false,
+   "note": "当前在柳秀山庄正厅，需先前往票号办理取款",
+   "goal": "前往票号取出全部存款",
+   "tags": [
+    "go"
+   ]
+  },
+  "ts": 1793163736.6190555
+ },
+ "9084df6921182e00": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": ""
+  },
+  "ts": 1793163739.5531487
  }
 }

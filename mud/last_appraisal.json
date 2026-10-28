@@ -1,15 +1,15 @@
 {
  "dims": {
-  "相关": 0.79,
+  "相关": 0.85,
   "一致": 1.0,
   "能动": "self",
   "确定": 0.7,
-  "新颖": 0.0
+  "新颖": 0.5
  },
  "emotions": {
-  "play": 0.0695,
-  "seeking": 0.0437
+  "play": 0.07250000000000001,
+  "seeking": 0.0955
  },
- "importance": 0.7,
- "why": "drink → look shelf → north"
+ "importance": 0.88,
+ "why": "east → look → jq"
 }

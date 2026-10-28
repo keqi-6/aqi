@@ -191,5 +191,36 @@
     "op": "scan"
    }
   ]
+ },
+ "票号": {
+  "goal": "票号",
+  "steps": [
+   "east",
+   "look",
+   "jq"
+  ],
+  "n": 5,
+  "ts": 1793163820.9304993,
+  "pre": {
+   "loc_kind": "food"
+  },
+  "abs": [
+   {
+    "op": "locate"
+   },
+   {
+    "op": "plan"
+   },
+   {
+    "op": "go"
+   },
+   {
+    "op": "scan"
+   },
+   {
+    "op": "cmd",
+    "cmd": "jq"
+   }
+  ]
  }
 }

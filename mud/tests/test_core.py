@@ -1149,6 +1149,19 @@ def test_social_bridge():
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 
+def test_selfstate_recent_action():
+    from aqi.mind import selfstate
+    from aqi.core import runtime
+    old = runtime.load("selfstate", {})
+    w = {"last_state": {"location": "正厅", "hp_num": {"water": 100, "food": 100}},
+         "quest": {"name": "票号", "action": "go 票号"},
+         "jq_hint": "到票号取钱",
+         "log": [{"t": "13:02", "task": "ask You kunyi about 闯荡江湖"}]}
+    selfstate.tick(w, {})
+    b = selfstate.brief()
+    assert "刚在游戏里" in b and "闯荡江湖" in b and "任务提示" in b
+    runtime.save("selfstate", old)
+
 def test_selfstate_focus():
     from aqi.mind import selfstate
     from aqi.core import runtime

@@ -134,6 +134,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "储备": _ctx.get("储备", ""),
            "你现在的样子": _ctx.get("你现在的样子", ""),
            "走过的路": _ctx.get("走过的路", ""),
+           "附近地图（游戏画的）": (world.get("localmaps_raw") or "")[-900:],
            "找地方": _ctx.get("找地方", ""),
            "经验": _ctx.get("经验", ""),
            "教训": _ctx.get("教训", ""),

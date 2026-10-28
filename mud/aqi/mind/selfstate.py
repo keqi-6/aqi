@@ -14,8 +14,14 @@ def tick(world=None, state=None, group="987654321"):
     hp = state.get("hp_num") or {}
     out = {"updated": time.time()}
     # 游戏界面
+    _q = world.get("quest") or {}
+    _log = (world.get("log") or [])
+    _last = _log[-1] if _log else {}
     out["mud"] = {"在": loc, "水": hp.get("water"), "食物": hp.get("food"),
-                  "任务": (world.get("quest") or {}).get("name", ""),
+                  "任务": _q.get("name", ""),
+                  "任务提示": str(world.get("jq_hint") or "")[:80],
+                  "任务动作": str(_q.get("action") or "")[:40],
+                  "刚做": (f"{_last.get('t','')} {str(_last.get('task') or '')[:40]}".strip() if _last else ""),
                   "正想去": (world.get("nav") or {}).get("need", "")}
     # 群聊界面
     try:
@@ -64,6 +70,8 @@ def brief():
     if m.get("在"):
         _line = f"身体在{m['在']}（江湖；水{m.get('水')}/食物{m.get('食物')}）"
         if m.get("任务"): _line += f"；手头任务：{m['任务']}"
+        if m.get("任务提示"): _line += f"；任务提示：{m['任务提示']}"
+        if m.get("刚做"): _line += f"；刚在游戏里：{m['刚做']}"
         if m.get("正想去"): _line += f"；正想去：{m['正想去']}"
         parts.append(_line)
     if d.get("qq"): parts.append("QQ 最近（不一定此刻）：" + d["qq"][:80])
