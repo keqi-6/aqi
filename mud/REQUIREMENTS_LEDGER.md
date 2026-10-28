@@ -1586,6 +1586,25 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 68. PRIV1 结果：私密引用拒绝（2026-10-29）
+
+真实现场：
+- `bus` 事件没有稳定 id；TAG1 有 `visibility`，但 `responds_to` 无法验证“引用的是不是私聊”；
+- `record_msg` push 后不保存事件 id；`fix_period` 的出站 reply 没有 `responds_to`。
+
+修复（commit `7fe44bc`）：
+- `bus.push` 自动生成 uuid `id`（调用方可覆盖）；
+- `bus.private_refs(seconds)` 返回窗口内 `visibility=private` 的事件 id；
+- `record_msg` 把入站 id 存进 `event.set_extra("aqi_event_id")`；
+- `fix_period` 的 envelope 带 `responds_to=[当前事件 id]`，并用 `private_refs()` 校验；
+  群回复若引用私聊 id → `route` drop；
+- 不读文本判断私密，只查 id/visibility。
+
+验证：`177/177` + aqi2 **54 套**。
+仍未做：AstrBot reload 后 live；MEM 层还没有“私聊记忆→群回复”路径，PRIV1 先把门关上。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
