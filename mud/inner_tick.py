@@ -22,6 +22,11 @@ while True:
         except Exception:
             pass
         intentions.prune(3)
+        try:
+            from aqi.social import commitments as _cmt4
+            _cmt4.expire_open()
+        except Exception:
+            pass
         # 顺带持续读群：新消息进群聊心智
         try:
             import bus

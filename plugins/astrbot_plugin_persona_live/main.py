@@ -484,6 +484,7 @@ class PersonaLive(Star):
                     import threading as _th
                     from aqi.social import commitments as _cmt2
                     _th.Thread(target=_cmt2.extract, args=(text, event.get_sender_name() or ""), daemon=True).start()
+                    _cmt2.check_message(text)
                 except Exception:
                     pass
             except Exception:

@@ -823,6 +823,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         world["last_dir"] = dirs[0] if dirs else ""
     except Exception:
         pass
+    try:
+        from aqi.social import commitments as _cmt3
+        _cmt3.match_action(cmds, before.get("location") or st.get("location") or "")
+    except Exception:
+        pass
     world["last_out"] = (allout or "")[-400:]
     try:
         _c0l = [str(x).lower() for x in (cmds or [])]

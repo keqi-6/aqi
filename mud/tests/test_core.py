@@ -356,6 +356,24 @@ def test_habit_guard():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_commit_loop():
+    from aqi.social import commitments as C
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        C.add("回头去镇上看看客栈", "柯祁")
+        assert C.open_items()
+        hit = C.match_action(["south"], "集镇小道")
+        assert not hit
+        hit = C.match_action(["look"], "镇上客栈")
+        assert hit
+        assert not C.open_items()
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_commitments():
     from aqi.social import commitments as C
     from aqi.core import runtime
