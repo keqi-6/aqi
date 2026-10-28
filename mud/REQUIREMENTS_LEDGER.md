@@ -2217,3 +2217,17 @@ P3-C2 的“水/容器/储备”真机达成；后续再观察 24h 储备。
 - snapshot `snap-20261028-180830.tar.gz` 1.1MB；
 - 距首轮 00:25 约 1h44，**未满 24h**；P3-F 不标 complete。
 - 无 QQ 操作；等白天/满 24h 再验收。
+
+---
+
+## 106. P5 快照恢复（2026-10-29）
+
+实现（commit `3081626`）：
+- `snapshot.restore(path, root)`：
+  - `tarfile.extractall(filter="data")` 防路径穿越；
+  - 解包后 `store.db` 做 `PRAGMA integrity_check`；
+  - 返回 `{ok,root,db,detail}`；不自动覆盖运行中服务；
+- 单测：create→restore 到新 root，store.db 可查、card 存在；
+- `177/177` + aqi2 **80 套**。
+
+P5 的备份/恢复验证完成；无 live/QQ。
