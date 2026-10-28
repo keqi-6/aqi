@@ -1389,6 +1389,11 @@ def test_world_boundary():
     finally:
         U.parse = old
 
+def test_world_ask():
+    from aqi.core import worlds
+    assert worlds.can("ask him", "qq")[0]
+    assert not worlds.can("ask Wu shi about 山庄", "qq")[0]
+
 def test_world_action():
     from aqi.core import worlds
     assert worlds.can("drink hulu", "mud")[0]

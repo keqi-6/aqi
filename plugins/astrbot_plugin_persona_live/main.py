@@ -370,32 +370,6 @@ class PersonaLive(Star):
             if not (event.message_str or "").strip():
                 return
             try:
-                from aqi.social import group_memory as _gm0
-                _blk0 = _gm0.get(event.get_group_id())
-                if _blk0 and _blk0.get("summary"): parts.append("【群里的前情】" + _blk0["summary"][:120])
-            except Exception:
-                pass
-            try:
-                from aqi.social import chat_summary as _cs
-                _cs.add(event.get_sender_id(), event.get_sender_name() or "", event.message_str or "")
-                _sum = _cs.get(event.get_sender_id())
-                if _sum: parts.append("【关于他】" + _sum)
-            except Exception:
-                pass
-            try:
-                from aqi.social import people as _pp0
-                _pp = _pp0.get(event.get_sender_id()) or {}
-                if float(_pp.get("familiarity") or 0) < 0.3:
-                    parts.append("【生人】这个群友跟你还不熟：话留三分，不主动交底，不替柯祁答应事。")
-            except Exception:
-                pass
-            try:
-                from aqi.mind import workspace as _ws
-                _ws.offer("qq", event.message_str or "群里有人说话", 1.0 if event.is_at_or_wake_command else 0.45, "qq")
-                parts.append("【此刻注意】" + _ws.brief())
-            except Exception:
-                pass
-            try:
                 from aqi.social import mindreading as _mr0
                 _mr0.read(event.message_str or "", event.get_sender_name() or event.get_sender_id() or "",
                           addressed=bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or "")),
@@ -411,7 +385,8 @@ class PersonaLive(Star):
             bus.push("qq", "in", event.message_str, event.get_sender_id())
             try:
                 from aqi.social import qq_policy as _qp
-                _qp.mark_msg(event.get_group_id())
+                _gid1 = event.get_group_id()
+                if _gid1: _qp.mark_msg(_gid1)
             except Exception:
                 pass
             try:

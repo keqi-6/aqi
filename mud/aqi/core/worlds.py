@@ -63,6 +63,8 @@ WORLDS = {
 def world_of_action(action):
     """动作属于哪个世界；只认命令动词，不做语义猜测。"""
     v = str(action or "").strip().split()[0].lower() if str(action or "").strip() else ""
+    if v == "ask" and " about " not in str(action).lower():
+        return "qq"  # 普通聊天里的“问”是社交行为，不是 MUD 的 ask NPC
     if v in MUD_ACTIONS: return "mud"
     if v in ("reply", "chat", "say"): return "qq"
     return ""

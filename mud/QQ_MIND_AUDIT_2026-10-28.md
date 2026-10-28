@@ -1,0 +1,78 @@
+# QQ / 心智相关代码彻查（2026-10-28）
+
+## 范围
+
+逐段读过：
+- `astrbot_plugin_persona_live/main.py` 全 663 行
+- `aqi/core/worlds.py`、`aqi/mind/selfstate.py`、`aqi/mind/understand.py`、`aqi/mind/context.py`、`aqi/mind/mind.py`、`aqi/mind/inner.py`
+- `bus.py`、`aqi/core/store.py`、`aqi/memory/memories.py`
+- `aqi/social/chat_memory.py`、`chat_summary.py`、`people.py`、`qq_mind.py`、`group_memory.py`、`commitments.py`、`surface.py`
+- `linxi` 的分段/私聊/策略相关段
+
+## 真相源现状
+
+| 数据 | 写入 | 读取 | 问题 |
+|---|---|---|---|
+| `bus.jsonl` | brain/QQ/automations | selfstate/persona/reflect | 事件流，但字段不统一 |
+| `store.events` | brain/QQ/growth | 检索/反思 | 耐久情景记忆 |
+| `world.log` | brain | 自省/指标 | 只是最近动作视图，不是第二真相源 |
+| `selfstate.json` | inner/QQ 每次 | persona/QQ | 单一全局快照，群/私聊互相覆盖 |
+| `state.json` | reflect3 | persona 心境/性格 | 旧总结，不能当当前事实 |
+| `chat_summary`/`people` | QQ/reflect | persona | 按人摘要，已并入 people |
+| `group_memory`/`qq_mind` | inner/reflect/QQ | persona | 群前情 vs 当前话题，职责仍有重叠 |
+
+## 已确认并修复
+
+1. **`record_msg` 死代码**
+   - 有一段从 `inject` 复制的 `parts.append`，但 `parts` 未定义；
+   - 异常被逐个吞掉，里面的群记忆/按人摘要/工作空间注入从未生效；
+   - 已删除，保留 `inject` 里的正确实现。
+
+2. **旧反思当现在**
+   - `state.json.recent` 被注入为【近况】；
+   - 已移除该路径，旧经历只标【较早的经历（可能过时）】。
+
+3. **当前状态缺动作/任务/容器**
+   - `selfstate` 增加任务提示、刚做、葫芦状态；
+   - QQ 注入【状态锚点】+【游戏里刚发生】。
+
+4. **世界边界只有正则**
+   - `surface` 只记录/事后检测；
+   - 已加 `worlds.boundary_check` 语义裁判、结构化动作能力；
+   - 区分自述游戏经历与要求群友做游戏动作。
+
+5. **私聊读群摘要**
+   - `selfstate.tick` 默认群号；
+   - 已改为群号 / `private:<QQ>` 分会话键。
+
+6. **群聊气泡数**
+   - `max_segments` 只在均分模式生效；
+   - 已加群聊硬上限 2，私聊 `private_max_segments=0`。
+
+7. **承诺误收**
+   - `动身/回来再聊` 被当承诺；
+   - 已加 concrete 和寒暄过滤。
+
+8. **`ask` 动作世界歧义**
+   - 普通聊天“问”被当成 MUD 的 `ask ... about`；
+   - 已区分：只有 `ask X about Y` 才算 MUD 动作。
+
+## 仍存在的结构问题（未改）
+
+1. **三条事件流**：`bus` / `store.events` / `world.log` 仍各写一份。
+2. **`selfstate` 是全局单文件**：群聊/私聊/内心最后写入者覆盖；会话键只是临时缓解。
+3. **`group_memory` / `qq_mind` 职责重叠**：一个长期前情，一个当前话题，但都进 persona。
+4. **`state.json` 仍是旧反思**：身份/心境可用，但不能进入当前事实。
+5. **世界裁判每次回复多一次 LLM 调用**：有缓存，但延迟/成本需观察。
+6. **真实对话未复测**：以上修复都还没有新一轮群聊/私聊验证。
+
+## 结论
+
+这轮只做审查和已确认的死代码/边界修复，不继续扩张实现。下一步必须先用真实对话验证：
+- 群 2 条 / 私聊不限
+- 位置/任务/葫芦一致
+- 不再问群友游戏水源/路
+- 不再“问过又说没问”
+- 承诺列表干净
+
+验证通过后再决定是否合并三条事件流。
