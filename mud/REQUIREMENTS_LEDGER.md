@@ -1325,6 +1325,17 @@ north → look
 
 ---
 
+## 55. CI 失败修复（2026-10-28）
+
+- 失败 run：`28d1580` / 40704710411；job 在 `test_plan_turn.test_bad_exit_clears_plan` 失败。
+- 根因：清 plan 后 fallback 调 `mind.decide`；CI 无本地模型凭据，`llmcfg.chat` 抛
+  `RuntimeError: 模型配置不可用（AstrBot 未启动？）`。本地有凭据，所以假通过。
+- 修复：测试里 patch `mind.decide` 为 idle，测试 plan 清理，不依赖 LLM。
+- 提交：`8b91666`；CI run 40705441413 **success**。
+- 全量：`176/176` + aqi2 全套；world 不变。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
