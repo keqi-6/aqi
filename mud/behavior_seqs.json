@@ -82,20 +82,27 @@
  "去补水女浴室": {
   "goal": "去补水（女浴室）",
   "steps": [
-   "ask shelf about 江湖",
-   "ask Wu shi about 江湖"
+   "south",
+   "south",
+   "fill hulu"
   ],
-  "n": 44,
-  "ts": 1793161199.0383136,
+  "n": 45,
+  "ts": 1793161784.0319376,
   "pre": {
    "need": "water"
   },
   "abs": [
    {
-    "op": "ask"
+    "op": "locate"
    },
    {
-    "op": "ask"
+    "op": "plan"
+   },
+   {
+    "op": "go"
+   },
+   {
+    "op": "fill"
    }
   ]
  },
@@ -120,6 +127,38 @@
    },
    {
     "op": "scan"
+   }
+  ]
+ },
+ "西厢房": {
+  "goal": "西厢房",
+  "steps": [
+   "fill hulu",
+   "drink hulu",
+   "north"
+  ],
+  "n": 2,
+  "ts": 1793162002.6018612,
+  "pre": {
+   "need": "sleep"
+  },
+  "abs": [
+   {
+    "op": "fill"
+   },
+   {
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
+   },
+   {
+    "op": "locate"
+   },
+   {
+    "op": "plan"
+   },
+   {
+    "op": "go"
    }
   ]
  }

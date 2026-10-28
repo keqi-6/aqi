@@ -15,6 +15,11 @@ def test_canon():
     assert canon.canon("buy Jitui") == "buy jitui"
     assert canon.canon("look RIVER") == "look river"
 
+def test_room_star():
+    from aqi.body import parse
+    r = parse.look("柳秀山庄正厅 - ★\n这里明显的出口有 north 和 south。")
+    assert r.get("room") == "柳秀山庄正厅"
+
 def test_parse_look():
     raw = "集镇小道 - \n   这里明显的方向有 north、west。\n    二个葫芦(Hulu)\n"
     r = parse.look(raw)

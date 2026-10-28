@@ -203,7 +203,7 @@
   },
   "尚武堂": {
    "first": "10-28 10:44",
-   "visits": 68,
+   "visits": 75,
    "desc": "",
    "items": [
     "Ye guo"
@@ -211,8 +211,7 @@
    "npcs": [
     "shelf",
     "drink",
-    "Wu shi",
-    "Qianjin"
+    "Wu shi"
    ],
    "exits": [
     "south",
@@ -220,11 +219,11 @@
     "east",
     "west"
    ],
-   "last": "10-28 12:22"
+   "last": "10-28 12:33"
   },
   "岩桂花园": {
    "first": "10-28 10:47",
-   "visits": 54,
+   "visits": 58,
    "desc": "",
    "items": [],
    "npcs": [
@@ -237,7 +236,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 11:10",
+   "last": "10-28 12:30",
    "shop": [
     {
      "name": "牛皮酒袋",
@@ -290,6 +289,20 @@
     "north"
    ],
    "last": "10-28 11:06"
+  },
+  "柳秀山庄正厅": {
+   "first": "10-28 04:32",
+   "visits": 1,
+   "desc": "",
+   "items": [],
+   "npcs": [
+    "A shu",
+    "You kunyi"
+   ],
+   "exits": [
+    "north"
+   ],
+   "last": "10-28 04:32"
   }
  },
  "edges": {
@@ -321,14 +334,14 @@
   "集镇小道|northeast": "药铺",
   "药铺|southwest": "集镇小道",
   "山庄大门|north": "尚武堂",
-  "尚武堂|south": "西厢房",
+  "尚武堂|south": "柳秀山庄正厅",
   "岩桂花园|north": "尚武堂",
-  "尚武堂|west": "西厢房",
   "西厢房|north": "尚武堂",
   "女浴室|south": "西厢房",
   "西厢房|south": "女浴室",
-  "岩桂花园|south": "长廊",
-  "长廊|north": "岩桂花园"
+  "岩桂花园|south": "尚武堂",
+  "长廊|north": "岩桂花园",
+  "柳秀山庄正厅|north": "尚武堂"
  },
  "blocked": {}
 }

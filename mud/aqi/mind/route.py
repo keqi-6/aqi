@@ -19,14 +19,7 @@ def _graph():
         if k in _blocked or k.split("|")[0] + "|" + k.split("|")[1] in _blocked: continue
         a, d = k.split("|", 1)
         edges.setdefault(a, {})[d] = v
-    # 补反向边：MUD 里来回通常是对称的，单向记录也能走回去
-    REV = {"north": "south", "south": "north", "east": "west", "west": "east",
-           "up": "down", "down": "up", "n": "s", "s": "n", "e": "w", "w": "e"}
-    for a, ds in list(edges.items()):
-        for d, b in list(ds.items()):
-            r = REV.get(d)
-            if r and r not in edges.get(b, {}):
-                edges.setdefault(b, {})[r] = a
+    # 不自动补反向边：只走她真正记录过的路，避免凭空生成"尚武堂 south→西厢房"
     return edges, m.get("rooms", {})
 
 def path(frm, to):

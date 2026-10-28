@@ -408,21 +408,7 @@
  ],
  "goal_obj": null,
  "last_state": {
-  "location": "尚武堂",
-  "hp_num": {
-   "food": 376,
-   "max_food": 300,
-   "water": 286,
-   "max_water": 300,
-   "qi": 100,
-   "max_qi": 100,
-   "jing": 125,
-   "jingli": 1030,
-   "max_jingli": 100
-  },
-  "room_items": [],
-  "screen": "",
-  "raw": "\n",
+  "room": "尚武堂",
   "exits": [
    "south",
    "north"
@@ -433,49 +419,52 @@
   "npcs": [
    "shelf",
    "drink",
-   "Wu shi",
-   "Qianjin"
+   "Wu shi"
   ],
+  "location": "尚武堂",
+  "food": 324,
+  "max_food": 300,
+  "water": 134,
+  "max_water": 300,
+  "qi": 100,
+  "max_qi": 100,
+  "jing": 125,
+  "jingli": 1030,
+  "max_jingli": 100,
+  "status_text": "健康、疲倦",
   "inventory": [
    "Ye guo",
    "Hulu"
   ],
-  "status_text": "健康、疲倦",
+  "hp_num": {
+   "food": 324,
+   "max_food": 300,
+   "water": 134,
+   "max_water": 300,
+   "qi": 100,
+   "max_qi": 100,
+   "jing": 125,
+   "jingli": 1030,
+   "max_jingli": 100
+  },
+  "room_items": [
+   "Ye guo"
+  ],
+  "screen": "                        ｜     \n                            尚武堂              \n                              ｜     \n                          柳秀山庄正厅            \n尚武堂 - \n    你走进了一间开阔的武堂。纵横开阔几十丈，仿佛进入了一个开阔的广场。武馆内的\n兵器架(shelf)上的武器应有尽有，木人几十具成矩形排开，梅花桩、八卦阵也有数处。兵\n器架旁的八仙桌上摆着一盘野果，一壶茶水，练武渴了可以直接饮用(drink)。几名劲装的\n武师在里面或练习、或印证功夫，呵呵有声。“尚武堂”三个遒劲的大字悬于高梁。这里\n明显比一般的武馆都要宏大，更有气势。\n                                ※==※==※==※==※\n                                ※  尚  武  堂  ※\n                                ※==※==※==※==※\n    \n    \n    你可以看看(look):shelf。\n\n    这里明显的出口有 south 和 north。\n\n    二枚野果(Ye guo)\n    柳秀山庄「太乙教头」武师(Wu shi)\n> ",
+  "raw": "\n>>> look\n                            藏书阁              \n                              ｜     \n                            尚武堂              \n                              ｜     \n                          柳秀山庄正厅            \n尚武堂 - \n    你走进了一间开阔的武堂。纵横开阔几十丈，仿佛进入了一个开阔的广场。武馆内的\n兵器架(shelf)上的武器应有尽有，木人几十具成矩形排开，梅花桩、八卦阵也有数处。兵\n器架旁的八仙桌上摆着一盘野果，一壶茶水，练武渴了可以直接饮用(drink)。几名劲装的\n武师在里面或练习、或印证功夫，呵呵有声。“尚武堂”三个遒劲的大字悬于高梁。这里\n明显比一般的武馆都要宏大，更有气势。\n                                ※==※==※==※==※\n                                ※  尚  武  堂  ※\n                                ※==※==※==※==※\n    \n    \n    你可以看看(look):shelf。\n\n    这里明显的出口有 south 和 north。\n\n    二枚野果(Ye guo)\n    柳秀山庄「太乙教头」武师(Wu shi)\n> \n\n>>> hp\n\n┌───个人状态────────────┬──────────────────┐\n│【精神】 125     / 125      [100%]    │【精力】 1030    / 100     (+   0)  │\n│【气血】 100     / 100      [100%]    │【内力】 0       / 0       (+   0)  │\n│【真气】 0       / 0        [  0%]    │【战意】 68%                [正常]  │\n│【食物】 324     / 300      [很饱]    │【潜能】 8012                       │\n│【饮水】 134     / 300      [缺水]    │【经验】 290                        │\n├───────────────────┴──────────────────┤\n│【状态】 健康、疲倦                                                         │\n└─────────────────────────────北大侠客行────┘\n> \n\n>>> i\n\n┌──────────────────────────────────────┐\n│你共携带二十九件器物，负重约二十六斤，一成有余。                            │\n├─────────────────[装  备]─────────────────┤\n│                       -- [帽子]   ▃▆▃   [副兵] --                       │\n│                       -- [护面]   ▌- - ☆ [护腕] --                       │\n│                       -- [披风]   ▌ =▂ ▌[手套] --                       │\n│                       -- [护肩] ▅      █ [铠甲] --                       │\n│        紫纱小夹衫   (+1) [衣服] █      ▄ [护肩] --                       │\n│                       -- [腰带] ▌         [盾牌] --                       │\n│                       -- [主兵]            [护腿] --                       │\n│                       -- [护腿] ▄▄  ▄▄ [鞋子] 绣花小鞋   (+1)          │\n├─────────────────[饰  品]─────□腰挂一个锦囊□────┤\n│ [项链]--                                                          --[护心] │\n│ [戒指]--                                                          --[戒指] │\n├─────────────────[食  物]─────────────────┤\n│野果(Ye guo)×3          葫芦(Hulu)×23                                     │\n└─────────────────────────────北大侠客行────┘\n\n> ",
   "changes": {
-   "exits": true,
-   "lost": [
-    "Hulu",
-    "Ye guo"
+   "food": [
+    325,
+    324
+   ],
+   "water": [
+    135,
+    134
    ]
   },
   "inventory_count": 2
  },
  "log": [
-  {
-   "t": "11:15",
-   "task": "drink → drink → drink",
-   "ok": true
-  },
-  {
-   "t": "11:17",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "11:17",
-   "task": "look shelf → ask Wu shi about 这里",
-   "ok": true
-  },
-  {
-   "t": "11:18",
-   "task": "north → look",
-   "ok": true
-  },
-  {
-   "t": "11:20",
-   "task": "north → look",
-   "ok": true
-  },
   {
    "t": "11:21",
    "task": "south → look → follow a shu",
@@ -650,6 +639,31 @@
    "t": "12:23",
    "task": "south",
    "ok": true
+  },
+  {
+   "t": "12:29",
+   "task": "整备 → fill hulu → drink hulu → drink hulu → eat ye guo → eat ye guo",
+   "ok": true
+  },
+  {
+   "t": "12:29",
+   "task": "south → south → fill hulu",
+   "ok": true
+  },
+  {
+   "t": "12:30",
+   "task": "north → jq",
+   "ok": true
+  },
+  {
+   "t": "12:30",
+   "task": "按计划（任务动作）：south",
+   "ok": true
+  },
+  {
+   "t": "12:33",
+   "task": "fill hulu → drink hulu → north",
+   "ok": true
   }
  ],
  "critiques": [
@@ -706,32 +720,32 @@
  ],
  "attention": [
   {
-   "想": "去south看看",
+   "想": "去north看看",
    "权重": 0.6
   }
  ],
  "subgoals": [],
  "drives": {
-  "口渴": 0.01,
+  "口渴": 0.5,
   "饥饿": 0.0,
-  "想挣钱": 0.35,
-  "自主": 0.83,
+  "想挣钱": 0.1,
+  "自主": 0.76,
   "胜任": 0.62,
-  "关系": 0.46,
-  "意外": 0.0,
-  "好奇": 0.86,
+  "关系": 0.44,
+  "意外": 0.46,
+  "好奇": 1.0,
   "疲惫": 0.6,
-  "想说话": 0.48,
+  "想说话": 0.51,
   "困": 0.7,
-  "惦记事": 0.0
+  "惦记事": 0.7
  },
- "objectives_pending": false,
- "think": "困得眼睛发沉，任务也提示回厢房睡一觉——先往south回西厢房歇下。",
+ "objectives_pending": true,
+ "think": "这尚武堂有茶有水，先灌满葫芦补上出门的缺口，然后去北边没走过的地方看看。",
  "last_proactive_ts": 1793155308.5104692,
  "last_known_location": "尚武堂",
  "last_new_room_ts": 1793156792.4872563,
  "last_status_text": "健康、疲倦",
- "last_out": "",
+ "last_out": "\n>>> fill hulu\n这里没有地方可以装水。\n> \n>>> drink hulu\n葫芦已经被喝得一滴也不剩了。\n> \n>>> north\n藏书阁重地，未经庄主许可不得擅入！\n> ",
  "last_talk_ts": 1793155379.1789868,
  "kb_hints": [
   "杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。",
@@ -739,35 +753,27 @@
   "fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。"
  ],
  "last_plan": [
-  "south"
+  "fill hulu",
+  "drink hulu",
+  "north"
  ],
  "plan_hist": [
-  "ask shelf about 江湖 ask Wu shi about 江湖",
-  "north look",
-  "连着往北看了两回，都没动；脑子也困得发沉。既然怎么都不动，不如先歇一会儿，让眼睛",
-  "south"
+  "south south fill hulu",
+  "north jq",
+  "south",
+  "fill hulu drink hulu north"
  ],
- "aims": [
-  {
-   "id": "full",
-   "aim": "吃住都稳了，可以往没去过的地方走"
-  }
- ],
+ "aims": [],
  "wm": [
   {
-   "kind": "aim",
-   "text": "最要紧：吃住都稳了，可以往没去过的地方走",
-   "salience": 0.95
+   "kind": "recent",
+   "text": "刚发生：    柳秀山庄的岩桂花园可谓一处胜景。园内主要种植了岩桂花。海棠和茶花也点缀其间\n，海棠和茶花的味道均淡雅不馥的品类，所以四周全是岩桂花的香气。各类花开得并不十\n分繁盛，甚至在春日也不繁茂。但那一段段断断续续，若有若无的花香却是四时飘散弥漫\n在整个山庄。\n\n    这里明显的出口有 north 和 south。\n> ",
+   "salience": 0.85
   },
   {
    "kind": "affect",
    "text": "心情：想玩：想逗两句，放松",
    "salience": 0.75
-  },
-  {
-   "kind": "memory",
-   "text": "（联想到）在杂货铺：困得不行，可铺子里没床；出门还差那么多食水，先问问杨掌柜有没有便宜吃食，再往西边",
-   "salience": 0.6
   },
   {
    "kind": "knowledge",
@@ -791,28 +797,33 @@
   },
   {
    "kind": "memory",
-   "text": "在尚武堂：ask A shu about 睡觉 → north",
-   "salience": 0.22
+   "text": "在西厢房：ask You kunyi about 尚武堂 → look You kunyi",
+   "salience": 0.3
   },
   {
    "kind": "memory",
-   "text": "在杂货铺：困得不行，可这里没床，出门还差不少食水；先问杨掌柜买点干粮，再找地方睡。",
-   "salience": 0.0
+   "text": "在尚武堂：ask A shu about 睡觉 → north",
+   "salience": 0.2
+  },
+  {
+   "kind": "memory",
+   "text": "在尚武堂：south → sleep → look",
+   "salience": 0.17
   }
  ],
  "means": [],
- "last_dir": "south",
+ "last_dir": "north",
  "route": "",
  "candidates_raw": [
   {
    "kind": "move",
-   "cmd": "south",
+   "cmd": "north",
    "why": "出口",
    "need": "explore"
   },
   {
    "kind": "move",
-   "cmd": "north",
+   "cmd": "south",
    "why": "出口",
    "need": "explore"
   },
@@ -835,6 +846,12 @@
    "need": "water"
   },
   {
+   "kind": "info",
+   "cmd": "list",
+   "why": "记忆里的货过期了，重新看看",
+   "need": "info"
+  },
+  {
    "kind": "buy",
    "cmd": "buy Jiudai",
    "why": "货架：二十文铜板",
@@ -853,10 +870,16 @@
    "need": "quest"
   },
   {
-   "kind": "move",
-   "cmd": "east",
-   "why": "换个方向，别在这一直打转",
-   "need": "curious"
+   "kind": "ready",
+   "cmd": "hp",
+   "why": "整备：水还差 45%；没到谷口要求的八成",
+   "need": "ready"
+  },
+  {
+   "kind": "quest",
+   "cmd": "go 西厢房",
+   "why": "按任务提示：回到厢房睡一觉补充体力",
+   "need": "quest"
   },
   {
    "kind": "info",
@@ -871,22 +894,10 @@
    "need": "info"
   },
   {
-   "kind": "info",
-   "cmd": "localmaps",
-   "why": "看看附近还有什么地方",
-   "need": "info"
-  },
-  {
    "kind": "ask",
    "cmd": "ask shelf about 江湖",
    "why": "问问有没有活",
    "need": "quest"
-  },
-  {
-   "kind": "habit",
-   "cmd": "hp",
-   "why": "游侠习惯：先看看自己什么状态",
-   "need": "care"
   },
   {
    "kind": "habit",
@@ -901,15 +912,14 @@
    "need": "stock"
   },
   {
-   "kind": "help",
-   "cmd": "help learn",
-   "why": "学一下 learn 是干什么的",
-   "need": "grow"
+   "cmd": "look hulu",
+   "why": "先看看壶里还剩多少",
+   "need": "water"
   }
  ],
  "plans_draft": [
   {
-   "cmd": "south",
+   "cmd": "north",
    "why": "出口",
    "kind": "move",
    "need": "explore",
@@ -917,7 +927,7 @@
    "plan_steps": []
   },
   {
-   "cmd": "north",
+   "cmd": "south",
    "why": "出口",
    "kind": "move",
    "need": "explore",
@@ -949,6 +959,14 @@
    "plan_steps": []
   },
   {
+   "cmd": "list",
+   "why": "记忆里的货过期了，重新看看",
+   "kind": "info",
+   "need": "info",
+   "goal": "",
+   "plan_steps": []
+  },
+  {
    "cmd": "buy Jiudai",
    "why": "货架：二十文铜板",
    "kind": "buy",
@@ -973,10 +991,18 @@
    "plan_steps": []
   },
   {
-   "cmd": "east",
-   "why": "换个方向，别在这一直打转",
-   "kind": "move",
-   "need": "curious",
+   "cmd": "hp",
+   "why": "整备：水还差 45%；没到谷口要求的八成",
+   "kind": "ready",
+   "need": "ready",
+   "goal": "",
+   "plan_steps": []
+  },
+  {
+   "cmd": "go 西厢房",
+   "why": "按任务提示：回到厢房睡一觉补充体力",
+   "kind": "quest",
+   "need": "quest",
    "goal": "",
    "plan_steps": []
   },
@@ -997,26 +1023,10 @@
    "plan_steps": []
   },
   {
-   "cmd": "localmaps",
-   "why": "看看附近还有什么地方",
-   "kind": "info",
-   "need": "info",
-   "goal": "",
-   "plan_steps": []
-  },
-  {
    "cmd": "ask shelf about 江湖",
    "why": "问问有没有活",
    "kind": "ask",
    "need": "quest",
-   "goal": "",
-   "plan_steps": []
-  },
-  {
-   "cmd": "hp",
-   "why": "游侠习惯：先看看自己什么状态",
-   "kind": "habit",
-   "need": "care",
    "goal": "",
    "plan_steps": []
   },
@@ -1037,62 +1047,62 @@
    "plan_steps": []
   },
   {
-   "cmd": "help learn",
-   "why": "学一下 learn 是干什么的",
-   "kind": "help",
-   "need": "grow",
+   "cmd": "look hulu",
+   "why": "先看看壶里还剩多少",
+   "kind": "",
+   "need": "water",
    "goal": "",
    "plan_steps": []
   }
  ],
  "candidates": [
   {
-   "cmd": "ask shelf about 江湖",
-   "why": "问问有没有活",
-   "score": 0.586,
+   "cmd": "eat Ye guo",
+   "why": "看着能吃",
+   "score": 0.717,
    "plan_steps": [],
    "goal": "",
-   "why_score": "求知+0.3，社交+0.2，节奏+0.1"
+   "why_score": "整备+0.7，好奇+0.0，饿+0.0"
   },
   {
    "cmd": "jq",
    "why": "看看有没有活接",
-   "score": 0.56,
+   "score": 0.733,
    "plan_steps": [],
    "goal": "",
-   "why_score": "任务+0.3，钱+0.1，节奏+0.1"
+   "why_score": "任务+0.7，风险-0.1，节奏+0.1"
+  },
+  {
+   "cmd": "ask shelf about 江湖",
+   "why": "问问有没有活",
+   "score": 0.876,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "任务+0.7，社交+0.2，风险-0.1"
+  },
+  {
+   "cmd": "drink Hulu",
+   "why": "容器",
+   "score": 0.209,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "渴+0.2，好奇+0.0，整备+0.0"
+  },
+  {
+   "cmd": "fill Hulu",
+   "why": "先灌满带走",
+   "score": 0.209,
+   "plan_steps": [],
+   "goal": "",
+   "why_score": "渴+0.2，好奇+0.0，整备+0.0"
   },
   {
    "cmd": "score",
    "why": "看看自己的经验、钱和状态",
-   "score": 0.367,
+   "score": 0.028,
    "plan_steps": [],
    "goal": "",
-   "why_score": "求知+0.3，好奇+0.0"
-  },
-  {
-   "cmd": "skills",
-   "why": "看看自己会什么",
-   "score": 0.367,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "求知+0.3，好奇+0.0"
-  },
-  {
-   "cmd": "localmaps",
-   "why": "看看附近还有什么地方",
-   "score": 0.367,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "求知+0.3，好奇+0.0"
-  },
-  {
-   "cmd": "buy Jiudai",
-   "why": "货架：二十文铜板",
-   "score": 0.24,
-   "plan_steps": [],
-   "goal": "",
-   "why_score": "钱+0.1，节奏+0.1，好奇+0.0"
+   "why_score": "求知+0.1，风险-0.1，好奇+0.0"
   }
  ],
  "loop_warn": "你已经连续三次做同一件事，没有进展；换个地方或者换个办法",
@@ -1106,9 +1116,9 @@
   }
  ],
  "focal": [
-  "找水",
-  "问客栈",
-  "往东探路"
+  "找水灌葫芦",
+  "往北走不动",
+  "听江湖事"
  ],
  "stocked": "fill Hulu",
  "hot_memory": [
@@ -1118,8 +1128,8 @@
   "在酒铺问老汉水在哪",
   "在未明谷：四处看看，发现西边是树林",
   "在集镇小道：ask Xue muhua about 客栈 → southwest",
-  "在酒铺：list → ask lao han about 水 → north",
-  "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问老汉哪儿有水，顺便看看他卖不卖酒。"
+  "在酒铺：渴得嗓子冒烟，酒铺不是水源，先问问老汉哪儿有水，顺便看看他卖什么。",
+  "在酒铺：list → ask lao han about 水 → north"
  ],
  "opportunities": [
   {
@@ -1131,6 +1141,11 @@
    "kind": "explore",
    "text": "往 east 看看没去过",
    "cmd": "east"
+  },
+  {
+   "kind": "explore",
+   "text": "往 west 看看没去过",
+   "cmd": "west"
   },
   {
    "kind": "talk",
@@ -1146,39 +1161,30 @@
    "kind": "try",
    "text": "试试 auto",
    "cmd": "help auto"
-  },
-  {
-   "kind": "rest",
-   "text": "歇一会儿，看看四周"
   }
  ],
  "heard_qq": [],
- "last_surprise": 0.5,
- "last_surprise_why": "以为能走通，没动",
- "last_surprise_ts": 1793161432.2175212,
+ "last_surprise": 0.0,
+ "last_surprise_why": "装上了",
+ "last_surprise_ts": 1793162002.646943,
  "surprise_stats": {
-  "n": 344,
-  "sum": 68.1
+  "n": 349,
+  "sum": 69.4
  },
  "chat_availability": 1.0,
  "ctx_blocks": [
   "情绪",
   "通知",
-  "会做的配方",
-  "储备",
-  "在意的人"
+  "找地方",
+  "整备",
+  "储备"
  ],
  "recipe_index": "找水喝（渴了附近有水源）；补水到满（渴了在水边一次补足）；去测试地方（去测试地方）；测试任务（测试任务）；去补水（女浴室）（去补水（女浴室））",
- "recipe_steps": [
-  "north ;; look"
- ],
+ "recipe_steps": [],
  "memory_index": "fill 只能在有水：fill 只能在有水源的房间用（河边、溪边、湖）；商店、屋里不行。没水时先走到有水的地方。；fill 只在有水源：fill 只在有水源的房间有效（query resource/water），未明谷小溪边可以装水。；酒铺老汉能问出水源：酒铺老汉能问出水源，酒铺本身不卖水，渴了先找他打听再往镇上找河。；酒铺不是水源：酒铺不是水源，渴了先问老汉哪儿有水，顺便看他卖不卖酒。；杂货铺是商店：杂货铺是商店：可以 list 看货、buy 买；它不是水源，fill 用不了，水没了要去河边或买水喝。",
- "recipe_match": [
-  "north",
-  "look"
- ],
+ "recipe_match": [],
  "jq_hint": "回到厢房睡一觉补充体力",
- "jq_ts": 0,
+ "jq_ts": 1793161823.763273,
  "notices": [
   "问过A shu「厢房」了，换个问法",
   "这里灌不上水，可能不是水源，先换个地方",
@@ -1188,70 +1194,87 @@
   "问过A shu「山庄」了，换个问法",
   "问过A shu「厢房」了，换个问法",
   "这里灌不上水，可能不是水源，先换个地方",
-  "问过You kunyi「山庄」了，换个问法"
+  "问过You kunyi「山庄」了，换个问法",
+  "这里灌不上水，可能不是水源，先换个地方",
+  "这里灌不上水，可能不是水源，先换个地方",
+  "这里灌不上水，可能不是水源，先换个地方"
  ],
  "quest": {
-  "has_task": false,
+  "has_task": true,
   "finished": false,
-  "name": "",
+  "name": "西厢房",
   "kind": "",
   "remaining": "",
-  "raw": "",
-  "action": "",
+  "raw": "回到厢房睡一觉补充体力",
+  "action": "go 西厢房",
   "topics": [],
-  "tags": [],
-  "lines": []
+  "goal": "回到西厢房睡一觉以补充体力",
+  "tags": [
+   "sleep",
+   "go"
+  ],
+  "lines": [
+   "回到厢房睡一觉补充体力"
+  ]
  },
  "agenda": {
   "phase": "白天",
   "hint": "白天该进城、找活、见人；别在野地里耗"
  },
  "recent_cmds": [
+  "eat ye guo",
+  "eat ye guo",
   "south",
-  "ask You kunyi about 江湖",
+  "south",
+  "fill hulu",
   "north",
-  "look",
-  "ask shelf about 江湖",
-  "ask Wu shi about 江湖",
-  "north",
-  "look",
-  "south"
+  "jq",
+  "south",
+  "fill hulu",
+  "drink hulu",
+  "north"
  ],
  "water_left": "",
  "stock": {
-  "water": 0.9533333333333334,
-  "food": 1.2533333333333334,
+  "water": 0.45,
+  "food": 1.0833333333333333,
   "food_items": 1,
   "containers": 1
  },
  "readiness": {
-  "water": 0.9533333333333334,
-  "food": 1.2533333333333334,
+  "water": 0.45,
+  "food": 1.0833333333333333,
   "gaps": {
-   "water": 0.0,
+   "water": 0.45,
    "food": 0.0
   },
-  "ready": true,
-  "gate_ok": true
+  "ready": false,
+  "gate_ok": false
  },
  "supply_here": "青石桥头",
  "sip_gain": 27.9,
  "habit_supply": true,
  "frontier": [
   "north",
-  "east"
+  "east",
+  "west"
  ],
- "mental_map": "",
- "nav": null,
- "nav_text": "",
+ "mental_map": "你在尚武堂；走过：south→柳秀山庄正厅；没走过：north/east/west",
+ "nav": {
+  "need": "water",
+  "here": "尚武堂",
+  "options": [],
+  "unknown": true
+ },
+ "nav_text": "水不够；地图上没有已知的地方，得问人或往没走过的地方走",
  "inner_thoughts": [
-  "在尚武堂待了 12 分钟，还没动",
-  "在尚武堂待了 13 分钟，还没动",
-  "还没接活，得找人问问"
+  "在尚武堂待了 5 分钟，还没动",
+  "还惦记着：去补水（女浴室），下一步 south",
+  "还惦记着：去补水（女浴室），下一步 north"
  ],
- "self_brief": "此刻：游戏：尚武堂；身体在尚武堂（江湖；水286/食物376）；想玩：想逗两句，放松；这一路：在未明谷找水问路；你看重：好奇、从容；此刻注意：补信息：Youkunyi在哪；刚想：在尚武堂待了 13 分钟，还没动；还没接活，得找人问问；经验：jq 一般会给一条能做的线索",
+ "self_brief": "此刻：游戏：尚武堂；身体在尚武堂（江湖；水135/食物325）；想玩：想逗两句，放松；过去这一路（旧）：在尚武堂摸清了水与果子的补给节奏；你看重：好奇、从容、自立；此刻注意：补信息：Youkunyi在哪；刚想：还惦记着：去补水（女浴室），下一步 south；还惦记着：去补水（女浴室），下一步 north；经验：jq 一般会给一条能做的线索",
  "food_here": "尚武堂",
- "stay_count": 16,
+ "stay_count": 0,
  "water_here": null,
  "shop_memory": [],
  "npc_hint": "阿栖在尚武堂向游鲲翼询问江湖的事，游鲲翼想了一会儿说没有印象。",
@@ -1261,7 +1284,7 @@
    "text": "补信息：Youkunyi在哪",
    "score": 0.7,
    "why": "不知道才要找",
-   "since": 1793161337.2888472,
+   "since": 1793161987.899947,
    "ttl": 120
   },
   "candidates": [
@@ -1279,15 +1302,15 @@
    },
    {
     "kind": "attention",
-    "text": "去south看看",
+    "text": "去north看看",
     "score": 0.6,
     "why": "待了太久，该走走了"
    }
   ],
-  "updated": 1793161371.0863564
+  "updated": 1793161987.899947
  },
  "habit": null,
- "supply_cooldown": 1793160218.3586924,
- "self_choice_ts": 1793161232.4839413,
+ "supply_cooldown": 1793162002.5834663,
+ "self_choice_ts": 1793161988.8521206,
  "dressed": false
 }

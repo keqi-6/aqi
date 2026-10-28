@@ -14,7 +14,8 @@ def look(raw):
     out = {}
     ls = _lines(raw)
     for l in ls:
-        m = re.match(r"^([^\s\-]{2,14})\s*-\s*$", l.strip())
+        # 房间标题可能带 ★/☆ 标记，例如「柳秀山庄正厅 - ★」
+        m = re.match(r"^([^\s\-]{2,14})\s*-\s*(?:[★☆✦✧·\s].*)?$", l.strip())
         if m:
             out["room"] = m.group(1)
     m = re.search(r"(?:方向|出口)有\s*([^\n。]+)", raw or "")
