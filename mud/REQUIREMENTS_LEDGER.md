@@ -2168,3 +2168,17 @@ P3-C2 的“水/容器/储备”真机达成；后续再观察 24h 储备。
 
 验证：`177/177` + aqi2 **78 套**（老字符串+新 float 都能生成索引）。
 无 live；QQ 未动。
+
+---
+
+## 102. P4 人设演化复盘（2026-10-29）
+
+真实现场：
+- `card.grown.traits` 与 `state.traits` 均为 8 条，`same=True`，`state.persona_source=card`；
+- `card.weights()` 会读 grown traits/habits/rules 影响效用权重；
+- AstrBot `persona` list 空，persona_live 注入 state（card 投影），不是第二份人格。
+
+结论：
+- PERSONA-1 + 数据同步后，card 是 traits 真源，state 是投影；
+- 不写 AstrBot persona 配置、不 live；人设演化路径可用。
+- 现有测试 `177+78`；本轮无代码，只做数据同步/复盘。
