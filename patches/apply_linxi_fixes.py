@@ -102,6 +102,14 @@ def main():
                       "            _is_private_evt = not bool(event.get_group_id())\n"
                       "        if not event.get_extra(\"smart_wakeup_triggered\") and not _is_private_evt:\n"
                       "            return")
+    if "private_split_invoke" not in s:
+        s = s.replace("        if self.splitter_enabled and event.is_at_or_wake_command:\n            await self._splitter_process(event)",
+                      "        try:\n"
+                      "            _priv_split = bool(event.is_private_chat())\n"
+                      "        except Exception:\n"
+                      "            _priv_split = not bool(event.get_group_id())\n"
+                      "        if self.splitter_enabled and (event.is_at_or_wake_command or _priv_split):\n"
+                      "            await self._splitter_process(event)")
     if "private_max_segments" not in s:
         s = s.replace("        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))",
                       "        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))\n"
