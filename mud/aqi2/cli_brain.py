@@ -58,8 +58,9 @@ def _budget_ok():
     try:
         import budget
         g, c, d, spent = budget.total()
-        if spent >= budget.CAP_YUAN or budget.cost(g) >= budget.GAME_CAP:
-            print(f"budget_blocked: total={spent:.3f}/{budget.CAP_YUAN} game={budget.cost(g):.3f}/{budget.GAME_CAP}")
+        gc = budget.cost(g)
+        if gc >= budget.GAME_CAP:
+            print(f"budget_blocked: game={gc:.3f}/{budget.GAME_CAP} total={spent:.3f}")
             return False
     except Exception:
         pass
