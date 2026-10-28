@@ -371,110 +371,11 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     if world.get("dead"):
         _b, _ = observe(full=True)
         return True, "已死亡，等复活", _b, [], ""
-    # 持续动作：跟随中
     try:
-        from aqi.mind import follow as _fw
-        if _fw.active(world):
-            _stop, _why = _fw.should_stop(world, world.get("quest") or {})
-            if _stop:
-                _fw.stop(world, _why)
-            else:
-                _b, _ = observe(full=True)
-                return True, "跟随中：" + str((world.get("follow") or {}).get("target", "")), _b, [], ""
-    except Exception:
-        pass
-    # 临时路线：别人口述的指引，走一步核一步，不盲信
-    try:
-        from aqi.mind import guidance as _gd
-        if _gd.active(world):
-            _stp = _gd.next_step(world)
-            _ex = set(st.get("exits") or [])
-            if not _stp or (_ex and _stp.get("dir") not in _ex):
-                _gd.clear(world); world.setdefault("notices", []).append("这条路和眼前出口对不上，先停下")
-                return False, "指引和出口不符，停下", st, [], ""
-            _bf, _ = observe(full=True)
-            _o = send_wait(_stp["dir"])
-            _af, _ = observe(full=True)
-            _v = _gd.verify(world, _bf, _af, _o)
-            _gd.note(world, _v.get("ok"), _v.get("why", ""))
-            if _v.get("ok"): _gd.advance(world)
-            else: world.setdefault("notices", []).append("路不对：" + (_v.get("why") or "")[:40])
-            return bool(_v.get("ok")), "按指引：" + _stp["dir"], _bf, [_stp["dir"]], _o
-    except Exception:
-        pass
-    # 生理见底：先中断计划，去已知水源/找水；这不是任务脚本，是活命
-    try:
-        _hpc = st.get("hp_num") or {}
-        if num(_hpc, "water") <= 0 or num(_hpc, "food") <= 0:
-            try:
-                from aqi.mind import plan as _pc0
-                _pc0.clear(world)
-            except Exception:
-                pass
-            _kw = ""
-            try:
-                from aqi.mind import info as _ic0
-                _kw = _ic0.known_water() if num(_hpc, "water") <= 0 else ""
-            except Exception:
-                pass
-            if _kw and _kw != (st.get("location") or ""):
-                try:
-                    from aqi.mind import route as _rc0
-                    _seq = _rc0.steps(st.get("location") or "", _kw)
-                    if _seq:
-                        _bf, _ = observe(full=True)
-                        _o = send_wait(_seq[0][0])
-                        return True, "渴急了，去" + _kw, _bf, [_seq[0][0]], _o
-                except Exception:
-                    pass
-            if _kw and _kw == (st.get("location") or ""):
-                try:
-                    from aqi.body import containers as _ctc
-                    _hv = str((_ctc.peek("hulu") or {}).get("level") or "")
-                    _cmd = "drink hulu" if _hv not in ("", "空") else "fill hulu"
-                    _bf, _ = observe(full=True)
-                    _o = send_wait(_cmd)
-                    return True, "在水边：" + _cmd, _bf, [_cmd], _o
-                except Exception:
-                    pass
-            # 没有已知水源/可执行动作时，不在这里 return，交给后面的问人/探索候选
-    except Exception:
-        pass
-    # 计划执行：路线已定，就自然走完；只在路断/濒死时退出
-    try:
-        from aqi.mind import plan as _plan
-        if _plan.active(world):
-            _stp = _plan.next_step(world)
-            _ex = set(st.get("exits") or [])
-            _hp = st.get("hp_num") or {}
-            _age = time.time() - float((world.get("plan") or {}).get("ts") or 0)
-            _bad = ((not _stp) or (_ex and _stp not in _ex) or (num(_hp, "water") < 35)
-                    or (num(_hp, "food") < 35) or _age > 1200)
-            if _bad:
-                _plan.clear(world)
-            else:
-                _goal = (world.get("plan") or {}).get("goal", "")
-                _all_steps = list((world.get("plan") or {}).get("steps") or [])
-                _o = send_wait(_stp[:40])
-                if error_of(_o):
-                    _plan.clear(world)
-                    world.setdefault("notices", []).append("计划这一步没走通，停下重想")
-                    _b, _ = observe(full=True)
-                    return False, "计划这一步失败，停下", _b, [_stp], _o
-                _plan.advance(world)
-                if not _plan.active(world):
-                    try:
-                        from aqi.mind import behavior as _bh, intentions as _I4
-                        _bh.record(_goal, _all_steps, ok=not re.search(r"什么？|你不能|没有这样", _o or ""), state=st, world=world)
-                        for _it in _I4.all():
-                            if _it.get("status") == "active" and (_goal[:4] in _it.get("goal", "") or _it.get("goal", "")[:4] in _goal):
-                                _I4.touch(_it["id"], progress=min(0.9, float(_it.get("progress", 0)) + 0.4),
-                                          note="按计划到了")
-                                break
-                    except Exception:
-                        pass
-                _b, _ = observe(full=True)
-                return True, f"按计划（{_goal[:14]}）：{_stp}", _b, [_stp], _o
+        from aqi.game.reflexes import run as _run_reflex
+        _ref = _run_reflex(st, world, send_wait, observe)
+        if _ref is not None:
+            return _ref
     except Exception:
         pass
     # 快路径：熟练习惯先做，命中就不进入慢思考

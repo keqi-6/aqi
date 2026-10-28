@@ -1460,6 +1460,19 @@ def test_world_boundary():
     finally:
         U.parse = old
 
+def test_reflex_survival():
+    from aqi.game import reflexes
+    from aqi.mind import info
+    old = info.known_water
+    info.known_water = lambda: "尚武堂"
+    def send(cmd): return "走了一步\n> "
+    def observe(full=None): return {"location": "柳秀山庄正厅", "hp_num": {"water": 0}}, ""
+    try:
+        r = reflexes.survival({"location": "柳秀山庄正厅", "hp_num": {"water": 0}}, {}, send, observe)
+        assert r and r[0] is True
+    finally:
+        info.known_water = old
+
 def test_action_runner():
     from aqi.game.action_runner import run_commands
     sent = []
