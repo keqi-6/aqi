@@ -23,6 +23,29 @@ def learn(kind, room):
     if room not in arr: arr.append(room); arr[:] = arr[-20:]
     runtime.save("place_learned", d)
 
+def find_item(item, start, map_data=None):
+    """记忆里哪间房地上有过这个物品，返回第一步路线。"""
+    from aqi.mind import route
+    if map_data is None:
+        import json
+        try: map_data = json.load(open(MUD + "/map.json", encoding="utf-8"))
+        except Exception: map_data = {}
+    item = str(item or "").strip().lower()
+    rooms = map_data.get("rooms") or {}
+    # 先看脚下
+    if any(item == str(x).strip().lower() for x in ((rooms.get(start) or {}).get("items") or [])):
+        return {"room": start, "first": "", "here": True}
+    best = None
+    for name, r in rooms.items():
+        if not any(item == str(x).strip().lower() for x in (r.get("items") or [])): continue
+        seq = route.steps(start, name)
+        if not seq: continue
+        if best is None or len(seq) < best[0]:
+            _f = seq[0]
+            best = (len(seq), {"room": name, "first": (_f[0] if isinstance(_f, (list, tuple)) else _f),
+                               "route": route.describe_steps(start, name)})
+    return best[1] if best else None
+
 def find_npc(npc, start, map_data=None):
     """去记忆里上次见到这个 NPC 的房间。"""
     from aqi.mind import route

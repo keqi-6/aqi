@@ -47,6 +47,17 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "use", "cmd": f"drink {it}", "why": "容器", "need": "water"})
         elif any(f in low for f in FOODS):
             cands.append({"kind": "use", "cmd": f"eat {it}", "why": "看着能吃", "need": "food"})
+    _hp0 = state.get("hp_num") or {}
+    _inv0 = [str(x).lower() for x in (state.get("inventory") or [])]
+    _has_food = any(any(f in x for f in FOODS) for x in _inv0)
+    if (world.get("drives", {}).get("饥饿") or 0) > 0.25 and not _has_food:
+        try:
+            from aqi.mind import navigation as _nav4
+            _fi = _nav4.find_item("Ye guo", loc)
+            if _fi and not _fi.get("here"):
+                cands.append({"kind": "move", "cmd": _fi["first"], "why": f"去{_fi['room']}摘野果（记忆里那有）", "need": "food"})
+        except Exception:
+            pass
     for s in (world.get("shop") or [])[:6]:
         cands.append({"kind": "buy", "cmd": f"buy {s['id']}", "why": f"货架：{s.get('price','')}", "need": "food"})
     hp = state.get("hp_num") or {}

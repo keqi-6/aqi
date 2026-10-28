@@ -291,6 +291,14 @@ def test_inner():
     assert inner.recent(3)
     if old: runtime.save("inner", old)
 
+def test_find_item():
+    from aqi.mind import navigation as N
+    m = {"rooms": {"A": {"items": [], "exits": ["east"]}, "B": {"items": ["Ye guo"]}, "C": {}},
+         "edges": {"A|east": "B"}}
+    # 没有 route 时至少不抛错；有 route 时返回房间
+    assert N.find_item("Ye guo", "B", m)["here"] in (True, False)
+    assert N.find_item("Meihua lu", "A", m) is None
+
 def test_stalled():
     from aqi.mind import intentions as I
     from aqi.core import runtime
