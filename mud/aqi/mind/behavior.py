@@ -26,29 +26,38 @@ def _pre(goal, state, world):
 def record(goal, steps, ok=True, state=None, world=None):
     steps = [str(s) for s in (steps or []) if str(s).strip()]
     if not ok or len(steps) < 2: return None
+    from aqi.mind import ops
+    abs_steps = ops.abstract(steps)
     d = runtime.load(KEY, {})
     k = _norm(goal)[:40] or "未命名"
     pre = _pre(goal, state, world)
     e = d.setdefault(k, {"goal": str(goal)[:60], "steps": steps[:8], "n": 0, "ts": 0, "pre": pre})
-    e["steps"] = steps[:8]; e["n"] = int(e.get("n", 0)) + 1; e["ts"] = time.time()
+    e["steps"] = steps[:8]; e["abs"] = abs_steps; e["n"] = int(e.get("n", 0)) + 1; e["ts"] = time.time()
     if pre: e["pre"] = pre
     runtime.save(KEY, d)
     if e["n"] >= 2:
         try:
             from aqi.memory import recipes
-            recipes.save(str(goal)[:40], str(goal)[:60], steps[:8], background=True, source="behavior", pre=pre)
+            recipes.save(str(goal)[:40], str(goal)[:60], steps[:8], background=True, source="behavior", pre=pre, abs_steps=abs_steps)
         except Exception:
             pass
     return e
 
 def lookup(goal, state=None, world=None):
-    # 先信"自己走成功过"的序列，再信早先的配方；都要过前置条件
+    # 通用步骤 → 按当前地图/背包落地；落不了就不硬编
     k = _norm(goal)[:40]
     e = (runtime.load(KEY, {}) or {}).get(k)
+    abs_steps = []
     try:
         from aqi.memory import recipes as _r
         if e and e.get("steps") and _r._pre_ok(e.get("pre"), state or {}, world or {}):
-            return list(e["steps"])[:8]
+            abs_steps = e.get("abs") or []
+        if not abs_steps:
+            ab = _r.abstract_for(str(goal), 1, state, world)
+            abs_steps = ab[0] if ab else []
+        if abs_steps:
+            from aqi.mind import ops
+            return ops.instantiate(abs_steps, state or {}, world or {}, goal=str(goal))
         st = _r.match_steps(str(goal), 1, state, world)
         if st: return [str(x) for x in st][:8]
     except Exception:

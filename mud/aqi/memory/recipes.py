@@ -35,13 +35,14 @@ def _pre_ok(pre, state, world):
         if str(it).lower() not in inv: return False
     return True
 
-def save(name, purpose, steps, background=False, source="learn", pre=None):
+def save(name, purpose, steps, background=False, source="learn", pre=None, abs_steps=None):
     name = str(name).strip()[:20]
     steps = [str(s).strip() for s in (steps or []) if str(s).strip()]
     if not name or len(steps) < 2: return None
     old = next((r for r in all() if r["name"] == name), None)
     meta = {"purpose": str(purpose)[:60], "steps": steps, "background": bool(background),
-            "ok": 0, "fail": 0, "source": source, "pre": pre or (old or {}).get("pre") or {}}
+            "ok": 0, "fail": 0, "source": source, "pre": pre or (old or {}).get("pre") or {},
+            "abs": abs_steps or (old or {}).get("abs") or []}
     return S.put(NS, name, kind="recipe", meta=meta, importance=0.7, world="mud")
 
 def all():
@@ -55,7 +56,8 @@ def all():
         except Exception: m = {}
         out.append({"id": i, "name": name, "purpose": m.get("purpose", ""),
                     "steps": m.get("steps") or [], "ok": m.get("ok", 0), "fail": m.get("fail", 0),
-                    "background": m.get("background", False), "pre": m.get("pre") or {}})
+                    "background": m.get("background", False), "pre": m.get("pre") or {},
+                    "abs": m.get("abs") or []})
     return out
 
 def index(n=6):
@@ -75,6 +77,19 @@ def match(query, k=2, state=None, world=None):
         if score >= 1: out.append((score, r))
     out.sort(key=lambda x: -x[0])
     return [r for _, r in out[:k]]
+
+def abstract_for(query, k=1, state=None, world=None):
+    out = []
+    for r in match(query, k, state, world):
+        if r.get("abs"):
+            out.append(r["abs"]); continue
+        try:
+            from aqi.mind import ops
+            a = ops.abstract(r.get("steps") or [])
+            if a: out.append(a)
+        except Exception:
+            pass
+    return out
 
 def match_steps(query, k=1, state=None, world=None):
     """返回 [[step,...], ...]，供候选/执行直接使用。"""
