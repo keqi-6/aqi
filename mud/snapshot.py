@@ -69,6 +69,25 @@ def create(root="/opt/qqbot", out_dir=None, keep=7, tag=""):
     return final, manifest
 
 
+def restore(path, root):
+    """解包快照到 root；拒绝路径穿越；store.db 做 integrity_check。"""
+    root = os.path.abspath(root)
+    os.makedirs(root, exist_ok=True)
+    with tarfile.open(path, "r:gz") as t:
+        t.extractall(root, filter="data")
+    db = os.path.join(root, "data", "store.db")
+    ok, detail = True, "no_db"
+    if os.path.exists(db):
+        try:
+            c = sqlite3.connect(db)
+            detail = c.execute("PRAGMA integrity_check").fetchone()[0]
+            ok = (detail == "ok")
+            c.close()
+        except Exception as e:
+            ok, detail = False, str(e)[:80]
+    return {"ok": ok, "root": root, "db": db, "detail": detail}
+
+
 if __name__ == "__main__":
     p, m = create()
     print("snapshot:", p)
