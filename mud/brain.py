@@ -438,9 +438,11 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         _h = _hb.best(st, world)
         world["habit"] = _h
         _hp9 = st.get("hp_num") or {}
-        if (_h and not world.get("plan") and min((_hp9.get("water") or 999), (_hp9.get("food") or 999)) > 35):
+        if (_h and not world.get("plan") and min((_hp9.get("water") or 999), (_hp9.get("food") or 999)) > 35
+                and _hb.allow(_h["cmd"], st)):
             _o = send_wait(_h["cmd"][:40])
             _b, _ = observe(full=True)
+            _hb.note_result(_h["cmd"], st, _b)
             return True, f"习惯：{_h['cmd']}（{_h['strength']}）", _b, [_h["cmd"]], _o
     except Exception:
         world["habit"] = None
@@ -450,8 +452,9 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         _loc = st.get("location") or ""
         _w_need = (_r.get("water") is not None and _r["water"] < 0.95)
         _f_need = (_r.get("food") is not None and _r["food"] < 0.95)
-        _at_w = world.get("water_here") == _loc and _w_need
-        _at_f = world.get("food_here") == _loc and _f_need
+        _cool = time.time() - float(world.get("supply_cooldown") or 0) < 600
+        _at_w = world.get("water_here") == _loc and _w_need and not _cool
+        _at_f = world.get("food_here") == _loc and _f_need and not _cool
         if not _r.get("ready") and (_at_w or _at_f):
             _routine = _supply_routine(st, world)
             if _routine:
@@ -651,6 +654,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         _filled = any(str(c).lower().startswith("fill") for c in (cmds or [])) and bool(re.search(r"灌满|装满了|满了", allout or ""))
         _got_food = any(str(c).lower().startswith("get") for c in (cmds or [])) and len(_post_inv) > len(_pre_inv)
         _loc = before.get("location") or st.get("location")
+        _w0, _w1 = (_pre.get("water") or 0), (_post.get("water") or 0)
+        if any(str(c).lower().startswith(("fill", "drink")) for c in (cmds or [])) and _w1 <= _w0:
+            world["water_here"] = None
+            world["supply_cooldown"] = time.time()
+            world.setdefault("notices", []).append("这里补水没涨，可能不是水源，先换个地方")
         if _filled:
             world["water_here"] = _loc
             try:

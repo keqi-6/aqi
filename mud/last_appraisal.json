@@ -4,12 +4,12 @@
   "一致": 1.0,
   "能动": "self",
   "确定": 0.7,
-  "新颖": 0.3
+  "新颖": 0.5
  },
  "emotions": {
   "play": 0.08,
-  "seeking": 0.05
+  "seeking": 0.1
  },
- "importance": 0.89,
- "why": "整备 → drink hulu → drink hulu"
+ "importance": 0.95,
+ "why": "north → look"
 }

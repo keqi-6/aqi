@@ -1,10 +1,10 @@
 {
  "focus": {
-  "kind": "attention",
-  "text": "objective:去镇上看看有没有活接",
-  "score": 0.9,
-  "why": "她自己说要做的",
-  "since": 1793152296.895291,
+  "kind": "mud",
+  "text": "north → look",
+  "score": 0.5,
+  "source": "mud",
+  "since": 1793153689.5652447,
   "ttl": 120
  },
  "candidates": [
@@ -21,6 +21,12 @@
    "why": "她自己说要做的"
   },
   {
+   "kind": "attention",
+   "text": "去桥头看看水里有没有鱼。",
+   "score": 0.85,
+   "why": "她在聊天里答应了这件事"
+  },
+  {
    "kind": "info",
    "text": "补信息：哪里有床/客栈",
    "score": 0.7,
@@ -33,5 +39,5 @@
    "why": "待了太久，该走走了"
   }
  ],
- "updated": 1793152337.7508836
+ "updated": 1793153689.565249
 }

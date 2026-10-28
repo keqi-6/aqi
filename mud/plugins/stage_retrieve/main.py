@@ -138,7 +138,8 @@ def stage_retrieve(ctx, state, world):
         _r = _rd.state(state)
         world["readiness"] = _r
         _loc = state.get("location") or ""
-        _at_supply = (world.get("water_here") == _loc) or (world.get("food_here") == _loc)
+        _cool = time.time() - float(world.get("supply_cooldown") or 0) < 600
+        _at_supply = ((world.get("water_here") == _loc) or (world.get("food_here") == _loc)) and not _cool
         if not _r["ready"]:
             cands.append({"kind": "ready", "cmd": "hp", "why": "整备：" + _rd.summary(state), "need": "ready"})
             if _at_supply:

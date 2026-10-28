@@ -326,6 +326,21 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_habit_guard():
+    from aqi.mind import habits as H
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        st = {"location": "河边", "inventory": ["Hulu"], "hp_num": {"water": 100}}
+        assert H.allow("fill hulu", st)
+        H.note_result("fill hulu", st, dict(st))
+        assert not H.allow("fill hulu", st)
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_learn_cmd():
     from aqi.mind import learn_cmd as L
     from aqi.core import runtime

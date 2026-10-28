@@ -90,8 +90,11 @@ def best(state, world):
     hp = state.get("hp_num") or {}
     cands = []
     if world.get("water_here") == loc and containers_count(state):
-        if (hp.get("water") or 0) < 280: cands.append(("fill hulu", "at:water"))
-        cands.append(("drink hulu", "at:water"))
+        from aqi.body import containers as _ct
+        _c = _ct.peek("hulu") or {}
+        _lv = str(_c.get("level") or "")
+        if _lv not in ("满",) and (hp.get("water") or 0) < 290: cands.append(("fill hulu", "at:water"))
+        if _lv not in ("空",): cands.append(("drink hulu", "at:water"))
     fi = _food_item(state)
     if fi and (drv.get("饥饿") or 0) > 0.25: cands.append((f"eat {fi}", "need:food"))
     ri = _room_item(state)
@@ -102,3 +105,38 @@ def best(state, world):
         s = strength(cue, cmd)
         if s > bs: bestc, bs = cmd, s
     return {"cmd": bestc, "strength": round(bs, 2), "threshold": THRESH} if bestc and bs >= THRESH else None
+
+
+LKEY = "habit_last"
+
+def _sig(state):
+    hp = state.get("hp_num") or {}
+    try:
+        from aqi.body import containers as _ct
+        cv = tuple(sorted((k, str((v or {}).get("level") or "")) for k, v in (_ct.load() or {}).items()))
+    except Exception:
+        cv = ()
+    return (hp.get("water"), hp.get("food"), tuple(state.get("inventory") or []), cv)
+
+def allow(cmd, state):
+    """同一动作、状态没变、5 分钟内重复 → 不执行（防死循环）。"""
+    from aqi.core import runtime
+    e = (runtime.load(LKEY, {}) or {}).get(str(cmd))
+    if not e: return True
+    if time.time() - float(e.get("ts", 0)) > 300: return True
+    return e.get("sig") != _sig(state)
+
+def note_result(cmd, before, after):
+    """执行后记录；如果状态没变，说明这个习惯此刻无效，降强度。"""
+    from aqi.core import runtime
+    d = runtime.load(LKEY, {})
+    changed = _sig(before) != _sig(after)
+    d[str(cmd)] = {"ts": time.time(), "sig": _sig(after)}
+    runtime.save(LKEY, d)
+    if not changed:
+        hs = runtime.load(HKEY, {})
+        for k in list(hs.keys()):
+            if k.endswith("|" + str(cmd)[:30]):
+                hs[k]["s"] = max(0.0, float(hs[k].get("s", 0)) - 0.5)
+        runtime.save(HKEY, hs)
+    return changed

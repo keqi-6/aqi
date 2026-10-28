@@ -16,11 +16,11 @@
   "id": "81f780be",
   "goal": "去桥头看看水里有没有鱼。",
   "why": "self",
-  "next": "",
+  "next": "fill hulu",
   "progress": 0.0,
   "status": "active",
   "created": 1793152354.0023766,
-  "last": 1793152354.002377,
+  "last": 1793153025.2545826,
   "last_progress_at": 1793152354.0023773,
   "ttl": 259200,
   "notes": []
