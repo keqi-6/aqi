@@ -136,7 +136,8 @@
    "log_factor": 0.8,
    "random_min": 1.0,
    "random_max": 3.0,
-   "fixed_delay": 1.5
+   "fixed_delay": 1.5,
+   "private_max_segments": 0
   }
  },
  "fetcher": {

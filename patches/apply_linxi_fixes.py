@@ -78,6 +78,24 @@ def main():
             self._interject_factor = 1.0''')
         s = s.replace("        return min(prob, 1.0)  # 上限为1",
                       "        try:\n            prob *= float(getattr(self, \"_interject_factor\", 1.0))\n        except Exception:\n            pass\n        return min(prob, 1.0)")
+    if "private_max_segments" not in s:
+        s = s.replace("        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))",
+                      "        self.max_segments = splitter_adv.get(\"max_segments\", splitter_config.get(\"max_segments\", 7))\n"
+                      "        # 私聊不受群聊气泡上限约束；0 表示不额外限制\n"
+                      "        self.private_max_segments = int(splitter_adv.get(\"private_max_segments\", 0) or 0)")
+        s = s.replace("        segments = self._merge_orphan_segments(segments)",
+                      "        segments = self._merge_orphan_segments(segments)\n"
+                      "        # 群聊硬上限；私聊不套用群限制\n"
+                      "        try:\n"
+                      "            _is_private = bool(event.is_private_chat())\n"
+                      "        except Exception:\n"
+                      "            _is_private = not bool(event.get_group_id())\n"
+                      "        _cap = self.private_max_segments if _is_private else int(self.max_segments or 0)\n"
+                      "        if _cap and len(segments) > _cap:\n"
+                      "            _head = segments[:_cap - 1]\n"
+                      "            _merged = []\n"
+                      "            for _seg in segments[_cap - 1:]: _merged.extend(_seg)\n"
+                      "            segments = _head + [_merged]")
     if "限流拦截" not in s:
         s = s.replace("        group_id = event.message_obj.group_id\n        if group_id and group_id in self._llm_running_groups:",
 '''        group_id = event.message_obj.group_id

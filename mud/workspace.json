@@ -1,127 +1,39 @@
 {
  "channels": {
   "mud": {
-   "focus": {
-    "channel": "mud",
-    "kind": "mud",
-    "text": "按计划：任务动作",
-    "score": 1.1,
-    "source": "plan",
-    "since": 1793166512.3910546,
-    "ttl": 120,
-    "why": "已经承诺的路线",
-    "repeat": 0
-   },
-   "items": [
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：票号在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793166512.3910546,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "按计划（任务动作）：south",
-     "score": 0.5,
-     "source": "mud",
-     "since": 1793166521.649763,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "按计划：任务动作",
-     "score": 1.1,
-     "source": "plan",
-     "since": 1793166530.1325996,
-     "ttl": 120,
-     "why": "已经承诺的路线",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：Youkunyi在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793166530.1325996,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：you在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793166530.1325996,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：西厢房在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793166530.1325996,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：票号在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793166530.1325996,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "按计划（任务动作）：south",
-     "score": 0.5,
-     "source": "mud",
-     "since": 1793166539.444181,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    }
-   ],
+   "focus": null,
+   "items": [],
    "updated": 1793166539.444181
   },
   "qq": {
    "focus": null,
-   "items": [],
-   "updated": 1793166410.1194353
+   "items": [
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "还在路上吗",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793166903.4293535,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "还在路上吗",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793166903.8636556,
+     "ttl": 120,
+     "why": "",
+     "repeat": 1
+    }
+   ],
+   "updated": 1793166903.8636556
   }
  },
- "broadcast": [
-  {
-   "channel": "mud",
-   "kind": "mud",
-   "text": "按计划：任务动作",
-   "score": 1.1,
-   "source": "plan",
-   "since": 1793166512.3910546,
-   "ttl": 120,
-   "why": "已经承诺的路线",
-   "repeat": 0
-  }
- ],
+ "broadcast": [],
  "updated": 0
 }
