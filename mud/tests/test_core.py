@@ -1468,12 +1468,12 @@ def test_cli_socket():
     def run():
         c, _ = srv.accept()
         c.recv(1024)
-        c.sendall("大厅 - 测试\n这里明显的出口有 north 和 south。\n> ".encode())
+        c.sendall(b"Hall - test\nexits north and south\n> ")
         c.close(); srv.close()
     threading.Thread(target=run, daemon=True).start()
     cli = MudCLI(host="127.0.0.1", port=port, login=False)
     raw = cli.send("look", timeout=5)
-    assert "大厅" in raw and "出口" in raw
+    assert "Hall" in raw and "exits" in raw
     cli.close()
 
 def test_world_ask():

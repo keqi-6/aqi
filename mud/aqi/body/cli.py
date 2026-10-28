@@ -1,7 +1,7 @@
 """MUD CLI 适配层：一条长连接，直接发送文本命令，按提示符收取结果。
 不是屏幕自动化，也不是 MCP；就是 MUD 原生的命令行。
 """
-import json, os, re, select, socket, time
+import codecs, json, os, re, select, socket, time
 
 LOG = "/tmp/mud_session.log"
 HOST, PORT = "mud.pkuxkx.net", 8080
@@ -16,6 +16,7 @@ class MudCLI:
         self.connected = False
         self.logged_in = False
         self.auto_login = login
+        self._decoder = codecs.getincrementaldecoder("gbk")("replace")
 
     def connect(self, timeout=15):
         if self.connected: return
@@ -35,11 +36,8 @@ class MudCLI:
         if not data:
             self.connected = False
             return ""
-        try:
-            txt = data.decode("utf-8")
-        except UnicodeDecodeError:
-            # 首屏菜单是 GBK；选 UTF-8 后服务器才转 UTF-8
-            txt = data.decode("gbk", errors="replace")
+        # 首屏 GBK；选 2 后服务器切 UTF-8。增量解码，避免多字节被块边界切坏。
+        txt = self._decoder.decode(data)
         txt = ANSI.sub("", txt)
         txt = re.sub(r"[\x00-\x08\x0b-\x1f]", "", txt)
         self.buf += txt
@@ -71,6 +69,7 @@ class MudCLI:
                         or "英文名字" in b or "您的英文名字" in b, 10)
         if "GBK" in self.buf or "UTF8" in self.buf:
             self._send_raw("2")
+            self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
             self.read_until(lambda b: "您的英文名字" in b or "英文名字" in b or "密码" in b, 10)
         creds = {}
         for p in (os.path.join(MUD, "_creds.json"), "/opt/qqbot/mud_creds.json"):
@@ -92,6 +91,11 @@ class MudCLI:
                 self.logged_in = True; break
             if "密码错误" in b:
                 raise RuntimeError("MUD 密码错误")
+            if "<SUPPORT>" in b or "支持MXP" in b:
+                # 普通模式：直接回车，别发命令
+                self._send_raw("")
+                self.read_until(lambda x: "这里明显的方向" in x or "出口" in x or PROMPT.search(x), 10)
+                continue
             if "赶出去" in b or "(y/n)" in b:
                 self._send_raw("y")
                 self.read_until(lambda x: "这里明显的方向" in x or PROMPT.search(x), 10)
