@@ -1460,6 +1460,16 @@ def test_world_boundary():
     finally:
         U.parse = old
 
+def test_action_result():
+    from aqi.game.result import judge
+    a = {"location": "西厢房", "hp_num": {"water": 0, "food": 10}, "inventory": ["Hulu"]}
+    assert not judge("north", a, a, "什么？").ok
+    assert judge("look", a, a, "西厢房\n这里明显的出口有 north。\n> ").ok
+    b = dict(a); b["location"] = "正厅"
+    assert judge("north", a, b, "正厅\n> ").ok
+    c = dict(a); c["hp_num"] = {"water": 10, "food": 10}
+    assert judge("drink hulu", a, c, "你喝了一口水。").ok
+
 def test_cli_socket():
     import socket, threading
     from aqi.body.cli import MudCLI

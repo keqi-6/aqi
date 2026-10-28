@@ -29,6 +29,7 @@ LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
 STATE = MUD + "/world.json"; BLOG = "/tmp/brain.log"
 from aqi.core import llmcfg
 from aqi.core.num import num
+from aqi.game.result import judge, error_of
 def load_commands():
     try:
         return open(MUD + "/commands.txt", encoding="utf-8").read().strip()
@@ -473,7 +474,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 _goal = (world.get("plan") or {}).get("goal", "")
                 _all_steps = list((world.get("plan") or {}).get("steps") or [])
                 _o = send_wait(_stp[:40])
-                if re.search(r"什么？|你不能|没有这样|不能进|进不去|男子的厢房|女子的厢房|走不动", _o or ""):
+                if error_of(_o):
                     _plan.clear(world)
                     world.setdefault("notices", []).append("计划这一步没走通，停下重想")
                     _b, _ = observe(full=True)
@@ -765,6 +766,13 @@ def _decide(st, world, skills, drv, pending, hint, heard):
 
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
+    try:
+        _res = judge(cmds[0] if cmds else what, st, before, allout)
+        ok = _res.ok
+        world["last_result"] = {"cmd": _res.cmd, "ok": _res.ok, "error": _res.error,
+                                "changes": _res.changes, "raw": _res.raw[-300:]}
+    except Exception:
+        pass
     if ok and pending:
         for o in objectives.pending():
             if o["text"][:8] in what or what[:8] in o["text"]:
