@@ -80,7 +80,18 @@ def stage_retrieve(ctx, state, world):
             break
     drv = world.get("drives") or {}
     if (drv.get("困") or 0) > 0.85 or (drv.get("疲惫") or 0) > 0.8:
-        cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，找床", "need": "sleep"})
+        from aqi.mind import sleep as _sl
+        if _sl.bed_here(state):
+            cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，这有床", "need": "sleep"})
+        else:
+            if npcs:
+                for _n in npcs[:1]:
+                    _c = _ask(_n, "睡觉", "问哪有床/客栈", "sleep")
+                    if _c: cands.append(_c)
+                    _c = _ask(_n, "客栈", "问客栈在哪", "sleep")
+                    if _c: cands.append(_c)
+            if not _sl.known_beds():
+                cands.append({"kind": "explore", "cmd": "look", "why": "找找附近有没有客栈/住处", "need": "sleep"})
     # 知识里若提到"这个房间 + 某个动作"，把它变成候选（她自己的经验优先）
     try:
         loc = state.get("location") or ""

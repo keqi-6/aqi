@@ -274,6 +274,11 @@ def _refresh(st, world):
             world["jq_hint"] = hint; world["jq_ts"] = time.time()
         try:
             from aqi.mind import quest as _quest
+            try:
+                from aqi.mind import sleep as _sl0
+                _sl0.ensure_intention(st, world)
+            except Exception:
+                pass
             _q = _quest.parse(hint)
             _prev = world.get("quest") or {}
             if _quest.completed(_prev, _q):
@@ -500,6 +505,15 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             if any(k in _o for k in ("获得", "得到", "奖励", "给你")):
                 from aqi.mind import jqexp as _jx3
                 _jx3.on_reward()
+        except Exception:
+            pass
+        try:
+            if c.strip().lower() == "sleep":
+                from aqi.mind import sleep as _sl1
+                _sl1.note_sleep_result(not re.search(r"不能睡|不是睡|睡不着", _o or ""), _o, st.get("location") or "")
+            if c.lower().startswith("ask ") and _o:
+                from aqi.mind import sleep as _sl2
+                _sl2.learn_from_text(_o)
         except Exception:
             pass
         try:
