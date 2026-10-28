@@ -82,26 +82,24 @@
  "去补水女浴室": {
   "goal": "去补水（女浴室）",
   "steps": [
-   "north",
-   "look"
+   "eat ye guo",
+   "eat ye guo"
   ],
-  "n": 26,
-  "ts": 1793158053.4049697,
+  "n": 39,
+  "ts": 1793158700.6994975,
   "pre": {
    "need": "water"
   },
   "abs": [
    {
-    "op": "locate"
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
    },
    {
-    "op": "plan"
-   },
-   {
-    "op": "go"
-   },
-   {
-    "op": "scan"
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
    }
   ]
  }

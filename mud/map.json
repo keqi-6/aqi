@@ -203,7 +203,7 @@
   },
   "尚武堂": {
    "first": "10-28 10:44",
-   "visits": 36,
+   "visits": 46,
    "desc": "",
    "items": [
     "Ye guo"
@@ -211,7 +211,8 @@
    "npcs": [
     "shelf",
     "drink",
-    "Wu shi"
+    "Wu shi",
+    "Qianjin"
    ],
    "exits": [
     "south",
@@ -219,7 +220,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 11:20"
+   "last": "10-28 11:37"
   },
   "岩桂花园": {
    "first": "10-28 10:47",
@@ -247,11 +248,13 @@
   },
   "西厢房": {
    "first": "10-28 11:00",
-   "visits": 14,
+   "visits": 34,
    "desc": "",
    "items": [],
    "npcs": [
-    "bed"
+    "A shu",
+    "You kunyi",
+    "Qianjin"
    ],
    "exits": [
     "east",
@@ -259,11 +262,11 @@
     "west",
     "south"
    ],
-   "last": "10-28 11:27"
+   "last": "10-28 11:34"
   },
   "女浴室": {
    "first": "10-28 11:03",
-   "visits": 12,
+   "visits": 14,
    "desc": "",
    "items": [],
    "npcs": [
@@ -272,7 +275,7 @@
    "exits": [
     "south"
    ],
-   "last": "10-28 11:26"
+   "last": "10-28 11:28"
   },
   "长廊": {
    "first": "10-28 11:06",
@@ -321,7 +324,7 @@
   "尚武堂|south": "西厢房",
   "岩桂花园|north": "尚武堂",
   "尚武堂|west": "西厢房",
-  "西厢房|north": "女浴室",
+  "西厢房|north": "尚武堂",
   "女浴室|south": "西厢房",
   "西厢房|south": "女浴室",
   "岩桂花园|south": "长廊",

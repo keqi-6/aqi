@@ -4,7 +4,10 @@ def on_action(ctx, action, result, state, room="", ok=True):
     cmd = (action or {}).get("cmd") if isinstance(action, dict) else str(action)
     if not cmd: return None
     try:
-        skills.record(cmd, (action or {}).get("goal", "") if isinstance(action, dict) else "", bool(ok))
+        _c = str(cmd or "").strip()
+        if "→" in _c or len(_c.split()) > 4:
+            return
+        skills.record(_c, (action or {}).get("goal", "") if isinstance(action, dict) else "", bool(ok))
         return cmd
     except Exception:
         return None

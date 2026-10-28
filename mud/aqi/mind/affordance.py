@@ -29,3 +29,22 @@ def learn(loc, text):
 
 def for_room(loc):
     return list((runtime.load(KEY, {}).get(str(loc or "")) or {}).get("cmds") or [])
+
+
+CAP = {"bath": "wash", "wash": "wash", "clean": "wash",
+       "remove": "dress", "wear": "dress",
+       "fight": "fight", "kill": "fight",
+       "follow": "follow", "ask": "ask", "give": "give"}
+
+def capabilities(cmd):
+    c = str(cmd or "").lower()
+    for k, v in CAP.items():
+        if c.startswith(k): return {v}
+    return set()
+
+def matching(tags, loc):
+    want = set(tags or [])
+    out = []
+    for c in for_room(loc):
+        if capabilities(c) & want: out.append(c)
+    return out

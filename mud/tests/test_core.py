@@ -748,6 +748,11 @@ def test_follow_state():
     F.stop(w)
     assert not F.active(w)
 
+def test_quest_mid_cmd():
+    from aqi.mind import quest as q
+    a = q.parse("尚武堂找武师比武，fight wushi")
+    assert a["has_task"] and a["action"] == "fight wushi"
+
 def test_quest_follow():
     from aqi.mind import quest as q
     a = q.parse("使用follow a shu命令跟随丫鬟阿姝，然后她会带你熟悉一下山庄")

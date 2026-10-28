@@ -120,6 +120,7 @@ def read_jq():
         for l in out.splitlines():
             t = l.strip()
             if not t or t.startswith((">>>", ">")): continue
+            if any(k in t for k in ("【北侠QQ群】", "【闲聊】", "【图片", "【表情", "【动画表情")): continue
             keep.append(t)
         if keep: return " ".join(keep)[:400]
     except Exception:
@@ -282,7 +283,8 @@ def _refresh(st, world):
                     _q = {"has_task": bool(_u.get("has_task")), "finished": bool(_u.get("finished")),
                           "name": _u.get("target") or "", "kind": "", "remaining": "",
                           "raw": hint, "action": _u.get("action") or "",
-                          "topics": _quest.ask_topics(hint), "lines": [hint]}
+                          "topics": _quest.ask_topics(hint),
+                          "goal": _u.get("goal") or "", "tags": _u.get("tags") or [], "lines": [hint]}
             except Exception:
                 _q = None
             if not _q:
@@ -664,14 +666,6 @@ def _decide(st, world, skills, drv, pending, hint, heard):
 
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
-    try:
-        if ok and len(cmds) >= 2:
-            from aqi.core import store as _S
-            _goal = str(world.get("think") or (world.get("aims") or [{}])[0].get("aim") or "")[:40]
-            _S.put("plans", _goal + "|" + " ;; ".join(cmds), kind="plan",
-                   meta={"goal": _goal, "steps": cmds, "source": "trace"}, importance=0.5, world="mud")
-    except Exception:
-        pass
     if ok and pending:
         for o in objectives.pending():
             if o["text"][:8] in what or what[:8] in o["text"]:
@@ -929,6 +923,14 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                     autonomy.close_intent(t)
                     bus.push("mud", "intent_done", t[:40])
                     break
+    except Exception:
+        pass
+    try:
+        _q9 = world.get("quest") or {}
+        if ok and _q9.get("has_task") and not _q9.get("action"):
+            world["jq_ts"] = 0  # 描述型任务：动作后强制看下一步
+        if ok and re.search(r"干的不错|奖励|任务完成|完成.*任务", allout or ""):
+            world["jq_ts"] = 0
     except Exception:
         pass
     try:

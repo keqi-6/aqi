@@ -21,6 +21,9 @@ def _action(text):
     # follow a shu 这类可能出现在中文句子里
     m = re.search(r"(follow)\s+([a-z][a-z ]*?)(?=命令|[，,。；;]|$)", t, re.I)
     if m: return f"follow {m.group(2).strip()}"
+    # 句子中间也可能有英文命令：尚武堂找武师比武，fight wushi
+    m = re.search(r"\b(give|kill|fight|knock|enter|climb|go)\s+([a-z][a-z0-9 ]*)", t, re.I)
+    if m: return (m.group(1) + " " + m.group(2).strip())[:40]
     # 英文命令前缀：give hulu to you kunyi / kill xxx / knock gate
     m = re.search(r"\b((?:give|kill|fight|buy|sell|get|fill|drink|eat|knock|enter|climb|go)\b[^，,。；;]*)", t, re.I)
     if m: return m.group(1).strip()
@@ -48,13 +51,17 @@ def parse(text):
     raw = " ".join(body)[:400]
     has = bool(raw) and not (raw.count("未接受任务") and len(raw) < 30)
     out = {"has_task": has, "finished": False, "name": "", "kind": "", "remaining": "",
-           "raw": raw, "action": "", "topics": ask_topics(raw), "lines": body[:6]}
+           "raw": raw, "action": "", "topics": ask_topics(raw), "tags": [], "lines": body[:6]}
     if not has: return out
     # 完成/复命
     if "复命" in raw or "任务完成" in raw or "已经完成" in raw:
         out["finished"] = True
     # 可执行动作（目前最可靠的是 ask 形式）
     out["action"] = _action(raw) or ""
+    _a = out["action"].lower()
+    _tagmap = {"bath": "wash", "remove": "dress", "wear": "dress", "fight": "fight",
+               "kill": "fight", "follow": "follow", "ask": "ask", "give": "give", "buy": "buy"}
+    out["tags"] = [v for k, v in _tagmap.items() if _a.startswith(k)]
     # 名字：尽量从“有关X”或任务描述里取
     m = re.search(r"有关[“\"]([^”\"]+)[”\"]", raw)
     if m: out["name"] = m.group(1)

@@ -14,6 +14,8 @@ SPECS = {
         "target": "str，任务目标的人/物/地点",
         "finished": "bool，是否已可复命",
         "note": "str，一句解释",
+        "goal": "str，用一句话说她要达成什么",
+        "tags": "list[str]，能力标签：wash/dress/fight/follow/ask/give/buy/sleep/go",
     },
     "shop": {
         "items": [{"name": "中文名", "id": "英文id", "price": "价格原文"}],
@@ -56,7 +58,9 @@ def _norm(kind, out):
                 "action": str(out.get("action") or "").strip(),
                 "target": str(out.get("target") or ""),
                 "finished": _bool(out.get("finished", False)),
-                "note": str(out.get("note") or "")}
+                "note": str(out.get("note") or ""),
+                "goal": str(out.get("goal") or ""),
+                "tags": [str(x) for x in (out.get("tags") or [])][:6]}
     if kind == "shop":
         items = out.get("items")
         if not isinstance(items, list): return None

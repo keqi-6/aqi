@@ -193,14 +193,14 @@ def stage_retrieve(ctx, state, world):
                     cands.append({"kind": "move", "cmd": _f2["first"], "why": f"去{_f2['room']}做：{_act}",
                                   "need": "quest", "goal": "任务动作", "plan_steps": _f2.get("steps") or []})
                     _act = ""
-        if _q.get("has_task") and not world.get("dressed") and "穿上衣服" in str(_q.get("raw") or ""):
-            cands.append({"kind": "quest", "cmd": "wear all", "why": "任务要求穿上衣服", "need": "quest"})
-        if _q.get("has_task") and not _act:
+        _tags0 = _q.get("tags") or []
+        if _q.get("has_task") and not _act and _tags0:
             try:
                 from aqi.mind import affordance as _afd0
-                for _ac0 in _afd0.for_room(state.get("location") or ""):
-                    if _ac0 in ("look", "gate", "attack", "broken"): continue
-                    cands.append({"kind": "quest", "cmd": _ac0, "why": "房间能：" + _ac0, "need": "quest"})
+                for _ac0 in _afd0.matching(_tags0, state.get("location") or ""):
+                    cands.append({"kind": "quest", "cmd": _ac0, "why": "这里能做：" + _ac0, "need": "quest"})
+                if "dress" in _tags0 and not world.get("dressed"):
+                    cands.append({"kind": "quest", "cmd": "wear all", "why": "需要穿上衣服", "need": "quest"})
             except Exception:
                 pass
         if _q.get("has_task") and _act:

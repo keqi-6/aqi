@@ -399,5 +399,91 @@
    "note": "回显要求向游鲲翼打听闯荡江湖，尚未完成。"
   },
   "ts": 1793157940.4077072
+ },
+ "69d8f7b3ff9450e5": {
+  "out": {
+   "about": "向女侍童打听江湖消息被拒绝",
+   "place": "女浴室",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你在女浴室向女侍童打听江湖的事，她不耐烦地说正忙着。"
+  },
+  "ts": 1793158129.677954
+ },
+ "f223f4ef5c29713d": {
+  "out": {
+   "about": "游鲲翼建议去尚武堂找武师切磋武艺，并提到可以用jobquery查看当前任务",
+   "place": "尚武堂",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "游鲲翼告诉对方庄里尚武堂有几名武师，可以去切磋试试身手，还提示用jobquery了解该做什么。"
+  },
+  "ts": 1793158185.2217655
+ },
+ "17050cc9bce87d97": {
+  "out": {
+   "has_task": true,
+   "task": "去尚武堂找武师比武",
+   "action": "go to 尚武堂",
+   "target": "尚武堂的武师",
+   "finished": false,
+   "note": "当前在西厢房，需先前往尚武堂再与武师比武"
+  },
+  "ts": 1793158212.8368046
+ },
+ "2c407943c2684157": {
+  "out": {
+   "about": "向游鲲翼打听尚武堂的消息，对方表示不清楚",
+   "place": "尚武堂",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向游鲲翼询问尚武堂的情况，他说自己不清楚，建议去问别人。"
+  },
+  "ts": 1793158399.5527081
+ },
+ "18ce0c03bef135ac": {
+  "out": {
+   "has_task": true,
+   "task": "回厢房睡觉补充体力",
+   "action": "go 西厢房",
+   "target": "西厢房",
+   "finished": false,
+   "note": "当前在尚武堂，需先前往西厢房才能睡觉"
+  },
+  "ts": 1793158574.9779415
+ },
+ "d94c5719ad017438": {
+  "out": {
+   "about": "向阿姝打听水的消息，但对方正忙没空回应",
+   "place": "尚武堂",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": true,
+   "note": "你在尚武堂向阿姝问水的事，她不耐烦地说自己正忙着。"
+  },
+  "ts": 1793158632.4027307
+ },
+ "6b86b76e61210184": {
+  "out": {
+   "has_task": true,
+   "task": "回厢房睡觉补充体力",
+   "action": "go 西厢房",
+   "target": "西厢房",
+   "finished": false,
+   "note": "回显明确要回厢房睡一觉，当前在尚武堂需先前往西厢房",
+   "goal": "回到西厢房睡一觉以补充体力",
+   "tags": [
+    "sleep",
+    "go"
+   ]
+  },
+  "ts": 1793158688.870244
  }
 }

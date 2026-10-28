@@ -18,7 +18,9 @@ def build(n=10):
                     f"SELECT text,kind,importance,updated FROM docs WHERE ns=? AND status='active' "
                     f"ORDER BY importance DESC, updated DESC LIMIT ?", (ns, n)):
                 if not text or len(text) < 4: continue
-                name = (kind or ns)[:12]
+                if any(k in str(text) for k in ("还没修好", "长期记忆", "插件", "程序", "系统", "世界书", "指代", "接入")):
+                    continue
+                name = str(text)[:8]
                 rows.append({"name": name, "desc": str(text)[:52], "w": imp * w + min(1, (upd or 0) / 1e10)})
         c.close()
     except Exception:

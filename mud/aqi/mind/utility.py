@@ -6,7 +6,7 @@ import time
 VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
          "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list",
          "score","skills","localmaps","lm","say","drop","examine","open","enter","out","sit","stand",
-         "dazuo","tuna","wake", "follow", "knock", "kill", "fight", "practice", "learn", "search", "swim", "kneel", "bow", "join", "apprentice","give","put","team","skill"}
+         "dazuo","tuna","wake", "follow", "knock", "wear", "remove", "bath", "kill", "fight", "practice", "learn", "search", "swim", "kneel", "bow", "join", "apprentice","give","put","team","skill"}
 SURV = {"drink","fill","eat","get"}
 
 def _v(cmd): return str(cmd or "").split()[0].lower() if str(cmd or "").strip() else ""
