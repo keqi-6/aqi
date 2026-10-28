@@ -1760,6 +1760,17 @@ P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合
 
 ---
 
+## 78. P3-C2 判据复测（2026-10-29）
+
+真机复测（尚武堂茶几，未碰 QQ）：
+- `before water=304`；`drink` raw「倒了一大瓷碗茶水…」；
+- `after water=394`；`judge("drink")` → `ok=True, known=True, changes={water:(304,394)}`。
+- 结论：10 回合里那次 `drink ok=False` **没有复现**；当前判据正常。可能是当场 hp 快照时序/一次性抖动，不据此改代码。
+- `fill hulu` 仍在尚武堂失败；`hulu` 仍空；容器/river 未解决。
+- 无代码变更；下一项先做 P3-D 习惯/配方，P3-C2 容器另列。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
