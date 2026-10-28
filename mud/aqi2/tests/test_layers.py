@@ -35,10 +35,13 @@ def test_session_fake():
         def send(self, cmd, timeout=12):
             if cmd == "hpbrief": return "#350,9531,0,1030,1000\n#100,100,100,125,125,125\n> "
             return raw(cmd)
+        def send_paged(self, cmd, timeout=20, max_pages=12):
+            return open(os.path.join(os.path.dirname(__file__), "fixtures", "help_cmds.txt"), encoding="utf-8").read()
         def close(self): pass
     s = Session(Fake())
     assert s.body().food == 131
     assert s.room().name == "柳秀山庄正厅"
+    assert s.capabilities().has("look")
     s.close()
 
 if __name__ == "__main__":

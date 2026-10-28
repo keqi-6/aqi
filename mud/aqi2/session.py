@@ -15,6 +15,7 @@ class Session:
         self.last_room = Room()
         self._body_ts = 0
         self._food_water = {}
+        self._caps = None
 
     def run(self, cmd, timeout=12):
         return parse(cmd, self.cli.send(cmd, timeout=timeout))
@@ -42,6 +43,13 @@ class Session:
         o = self.run("look")
         self.last_room = Room.from_look(o.parsed)
         return self.last_room
+
+    def capabilities(self):
+        if self._caps is None:
+            from aqi2.capabilities import Capabilities
+            raw = self.cli.send_paged("help cmds", timeout=20)
+            self._caps = Capabilities.from_help(raw)
+        return self._caps
 
     def close(self):
         self.cli.close()
