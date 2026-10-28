@@ -1475,6 +1475,14 @@ def test_execution():
             return {"raw": "room\n> ", "cmd": cmd}
     assert "room" in Executor(B()).send("look")
 
+def test_learn_supply():
+    from aqi.game.learning import learn_supply
+    w = {}
+    st = {"hp_num": {"water": 10}, "inventory": ["Hulu"]}
+    bef = {"location": "测试井", "hp_num": {"water": 0}, "inventory": ["Hulu"]}
+    r = learn_supply(w, st, bef, ["fill hulu"], "你灌满了水。")
+    assert r["filled"] and w["water_here"] == "测试井"
+
 def test_action_result():
     from aqi.game.result import judge
     a = {"location": "西厢房", "hp_num": {"water": 0, "food": 10}, "inventory": ["Hulu"]}

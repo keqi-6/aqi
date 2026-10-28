@@ -743,54 +743,8 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     try:
-        _pre, _post = st.get("hp_num") or {}, before.get("hp_num") or {}
-        _pre_inv = [str(x).lower() for x in (st.get("inventory") or [])]
-        _post_inv = [str(x).lower() for x in (before.get("inventory") or [])]
-        _filled = any(str(c).lower().startswith("fill") for c in (cmds or [])) and bool(re.search(r"灌满|装满了|满了", allout or ""))
-        _got_food = any(str(c).lower().startswith("get") for c in (cmds or [])) and len(_post_inv) > len(_pre_inv)
-        _loc = before.get("location") or st.get("location")
-        _w0, _w1 = (_pre.get("water") or 0), (_post.get("water") or 0)
-        _cmds_l = [str(c).lower() for c in (cmds or [])]
-        # 文案没给“灌满”，但水位确实涨了，也算这个水点有效
-        if any(c.startswith("fill") for c in _cmds_l) and _w1 > _w0:
-            _filled = True
-        # 喝不到：可能只是葫芦空了，别冤枉水源
-        if any(c.startswith("drink") for c in _cmds_l) and _w1 <= _w0:
-            try:
-                from aqi.body import containers as _ct0
-                _ct0.mark_empty("hulu")
-            except Exception:
-                pass
-        # 灌失败：这才说明这里不是水源
-        if any(c.startswith("fill") for c in _cmds_l) and not _filled:
-            world["water_here"] = None
-            world["supply_cooldown"] = time.time()
-            try:
-                from aqi.mind import navigation as _navX
-                d = _navX.learned(); d["water"] = [x for x in (d.get("water") or []) if x != _loc]
-                from aqi.core import runtime as _rtX
-                _rtX.save("place_learned", d)
-            except Exception:
-                pass
-            try:
-                from aqi.mind import info as _ifx
-                _ifx.reset("water_location")
-            except Exception:
-                pass
-            world.setdefault("notices", []).append("这里灌不上水，可能不是水源，先换个地方")
-        if _filled:
-            world["water_here"] = _loc
-            try:
-                from aqi.mind import navigation as _nav2, info as _info_f
-                _nav2.learn("water", _loc)
-                _info_f.learn_place("water_location", "water", _loc)
-            except Exception: pass
-        if _got_food:
-            world["food_here"] = _loc
-            try:
-                from aqi.mind import navigation as _nav2
-                _nav2.learn("food", _loc)
-            except Exception: pass
+        from aqi.game.learning import learn_supply
+        world["supply_result"] = learn_supply(world, st, before, cmds, allout)
     except Exception:
         pass
     try:
@@ -856,31 +810,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         _ex.visit(before.get("location") or before.get("room") or "")
     except Exception:
         pass
-    loc = before.get("location") or before.get("room") or ""
-    if loc and loc != "未知":
-        rooms = world.setdefault("rooms", {})
-        if loc not in rooms:
-            rooms[loc] = {"exits": before.get("exits", []), "walked": []}
-            world["last_new_room_ts"] = time.time()
-        try:
-            if loc not in worldmap.load().get("rooms", {}):
-                world["last_new_room_ts"] = time.time()
-        except Exception:
-            pass
     try:
-        prev = st.get("location") or ""
-        dirs = []
-        for x in cmds:
-            x = str(x).lower()
-            if x in canon.DIR_ALIAS:
-                dirs.append(x)
-            elif x.startswith("climb"):
-                dirs.append("up" if "up" in x else "down")
-        if prev and loc and prev != loc and len(dirs) == 1:
-            m = worldmap.load(); worldmap.record_move(m, prev, dirs[0], loc, True); worldmap.save(m)
-        world["last_dir"] = dirs[0] if dirs else ""
+        from aqi.game.learning import learn_move
+        world["move_result"] = learn_move(world, st, before, cmds)
     except Exception:
         pass
+    loc = before.get("location") or before.get("room") or ""
     try:
         from aqi.social import commitments as _cmt3
         _cmt3.match_action(cmds, before.get("location") or st.get("location") or "")
@@ -1071,6 +1006,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                     "task": what, "ok": ok}])[-40:]
     jsave(STATE, world)
+    return ok
 
 
 def main(steps):
@@ -1091,7 +1027,7 @@ def main(steps):
         try:
             hint, pending, heard = _refresh(st, world)
             ok, what, before, cmds, allout = _decide(st, world, skills, drv, pending, hint, heard)
-            _record(world, st, before, ok, what, cmds, allout, pending, hint)
+            ok = _record(world, st, before, ok, what, cmds, allout, pending, hint)
         except RuntimeError as e:
             print("停止：", e); break
         d0 = world.get("drives", {})
