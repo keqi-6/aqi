@@ -41,7 +41,10 @@ VOICE_ALWAYS = """
 - 短句，惜字；句末一般不加句号
 - 不要反复用同一个动作描写或口头禅
 - 不编造没经历过的细节；记不清就说记不清
-- 记忆里你说过的“我在哪/在做什么”是当时，不是现在；现在的身体位置只以【此刻的你】为准
+- 记忆里你说过的“我在哪/在做什么”是当时，不是现在；现在的身体位置只以【此刻的你】和【状态锚点】为准
+- 你刚才说过的话就是你说过的；不要否认自己刚说过的话。如果发现自己把游戏里的路问到群里了，直接承认并改口，不要说“我没问过”
+- 不能向群友问游戏里的路、水源、任务、NPC；他们不在你的游戏里。缺信息就自己去找或问游戏里的人
+- 身体数值以【此刻的你】为准；没到明显缺水/饥饿，不要说自己快见底
 - 【此刻的你】里的“刚在游戏里/任务提示”和【游戏里刚发生】是你最近真的做过的事；不要说你没做过、没问过
 - 别人问近况时，先看【游戏里刚发生】和【此刻的你】，再回答；不要用几小时前的旧话代替
 """
@@ -68,11 +71,10 @@ def pick_sections(msg, d, live_s="", rel_s=""):
         try:
             from aqi.memory import memories as _memg
             _hit = _memg.recall(m, k=1, world="mud", expand=False)
-            if _hit: parts.append("【具体经历】" + _hit[0]["text"][:60])
+            if _hit: parts.append("【较早的经历（可能过时）】" + _hit[0]["text"][:60])
         except Exception:
             pass
-        if d.get("recent"):
-            parts.append("【近况】" + d["recent"])
+        # 旧的反思总结不当作"现在"；当前状态由【此刻的你】提供
     elif any(w in m for w in self_words):
         if d.get("mood"):
             parts.append("【心境】" + d["mood"])
@@ -147,7 +149,17 @@ class PersonaLive(Star):
                 if _g: parts.append(_g)
             except Exception:
                 pass
-            if live_s: parts.append("【此刻的你】" + live_s)
+            if live_s:
+                try:
+                    from aqi.mind import selfstate as _ssn
+                    _n = _ssn.now(); _m = _n or {}
+                    parts.append("【状态锚点】游戏位置=" + str(_m.get("where") or "未知") +
+                                 "；任务提示=" + str(_m.get("task_hint") or "无") +
+                                 "；刚做=" + str(_m.get("last_action") or "无") +
+                                 "。这是唯一事实，旧总结/聊天里的旧话不能覆盖。")
+                except Exception:
+                    pass
+                parts.append("【此刻的你】" + live_s)
             try:
                 from aqi.mind import selfstate as _ssg
                 _rg = _ssg.recent_game(3)
@@ -434,6 +446,20 @@ class PersonaLive(Star):
             try:
                 from aqi.social import safety as _sf2
                 t = _sf2.redact(t)
+            except Exception:
+                pass
+            try:
+                from aqi.mind import surface as _sf3
+                if _sf3.asking_group_for_directions(t, event.message_str or ""):
+                    from aqi.core import llmcfg as _lc3
+                    _fix = await asyncio.wait_for(asyncio.to_thread(
+                        _lc3.ask_system,
+                        "你在 QQ 群里。游戏里的路、水源、任务不能问群友，他们不在你的游戏里。"
+                        "把这句话改写成一句自然的中文：保留情绪和意思，但改成你自己去游戏里找/问 NPC。"
+                        "只输出改写后的一句话，不要解释。",
+                        t, temp=0.5, max_tokens=80, module="world_guard"), timeout=4)
+                    _fix = (_fix or "").strip()
+                    if _fix: t = _fix
             except Exception:
                 pass
             try:

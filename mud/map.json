@@ -203,13 +203,12 @@
   },
   "尚武堂": {
    "first": "10-28 10:44",
-   "visits": 105,
+   "visits": 115,
    "desc": "",
    "items": [
     "Ye guo"
    ],
    "npcs": [
-    "Foolish",
     "shelf",
     "drink",
     "Wu shi",
@@ -221,15 +220,14 @@
     "east",
     "west"
    ],
-   "last": "10-28 13:37"
+   "last": "10-28 13:48"
   },
   "岩桂花园": {
    "first": "10-28 10:47",
-   "visits": 82,
+   "visits": 86,
    "desc": "",
    "items": [],
    "npcs": [
-    "Unclepy",
     "A shu",
     "You kunyi"
    ],
@@ -239,7 +237,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 13:35",
+   "last": "10-28 13:48",
    "shop": [
     {
      "name": "牛皮酒袋",
@@ -293,11 +291,10 @@
   },
   "柳秀山庄正厅": {
    "first": "10-28 04:32",
-   "visits": 55,
+   "visits": 59,
    "desc": "",
    "items": [],
    "npcs": [
-    "Unclepy",
     "A shu",
     "You kunyi"
    ],
@@ -307,7 +304,7 @@
     "south",
     "east"
    ],
-   "last": "10-28 13:22",
+   "last": "10-28 13:48",
    "shop": [
     {
      "name": "基本轻功",
@@ -435,5 +432,22 @@
   "柳秀山庄正厅|west": "西厢房",
   "山庄大门|north": "长廊"
  },
- "blocked": {}
+ "blocked": {},
+ "edge_meta": {
+  "尚武堂|south": {
+   "source": "observed",
+   "conf": 1.0,
+   "ts": 1793166507.2036006
+  },
+  "柳秀山庄正厅|south": {
+   "source": "observed",
+   "conf": 1.0,
+   "ts": 1793166521.6288295
+  },
+  "岩桂花园|south": {
+   "source": "observed",
+   "conf": 1.0,
+   "ts": 1793166539.4145586
+  }
+ }
 }

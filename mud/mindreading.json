@@ -7,17 +7,17 @@
   "knows": [],
   "note": "",
   "who": "柯祁",
-  "ts": 1793165939.4842746
+  "ts": 1793166601.8851366
  },
  "柯祁.": {
-  "addressed": false,
+  "addressed": true,
   "sentiment": 0.0,
   "intent": "闲聊",
-  "about": "把nerou的仓库发我看看",
+  "about": "好～",
   "knows": [],
   "note": "",
   "who": "柯祁.",
-  "ts": 1793165004.9003186
+  "ts": 1793166409.7934625
  },
  "shunny.": {
   "addressed": false,

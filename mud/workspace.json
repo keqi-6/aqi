@@ -7,7 +7,7 @@
     "text": "按计划：任务动作",
     "score": 1.1,
     "source": "plan",
-    "since": 1793165831.451244,
+    "since": 1793166512.3910546,
     "ttl": 120,
     "why": "已经承诺的路线",
     "repeat": 0
@@ -16,32 +16,10 @@
     {
      "channel": "mud",
      "kind": "mud",
-     "text": "补信息：you在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793165831.451244,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：西厢房在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793165831.451244,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
      "text": "补信息：票号在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793165831.451244,
+     "since": 1793166512.3910546,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -52,9 +30,20 @@
      "text": "按计划（任务动作）：south",
      "score": 0.5,
      "source": "mud",
-     "since": 1793165846.5796752,
+     "since": 1793166521.649763,
      "ttl": 120,
      "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "按计划：任务动作",
+     "score": 1.1,
+     "source": "plan",
+     "since": 1793166530.1325996,
+     "ttl": 120,
+     "why": "已经承诺的路线",
      "repeat": 0
     },
     {
@@ -63,7 +52,7 @@
      "text": "补信息：Youkunyi在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793165855.9610393,
+     "since": 1793166530.1325996,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -74,7 +63,7 @@
      "text": "补信息：you在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793165855.9610393,
+     "since": 1793166530.1325996,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -85,7 +74,7 @@
      "text": "补信息：西厢房在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793165855.9610393,
+     "since": 1793166530.1325996,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -96,51 +85,29 @@
      "text": "补信息：票号在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793165855.9610393,
+     "since": 1793166530.1325996,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
-    }
-   ],
-   "updated": 1793165855.9610393
-  },
-  "qq": {
-   "focus": {
-    "channel": "qq",
-    "kind": "qq",
-    "text": "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
-    "score": 0.45,
-    "source": "qq",
-    "since": 1793165750.2025487,
-    "ttl": 120,
-    "why": "",
-    "repeat": 0
-   },
-   "items": [
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
-     "score": 0.45,
-     "source": "qq",
-     "since": 1793165750.2025487,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
     },
     {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "这个全桑应该清楚",
-     "score": 0.45,
-     "source": "qq",
-     "since": 1793165757.1513515,
+     "channel": "mud",
+     "kind": "mud",
+     "text": "按计划（任务动作）：south",
+     "score": 0.5,
+     "source": "mud",
+     "since": 1793166539.444181,
      "ttl": 120,
      "why": "",
      "repeat": 0
     }
    ],
-   "updated": 1793165757.1513515
+   "updated": 1793166539.444181
+  },
+  "qq": {
+   "focus": null,
+   "items": [],
+   "updated": 1793166410.1194353
   }
  },
  "broadcast": [
@@ -150,20 +117,9 @@
    "text": "按计划：任务动作",
    "score": 1.1,
    "source": "plan",
-   "since": 1793165831.451244,
+   "since": 1793166512.3910546,
    "ttl": 120,
    "why": "已经承诺的路线",
-   "repeat": 0
-  },
-  {
-   "channel": "qq",
-   "kind": "qq",
-   "text": "可是nero直播的时候就是跟游戏有很强的互联吧\n他仓库有没有开园源我不知道呀",
-   "score": 0.45,
-   "source": "qq",
-   "since": 1793165750.2025487,
-   "ttl": 120,
-   "why": "",
    "repeat": 0
   }
  ],

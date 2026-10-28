@@ -1,8 +1,8 @@
 """世界边界：QQ 是聊天室，MUD 是另一个世界。防止她把群友当成同路的人。"""
 import re
 
-DIRECTION = re.compile(r"(怎么走|往哪走|怎么去|带我去|你们在哪|你在哪|哪条路|怎么过去|同路|一起走|一起来|过来吧)")
-GAME = re.compile(r"(游戏|江湖|谷|镇上|客栈|酒铺|树林|溪|河|MUD|北侠|任务|副本)")
+DIRECTION = re.compile(r"(怎么走|往哪走|怎么去|带我去|你们在哪|你在哪|哪条路|怎么过去|同路|一起走|一起来|过来吧|水源|哪里有水|哪儿有水|水在哪|河在哪|井在哪)")
+GAME = re.compile(r"(游戏|江湖|谷|镇上|客栈|酒铺|树林|溪|河|湖|井|水源|水快|MUD|北侠|任务|副本)")
 
 def asking_group_for_directions(reply, latest_msg=""):
     r = reply or ""
