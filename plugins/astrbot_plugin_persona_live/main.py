@@ -102,18 +102,16 @@ class PersonaLive(Star):
             d = json.load(open(STATE, encoding="utf-8"))
             live_s = ""
             try:
-                _lv = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
-                _hn = _lv.get("hp_num", {})
-                if _lv.get("location"):
-                    live_s = f"在{_lv['location']}"
-                    if _hn.get("food") is not None:
-                        live_s += f"；食物 {_hn.get('food')}/300，饮水 {_hn.get('water')}/300"
-                    try:
-                        _nav = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("nav_text") or ""
-                        if _nav: live_s += "；" + _nav[:80]
-                    except Exception:
-                        pass
-                    live_s += "（这是此刻；旧记忆里说过的位置只是当时，冲突时以这里为准）"
+                _wj = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+                from aqi.mind import selfstate as _ss0
+                _ss0.tick(_wj, _wj.get("last_state") or {})
+                live_s = _ss0.brief()
+            except Exception:
+                try:
+                    _lv = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
+                    if _lv.get("location"): live_s = "身体在" + str(_lv["location"])
+                except Exception:
+                    pass
             except Exception:
                 pass
             rel_s = ""
@@ -140,7 +138,8 @@ class PersonaLive(Star):
                 parts = ["【你在哪】你只有一个自己：身体在江湖，朋友在 QQ。人过不去，路不能互用；但记忆和心情是同一个你的。"]
             except Exception:
                 parts = []
-            parts += pick_sections(event.message_str or "", d, live_s, rel_s)
+            if live_s: parts.append("【此刻的你】" + live_s)
+            parts += pick_sections(event.message_str or "", d, "", rel_s)
             try:
                 from aqi.social import group_memory as _gm0
                 _blk0 = _gm0.get(event.get_group_id())
@@ -211,12 +210,6 @@ class PersonaLive(Star):
                 from aqi.social import style as _sty
                 _ex = _sty.block(2)
                 if _ex: parts.append("【你平时说话的口气】" + _ex)
-            except Exception:
-                pass
-            try:
-                from aqi.mind import selfstate as _ss
-                _sb = _ss.brief()
-                if _sb: parts.append("【此刻的你】" + _sb)
             except Exception:
                 pass
             try:
@@ -318,9 +311,9 @@ class PersonaLive(Star):
             block = "\n\n" + "\n".join(parts) + "\n" + VOICE_ALWAYS + "\n" + rules + (
                 "\n这些是你真实经历过的，可以自然提起，但不要逐字复述，也不要说“根据记录”。"
                 "心境和倾向会影响你的语气，但不必直说。"
-                "【实况】那段是唯一可靠的事实：没写到的细节不要编（没去过的地方、没见过的人就说记不清或者没留意），"
+                "【此刻的你】那段是唯一可靠的事实：没写到的细节不要编（没去过的地方、没见过的人就说记不清或者没留意），"
                 "尤其不要编造路上发生的事。"
-                "不要说\"听说\"某个地方/客栈/水源，除非实况或记忆里真的出现过。"
+                "不要说\"听说\"某个地方/客栈/水源，除非【此刻的你】或记忆里真的出现过。"
                 "先回应对方最后说的那件事，不要问对方已经回答过的问题。"
                 "群里不要聊\"它/系统/程序/插件\"这种幕后话题；就算你知道自己是程序，也用\"我\"来说，"
                 "不要把自己说成\"它\"，也不要用开发者口吻解释自己。")

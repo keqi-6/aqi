@@ -77,6 +77,26 @@ def test_plugins_all_load():
               "affect_react", "anomaly_watch"):
         assert n in names, n
 
+def test_latest_time():
+    import time
+    from aqi.memory import memories
+    from aqi.core import store as S
+    i = S.put("events", "测试最近事件-没有最近两字", world="testworld", ts=time.time())
+    rows = memories.latest(world="testworld", n=1)
+    assert rows and "测试最近事件" in rows[0]["text"]
+    import sqlite3
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE id=?", (i,)); c.commit(); c.close()
+
+def test_store_reactivate():
+    from aqi.core import store as S
+    i = S.put("test_react", "被作废的记忆", world="mud")
+    S.invalidate(i)
+    j = S.put("test_react", "被作废的记忆", world="mud")
+    assert j == i
+    assert S.get(i)["status"] == "active"
+    import sqlite3
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='test_react'"); c.commit(); c.close()
+
 def test_store():
     from aqi.core import store as S
     i = S.put("facts", "测试：集镇的酒铺卖酒", kind="测试", source="test", conf=0.8)
@@ -255,6 +275,17 @@ def test_recipes():
     assert recipes.steps_for("测试配方") or True
     c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text='测试配方'"); c.commit(); c.close()
 
+def test_recipe_update():
+    from aqi.memory import recipes
+    name = "测试配方_更新"
+    recipes.save(name, "测试", ["look", "jq"])
+    recipes.save(name, "测试", ["look", "hp"])
+    r = next(x for x in recipes.all() if x["name"] == name)
+    assert r["steps"] == ["look", "hp"]
+    import sqlite3
+    from aqi.core import store as S
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text=?", (name,)); c.commit(); c.close()
+
 def test_compile_recipes():
     import sqlite3, json, time
     from aqi.core import store as S
@@ -355,6 +386,17 @@ def test_habit_guard():
         assert not H.allow("fill hulu", st)
     finally:
         runtime.load, runtime.save = _l, _s
+
+def test_commit_persist():
+    from aqi.social import commitments as C
+    from aqi.core import runtime
+    old = runtime.load("commitments", [])
+    runtime.save("commitments", [])
+    c = C.add("回头去看看", "柯祁")
+    assert c.get("intent_id")
+    assert any(x.get("intent_id") == c["intent_id"] for x in C.load())
+    C.close(c["id"])
+    runtime.save("commitments", old)
 
 def test_commit_semantic():
     from aqi.social import commitments as C
@@ -694,6 +736,18 @@ def test_metrics():
     import behavior_metrics as M
     m = M.compute()
     assert "意图_活跃" in m and "已知房间" in m
+
+def test_intent_edges():
+    from aqi.mind import intentions as I
+    from aqi.core import runtime
+    old = runtime.load("intentions", [])
+    runtime.save("intentions", [])
+    a = I.add("做一件事", "x")
+    I.complete(a["id"])
+    b = I.add("做一件事", "x")
+    assert b["id"] != a["id"]          # 完成的目标重新添加应是新意图
+    I.complete(b["id"], "带备注")       # 不应因缺 notes 抛错
+    runtime.save("intentions", old)
 
 def test_intent_fail():
     from aqi.mind import intentions as I
@@ -1114,6 +1168,14 @@ def test_shop():
     raw = "│烧刀子(Shaodaozi)    │九十文铜板 │\n│烤鸡腿(Jitui)    │三十文铜板 │"
     s = parse.shop(raw)
     assert len(s) == 2 and s[0]["id"] == "Shaodaozi"
+
+def test_propose_plan_steps():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("sp", "plugins/stage_propose/main.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    w = {"candidates_raw": [{"cmd": "south", "why": "去", "plan_steps": ["south", "east"], "goal": "去某地"}]}
+    m.stage_propose({}, {}, w)
+    assert w["plans_draft"][0]["plan_steps"] == ["south", "east"]
 
 if __name__ == "__main__":
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

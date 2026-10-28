@@ -24,7 +24,6 @@ def add(what, to="", when="", source=""):
         if c.get("what") == what and c.get("status") == "open": return c
     c = {"id": str(int(time.time() * 1000))[-8:], "what": what[:80], "kw": keywords(what), "to": str(to)[:30],
          "when": str(when)[:30], "source": str(source)[:60], "ts": time.time(), "status": "open"}
-    d.append(c); runtime.save(KEY, d[-20:])
     try:
         from aqi.mind import intentions as I
         c["intent_goal"] = "答应：" + what[:30]
@@ -32,6 +31,7 @@ def add(what, to="", when="", source=""):
         if _it: c["intent_id"] = _it["id"]
     except Exception:
         pass
+    d.append(c); runtime.save(KEY, d[-20:])
     return c
 
 def open_items():
@@ -98,18 +98,20 @@ def expire_open(days=7):
     return lost
 
 def close(cid, why=""):
-    d = load()
+    d = load(); hit = None
     for c in d:
         if c.get("id") == cid:
-            c["status"] = "done"; c["done_note"] = why[:60]; c["done_ts"] = time.time()
+            c["status"] = "done"; c["done_note"] = why[:60]; c["done_ts"] = time.time(); hit = c
+    if not hit: return None
     runtime.save(KEY, d)
     try:
         from aqi.mind import intentions as I
         for it in I.all():
-            if it.get("status") == "active" and (it.get("id") == c.get("intent_id") or it.get("goal") == c.get("intent_goal")):
+            if it.get("status") == "active" and (it.get("id") == hit.get("intent_id") or it.get("goal") == hit.get("intent_goal")):
                 I.complete(it["id"], "承诺有进展"); break
     except Exception:
         pass
+    return hit
 
 def extract(text, who=""):
     t = str(text or "").strip()

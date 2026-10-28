@@ -7,7 +7,7 @@ def remember(text, importance=0.5, kind="event", world="mud"):
 
 def latest(world="mud", n=1):
     """最近的事件（跨世界取）。"""
-    rows = S.query("events", "最近", k=n * 3, min_conf=0.0, world=world)
+    rows = S.recent("events", n=n, world=world)
     return rows[:n]
 
 def recall(query, k=3, min_conf=0.0, world="mud", expand=True):

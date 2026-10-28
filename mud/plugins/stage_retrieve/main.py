@@ -1,23 +1,5 @@
 from aqi.memory import knowledge
-import re
-
-VERBS = {"north","south","east","west","northeast","northwest","southeast","southwest",
-         "up","down","climb","fill","drink","eat","get","ask","look","jq","buy","sell","sleep","i","hp","sc","list"}
-
-def _clean_cmd(c):
-    t = str(c or "").strip()
-    if not t or len(t) > 40: return None
-    if "：" in t or "只在" in t or "。" in t: return None
-    if t.split()[0].lower() not in VERBS: return None
-    return t
-
-def _dedupe(cands):
-    seen, out = set(), []
-    for c in cands:
-        k = str(c.get("cmd") or "")
-        if not k or k in seen: continue
-        seen.add(k); out.append(c)
-    return out
+import re, time
 
 def _ask(n, want, why, need):
     try:
@@ -47,7 +29,6 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "use", "cmd": f"drink {it}", "why": "容器", "need": "water"})
         elif any(f in low for f in FOODS):
             cands.append({"kind": "use", "cmd": f"eat {it}", "why": "看着能吃", "need": "food"})
-    _hp0 = state.get("hp_num") or {}
     _inv0 = [str(x).lower() for x in (state.get("inventory") or [])]
     _has_food = any(any(f in x for f in FOODS) for x in _inv0)
     if (world.get("drives", {}).get("饥饿") or 0) > 0.25 and not _has_food:
@@ -117,6 +98,9 @@ def stage_retrieve(ctx, state, world):
         loc = state.get("location") or ""
         for h in knowledge.search(loc, k=3):
             for cmd in re.findall(r"\b(climb up|climb down|fill \w+|get \w+|sleep|swim|enter|out)\b", h["text"], re.I):
+                if cmd.lower() == "sleep":
+                    from aqi.mind import info as _info_k
+                    if not _info_k.bed_here(state): continue
                 cands.append({"kind": "know", "cmd": cmd.lower(), "why": "记得这儿能这么走", "need": "goal"})
     except Exception:
         pass
@@ -247,10 +231,10 @@ def stage_retrieve(ctx, state, world):
                             pass
                         from aqi.mind import info as _info_q3
                         _info_q3.want("npc:" + _npc, "找到" + _npc, _npc + "在哪")
-                        for _q in _info_q3.choose("npc:" + _npc, state, world, state.get("npcs") or [],
+                        for _qc in _info_q3.choose("npc:" + _npc, state, world, state.get("npcs") or [],
                                                    topics=(_npc, "丫鬟", "客栈", "路"), need="quest",
                                                    why_ask="在哪"):
-                            cands.append(_q)
+                            cands.append(_qc)
                     if _f:
                         cands.append({"kind": "move", "cmd": _f["first"], "why": f"去{_f['room']}找{_npc}（上次在那见过）", "need": "quest", "goal": f"找{_npc}", "plan_steps": _f.get("steps") or []})
                     else:

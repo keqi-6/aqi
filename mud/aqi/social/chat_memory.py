@@ -9,6 +9,9 @@ def _norm(t):
 def recall_for(message, k=3, world="qq"):
     from aqi.memory import memories
     rows = memories.recall(message or "最近聊过什么", k=max(8, k * 3), world=world)
+    if world == "qq":
+        try: rows += memories.recall(message or "最近聊过什么", k=max(6, k * 2), world="shared")
+        except Exception: pass
     cur = _norm(message)
     out, seen = [], set()
     now = time.time()

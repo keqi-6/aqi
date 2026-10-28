@@ -41,8 +41,16 @@ def save(name, purpose, steps, background=False, source="learn", pre=None, abs_s
     if not name or len(steps) < 2: return None
     old = next((r for r in all() if r["name"] == name), None)
     meta = {"purpose": str(purpose)[:60], "steps": steps, "background": bool(background),
-            "ok": 0, "fail": 0, "source": source, "pre": pre or (old or {}).get("pre") or {},
+            "ok": (old or {}).get("ok", 0), "fail": (old or {}).get("fail", 0),
+            "source": source, "pre": pre or (old or {}).get("pre") or {},
             "abs": abs_steps or (old or {}).get("abs") or []}
+    if old:
+        # 同名配方要真的更新步骤，不能只更新时间
+        import sqlite3, json
+        c = sqlite3.connect(S.DB, timeout=30)
+        c.execute("UPDATE docs SET meta=?, importance=MAX(importance,0.7), status='active' WHERE id=?",
+                  (json.dumps(meta, ensure_ascii=False), old["id"]))
+        c.commit(); c.close(); return old["id"]
     return S.put(NS, name, kind="recipe", meta=meta, importance=0.7, world="mud")
 
 def all():

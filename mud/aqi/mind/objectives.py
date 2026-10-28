@@ -3,12 +3,8 @@
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import MUD
 import json, time
 from aqi.core import llmcfg
-PATH = MUD + "/objectives.json"
 EXTRACT_SYS = """你在读一个角色刚说出口的话。判断她在这段话里有没有**承诺或打算去做一件具体的事**（比如去看某处、去找某人、去试试什么）。
 只输出 JSON：
 {"plan": null}  或  {"plan": {"text": "一句具体的打算", "kind": "explore|quest|social|survive|other"}}

@@ -11,7 +11,10 @@ def all():
     return runtime.load(KEY, [])
 
 def save(items):
-    runtime.save(KEY, items[-10:])
+    # 活跃意图必须保留；非活跃只留最近 10 条
+    act = [i for i in items if i.get("status") == "active"]
+    rest = [i for i in items if i.get("status") != "active"]
+    runtime.save(KEY, (act + rest[-10:])[-40:])
 
 import re as _re
 
@@ -68,8 +71,8 @@ def add(goal, why="", next_step="", ttl=3 * 86400, source="self", kind="other"):
     if not g: return None
     items = all()
     for it in items:
-        if it.get("goal") == g or (it.get("status") == "active" and
-                                   (_similar(it.get("goal", ""), g) or _cos_dup(it.get("goal", ""), g))):
+        if it.get("status") != "active": continue
+        if it.get("goal") == g or _similar(it.get("goal", ""), g) or _cos_dup(it.get("goal", ""), g):
             return it
     it = {"id": uuid.uuid4().hex[:8], "goal": g, "why": str(why)[:80],
           "next": str(next_step)[:60], "progress": 0.0, "status": "active",
@@ -127,7 +130,7 @@ def fail(iid, reason="", kind="ability"):
             it["status"] = "abandoned"
         elif kind == "world":
             it["next"] = ""
-        save(items[-10:])
+        save(items)
         return it
     return None
 
@@ -139,7 +142,7 @@ def complete(iid, note=""):
     for it in items:
         if it["id"] != iid: continue
         it["status"] = "done"; it["progress"] = 1.0; it["last"] = time.time()
-        if note: it["notes"].append(str(note)[:60])
+        if note: it.setdefault("notes", []).append(str(note)[:60])
         save(items); return it
     return None
 

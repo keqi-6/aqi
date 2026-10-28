@@ -157,7 +157,7 @@ def _b_exp(state, world):
 
 BLOCKS = {
     "情绪": (40, _b_affect),
-    "对自我的认识": (180, _b_self),
+    "对自己的了解": (180, _b_self),
     "在意的人": (60, _b_people),
     "学会的做法": (60, _b_skills),
     "记下的零碎": (60, _b_notes),

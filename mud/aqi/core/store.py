@@ -28,7 +28,7 @@ def _tok(s):
 
 def _conn():
     os.makedirs(os.path.dirname(DB), exist_ok=True)
-    c = sqlite3.connect(DB)
+    c = sqlite3.connect(DB, timeout=30)
     c.execute("""CREATE TABLE IF NOT EXISTS docs(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         ns TEXT NOT NULL, kind TEXT DEFAULT '', text TEXT NOT NULL,
@@ -59,10 +59,14 @@ def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=N
     if len(text) < 2: return None
     now = _ts(ts) if ts else time.time()
     c = _conn()
-    row = c.execute("SELECT id FROM docs WHERE ns=? AND text=?", (ns, text)).fetchone()
+    row = c.execute("SELECT id,importance,world,status FROM docs WHERE ns=? AND text=?", (ns, text)).fetchone()
     if row:
-        c.execute("UPDATE docs SET updated=?, access=? WHERE id=?",
-                  (now, json.dumps([now]), row[0]))
+        # 重新写入要把作废/可疑的记忆复活，否则"再次想起"永远读不到
+        c.execute("""UPDATE docs SET updated=?, access=?, status='active',
+                     importance=MAX(COALESCE(importance,0), ?),
+                     world=CASE WHEN COALESCE(world,'')='' THEN ? ELSE world END
+                     WHERE id=?""",
+                  (now, json.dumps([now]), importance, world, row[0]))
         c.commit(); c.close(); return row[0]
     cur = c.execute("""INSERT INTO docs(ns,kind,text,meta,source,conf,importance,created,updated,access,status,world)
                        VALUES(?,?,?,?,?,?,?,?,?,?,'active',?)""",
@@ -138,6 +142,17 @@ def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect"), world=None):
                     "created": r[8] if len(r) > 8 else None})
         touch(r[0])
     return out
+
+def recent(ns, n=3, world=None, include=("active",)):
+    c = _conn()
+    sql = "SELECT id,kind,text,conf,importance,status,source,created FROM docs WHERE ns=? AND status IN (%s)" % ",".join("?" * len(include))
+    args = [ns] + list(include)
+    if world:
+        sql += " AND (world=? OR world='')"; args.append(world)
+    sql += " ORDER BY updated DESC LIMIT ?"; args.append(int(n))
+    rows = c.execute(sql, args).fetchall(); c.close()
+    return [{"id": r[0], "kind": r[1], "text": r[2], "conf": r[3], "importance": r[4],
+             "status": r[5], "source": r[6], "created": r[7]} for r in rows]
 
 def touch(i):
     c = _conn()

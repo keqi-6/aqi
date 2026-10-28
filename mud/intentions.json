@@ -1,33 +1,5 @@
 [
  {
-  "id": "81f780be",
-  "goal": "去桥头看看水里有没有鱼。",
-  "why": "self",
-  "next": "fill hulu",
-  "progress": 0.0,
-  "status": "active",
-  "created": 1793152354.0023766,
-  "last": 1793153025.2545826,
-  "last_progress_at": 1793152354.0023773,
-  "ttl": 259200,
-  "notes": []
- },
- {
-  "id": "ce93680f",
-  "goal": "去睡一觉（山庄大门）",
-  "why": "想睡；山庄大门（往 north 到 山庄大门）",
-  "next": "north",
-  "progress": 0.0,
-  "status": "active",
-  "created": 1793155025.8490272,
-  "last": 1793155379.1960063,
-  "last_progress_at": 1793155025.8490274,
-  "ttl": 259200,
-  "notes": [
-   "做了 "
-  ]
- },
- {
   "id": "3d9a4fb3",
   "goal": "去补水（女浴室）",
   "why": "水不够；女浴室（往 north 到 女浴室）",
@@ -39,5 +11,158 @@
   "last_progress_at": 1793156678.8283505,
   "ttl": 259200,
   "notes": []
+ },
+ {
+  "id": "0eb0281f",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793161045.2643173,
+  "last": 1793161045.2691882,
+  "last_progress_at": 1793161045.2643175,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "3a18b050",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793161039.7828684,
+  "last": 1793161039.786825,
+  "last_progress_at": 1793161039.7828686,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "9abb95b4",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793161010.4518862,
+  "last": 1793161010.4557726,
+  "last_progress_at": 1793161010.4518867,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "b43791b1",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793160978.7075653,
+  "last": 1793160978.711388,
+  "last_progress_at": 1793160978.7075655,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "cda4c948",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793160965.1843364,
+  "last": 1793160965.1924438,
+  "last_progress_at": 1793160965.184337,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "fde479d8",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793160948.7226415,
+  "last": 1793160948.7276566,
+  "last_progress_at": 1793160948.7226417,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "491e8e4f",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793160944.5582654,
+  "last": 1793160944.5621812,
+  "last_progress_at": 1793160944.5582657,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "4e6c5073",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793160935.5400586,
+  "last": 1793160935.5478578,
+  "last_progress_at": 1793160935.540059,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
+  "id": "3f7246e3",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793160893.2059078,
+  "last": 1793160893.209965,
+  "last_progress_at": 1793160893.205908,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
  }
 ]
