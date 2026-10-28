@@ -1,5 +1,8 @@
 """回归测试：每次提交前跑，防止老 bug 复发。"""
-import os as _os, sys as _sys
+import os as _os, sys as _sys, tempfile as _tempfile
+# 测试隔离：store 走 AQI_DATA，运行态走 AQI_RUNTIME；不写生产 mud/*.json。
+_os.environ.setdefault("AQI_DATA", _tempfile.mkdtemp(prefix="aqi-test-data-"))
+_os.environ.setdefault("AQI_RUNTIME", _tempfile.mkdtemp(prefix="aqi-test-runtime-"))
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
@@ -1283,6 +1286,8 @@ def test_group_style():
 def test_qq_policy():
     from aqi.social import qq_policy as P
     from aqi.core import runtime
+    # 不依赖生产 qq_policy.json：在隔离 runtime 里放最小配置
+    runtime.save("qq_policy", {"987654321": {"mode": "normal", "min_interval": 8}})
     runtime.save("qq_sent", {})
     assert P.allow("987654321")[0]
     assert not P.allow("brand_new_group")[0]
@@ -1435,10 +1440,16 @@ def test_selfstate_water_source():
 def test_selfstate_hulu():
     from aqi.mind import selfstate
     from aqi.core import runtime
+    from aqi.body import containers
     old = runtime.load("selfstate", {})
-    selfstate.tick({"last_state": {"location": "长廊", "hp_num": {"water": 100, "food": 100}}}, {})
-    assert "葫芦" in selfstate.brief()
-    runtime.save("selfstate", old)
+    old_peek = containers.peek
+    containers.peek = lambda name: {"level": "七分满"}
+    try:
+        selfstate.tick({"last_state": {"location": "长廊", "hp_num": {"water": 100, "food": 100}}}, {})
+        assert "葫芦" in selfstate.brief()
+    finally:
+        containers.peek = old_peek
+        runtime.save("selfstate", old)
 
 def test_private_no_group_summary():
     from aqi.mind import selfstate

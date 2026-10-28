@@ -9,7 +9,9 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import fcntl, json, os, tempfile
 
-BASE = MUD + ""
+# 运行态根目录：生产默认 mud/；测试/CI 用 AQI_RUNTIME 指到临时目录。
+# 参考 pytest 的 tmp_path / Django 的 test DB：测试绝不写生产运行态。
+BASE = os.environ.get("AQI_RUNTIME") or (MUD + "")
 FILES = {
     "world": "world.json",
     "state": "state.json",
