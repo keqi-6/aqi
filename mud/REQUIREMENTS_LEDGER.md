@@ -1716,6 +1716,28 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 76. COM1 结果：QQ 承诺→MUD 履约→回写（2026-10-29）
+
+真实现场（虚拟 runtime/bus，不碰真机）：
+- `commitments.add("明天去客栈睡一觉")` → keys 只有 `id/intent_goal/intent_id/kw/source/status/to/ts/what/when`；**没有 meta**。
+- `commitments.close(cid, "MUD sleep")` → `bus_events_after_close=0`，只改自己的 status。
+
+修复（commit `31e51e5`）：
+- `add(..., meta=None)` 存 `group_id/visibility/refs`；
+- `extract(text, who, meta)` 透传；
+- `close(cid, why, source)` 成功后：
+  - `bus.push(source,"commitment_done", ...)` 带 `commitment_id/refs/group_id/visibility`；
+  - `facade.remember_event` 写 `promise_done` 记忆；
+  - private 回写带 `visibility=private`；
+  - **不发 QQ 消息**；
+- 旧承诺无 meta 保持原行为，避免测试污染；
+- 插件把事件 id/群/私聊/refs 传给 extract（仅代码，未 live reload）。
+
+验证：`177/177` + aqi2 **61 套**。
+QQ 边界：仅虚拟隔离；线上 AstrBot 未动。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
