@@ -133,24 +133,15 @@
  "西厢房": {
   "goal": "西厢房",
   "steps": [
-   "fill hulu",
-   "drink hulu",
-   "north"
+   "west",
+   "look"
   ],
-  "n": 2,
-  "ts": 1793162002.6018612,
+  "n": 4,
+  "ts": 1793162116.4488363,
   "pre": {
    "need": "sleep"
   },
   "abs": [
-   {
-    "op": "fill"
-   },
-   {
-    "op": "consume",
-    "item": "hulu",
-    "how": "drink"
-   },
    {
     "op": "locate"
    },
@@ -159,6 +150,9 @@
    },
    {
     "op": "go"
+   },
+   {
+    "op": "scan"
    }
   ]
  }

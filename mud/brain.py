@@ -831,6 +831,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     world["last_out"] = (allout or "")[-400:]
+    world["last_action_ts"] = time.time()
     try:
         _c0l = [str(x).lower() for x in (cmds or [])]
         if any(x.startswith("wear") for x in _c0l) and ok: world["dressed"] = True

@@ -35,7 +35,8 @@ def check(state, world, now=None):
                 note = "群里安静快一小时了，没什么人说话"
         elif r["id"] == "mud_idle":
             logs = world.get("log") or []
-            last = logs[-1].get("ts", 0) if logs else 0
+            last = float(world.get("last_action_ts") or 0)
+            if not last and logs: last = float(logs[-1].get("ts") or 0)
             if last and now - last > 1500:
                 note = "在原地待了挺久，没怎么动"
         if note:

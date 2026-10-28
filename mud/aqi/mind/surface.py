@@ -20,4 +20,4 @@ def note(reply, latest_msg="", logger=None):
 
 if __name__ == "__main__":
     for t in ["你们那边往哪走啊", "酒铺怎么走", "今天吃什么好", "在群里问一下镇上怎么走"]:
-        print(t, "->", sanitize(t, "阿栖你在游戏里怎么走"))
+        print(t, "->", note(t, "阿栖你在游戏里怎么走"))
