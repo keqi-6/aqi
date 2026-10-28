@@ -14,6 +14,7 @@ def note_action(world, action):
 def clear(world):
     world.pop("quest_report", None)
     world.pop("quest_report_action", None)
+    world.pop("quest_report_ts", None)
 
 def same(a, b):
     return "".join(str(a or "").lower().split()) == "".join(str(b or "").lower().split())
