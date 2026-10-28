@@ -2246,3 +2246,16 @@ P5 的备份/恢复验证完成；无 live/QQ。
 - 存在历史长空档（497min），不能拿“93 次”冒充 24h 连续；
 - 心跳/health 现在能发现空档；
 - P3-F 仍需新的 24h 连续窗口验收。无代码/QQ。
+
+---
+
+## 108. P3-F 守护窗口标记（2026-10-29）
+
+实现（commit `2d81e3d`）：
+- `daemon.sh` 启动时写 `/tmp/aqi_daemon_start`；
+- `healthcheck` 输出 `daemon_uptime_s`（不是红绿门禁，未满 24h 正常）；
+- cadence 测试钉 marker；
+- 当前 daemon 9488 未重启，marker 下次启动生效。
+
+验证：`177/177` + aqi2 **80 套**。
+P3-F 仍需新的 24h 连续窗口；P2 等白天。
