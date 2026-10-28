@@ -291,6 +291,16 @@ def test_inner():
     assert inner.recent(3)
     if old: runtime.save("inner", old)
 
+def test_recipe_pre():
+    from aqi.memory import recipes as R
+    ok_full = R._pre_ok({"need": "water"}, {"hp_num": {"water": 300}, "inventory": []},
+                        {"drives": {"口渴": 0.05}})
+    ok_thirsty = R._pre_ok({"need": "water"}, {"hp_num": {"water": 90}, "inventory": []},
+                           {"drives": {"口渴": 0.8}})
+    assert not ok_full and ok_thirsty
+    assert R._pre_ok({"loc_kind": "shop"}, {"location": "杂货铺"}, {})
+    assert not R._pre_ok({"loc_kind": "shop"}, {"location": "未明谷"}, {})
+
 def test_behavior():
     from aqi.mind import behavior as B
     from aqi.core import runtime

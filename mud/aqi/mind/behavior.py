@@ -11,30 +11,45 @@ KEY = "behavior_seqs"
 def _norm(t):
     return re.sub(r"[^\u4e00-\u9fa5A-Za-z0-9]", "", str(t or ""))
 
-def record(goal, steps, ok=True):
+def _pre(goal, state, world):
+    g = str(goal or ""); loc = str((state or {}).get("location") or "")
+    pre = {}
+    if any(k in g for k in ("水", "渴", "喝")): pre["need"] = "water"
+    elif any(k in g for k in ("吃", "饿", "果", "food")): pre["need"] = "food"
+    elif any(k in g for k in ("睡", "困", "客栈", "厢房")): pre["need"] = "sleep"
+    if any(w in loc for w in ("溪", "河", "湖", "井", "泉", "桥")): pre["loc_kind"] = "water"
+    elif any(w in loc for w in ("林", "树", "果", "山", "谷")): pre["loc_kind"] = "food"
+    elif any(w in loc for w in ("铺", "店", "行")): pre["loc_kind"] = "shop"
+    elif any(w in loc for w in ("客栈", "厢房", "客房", "旅店")): pre["loc_kind"] = "inn"
+    return pre
+
+def record(goal, steps, ok=True, state=None, world=None):
     steps = [str(s) for s in (steps or []) if str(s).strip()]
     if not ok or len(steps) < 2: return None
     d = runtime.load(KEY, {})
     k = _norm(goal)[:40] or "未命名"
-    e = d.setdefault(k, {"goal": str(goal)[:60], "steps": steps[:8], "n": 0, "ts": 0})
+    pre = _pre(goal, state, world)
+    e = d.setdefault(k, {"goal": str(goal)[:60], "steps": steps[:8], "n": 0, "ts": 0, "pre": pre})
     e["steps"] = steps[:8]; e["n"] = int(e.get("n", 0)) + 1; e["ts"] = time.time()
+    if pre: e["pre"] = pre
     runtime.save(KEY, d)
     if e["n"] >= 2:
         try:
             from aqi.memory import recipes
-            recipes.save(str(goal)[:40], str(goal)[:60], steps[:8], background=True, source="behavior")
+            recipes.save(str(goal)[:40], str(goal)[:60], steps[:8], background=True, source="behavior", pre=pre)
         except Exception:
             pass
     return e
 
-def lookup(goal):
-    # 先信"自己走成功过"的序列，再信早先的配方
+def lookup(goal, state=None, world=None):
+    # 先信"自己走成功过"的序列，再信早先的配方；都要过前置条件
     k = _norm(goal)[:40]
     e = (runtime.load(KEY, {}) or {}).get(k)
-    if e and e.get("steps"): return list(e["steps"])[:8]
     try:
-        from aqi.memory import recipes
-        st = recipes.match_steps(str(goal), 1)
+        from aqi.memory import recipes as _r
+        if e and e.get("steps") and _r._pre_ok(e.get("pre"), state or {}, world or {}):
+            return list(e["steps"])[:8]
+        st = _r.match_steps(str(goal), 1, state, world)
         if st: return [str(x) for x in st][:8]
     except Exception:
         pass

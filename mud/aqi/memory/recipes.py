@@ -7,12 +7,41 @@ from aqi.core import store as S
 
 NS = "recipes"
 
-def save(name, purpose, steps, background=False, source="learn"):
+def _pre_ok(pre, state, world):
+    """配方的前置条件：不满足就不该被想起。"""
+    if not pre: return True
+    state = state or {}; world = world or {}
+    loc = str(state.get("location") or "")
+    inv = [str(x).lower() for x in (state.get("inventory") or [])]
+    hp = state.get("hp_num") or {}
+    drv = world.get("drives") or {}
+    need = pre.get("need")
+    if need == "water":
+        if not ((drv.get("口渴") or 0) > 0.2 or (hp.get("water") or 999) < 180): return False
+    elif need == "food":
+        if not ((drv.get("饥饿") or 0) > 0.15 or (hp.get("food") or 999) < 200): return False
+    elif need == "sleep":
+        if (drv.get("困") or 0) < 0.5: return False
+    kind = pre.get("loc_kind")
+    if kind == "water":
+        if not (any(w in loc for w in ("溪", "河", "湖", "井", "泉", "桥")) or world.get("water_here") == loc): return False
+    elif kind == "food":
+        if not (any(w in loc for w in ("林", "树", "果", "山", "谷")) or world.get("food_here") == loc): return False
+    elif kind == "shop":
+        if not any(w in loc for w in ("铺", "店", "行")): return False
+    elif kind == "inn":
+        if not any(w in loc for w in ("客栈", "厢房", "客房", "旅店")): return False
+    for it in (pre.get("items") or []):
+        if str(it).lower() not in inv: return False
+    return True
+
+def save(name, purpose, steps, background=False, source="learn", pre=None):
     name = str(name).strip()[:20]
     steps = [str(s).strip() for s in (steps or []) if str(s).strip()]
     if not name or len(steps) < 2: return None
+    old = next((r for r in all() if r["name"] == name), None)
     meta = {"purpose": str(purpose)[:60], "steps": steps, "background": bool(background),
-            "ok": 0, "fail": 0, "source": source}
+            "ok": 0, "fail": 0, "source": source, "pre": pre or (old or {}).get("pre") or {}}
     return S.put(NS, name, kind="recipe", meta=meta, importance=0.7, world="mud")
 
 def all():
@@ -26,7 +55,7 @@ def all():
         except Exception: m = {}
         out.append({"id": i, "name": name, "purpose": m.get("purpose", ""),
                     "steps": m.get("steps") or [], "ok": m.get("ok", 0), "fail": m.get("fail", 0),
-                    "background": m.get("background", False)})
+                    "background": m.get("background", False), "pre": m.get("pre") or {}})
     return out
 
 def index(n=6):
@@ -34,24 +63,25 @@ def index(n=6):
     rows.sort(key=lambda r: r["ok"], reverse=True)
     return "；".join(f"{r['name']}（{r['purpose'][:16]}）" for r in rows[:n])
 
-def match(query, k=2):
+def match(query, k=2, state=None, world=None):
     q = str(query or "")
     if not q: return []
     out = []
     for r in all():
         if not r["steps"]: continue
+        if (state is not None or world is not None) and not _pre_ok(r.get("pre"), state or {}, world or {}): continue
         stop = set("的了我你他她它在有是和就都也很吗呢吧啊这那个")
         score = sum(1 for ch in set(r["name"] + r["purpose"]) if ch in q and ch not in stop)
         if score >= 1: out.append((score, r))
     out.sort(key=lambda x: -x[0])
     return [r for _, r in out[:k]]
 
-def match_steps(query, k=1):
+def match_steps(query, k=1, state=None, world=None):
     """返回 [[step,...], ...]，供候选/执行直接使用。"""
-    return [r["steps"][:4] for r in match(query, k)]
+    return [r["steps"][:4] for r in match(query, k, state, world)]
 
-def steps_for(query, k=2):
-    return [" ;; ".join(r["steps"]) for r in match(query, k)]
+def steps_for(query, k=2, state=None, world=None):
+    return [" ;; ".join(r["steps"]) for r in match(query, k, state, world)]
 
 def compile_from_plans(min_times=2, days=7):
     """夜间：把重复成功的步骤序列编译成配方（全部步骤必须是已知命令）。"""

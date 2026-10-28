@@ -253,8 +253,8 @@ def _refresh(st, world):
         from aqi.memory import recipes as _recipes
         world["recipe_index"] = _recipes.index(6)
         _q = " ".join([st.get("location") or ""] + [a.get("aim", "") for a in (world.get("aims") or [])])
-        world["recipe_steps"] = _recipes.steps_for(_q)
-        _m = _recipes.match_steps(_q, 1)
+        world["recipe_steps"] = _recipes.steps_for(_q, 2, st, world)
+        _m = _recipes.match_steps(_q, 1, st, world)
         world["recipe_match"] = _m[0] if _m else []
     except Exception:
         world["recipe_index"] = ""; world["recipe_steps"] = []
@@ -355,7 +355,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 if not _plan.active(world):
                     try:
                         from aqi.mind import behavior as _bh
-                        _bh.record(_goal, _all_steps, ok=not re.search(r"什么？|你不能|没有这样", _o or ""))
+                        _bh.record(_goal, _all_steps, ok=not re.search(r"什么？|你不能|没有这样", _o or ""), state=st, world=world)
                     except Exception:
                         pass
                 _b, _ = observe(full=True)
@@ -404,7 +404,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         from aqi.mind import intentions as _I3, behavior as _bh3
         _cur = _I3.current()
         if _cur and not _cur.get("next"):
-            _ch = _bh3.lookup(_cur.get("goal", ""))
+            _ch = _bh3.lookup(_cur.get("goal", ""), st, world)
             if _ch: _I3.touch(_cur["id"], next_step=_ch[0])
     except Exception:
         pass
