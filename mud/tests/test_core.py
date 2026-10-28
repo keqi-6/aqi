@@ -1170,8 +1170,9 @@ def test_shop():
     assert len(s) == 2 and s[0]["id"] == "Shaodaozi"
 
 def test_propose_plan_steps():
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("sp", "plugins/stage_propose/main.py")
+    import importlib.util, os
+    _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_propose", "main.py")
+    spec = importlib.util.spec_from_file_location("sp", _p)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     w = {"candidates_raw": [{"cmd": "south", "why": "去", "plan_steps": ["south", "east"], "goal": "去某地"}]}
     m.stage_propose({}, {}, w)

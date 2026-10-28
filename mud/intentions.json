@@ -13,6 +13,23 @@
   "notes": []
  },
  {
+  "id": "907ae52a",
+  "goal": "答应：回头去看看",
+  "why": "我答应过：柯祁",
+  "next": "",
+  "progress": 1.0,
+  "status": "done",
+  "created": 1793161165.398587,
+  "last": 1793161165.4029906,
+  "last_progress_at": 1793161165.3985872,
+  "ttl": 259200,
+  "source": "promise",
+  "kind": "social",
+  "notes": [
+   "承诺有进展"
+  ]
+ },
+ {
   "id": "0eb0281f",
   "goal": "答应：回头去看看",
   "why": "我答应过：柯祁",
