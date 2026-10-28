@@ -1961,6 +1961,23 @@ p95 未重新实测（需真机，白天）；2 气泡/100 人群仍待办；P2 
 
 ---
 
+## 90. P2 部分：空段守卫（2026-10-29，虚拟隔离）
+
+真实现场：
+- AstrBot `segmented_reply` 已开（25 字阈值/regex 按标点切）；分段不该由插件重写；
+- `fix_period` 最后直接 `resp.completion_text=t`，没有空/纯空白守卫；
+- `humanize.clean` 会 strip，但调用处 `clean(t) or t` 在 clean 为空时回退原字符串，纯空白可能发回。
+
+修复（commit `17c7ce5`）：
+- 新增 `aqi/social/reply.py:has_content`；
+- `fix_period` 赋值前 strip；无内容则清空 `completion_text` 并 return；
+- 不改 AstrBot 分段、不改气泡数量。
+
+验证：`177/177` + aqi2 **73 套**。
+p95 未实测、2 气泡/100 人群仍待办；P2 不标 complete。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
