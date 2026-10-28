@@ -540,6 +540,9 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         except Exception:
             pass
         try:
+            if c.strip().lower() in ("score", "skills"):
+                from aqi.mind import progress as _pg2
+                _pg2.mark_scan()
             if c.strip().lower() == "jq":
                 world["jq_ts"] = 0
                 if "任务" in _o or "打听" in _o or "未接受" in _o:

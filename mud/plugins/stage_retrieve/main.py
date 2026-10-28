@@ -259,6 +259,12 @@ def stage_retrieve(ctx, state, world):
     if not (world.get("quest") or {}).get("has_task"):
         cands.append({"cmd": "jq", "why": "还没接任务，先看看有什么活", "need": "money"})
     try:
+        from aqi.mind import progress as _pg
+        for _c in _pg.opportunities(state, world):
+            cands.append(_c)
+    except Exception:
+        pass
+    try:
         from aqi.mind import intentions as _I5, behavior as _bh5
         _it5 = _I5.current()
         if _it5:

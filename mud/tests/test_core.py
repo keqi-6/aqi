@@ -326,6 +326,24 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_progress():
+    from aqi.mind import progress as P
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        st = {"hp_num": {"water": 300, "food": 300}, "npcs": [], "status_text": "健康"}
+        w = {"drives": {"胜任": 0.3}}
+        cs = P.opportunities(st, w)
+        assert any(c["cmd"] == "score" for c in cs)
+        st2 = {"hp_num": {"water": 300, "food": 300}, "npcs": ["dog"], "status_text": "战斗中"}
+        cs2 = P.opportunities(st2, w)
+        assert cs2 and cs2[0]["cmd"].startswith("kill ")
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_narrative():
     from aqi.mind import narrative as N
     from aqi.core import runtime

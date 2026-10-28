@@ -141,6 +141,13 @@ class PersonaLive(Star):
                 parts = []
             parts += pick_sections(event.message_str or "", d, live_s, rel_s)
             try:
+                from aqi.social import people as _pp0
+                _pp = _pp0.get(event.get_sender_id()) or {}
+                if float(_pp.get("familiarity") or 0) < 0.3:
+                    parts.append("【生人】这个群友跟你还不熟：话留三分，不主动交底，不替柯祁答应事。")
+            except Exception:
+                pass
+            try:
                 from aqi.mind import workspace as _ws
                 _ws.offer("qq", event.message_str or "群里有人说话", 1.0 if event.is_at_or_wake_command else 0.45, "qq")
                 parts.append("【此刻注意】" + _ws.brief())
@@ -314,6 +321,13 @@ class PersonaLive(Star):
             from aqi.social import people
             if not (event.message_str or "").strip():
                 return
+            try:
+                from aqi.social import people as _pp0
+                _pp = _pp0.get(event.get_sender_id()) or {}
+                if float(_pp.get("familiarity") or 0) < 0.3:
+                    parts.append("【生人】这个群友跟你还不熟：话留三分，不主动交底，不替柯祁答应事。")
+            except Exception:
+                pass
             try:
                 from aqi.mind import workspace as _ws
                 _ws.offer("qq", event.message_str or "群里有人说话", 1.0 if event.is_at_or_wake_command else 0.45, "qq")
