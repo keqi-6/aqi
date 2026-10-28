@@ -14,6 +14,7 @@ from aqi.body import parse as gparse
 from aqi.body import effects
 from aqi.body import canon
 from aqi.body import state as gstate
+from aqi.body.cli import MudCLI
 LOCK = "/tmp/aqi_body.lock"
 LOG = "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
@@ -44,6 +45,7 @@ class Body:
     def __init__(self):
         self._n = 0
         self.last = {}
+        self._cli = MudCLI() if os.environ.get("AQI_MUD_CLI", "1") == "1" else None
 
     # ---------- 动作 ----------
     def act(self, cmd, timeout=12, settle=0.0):
@@ -69,10 +71,16 @@ class Body:
         cmd = canon.canon(cmd)
         if not cmd:
             return {"cmd": "", "raw": "", "ts": time.time(), "skipped": True}
-        pos = _mark()
-        with open(IN, "a", encoding="utf-8") as f:
-            f.write(cmd + "\n")
-        raw = _wait_prompt(pos, timeout)
+        if self._cli:
+            try:
+                raw = self._cli.send(cmd, timeout)
+            except Exception as e:
+                return {"cmd": cmd, "raw": "", "ts": time.time(), "error": str(e)}
+        else:
+            pos = _mark()
+            with open(IN, "a", encoding="utf-8") as f:
+                f.write(cmd + "\n")
+            raw = _wait_prompt(pos, timeout)
         if settle: time.sleep(settle)
         return {"cmd": cmd, "raw": capture.clean(raw), "ts": time.time()}
 

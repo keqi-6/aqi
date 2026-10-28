@@ -6,6 +6,9 @@ while true; do
     (cd ${AQI_ROOT:-/opt/qqbot} && setsid env HF_ENDPOINT=https://hf-mirror.com ./emb/bin/python -m uvicorn mud.emb_server:app --host 127.0.0.1 --port 8765 >> /tmp/emb_server.log 2>&1 &)
     sleep 12
   fi
+  if [ "${AQI_MUD_CLI:-1}" = "1" ]; then
+    sleep 180; continue
+  fi
   # 只有在游戏里才戳；登录界面绝不灌命令（会毁掉登录流程）
   if pgrep -f 'mud/sessio[n]\.py' >/dev/null && grep -qa "这里明显的方向" <(tail -c 800 /tmp/mud_session.log 2>/dev/null); then
     echo "look" >> /tmp/mud_in.txt

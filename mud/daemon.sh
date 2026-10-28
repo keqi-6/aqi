@@ -9,7 +9,7 @@ next_sleep() {
   if [ "$P" = "1" ]; then echo 1200; else echo 600; fi
 }
 while true; do
-  if ! pgrep -f 'mud/session.py' >/dev/null; then
+  if [ "${AQI_MUD_CLI:-1}" != "1" ] && ! pgrep -f 'mud/session.py' >/dev/null; then
     bash ${AQI_ROOT:-/opt/qqbot}/mud/boot.sh >> /tmp/mud_cycle.log 2>&1
   fi
   if python3 ${AQI_ROOT:-/opt/qqbot}/mud/budget.py --check-game; then

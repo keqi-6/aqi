@@ -1460,6 +1460,22 @@ def test_world_boundary():
     finally:
         U.parse = old
 
+def test_cli_socket():
+    import socket, threading
+    from aqi.body.cli import MudCLI
+    srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0)); srv.listen(1); port = srv.getsockname()[1]
+    def run():
+        c, _ = srv.accept()
+        c.recv(1024)
+        c.sendall("大厅 - 测试\n这里明显的出口有 north 和 south。\n> ".encode())
+        c.close(); srv.close()
+    threading.Thread(target=run, daemon=True).start()
+    cli = MudCLI(host="127.0.0.1", port=port, login=False)
+    raw = cli.send("look", timeout=5)
+    assert "大厅" in raw and "出口" in raw
+    cli.close()
+
 def test_world_ask():
     from aqi.core import worlds
     assert worlds.can("ask him", "qq")[0]
