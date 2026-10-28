@@ -44,8 +44,21 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
                 break
     except Exception:
         pass
+    from aqi.core.envelope import Envelope
+    from aqi.core.router import route as _route
+
+    def _drop(kind, text):
+        r = _route(Envelope(target="mud", kind=kind, text=text), "mud")
+        if not r["ok"]:
+            world["route_drop"] = {"kind": kind, "text": str(text)[:80], "reason": r["reason"]}
+            return False
+        return True
+
     if act == "say" and d.get("text"):
-        send("say " + str(d["text"])[:80])
+        _txt = str(d["text"])[:80]
+        if not _drop("say", _txt):
+            return False, what, st, [], ""
+        send("say " + _txt)
         world["last_talk_ts"] = time.time()
         return True, what, st, [], ""
     if act != "mud" or not (d.get("plan") or d.get("cmd")):
@@ -53,6 +66,9 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
         return False, what, st, [], ""
 
     cmds = sanitize(d.get("plan") or [d.get("cmd")], st, world)[:5]
+    for _c in cmds:
+        if not _drop("action", _c):
+            return False, what, st, [], ""
     cands = world.get("candidates") or []
     world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
     if not cmds:

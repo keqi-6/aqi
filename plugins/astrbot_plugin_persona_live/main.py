@@ -494,6 +494,19 @@ class PersonaLive(Star):
                 surface.note(t, event.message_str or "", logger)
             except Exception:
                 pass
+            try:
+                from aqi.core.envelope import Envelope
+                from aqi.core.router import route as _route
+                _cur = "qq:private" if event.is_private_chat() else "qq:group"
+                _vis = "private" if _cur == "qq:private" else "public"
+                _r = _route(Envelope(target=_cur, kind="reply", text=t,
+                                     visibility=_vis), _cur)
+                if not _r["ok"]:
+                    logger.warning(f"[route_drop] {_r['reason']}")
+                    resp.completion_text = ""
+                    return
+            except Exception:
+                pass
             resp.completion_text = t
         except Exception:
             pass
