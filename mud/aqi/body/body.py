@@ -4,8 +4,6 @@
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import fcntl, os, re, time
 
@@ -14,7 +12,7 @@ from aqi.body import parse as gparse
 from aqi.body import effects
 from aqi.body import canon
 from aqi.body import state as gstate
-from aqi.body.cli import MudCLI
+from aqi.transport.mud import MudCLI
 LOCK = "/tmp/aqi_body.lock"
 LOG = "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
