@@ -55,12 +55,14 @@ def gather():
     except Exception:
         bus = []
     _tech = ("插件", "系统", "程序", "接入", "世界书", "长期记忆", "失效", "修好", "模型", "memory", "bot", "代码")
-    qq = [b for b in bus if b.get("source") == "qq" and not any(k in str(b.get("text") or "") for k in _tech)]
+    qq = [b for b in bus if b.get("source") == "qq"
+          and b.get("visibility") != "private"
+          and not any(k in str(b.get("text") or "") for k in _tech)]
     if qq:
         lines.append("聊天：" + "；".join(f"{b.get('who','')}:{b.get('text','')[:40]}" for b in qq[-6:]))
     try:
         from aqi.core import store as S
-        evs = S.query("events", "最近 做了什么 说了什么", k=12)
+        evs = S.query("events", "最近 做了什么 说了什么", k=12, world="mud")
         if evs:
             lines.append("最近的记忆：" + "；".join(e["text"][:40] for e in evs[:8]))
     except Exception:
@@ -108,7 +110,9 @@ def main():
     try:
         from aqi.core import store as S
         S.put("self", state.get("recent", ""), kind="state",
-              meta={"mood": state.get("mood", ""), "traits": state.get("traits", [])},
+              meta={"mood": state.get("mood", ""), "traits": state.get("traits", []),
+                    "source": "reflect3", "refs": [],
+                    "observed_at": time.time()},
               importance=0.8)
         for t in (state.get("traits") or []):
             S.put("self", t, kind="trait", importance=0.7)
