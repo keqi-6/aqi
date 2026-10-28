@@ -20,8 +20,9 @@ def spend_today():
 
 def main(steps=3):
     t0 = time.time()
-    r = subprocess.run([sys.executable, MUD + "/brain.py"], capture_output=True, text=True,
-                       timeout=max(120, steps * 150), env=dict(os.environ, STEPS=str(steps)))
+    r = subprocess.run([sys.executable, MUD + "/aqi2/cli_brain.py", "--steps", str(steps)],
+                       capture_output=True, text=True,
+                       timeout=max(120, steps * 150), env=dict(os.environ))
     try:
         w = json.load(open(WORLD, encoding="utf-8"))
     except Exception:

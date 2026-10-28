@@ -34,6 +34,7 @@ while true; do
     python3 ${AQI_ROOT:-/opt/qqbot}/mud/memory_os.py --commit >> /tmp/memory_os.log 2>&1
     mkdir -p ${AQI_ROOT:-/opt/qqbot}/data/backup
     python3 -c "import sys;sys.path.insert(0,'${AQI_ROOT:-/opt/qqbot}/mud');from aqi.core import store as S;S.export_jsonl('${AQI_ROOT:-/opt/qqbot}/data/backup/store-'+__import__('time').strftime('%Y%m%d')+'.jsonl')"
+    python3 ${AQI_ROOT:-/opt/qqbot}/mud/snapshot.py >> /tmp/snapshot.log 2>&1
     find ${AQI_ROOT:-/opt/qqbot}/data/backup -name 'store-*.jsonl' -mtime +7 -delete
   fi
   python3 ${AQI_ROOT:-/opt/qqbot}/mud/smoke.py >> /tmp/smoke.log 2>&1 || echo "[$(date +%H:%M)] 冒烟有红灯" >> /tmp/mud_cycle.log

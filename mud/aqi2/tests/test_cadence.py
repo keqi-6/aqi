@@ -37,9 +37,22 @@ def test_daemon_writes_cycle_heartbeat():
     assert "aqi_mud_cycle.heartbeat" in s
 
 
+def test_daemon_wires_snapshot():
+    s = _read("mud/daemon.sh")
+    assert "snapshot.py" in s
+
+
+def test_eval_uses_cli_brain():
+    s = _read("mud/eval.py")
+    assert "aqi2/cli_brain.py" in s
+    assert "/mud/brain.py" not in s
+
+
 if __name__ == "__main__":
     test_daemon_uses_cli_brain()
     test_mcp_uses_cli_body()
     test_daemon_shell_syntax()
     test_daemon_writes_cycle_heartbeat()
+    test_daemon_wires_snapshot()
+    test_eval_uses_cli_brain()
     print("cadence tests ok")
