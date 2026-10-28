@@ -473,6 +473,11 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 _goal = (world.get("plan") or {}).get("goal", "")
                 _all_steps = list((world.get("plan") or {}).get("steps") or [])
                 _o = send_wait(_stp[:40])
+                if re.search(r"什么？|你不能|没有这样|不能进|进不去|男子的厢房|女子的厢房|走不动", _o or ""):
+                    _plan.clear(world)
+                    world.setdefault("notices", []).append("计划这一步没走通，停下重想")
+                    _b, _ = observe(full=True)
+                    return False, "计划这一步失败，停下", _b, [_stp], _o
                 _plan.advance(world)
                 if not _plan.active(world):
                     try:
@@ -623,6 +628,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         if c.strip().lower() == "sleep":
             try:
                 from aqi.mind import info as _info_s
+                _hps = st.get("hp_num") or {}
+                if num(_hps, "water") <= 0 or num(_hps, "food") <= 0: continue
                 if not _info_s.bed_here(st): continue
             except Exception:
                 pass
@@ -743,8 +750,16 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             except Exception: pass
     before, _ = observe(full=True)
     room_now = before.get("room") or before.get("location")
-    ok = (room_now != st.get("room", st.get("location"))) or (cmds[0].split()[0] in allout) \
-         or not re.search(r"什么？|你不能|没有这样", allout)
+    _err = bool(re.search(r"什么？|你不能|没有这样|不能进|进不去|男子的厢房|女子的厢房|走不动", allout or ""))
+    _room_changed = bool(room_now and room_now != (st.get("room") or st.get("location")))
+    _hp_before, _hp_after = st.get("hp_num") or {}, before.get("hp_num") or {}
+    _state_changed = (_room_changed
+                      or _hp_before.get("water") != _hp_after.get("water")
+                      or _hp_before.get("food") != _hp_after.get("food")
+                      or [str(x).lower() for x in (st.get("inventory") or [])]
+                         != [str(x).lower() for x in (before.get("inventory") or [])])
+    _observe_only = str(cmds[0]).split()[0].lower() in ("look", "ask", "hp", "i", "sc", "score", "skills", "jq", "list", "help")
+    ok = (not _err) and (_state_changed or _observe_only)
     return ok, " → ".join(cmds), before, cmds, allout
 
 

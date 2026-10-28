@@ -37,9 +37,11 @@ def considerations(c, state, world, ctx):
 
     # 生存（权重最高）
     if v in ("drink", "fill"):
-        cons["渴"] = _thirst(world) * 1.0 + (0.3 if ( _ratio(state,"water") or 1) < 0.35 else 0)
+        _wr = _ratio(state, "water")
+        cons["渴"] = _thirst(world) * 1.0 + (0.3 if (_wr is not None and _wr < 0.35) else 0)
     if v in ("eat",) or (v == "get" and "guo" in str(c.get("cmd")).lower()):
-        cons["饿"] = _hunger(world) * 1.0 + (0.3 if (_ratio(state,"food") or 1) < 0.35 else 0)
+        _fr = _ratio(state, "food")
+        cons["饿"] = _hunger(world) * 1.0 + (0.3 if (_fr is not None and _fr < 0.35) else 0)
     if kind == "move" and (c.get("need") == "food" or "野果" in str(c.get("why") or "")):
         cons["饿"] = _hunger(world) * 0.9
     if kind == "move" and (c.get("need") == "water" or "水" in str(c.get("why") or "")):
