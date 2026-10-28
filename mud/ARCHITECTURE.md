@@ -120,6 +120,8 @@ ActionResult(
 - [x] P3b-4 动作效应/教训/意图进展：`game/learning.learn_action_effects`
 - [x] P3b-5 语义裁判移出 core：`mind/worldguard.py`
 - [ ] P3b-6 `_decide` 候选/计划拆分
-- [ ] P3b-7 `_record` 剩余：事件/任务/承诺
+- [x] P3b-6 进度/事件：`game/progress.py`、`game/events.py`
+- [x] `_record` 从 353 行降到 181 行
+- [ ] P3c `_decide` 候选/计划拆分
 - [ ] P4 事实模型统一
 - [ ] P5 插件/服务边界
