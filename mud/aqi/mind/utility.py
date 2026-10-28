@@ -167,6 +167,12 @@ def considerations(c, state, world, ctx):
     # 风险：见底时别做无关的事（睡觉/看状态不算无关）
     if r and not r.get("gate_ok") and v not in SURV and v not in ("sleep", "hp", "i", "look"):
         cons["风险"] = -0.4
+    # 叙事身份：她看重的东西，给一点偏好
+    try:
+        from aqi.mind import narrative as _nar3
+        cons = _nar3.value_weight(cons, world)
+    except Exception:
+        pass
     # 马斯洛：低层缺口大时，高层需求让位
     try:
         from aqi.mind import needs as _nd

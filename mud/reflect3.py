@@ -137,6 +137,11 @@ def main():
         from aqi.mind import card as _card
         _card.merge_delta(d.get("card_delta") or {})
         if d.get("chapter"): _card.merge_delta({"chapter": d["chapter"]})
+        try:
+            from aqi.mind import narrative as _nar
+            _nar.update(d.get("chapter") or d.get("title") or "", traits, insights)
+        except Exception:
+            pass
     except Exception:
         pass
     for p in d.get("people") or []:

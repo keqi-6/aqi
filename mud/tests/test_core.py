@@ -326,6 +326,19 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_narrative():
+    from aqi.mind import narrative as N
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        N.update("在桥头找水", ["渴了先找水", "好奇"], [{"thought": "先去看看"}])
+        assert "桥头" in N.brief() and "好奇" in N.brief()
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_mindreading():
     from aqi.social import mindreading as M
     a = M.read("你怎么还不睡，早点睡", "柯祁", True, use_llm=False)

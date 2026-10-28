@@ -65,6 +65,12 @@ def brief():
     if d.get("qq"): parts.append("屏幕里（QQ）：" + d["qq"][:80])
     if d.get("心情"): parts.append(d["心情"])
     try:
+        from aqi.mind import narrative as _nar2
+        _n = _nar2.brief()
+        if _n: parts.append(_n)
+    except Exception:
+        pass
+    try:
         from aqi.mind import workspace as _ws3
         _f = _ws3.focus()
         if _f: parts.append("此刻注意：" + str(_f.get("text") or "")[:40])
