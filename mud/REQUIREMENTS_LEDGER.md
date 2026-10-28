@@ -1678,6 +1678,26 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 74. MEM8 结果：SelfView 单读模型（2026-10-29）
+
+真实现场：
+- `selfstate.now()` 只有 `where/task/task_hint/last_action/focus/hulu/water/commitments/mood/updated`；没有身体年龄/场景年龄/社交分组/承诺年龄。
+- `brief('mud')` 385 字，混合“此刻/QQ 最近（不一定此刻）/答应过”，没有结构化年龄。
+
+修复（commit `57fa675`）：
+- `selfstate.build_view(world,state,group,surface)`：
+  - `body{water,food,hulu,body_age_min,scene_age_min,stale,water_note}`；
+  - `commitments[{what,age_min}]`；
+  - `social{group,summary,private,people}` 只在 QQ surface 读取；
+  - `plans/mood/focus`；
+- `mud` surface 不调用 `qq_mind`；`qq:private` 才读私聊桶；
+- `tick` 保存 `view`；`now()` 暴露 `view/body/social/commitments_detail`，保留旧 key；`brief` 兼容。
+- 测试：body 年龄/stale、承诺年龄、MUD 不读 QQ、private 桶；`177/177` + aqi2 **59 套**。
+
+仍未做：NEED1 需求引擎；`memory_index` 字符串 `updated` 小修。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
