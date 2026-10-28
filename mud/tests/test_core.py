@@ -996,6 +996,18 @@ def test_containers():
     assert c.best()[1] == "hulu"
     runtime.save("containers", _old)
 
+def test_npc_absent():
+    from aqi.social import npc_ask
+    from aqi.core import runtime
+    old = runtime.load("npc_topics", {})
+    runtime.save("npc_topics", {})
+    try:
+        r = npc_ask.parse("Ya huan", "水源", "这里没有这个人。")
+        assert r and r["ok"] is False and r["reason"] == "对象不在场"
+        assert "水源" not in npc_ask.tried("Ya huan")
+    finally:
+        runtime.save("npc_topics", old)
+
 def test_quest_done_requires_answer():
     from aqi.social import npc_ask as N
     from aqi.core import runtime
