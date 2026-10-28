@@ -1431,6 +1431,26 @@ QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
 仍未做：水 **0/300**、23 个空葫芦、无持续 loop；`eat` 之后她去了西厢房，不是水源。
 下一刀 P3-C：水/容器/储备进入决策（仍不写死水源、不强制）。
 
+### 2026-10-29 修正（R1，commit `50cf33a`）
+
+- `593349a` 的“成功短语表”是**错误方向**：用户明确否决用正则/词表猜语义，已移除。
+- 现行判据：`ERROR` 粗保护 + **可观测 delta** → `ok/known=True`；没有 delta → `known=False`（不知道），不记失败。
+- `Body._act_locked`：`eat/drink/fill/sleep` 后清 `_hp_at`，下一次 `snapshot` 真读 hp；`eat` 的 0→39 才会成为 delta。
+- 真机 raw 验证：有 food delta → `ok=True`；无 delta → `known=False`；`aqi2.result` 不再导出 `SUCCESS`。
+- `177/177` + aqi2 **46 套**全过；CLI 已重启为单实例 PID 27998，look=西厢房。
+
+---
+
+## 60. v3 决策与总框架（2026-10-29）
+
+- **一个会话、一个心智、一条事件流**：MUD/QQ/内心/承诺都带 `source`；不再用“双世界硬隔离”。
+- **出入都带标签**：入站 `source/channel/visibility/refs`；出站 `target/kind/responds_to/commitment/confidence`；路由是唯一硬边界；private→public 确定性拒绝。
+- **注意力筛选**：全来源打分 top-k 进 Working Memory；群闲聊不自动成为 MUD 候选；承诺/点名/相关事实可以进。
+- **记忆第一主线**：情景/语义/程序/自我/关系；`store.db` 单库，`bus` 只做事件；检索带 age/provenance；冲突/巩固/归档。
+- **需求第一主线**：水/食/睡/安全/自主/胜任/归属/好奇/尊重/意义；`urgency = deficit×weight×criticality×confidence`；不写死 if 顺序，不强制。
+- **预算**：MUD 约 1 元/天；聊天不设帽（待 OPS-BUDGET 实现）；**24h 常驻**；**人设可变**（base + 经历 delta，单一正文 + 可追溯）。
+- 当前红测已清；下一项 P1.1：`daemon.sh` 改 `cli_brain`，归档 `aqi2/loop.py`，禁止第二身体。
+
 ---
 
 ## 附录：统计与阶段
