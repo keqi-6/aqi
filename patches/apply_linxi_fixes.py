@@ -54,6 +54,21 @@ REL = '''    def _relevance_factor(self, text: str) -> float:
 
     def _calc_dynamic_probability(self, group_id: str, text: str = "") -> float:'''
 
+SCHEMA = "/opt/astrbot/data/plugins/linxi/_conf_schema.json"
+
+def ensure_schema():
+    """让 AstrBot 不再把 private_max_segments 当成未知键删掉。"""
+    import json
+    try:
+        d = json.load(open(SCHEMA, encoding="utf-8"))
+        items = d["advanced"]["items"]["splitter_advanced"]["items"]
+        items.setdefault("private_max_segments", {
+            "description": "💬 私聊最多气泡数", "type": "int", "default": 0,
+            "hint": "0=不限制；私聊不套用群聊气泡上限。"})
+        json.dump(d, open(SCHEMA, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception as e:
+        print("schema 跳过:", e)
+
 def main():
     s = open(P, encoding="utf-8").read()
     if "_relevance_factor" not in s:
@@ -116,6 +131,7 @@ def main():
             pass
         if group_id and group_id in self._llm_running_groups:''')
     open(P, "w", encoding="utf-8").write(s)
+    ensure_schema()
     print("linxi 补丁已检查/应用")
 
 if __name__ == "__main__":

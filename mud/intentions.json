@@ -1,5 +1,20 @@
 [
  {
+  "id": "f1e84089",
+  "goal": "去补水（女浴室）",
+  "why": "水不够；女浴室（往 north 到 柳秀山庄正厅，再往 east 到 东厢房，再往 north 到 女浴室）",
+  "next": "north",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793167196.786595,
+  "last": 1793167196.7865956,
+  "last_progress_at": 1793167196.7865958,
+  "ttl": 259200,
+  "source": "self",
+  "kind": "other",
+  "notes": []
+ },
+ {
   "id": "907ae52a",
   "goal": "答应：回头去看看",
   "why": "我答应过：柯祁",

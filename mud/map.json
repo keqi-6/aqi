@@ -224,12 +224,12 @@
   },
   "岩桂花园": {
    "first": "10-28 10:47",
-   "visits": 86,
+   "visits": 88,
    "desc": "",
    "items": [],
    "npcs": [
-    "A shu",
-    "You kunyi"
+    "gate",
+    "Ya huan"
    ],
    "exits": [
     "south",
@@ -237,7 +237,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 13:48",
+   "last": "10-28 13:59",
    "shop": [
     {
      "name": "牛皮酒袋",
@@ -277,17 +277,18 @@
   },
   "长廊": {
    "first": "10-28 11:06",
-   "visits": 6,
+   "visits": 8,
    "desc": "",
    "items": [],
    "npcs": [
     "gate",
-    "Ya huan"
+    "Ya huan",
+    "space"
    ],
    "exits": [
     "north"
    ],
-   "last": "10-28 13:22"
+   "last": "10-28 13:59"
   },
   "柳秀山庄正厅": {
    "first": "10-28 04:32",
@@ -448,6 +449,11 @@
    "source": "observed",
    "conf": 1.0,
    "ts": 1793166539.4145586
+  },
+  "长廊|north": {
+   "source": "observed",
+   "conf": 1.0,
+   "ts": 1793167190.8407862
   }
  }
 }

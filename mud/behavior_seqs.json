@@ -200,40 +200,26 @@
  "票号": {
   "goal": "票号",
   "steps": [
-   "fill hulu",
-   "drink hulu",
-   "drink hulu",
-   "eat ye guo",
-   "eat ye guo"
+   "north",
+   "look"
   ],
-  "n": 18,
-  "ts": 1793166488.7879043,
+  "n": 19,
+  "ts": 1793167190.8200994,
   "pre": {
    "loc_kind": "food"
   },
   "abs": [
    {
-    "op": "fill"
+    "op": "locate"
    },
    {
-    "op": "consume",
-    "item": "hulu",
-    "how": "drink"
+    "op": "plan"
    },
    {
-    "op": "consume",
-    "item": "hulu",
-    "how": "drink"
+    "op": "go"
    },
    {
-    "op": "consume",
-    "item": "ye guo",
-    "how": "eat"
-   },
-   {
-    "op": "consume",
-    "item": "ye guo",
-    "how": "eat"
+    "op": "scan"
    }
   ]
  },

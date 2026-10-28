@@ -1,15 +1,15 @@
 {
  "dims": {
-  "相关": 0.85,
+  "相关": 0.78,
   "一致": 1.0,
   "能动": "self",
   "确定": 0.7,
   "新颖": 0.0
  },
  "emotions": {
-  "play": 0.07250000000000001,
-  "seeking": 0.0455
+  "play": 0.069,
+  "seeking": 0.0434
  },
- "importance": 0.72,
- "why": "按计划（任务动作）：south"
+ "importance": 0.69,
+ "why": "north → look"
 }
