@@ -1,0 +1,113 @@
+"""语义理解层：格式用规则，含义交给模型。
+只在"需要理解一段话"时调用：jq 提示、店货、NPC 回答。
+返回结构化结果；失败就返回 None，由调用方决定是否退回规则解析。
+"""
+import sys, json
+sys.path.insert(0, "/opt/qqbot/mud")
+from aqi.core import llmcfg
+
+SPECS = {
+    "jq": {
+        "has_task": "bool",
+        "task": "str，任务在做什么",
+        "action": "str，能直接执行的命令，如 ask yahuan about 葫芦；没有就空",
+        "target": "str，任务目标的人/物/地点",
+        "finished": "bool，是否已可复命",
+        "note": "str，一句解释",
+    },
+    "shop": {
+        "items": [{"name": "中文名", "id": "英文id", "price": "价格原文"}],
+    },
+    "npc": {
+        "about": "str，对方在说什么事",
+        "place": "str，提到的地点，必须是上下文中已知房间名之一，否则空",
+        "direction": "str，提到的方向，north/south/east/west/up/down 等，否则空",
+        "is_bed": "bool，是否在说能睡觉的地方",
+        "is_shop": "bool，是否在说商店",
+        "is_water": "bool，是否在说水源",
+        "note": "str，一句转述",
+    },
+}
+
+def _bool(v):
+    if isinstance(v, bool): return v
+    return str(v).strip().lower() in ("true", "1", "yes", "是", "有")
+
+def _norm(kind, out):
+    if not out: return None
+    if kind == "jq":
+        return {"has_task": _bool(out.get("has_task", False)),
+                "task": str(out.get("task") or ""),
+                "action": str(out.get("action") or "").strip(),
+                "target": str(out.get("target") or ""),
+                "finished": _bool(out.get("finished", False)),
+                "note": str(out.get("note") or "")}
+    if kind == "shop":
+        items = out.get("items")
+        if not isinstance(items, list): return None
+        return {"items": [x for x in items if isinstance(x, dict) and x.get("id")]}
+    if kind == "npc":
+        return {"about": str(out.get("about") or ""), "place": str(out.get("place") or ""),
+                "direction": str(out.get("direction") or ""), "is_bed": _bool(out.get("is_bed", False)),
+                "is_shop": _bool(out.get("is_shop", False)), "is_water": _bool(out.get("is_water", False)),
+                "note": str(out.get("note") or "")}
+    return out
+
+def _context(state, world):
+    try:
+        import json as _j
+        from aqi.core.paths import MUD
+        m = _j.load(open(MUD + "/map.json", encoding="utf-8"))
+        rooms = list((m.get("rooms") or {}).keys())[:40]
+    except Exception:
+        rooms = []
+    return {"location": (state or {}).get("location"),
+            "npcs": (state or {}).get("npcs") or [],
+            "rooms": rooms,
+            "inventory": (state or {}).get("inventory") or [],
+            "drives": (world or {}).get("drives") or {}}
+
+def _cache_get(kind, raw):
+    try:
+        from aqi.core import runtime
+        import hashlib
+        h = hashlib.md5((kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        d = runtime.load("understand_cache", {})
+        return d.get(h)
+    except Exception:
+        return None
+
+def _cache_put(kind, raw, out):
+    try:
+        from aqi.core import runtime
+        import hashlib, time
+        h = hashlib.md5((kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        d = runtime.load("understand_cache", {})
+        d[h] = {"out": out, "ts": time.time()}
+        d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < 86400}
+        runtime.save("understand_cache", d)
+    except Exception:
+        pass
+
+def parse(kind, raw, state=None, world=None, timeout=15):
+    raw = str(raw or "").strip()
+    if not raw or kind not in SPECS: return None
+    _c = _cache_get(kind, raw)
+    if _c: return _c
+    try:
+        if not llmcfg.creds(): return None
+        spec = SPECS[kind]
+        system = (
+            "你是阿栖的感知层。只根据给定回显理解，不要补设定。"
+            "只输出一个 JSON 对象，不要解释、不要代码块。字段：\n" + json.dumps(spec, ensure_ascii=False)
+        )
+        user = json.dumps({"回显": raw[:1500], "上下文": _context(state, world)}, ensure_ascii=False)
+        resp = llmcfg.ask_system(system, user, temp=0, max_tokens=350, module="understand", timeout=timeout)
+        i, j = resp.find("{"), resp.rfind("}")
+        if i < 0 or j <= i: return None
+        out = json.loads(resp[i:j+1])
+        res = _norm(kind, out) if isinstance(out, dict) else None
+        if res: _cache_put(kind, raw, res)
+        return res
+    except Exception:
+        return None

@@ -516,6 +516,17 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 _topic = _parts[1].strip()
                 from aqi.social import npc_ask as _na
                 _na.parse(_npc, _topic, _o)
+                try:
+                    from aqi.mind import understand as _und3, navigation as _nv3
+                    _nu = _und3.parse("npc", _o, st, world)
+                    if _nu:
+                        world["npc_hint"] = _nu.get("note") or _nu.get("about") or ""
+                        _pl = _nu.get("place") or ""
+                        if _pl:
+                            if _nu.get("is_water"): _nv3.learn("water", _pl)
+                            if _nu.get("is_shop"): _nv3.learn("shop", _pl)
+                except Exception:
+                    pass
         except Exception:
             pass
         try:
@@ -676,6 +687,13 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         world["shop_memory"] = []
     try:
         shop = gparse.shop(allout or "")
+        if not shop and any(str(c).lower().startswith("list") for c in (cmds or [])):
+            try:
+                from aqi.mind import understand as _und2
+                _su = _und2.parse("shop", allout, st, world)
+                if _su: shop = _su.get("items") or []
+            except Exception:
+                pass
         if shop:
             world["shop"] = shop
             try:
