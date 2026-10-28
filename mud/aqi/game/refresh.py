@@ -184,12 +184,12 @@ def quest(st, world, read_jq):
 def social(world):
     try:
         from aqi.mind import objectives
-        import bus
         hint = world.get("jq_hint") or ""
         pending = ([{"id": 0, "text": hint, "status": "todo"}] if hint else []) + objectives.pending()
         world["objectives_pending"] = bool(pending)
-        heard = " / ".join((m.get("text") or "")[:40] for m in bus.unread_qq(900)[-3:])
-        world["heard_qq"] = [m.get("text", "")[:60] for m in bus.unread_qq(1800)[-2:]]
-        return pending, heard
+        # QQ 不进入游戏操作上下文：同一份自我由 selfstate 合并，
+        # 但群聊内容不作为游戏动作依据。
+        world["heard_qq"] = []
+        return pending, ""
     except Exception:
         return [], ""

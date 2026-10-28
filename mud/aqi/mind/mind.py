@@ -146,8 +146,9 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "会做的配方": _ctx.get("会做的配方", {}),
            "通知": _ctx.get("通知", []),
            "刚发生": recent[-300:],
-           "别人的话": heard[-300:],
-           "群里听说的（只是听说，他们不在你身边）": ([worlds.source_label("qq"), worlds.provenance_note("heard")] if heard_qq else []) + heard_qq}
+           # QQ 内容不进游戏操作上下文；群聊由 selfstate 单独承载
+           "别人的话": "",
+           "群里听说的（只是听说，他们不在你身边）": []}
     try:
         sys_model = worlds.context("mud")
     except Exception:

@@ -1543,9 +1543,11 @@ def test_mind_ctx():
     mind.decide(st, w, {"口渴": 0.3})
     import json
     ctx = json.loads(seen["user"])
-    for k in ("眼前可以做的事", "刚才的意外", "群里听说的（只是听说，他们不在你身边）",
+    for k in ("眼前可以做的事", "刚才的意外",
               "你此刻的情绪", "你对自己的了解", "你在意的人"):
         assert k in ctx, k
+    assert ctx.get("别人的话") == ""
+    assert ctx.get("群里听说的（只是听说，他们不在你身边）") == []
     assert "你只有一个「自己」" in seen["sys"]
 
 def test_worlds_provenance():
