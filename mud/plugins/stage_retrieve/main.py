@@ -206,7 +206,7 @@ def stage_retrieve(ctx, state, world):
                 if _real3:
                     _act = "follow " + _real3
             if _act.lower().startswith("ask ") and " about " in _act:
-                _npc = _act.split()[1]
+                _npc = _act[4:].split(" about ", 1)[0].strip()
                 from aqi.mind import navigation as _nvn
                 _real = next((x for x in (state.get("npcs") or []) if _nvn.norm_name(x) == _nvn.norm_name(_npc)), None)
                 _ok = bool(_real)

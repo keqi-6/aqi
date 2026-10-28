@@ -6,14 +6,14 @@
 import re
 
 CMDS = [
-    (re.compile(r"\bask\s+([A-Za-z0-9_]+)\s+about\s+([^\s，。；,;]+)", re.I), lambda m: f"ask {m.group(1)} about {m.group(2)}"),
+    (re.compile(r"\bask\s+([A-Za-z][A-Za-z0-9_ ]{0,24}?)\s+about\s+([^\s，。；,;]+)", re.I), lambda m: f"ask {m.group(1)} about {m.group(2)}"),
     (re.compile(r"向\s*([^\s，。；]{1,12})\s*询问有关[“\"]([^”\"]+)[”\"]"), lambda m: None),
     (re.compile(r"(?:去|到)([\u4e00-\u9fa5A-Za-z0-9]{1,12})(?:看看|一趟|找他|找她|打听)"), lambda m: None),
 ]
 
 def _action(text):
     t = str(text or "")
-    m = re.search(r"\bask\s+([A-Za-z0-9_]+)\s+about\s+([^\s，。；,;]+)", t, re.I)
+    m = re.search(r"\bask\s+([A-Za-z][A-Za-z0-9_ ]{0,24}?)\s+about\s+([^\s，。；,;]+)", t, re.I)
     if m: return f"ask {m.group(1)} about {m.group(2)}"
     # 游戏把可执行动作写在括号里，例如 (knock gate)
     m = re.search(r"\(([a-z][a-z ]{1,24})\)", t)

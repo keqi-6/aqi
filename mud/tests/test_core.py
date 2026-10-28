@@ -137,6 +137,15 @@ def test_hook_signatures():
             names = list(inspect.signature(fn).parameters)
             assert names[:len(EXPECT[hook])] == EXPECT[hook], f"{p.name}.{hook} 参数顺序错: {names}"
 
+def test_drives_curiosity():
+    from aqi.mind import drives
+    st = {"hp_num": {"food": 300, "max_food": 300, "water": 300, "max_water": 300},
+          "status_text": "正常", "untried_exits": []}
+    a = drives.compute(st, {"last_surprise": 0, "last_new_room_ts": 0})
+    import time as _t
+    b = drives.compute(st, {"last_surprise": 1, "last_surprise_ts": _t.time(), "last_new_room_ts": 0})
+    assert b["好奇"] > a["好奇"]
+
 def test_drives():
     from aqi.mind import drives
     d = drives.compute({"hp_num": {"food": 0, "water": 0, "jingli": 883, "max_jingli": 1000},
@@ -938,6 +947,13 @@ def test_follow_state():
     F.stop(w)
     assert not F.active(w)
 
+def test_quest_npc_space():
+    from aqi.mind import quest
+    a = quest.parse("ask Wu shi about 山庄")
+    assert a["action"] == "ask Wu shi about 山庄"
+    b = quest.parse("ask Nv shitong about 水")
+    assert b["action"] == "ask Nv shitong about 水"
+
 def test_quest_mid_cmd():
     from aqi.mind import quest as q
     a = q.parse("尚武堂找武师比武，fight wushi")
@@ -1082,7 +1098,7 @@ def test_qq_mind():
     runtime.save("qq_mind", {})
     q.ingest("g", "甲", "今晚吃什么？")
     t = q.summary("g")
-    assert "在聊" in t and "悬着" in t
+    assert "在聊" in t and "悬着" in t and "（" in t
     if old: runtime.save("qq_mind", old)
 
 def test_humanize():

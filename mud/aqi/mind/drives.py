@@ -91,7 +91,7 @@ def compute(state, world, now=None):
     pull = 0.35 if untried else 0.0
     last_new = world.get("last_new_room_ts", 0)
     hours = (now - last_new) / 3600.0 if last_new else 3.0
-    out["好奇"] = _clamp((1 - math.exp(-hours / 1.5)) * 0.9 + pull)
+    out["好奇"] = _clamp((1 - math.exp(-hours / 1.5)) * 0.9 + pull + 0.5 * out.get("意外", 0))
 
     # 想说话：多久没跟人打交道（游戏里或聊天都算）
     _qa = {}
@@ -121,7 +121,7 @@ def compute(state, world, now=None):
     elif "受伤" in stxt or "重伤" in stxt: body_tired = 0.5
     hour = datetime.now(ZoneInfo("Asia/Shanghai")).hour
     night = 0.9 if (23 <= hour or hour < 6) else 0.05
-    out["困"] = _clamp(max(body_tired, night * 0.8))
+    out["困"] = _clamp(max(body_tired, night * 0.8, tired * 0.55))
 
     out["惦记事"] = 0.7 if world.get("objectives_pending") else 0.0
     return {k: round(v, 2) for k, v in out.items()}

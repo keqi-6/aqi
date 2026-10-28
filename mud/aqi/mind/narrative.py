@@ -43,7 +43,7 @@ def brief():
     d = load()
     if not d.get("chapters") and not d.get("values"): return ""
     parts = []
-    if d.get("self_story"): parts.append("这一路：" + d["self_story"])
+    if d.get("self_story"): parts.append("过去这一路（旧）：" + d["self_story"])
     if d.get("values"): parts.append("你看重：" + "、".join(d["values"]))
     return "；".join(parts)
 

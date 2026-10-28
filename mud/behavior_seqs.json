@@ -82,26 +82,20 @@
  "去补水女浴室": {
   "goal": "去补水（女浴室）",
   "steps": [
-   "north",
-   "look"
+   "ask shelf about 江湖",
+   "ask Wu shi about 江湖"
   ],
-  "n": 43,
-  "ts": 1793160351.6923018,
+  "n": 44,
+  "ts": 1793161199.0383136,
   "pre": {
    "need": "water"
   },
   "abs": [
    {
-    "op": "locate"
+    "op": "ask"
    },
    {
-    "op": "plan"
-   },
-   {
-    "op": "go"
-   },
-   {
-    "op": "scan"
+    "op": "ask"
    }
   ]
  }

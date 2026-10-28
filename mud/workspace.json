@@ -9,12 +9,6 @@
  },
  "candidates": [
   {
-   "kind": "attention",
-   "text": "去补水（女浴室）",
-   "score": 0.85,
-   "why": "她在聊天里答应了这件事"
-  },
-  {
    "kind": "info",
    "text": "补信息：Youkunyi在哪",
    "score": 0.7,
@@ -33,5 +27,5 @@
    "why": "待了太久，该走走了"
   }
  ],
- "updated": 1793161125.0676336
+ "updated": 1793161231.4660408
 }

@@ -9,7 +9,7 @@ from aqi.core import runtime
 
 KEY = "npc_topics"
 PLAUSIBLE = ["任务", "拜师", "客栈", "水", "吃的", "路"]
-FAIL = ("对不起", "啥也不知道", "听不懂人话", "没有这样", "不知道", "不清楚", "别问我")
+FAIL = ("对不起", "啥也不知道", "听不懂人话", "没有这样", "不知道", "不清楚", "别问我", "什么？")
 
 def load():
     return runtime.load(KEY, {})

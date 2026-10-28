@@ -62,7 +62,7 @@ def brief():
     if d.get("焦点"): parts.append("此刻：" + d["焦点"])
     m = d.get("mud") or {}
     if m.get("在"): parts.append(f"身体在{m['在']}（江湖；水{m.get('水')}/食物{m.get('食物')}）")
-    if d.get("qq"): parts.append("屏幕里（QQ）：" + d["qq"][:80])
+    if d.get("qq"): parts.append("QQ 最近（不一定此刻）：" + d["qq"][:80])
     if d.get("心情"): parts.append(d["心情"])
     try:
         from aqi.mind import narrative as _nar2

@@ -318,7 +318,7 @@ def _refresh(st, world):
             try:
                 _act = str(_q.get("action") or "")
                 if _act.lower().startswith("ask ") and " about " in _act:
-                    _tgt = _act.split()[1]
+                    _tgt = _act[4:].split(" about ", 1)[0].strip()
                     if _tgt not in (st.get("npcs") or []) and not (world.get("npc_places") or {}).get(_tgt):
                         from aqi.mind import info as _info_q
                         _info_q.want("npc:" + _tgt, "找到" + _tgt, _tgt + "在哪")

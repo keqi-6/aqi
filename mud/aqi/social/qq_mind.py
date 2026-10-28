@@ -68,21 +68,27 @@ def expire(group_id, mins=30):
     g["topics"] = [t for t in g.get("topics", []) if now - t.get("ts", 0) < 3600]
     _save(d); return g
 
+def _age(ts):
+    try:
+        h = max(0.0, (time.time() - float(ts or 0)) / 3600)
+        return "刚刚" if h < 1 else (f"{int(h)}小时前" if h < 24 else f"{int(h/24)}天前")
+    except Exception:
+        return ""
+
 def summary(group_id):
     d = _load(); g = expire(group_id) or {}
     if not g: return ""
     parts = []
     if g.get("topics"):
-        parts.append("在聊：" + g["topics"][-1]["text"][:60])
+        parts.append("在聊：" + g["topics"][-1]["text"][:60] + "（" + _age(g["topics"][-1].get("ts")) + "）")
         if len(g["topics"]) >= 2: parts.append("前一段：" + g["topics"][-2]["text"][:40])
     qs = [q for q in g.get("questions", []) if not q.get("answered")]
     if qs:
-        q = qs[-1]; parts.append(f"还悬着：{q['who']} 问「{q['text'][:30]}」")
+        q = qs[-1]; parts.append(f"还悬着：{q['who']} 问「{q['text'][:30]}」（{_age(q.get('ts'))}）")
     ppl = sorted(g.get("people", {}).items(), key=lambda kv: -kv[1].get("last", 0))
     if ppl: parts.append("最近说话：" + "、".join(k for k, _ in ppl[:3]))
     if g.get("mood"): parts.append("气氛：" + g["mood"])
-    if g.get("her"): parts.append("你上回说：" + g["her"][-1]["text"][:30])
-
+    # 她的旧话不进"此刻"摘要，免得把当时的状态当成现在
     return "；".join(parts)
 
 if __name__ == "__main__":
