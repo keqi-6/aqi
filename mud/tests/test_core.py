@@ -1303,6 +1303,24 @@ def test_private_no_group_summary():
     finally:
         runtime.load, runtime.save, qq_mind.summary = old_load, old_save, old_sum
 
+def test_selfstate_qq_by():
+    from aqi.mind import selfstate
+    from aqi.social import qq_mind
+    from aqi.core import runtime
+    old_load, old_save, old_sum = runtime.load, runtime.save, qq_mind.summary
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        qq_mind.summary = lambda g: "群A话题" if g == "A" else "群B话题"
+        selfstate.tick({"last_state": {"location": "正厅", "hp_num": {"water": 100, "food": 100}}}, {}, group="A")
+        selfstate.tick({"last_state": {"location": "正厅", "hp_num": {"water": 100, "food": 100}}}, {}, group="B")
+        assert "群A话题" in selfstate.brief("qq", "A")
+        assert "群B话题" in selfstate.brief("qq", "B")
+        assert "群B话题" not in selfstate.brief("private", "B")
+    finally:
+        runtime.load, runtime.save, qq_mind.summary = old_load, old_save, old_sum
+
 def test_selfstate_brief_surface():
     from aqi.mind import selfstate
     from aqi.core import runtime

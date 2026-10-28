@@ -44,7 +44,12 @@ def tick(world=None, state=None, group="987654321"):
     # 群聊界面
     try:
         from aqi.social import qq_mind
-        out["qq"] = qq_mind.summary(group)
+        _qsum = qq_mind.summary(group)
+        out["qq"] = _qsum
+        _by = dict((load() or {}).get("qq_by") or {})
+        _by[str(group)] = _qsum
+        out["qq_by"] = dict(list(_by.items())[-12:])
+        out["qq_key"] = str(group)
     except Exception:
         out["qq"] = ""
     # 心里
@@ -84,7 +89,7 @@ def tick(world=None, state=None, group="987654321"):
 def load():
     return runtime.load(KEY, {})
 
-def brief(surface="qq"):
+def brief(surface="qq", group=""):
     d = load()
     if not d: return ""
     parts = []
@@ -99,8 +104,11 @@ def brief(surface="qq"):
         if m.get("刚做"): _line += f"；刚在游戏里：{m['刚做']}"
         if m.get("正想去"): _line += f"；正想去：{m['正想去']}"
         parts.append(_line)
-    if d.get("qq") and not str(surface).startswith("private"):
-        parts.append("QQ 最近（不一定此刻）：" + d["qq"][:80])
+    _qshow = d.get("qq") or ""
+    if group:
+        _qshow = ((d.get("qq_by") or {}).get(str(group)) or _qshow)
+    if _qshow and not str(surface).startswith("private"):
+        parts.append("QQ 最近（不一定此刻）：" + _qshow[:80])
     if d.get("心情"): parts.append(d["心情"])
     try:
         from aqi.mind import narrative as _nar2
