@@ -21,7 +21,14 @@ def build(n=10):
                 if any(k in str(text) for k in ("还没修好", "长期记忆", "插件", "程序", "系统", "世界书", "指代", "接入")):
                     continue
                 name = re.split(r"[：:，,。；;]", str(text))[0][:10] or str(text)[:10]
-                rows.append({"name": name, "desc": str(text)[:52], "w": imp * w + min(1, (upd or 0) / 1e10)})
+                try:
+                    ts = S._ts(upd)
+                    age_days = max(0.0, (time.time() - ts) / 86400.0)
+                    recency = max(0.0, 1.0 - age_days / 30.0)
+                except Exception:
+                    recency = 0.0
+                rows.append({"name": name, "desc": str(text)[:52],
+                             "w": imp * w + 0.2 * recency})
         c.close()
     except Exception:
         pass
