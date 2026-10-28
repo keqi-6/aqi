@@ -1875,6 +1875,23 @@ P3-F 24h 观察继续；下一项 QQ-PRIV（虚拟隔离）。
 
 ---
 
+## 85. QQ-PRIV 结果：私聊/群独立限流（2026-10-29，虚拟隔离）
+
+真实现场：
+- `qq_policy.policy("private:*")` 已有 `per_hour=2`，但 `record_msg` 只对群 `_gid1` `mark_msg`；
+- `fix_period` 只做 route 校验，**没有 private 的 allow/mark_reply**，AstrBot 默认发送。
+
+修复（commit `f838679`）：
+- `qq_policy.chat_key(group_id,sender)`：群→group_id，私聊→`private:<sender>`；
+- `record_msg` 统一 `mark_msg(chat_key)`；
+- `fix_period` 发送前 `allow(key, proactive=False)`；拒绝清空 `completion_text`；允许后 `mark_reply`；
+- private per_hour=2；group 默认不变；不改分段/语域。
+
+验证：`177/177` + aqi2 **68 套**（虚拟 runtime：private/group 限流互不影响；private 第 3 次拒绝）。
+**未 reload AstrBot**；线上未动。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
