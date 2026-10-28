@@ -1841,6 +1841,22 @@ P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合
 
 ---
 
+## 83. OPS-BUDGET：MUD/聊天分账（2026-10-29）
+
+真实现场：
+- `budget.total()`：game 296k in/6.2k out/75 calls，chat 47k in/86 out/4 calls，total **0.256 元**；
+- `cli_brain._budget_ok` 同时检查 `spent >= CAP_YUAN` 与 `game >= GAME_CAP`——聊天把 total 推过 1.0 会停 MUD。
+
+修复（commit `2bdf422`）：
+- `_budget_ok` 只拒绝 `budget.cost(game) >= GAME_CAP`；total 仍写入 `budget_rounds.jsonl` 供审计；
+- `daemon.sh` 注释改 0.95；
+- 聊天无 MUD 侧帽；MUD 超限只停 MUD。
+
+验证：`177/177` + aqi2 **66 套**（chat 超总帽但 game 未超 → 放行；game 超 → 拒绝）。
+24h 观察继续，P3-F 未标 complete。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
