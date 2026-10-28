@@ -89,12 +89,16 @@ def best(state, world):
     drv = world.get("drives") or {}
     hp = state.get("hp_num") or {}
     cands = []
-    if world.get("water_here") == loc and containers_count(state):
+    if world.get("water_here") == loc:
         from aqi.body import containers as _ct
         _c = _ct.peek("hulu") or {}
         _lv = str(_c.get("level") or "")
-        if _lv not in ("满",) and (hp.get("water") or 0) < 290: cands.append(("fill hulu", "at:water"))
-        if _lv not in ("空",): cands.append(("drink hulu", "at:water"))
+        if containers_count(state) and _lv not in ("满",) and (hp.get("water") or 0) < 290:
+            cands.append(("fill hulu", "at:water"))
+        if containers_count(state) and _lv not in ("空",):
+            cands.append(("drink hulu", "at:water"))
+        if _lv in ("空", "") and (hp.get("water") or 0) < 290:
+            cands.append(("drink", "at:water"))
     fi = _food_item(state)
     if fi and (drv.get("饥饿") or 0) > 0.25: cands.append((f"eat {fi}", "need:food"))
     ri = _room_item(state)

@@ -21,7 +21,7 @@ def run_commands(cmds, st, world, send, observe):
             pass
         try:
             _w = str(c).strip().lower()
-            if _r.ok and any(_w.startswith(x) for x in ("eat ", "drink ", "fill ", "get ")):
+            if _r.ok and any(_w.startswith(x) for x in ("eat", "drink", "fill", "get")):
                 from aqi.mind import habits
                 habits.learn(c, prev, world)
         except Exception:

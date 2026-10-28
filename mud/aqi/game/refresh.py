@@ -118,6 +118,9 @@ def context(st, world):
         from aqi.mind import navigation, intentions
         world["nav"] = navigation.advise(st, world)
         world["nav_text"] = navigation.describe(world["nav"])
+        _nav0 = world["nav"] or {}
+        if _nav0.get("need") == "water" and any(o.get("here") for o in (_nav0.get("options") or [])):
+            world["water_here"] = st.get("location") or ""
         # 不自动生成 intention：nav 只做候选，由她自己在决策里选
     except Exception:
         world["nav"] = None
