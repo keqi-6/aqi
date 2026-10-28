@@ -73,6 +73,11 @@ def stage_retrieve(ctx, state, world):
         cands.append({"kind": "info", "cmd": "list", "why": "记忆里有货，先看看价变了没", "need": "info"})
     for s in _shop_now[:6]:
         cands.append({"kind": "buy", "cmd": f"buy {s['id']}", "why": f"货架：{s.get('price','')}", "need": "food"})
+    if any(w in loc for w in ("铺", "店", "行")) and (world.get("drives", {}).get("想挣钱") or 0) > 0.3:
+        _keep = ("hulu", "guo", "jitui", "rou", "bao", "mian", "fan", "dan", "shui", "jiu")
+        _sell = [str(x) for x in (state.get("inventory") or []) if not any(k in str(x).lower() for k in _keep)]
+        for _it in _sell[:2]:
+            cands.append({"kind": "sell", "cmd": f"sell {_it}", "why": f"缺钱，把{_it}卖了", "need": "money"})
     hp = state.get("hp_num") or {}
     npcs = state.get("npcs") or []
     if (hp.get("water") or 999) < 60 and npcs:
