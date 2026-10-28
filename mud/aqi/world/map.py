@@ -10,12 +10,32 @@ import json, time, re
 
 PATH = MUD + "/map.json"
 
+def _blank():
+    return {"rooms": {}, "edges": {}, "blocked": {}, "edge_meta": {}}
+
+def _normalize(d):
+    if not isinstance(d, dict):
+        return _blank()
+    out = _blank()
+    out.update(d)
+    for k in ("rooms", "edges", "blocked", "edge_meta"):
+        if not isinstance(out.get(k), dict):
+            out[k] = {}
+    return out
+
 def load():
-    try: return json.load(open(PATH, encoding="utf-8"))
-    except Exception: return {"rooms": {}, "edges": {}, "blocked": {}}
+    try:
+        return _normalize(json.load(open(PATH, encoding="utf-8")))
+    except Exception:
+        return _blank()
 
 def save(d):
-    json.dump(d, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    d = _normalize(d)
+    tmp = PATH + ".tmp"
+    os.makedirs(os.path.dirname(PATH), exist_ok=True)
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, PATH)
 
 def see_room(m, name, desc="", exits=None, items=None, npcs=None):
     if not name or name == "未知": return m
