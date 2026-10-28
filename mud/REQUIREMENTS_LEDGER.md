@@ -1892,6 +1892,23 @@ P3-F 24h 观察继续；下一项 QQ-PRIV（虚拟隔离）。
 
 ---
 
+## 86. FEAT-INV 结果：功能清单/漂移检测（2026-10-29）
+
+真实现场：
+- linxi：`probability_wakeup=true`、`enable_private_chat=false`、`conversation_memory_enabled=true`；
+- `plugin_set=["*"]`；已装 persona_live/linxi/...；AngelHeart/livingmemory 不在插件目录；
+- host `persona_live/main.py` md5 **694c9bb7**，repo **48ce8eb8**——部署副本落后（TAG/PRIV/MEM2/QQ-PRIV 未同步）。
+
+实现（commit `8abe275`）：
+- `aqi/core/features.py`：只读 `linxi_config`/`cmd_config`/插件目录/repo+host md5；
+- `check()` 报告：probability_wakeup 非 true、persona_live 缺失、host 漂移、AngelHeart/livingmemory 意外存在；
+- 当前 check 明确输出 `host persona_live differs from repo`；不自动修、不 reload。
+
+验证：`177/177` + aqi2 **69 套**。
+host 漂移是真实待办（需白天/获准 reload 时同步）；QQ 侧仍未碰真机。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
