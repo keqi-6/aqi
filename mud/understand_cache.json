@@ -651,5 +651,25 @@
    "concrete": false
   },
   "ts": 1793168485.3425577
+ },
+ "83a07aa8c7a94464": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己在园中看到的桂花、回廊和丫鬟，属于自身观察描述，未要求他人行动或提供信息"
+  },
+  "ts": 1793168688.1610725
+ },
+ "b62402104acb891c": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793168689.5196798
  }
 }

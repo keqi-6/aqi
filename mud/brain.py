@@ -90,9 +90,20 @@ def observe(full=None):
     """观察走 body 接口：raw 全保留，parsed 是视图；缺字段才回退上次。"""
     st = BODY.snapshot(full)
     prev = runtime.load("world", {}).get("last_state", {}) or {}
-    for k in ("location", "exits", "items", "npcs", "inventory", "status_text"):
+    _prev_loc = prev.get("location") or ""
+    _same_room = bool(st.get("location")) and st.get("location") == _prev_loc
+    for k in ("exits", "items", "npcs", "status_text"):
         if not st.get(k):
-            st[k] = prev.get(k)
+            # 房间相关的字段只在同一房间回填；换房间后不能拿旧房间的 NPC/物品
+            if k == "status_text" or _same_room:
+                st[k] = prev.get(k)
+            else:
+                st[k] = []
+    if not st.get("location"):
+        st["location"] = _prev_loc or runtime.load("world", {}).get("last_known_location") or "未知"
+    # 背包跨房间保留
+    if not st.get("inventory"):
+        st["inventory"] = prev.get("inventory") or []
     if not st.get("location"):
         st["location"] = runtime.load("world", {}).get("last_known_location") or "未知"
     st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})

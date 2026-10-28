@@ -1503,6 +1503,25 @@ def test_actions():
     assert any("look" in k for k in known)
     assert isinstance(actions.suggest(), (str, type(None)))
 
+def test_observe_room_isolation():
+    import brain
+    old_body = brain.BODY
+    class _B:
+        def snapshot(self, full=None):
+            return {"location": "岩桂花园", "npcs": [], "items": [], "exits": ["north"], "hp_num": {}}
+    brain.BODY = _B()
+    w = brain.runtime.load("world", {})
+    old = w.get("last_state")
+    w["last_state"] = {"location": "尚武堂", "npcs": ["Wu shi"], "items": ["Ye guo"]}
+    brain.runtime.save("world", w)
+    try:
+        st, _ = brain.observe(full=True)
+        assert st["npcs"] == [] and st["items"] == []
+    finally:
+        w["last_state"] = old
+        brain.runtime.save("world", w)
+        brain.BODY = old_body
+
 def test_state_validate():
     st = state.validate({"location": None, "hp_num": None, "inventory": None})
     assert st["location"] == "" and st["hp_num"] == {} and st["inventory"] == []
