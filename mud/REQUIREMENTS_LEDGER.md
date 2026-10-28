@@ -2268,3 +2268,13 @@ P3-F 仍需新的 24h 连续窗口；P2 等白天。
 - `/tmp/aqi_daemon_start=1793211178`；health `daemon_uptime_s=3`、`mud_cycle_age=3`、全绿；
 - 新窗口从 **02:13 北京** 起算，24h 验收点在明天 02:13；
 - 不把旧 93 cycles 混进新窗口；无 QQ。
+
+---
+
+## 110. P5 真实快照恢复验证（2026-10-29）
+
+- 对 `snap-20261028-180830.tar.gz` 执行 `snapshot.restore` 到临时目录；
+- 结果 `ok=True`，`PRAGMA integrity_check=ok`；
+- 解出 `data/store.db` 2.67MB、`mud/card.json`、`state.json`、`self.md`；
+- 恢复库 `docs=1887` 行。
+- 无 live/QQ；P5 备份/恢复链路真实可用。
