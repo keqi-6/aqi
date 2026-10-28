@@ -2,12 +2,12 @@
  "bed_location": {
   "goal": "找到能睡的地方",
   "question": "哪里有床/客栈",
-  "known": "山庄大门",
-  "ts": 1793155011.6414292,
+  "known": "",
+  "ts": 1793175044.190571,
   "asked": [],
   "explored": [],
   "jq": 0,
-  "closed": true
+  "closed": false
  },
  "water_location": {
   "goal": "找到水源",
@@ -18,16 +18,6 @@
   "explored": [],
   "jq": 0,
   "closed": false
- },
- "npc:yahuan": {
-  "goal": "找到yahuan",
-  "question": "yahuan在哪",
-  "known": "山庄大门",
-  "ts": 1793154897.538891,
-  "asked": [],
-  "explored": [],
-  "jq": 0,
-  "closed": true
  },
  "npc:Youkunyi": {
   "goal": "找到Youkunyi",
@@ -47,15 +37,6 @@
   "explored": [],
   "jq": 0,
   "closed": true
- },
- "npc:you": {
-  "goal": "找到you",
-  "question": "you在哪",
-  "known": "",
-  "ts": 1793156738.3982093,
-  "asked": [],
-  "explored": [],
-  "jq": 0
  },
  "room:西厢房": {
   "goal": "找到西厢房",
