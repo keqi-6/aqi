@@ -464,6 +464,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         try:
             if c.strip().lower() == "jq":
                 world["jq_ts"] = 0
+                if "任务" in _o or "打听" in _o or "未接受" in _o:
+                    _ok = True
         except Exception:
             pass
         try:
@@ -687,6 +689,10 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     if before.get("status_text"):
         world["last_status_text"] = before["status_text"]
+    if (world.get("last_state") or {}).get("location") == before.get("location"):
+        world["stay_count"] = int(world.get("stay_count", 0)) + 1
+    else:
+        world["stay_count"] = 0
     world["last_state"] = before
     hist = world.setdefault("plan_hist", [])
     hist.append(" ".join(cmds) if cmds else what)

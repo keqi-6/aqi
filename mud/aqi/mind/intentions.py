@@ -73,7 +73,8 @@ def add(goal, why="", next_step="", ttl=3 * 86400):
             return it
     it = {"id": uuid.uuid4().hex[:8], "goal": g, "why": str(why)[:80],
           "next": str(next_step)[:60], "progress": 0.0, "status": "active",
-          "created": time.time(), "last": time.time(), "ttl": ttl, "notes": []}
+          "created": time.time(), "last": time.time(), "last_progress_at": time.time(),
+          "ttl": ttl, "notes": []}
     items.append(it); save(items)
     return it
 
@@ -94,11 +95,22 @@ def touch(iid, note="", progress=None, next_step=None):
     for it in items:
         if it["id"] != iid: continue
         it["last"] = time.time()
-        if progress is not None: it["progress"] = max(0.0, min(1.0, progress))
+        if progress is not None:
+            _old = float(it.get("progress", 0))
+            it["progress"] = max(0.0, min(1.0, progress))
+            if it["progress"] > _old + 1e-6:
+                it["last_progress_at"] = time.time()
         if next_step is not None: it["next"] = str(next_step)[:60]
         if note: it["notes"] = (it.get("notes") or [])[-5:] + [str(note)[:60]]
         save(items); return it
     return None
+
+def stalled(hours=2.0):
+    """长时间没有进展的意图：不是失败，是"该换个办法了"。"""
+    now = time.time()
+    return [i for i in all() if i.get("status") == "active"
+            and float(i.get("progress", 0)) < 0.9
+            and now - float(i.get("last_progress_at") or i.get("created") or now) > hours * 3600]
 
 def complete(iid, note=""):
     items = all()

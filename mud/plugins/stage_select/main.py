@@ -25,7 +25,8 @@ def stage_select(ctx, state, world):
         if "：" in cmd or "只在" in cmd: continue
         if cmd.split()[0].lower() not in U.VERBS: continue
         ok, fail = _history(cmd)
-        if fail > ok and fail >= 2 and not _sv.is_survival(cmd): continue
+        _info = cmd.split()[0].lower() in ("jq", "look", "hp", "i", "score", "skills", "localmaps", "lm", "help")
+        if fail > ok and fail >= 2 and not _info and not _sv.is_survival(cmd): continue
         cands.append({"cmd": cmd, "why": p.get("why", ""), "kind": p.get("kind", ""), "need": p.get("need", "")})
     seen, uniq = set(), []
     for c in cands:

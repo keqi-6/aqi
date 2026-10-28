@@ -291,6 +291,20 @@ def test_inner():
     assert inner.recent(3)
     if old: runtime.save("inner", old)
 
+def test_stalled():
+    from aqi.mind import intentions as I
+    from aqi.core import runtime
+    old = runtime.load("intentions", [])
+    runtime.save("intentions", [])
+    it = I.add("卡住的打算", "测试", "north")
+    # 手动把它挪到 3 小时前，且没进展
+    items = I.all(); items[-1]["last_progress_at"] = __import__("time").time() - 3 * 3600
+    I.save(items)
+    assert I.stalled()
+    I.touch(it["id"], progress=0.5)
+    assert not I.stalled()
+    I.save(old)
+
 def test_intent_dedupe():
     from aqi.mind import intentions as I
     a = "往东走找水源或补给点"

@@ -115,9 +115,17 @@ def stage_retrieve(ctx, state, world):
         pass
     # 没头绪时，看一眼 jq（她从经验里学到这有用）
     try:
-        if not (world.get("quest") or {}).get("has_task") and not world.get("nav"):
-            from aqi.mind import jqexp as _jq
-            cands.append({"kind": "jq", "cmd": "jq", "why": "没头绪，看看 jq（" + (_jq.note() or "通常有线索") + "）", "need": "quest"})
+        from aqi.mind import jqexp as _jq
+        from aqi.mind import intentions as _I
+        _stalled = _I.stalled()
+        _stay = int(world.get("stay_count") or 0)
+        if (not (world.get("quest") or {}).get("has_task") and not world.get("nav")) or _stalled or _stay >= 8:
+            _why = "没头绪，看看 jq" if not _stalled else ("原打算一直没进展（" + _stalled[0]["goal"][:12] + "），看看 jq")
+            if _stay >= 8: _why = "在这待太久了，看看 jq 有没有别的线索"
+            cands.append({"kind": "jq", "cmd": "jq", "why": _why + "（" + (_jq.note() or "通常有线索") + "）", "need": "quest"})
+        if _stay >= 8:
+            for _d in (world.get("frontier") or [])[:2]:
+                cands.append({"kind": "move", "cmd": _d, "why": "换个方向，别在这一直打转", "need": "curious"})
     except Exception:
         pass
     # jq 给出的动作：直接作为候选
