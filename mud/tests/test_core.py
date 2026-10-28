@@ -1678,6 +1678,23 @@ def test_runner_multi_fail():
     assert [r["ok"] for r in results] == [True, False]
     assert not all(r["ok"] for r in results)
 
+def test_effect_invalidates_hp_cache():
+    """eat/drink 之后必须重新读 hp，否则判据看不到 0→39 的真实 delta。"""
+    import os as _os
+    from aqi.body.body import Body
+    class Fake:
+        def send(self, cmd, timeout=None):
+            return "你拿起烤鸡腿咬了几口。\n> "
+    old = _os.environ.get("AQI_MUD_CLI")
+    _os.environ["AQI_MUD_CLI"] = "0"
+    try:
+        b = Body(); b._cli = Fake(); b._hp_at = 123.0; b._last_hp = {"food": 0}
+        b.act("eat jitui")
+        assert b._hp_at == 0.0
+    finally:
+        if old is None: _os.environ.pop("AQI_MUD_CLI", None)
+        else: _os.environ["AQI_MUD_CLI"] = old
+
 def test_commands_sanitize():
     from aqi.game.commands import sanitize
     st = {"exits": ["north"], "hp_num": {"water": 0, "food": 10}}
@@ -1754,8 +1771,9 @@ def test_action_result():
     assert judge("north", a, b, "正厅\n> ").ok
     c = dict(a); c["hp_num"] = {"water": 10, "food": 10}
     assert judge("drink hulu", a, c, "你喝了一口水。").ok
-    # 明确成功回显就是成功；不能因为“没看到状态差”判失败
-    assert judge("eat ye guo", a, a, "你吃了一口野果。").ok
+    # 没观测到 delta 就是 unknown；不靠回显短语猜成功，也不判失败
+    r = judge("eat ye guo", a, a, "你吃了一口野果。")
+    assert not r.ok and r.known is False
 
 def test_cli_socket():
     import socket, threading

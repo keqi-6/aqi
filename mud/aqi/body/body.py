@@ -83,6 +83,9 @@ class Body:
             with open(IN, "a", encoding="utf-8") as f:
                 f.write(cmd + "\n")
             raw = _wait_prompt(pos, timeout)
+        # 效果类动作会让 hp/容器变化；清 hp 缓存，下一次 snapshot 必须真读
+        if (cmd.split()[0].lower() if cmd.split() else "") in ("eat", "drink", "fill", "sleep"):
+            self._hp_at = 0.0
         if settle: time.sleep(settle)
         return {"cmd": cmd, "raw": capture.clean(raw), "ts": time.time()}
 

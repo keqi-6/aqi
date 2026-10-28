@@ -16,15 +16,20 @@ def test_contract():
     assert judge("drink hulu", a, c, "你喝了几口清水。").ok
     assert judge("fill hulu", a, a, "这里没有地方可以装水。").known
     assert not judge("fill hulu", a, a, "这里没有地方可以装水。").ok
-    assert judge("fill hulu", a, a, "你将葫芦装满清水。").ok
-    assert judge("sleep", a, a, "你一觉醒来，精神抖擞。").ok
-    # 真机 raw：吃成功但没触发状态差时的回显
+    # 没有观测到 delta 时是 unknown：不靠“装满/睡醒”短语猜成功
+    assert judge("fill hulu", a, a, "你将葫芦装满清水。").known is False
+    assert judge("sleep", a, a, "你一觉醒来，精神抖擞。").known is False
+    # 真机 raw：没有 hp delta 时 unknown，不是失败
     r = judge("eat jitui", a, a, "你拿起烤鸡腿咬了几口。\n> ")
-    assert r.ok and r.known, (r.ok, r.known)
+    assert not r.ok and r.known is False, (r.ok, r.known)
+    # 有真实 hp delta（0→39）才算成功
+    e = {"location": "A", "water": 0, "food": 0, "hp_num": {"water": 0, "food": 0}}
+    f = {"location": "A", "water": 0, "food": 39, "hp_num": {"water": 0, "food": 39}}
+    assert judge("eat jitui", e, f, "你拿起烤鸡腿咬了几口。\n> ").ok
     # 与 brain 实际使用的 judge 必须是同一份契约
     from aqi.game.result import judge as brain_judge
     rb = brain_judge("eat jitui", a, a, "你拿起烤鸡腿咬了几口。\n> ")
-    assert rb.ok and getattr(rb, "known", False), (rb.ok, getattr(rb, "known", None))
+    assert not rb.ok and rb.known is False
 
 
 def test_learning_only_known():
@@ -37,8 +42,9 @@ def test_learning_only_known():
         # 观察/移动 unknown：不写
         assert learn.record_action(judge("look", a, a, "西厢房\n> ")) is None
         assert learn.record_action(judge("north", a, a, "你往北走。\n> ")) is None
-        # 只有 known 的动作写
-        assert learn.record_action(judge("fill hulu", a, a, "你将葫芦装满清水。")) == "ok"
+        # 只有 known 的动作写；用真实 location delta，不靠“装满”短语
+        b = {"location": "B", "water": 0}
+        assert learn.record_action(judge("north", a, b, "正厅\n> ")) == "ok"
         assert calls and calls[-1][0] == "note"
         assert learn.record_help("help drink", "drink <容器>：喝容器里的水。") == "ok"
         assert calls[-1][0] == "help"

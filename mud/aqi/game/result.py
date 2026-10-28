@@ -1,9 +1,10 @@
 """动作结果契约：CLI raw → 明确成功/失败；唯一真相源。
 
 关键：
+- 成败只从**可观测 delta**（位置/水食/背包/容器/任务）来；
 - `known=False` 表示“这次没法判定成败”，学习层必须跳过；
-- 不能把“没看到变化”一律当失败（移动后没 look、fill 只改容器、eat 只改 hp）；
-- 有明确成功回显时，即使这一刻没观察到状态差，也算成功。
+- 不靠“成功短语表”猜语义；没观测到变化就是 unknown，不是失败；
+- 动作后要真正补一次 hp/inventory 观测，delta 才会出现。
 """
 import re
 from dataclasses import dataclass, field
@@ -19,17 +20,6 @@ OBSERVE = {"look", "i", "inventory", "hp", "hpbrief", "score", "sc", "skills",
 OBSERVE_ONLY = OBSERVE  # 兼容旧名
 DIRS = {"north", "south", "east", "west", "northeast", "northwest", "southeast",
         "southwest", "up", "down", "n", "s", "e", "w", "ne", "nw", "se", "sw", "u", "d"}
-SUCCESS = (
-    ("fill", ("装满清水", "灌满", "装满了")),
-    ("drink", ("你喝", "喝了几口", "喝了一口")),
-    ("eat", ("你吃", "吃了一口", "吃下", "咬了几口", "啃了几口")),
-    ("sleep", ("一觉醒来", "睡了一觉")),
-    ("get", ("你捡起", "你拿", "得到", "获得")),
-    ("buy", ("你买下", "买下了")),
-    ("sell", ("你卖掉", "卖掉了")),
-)
-
-
 @dataclass
 class ActionResult:
     cmd: str
@@ -103,12 +93,7 @@ def judge(cmd, before, after, raw):
         return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
                             ok=True, known=True, changes=changed)
 
-    # 状态没变时，只认游戏明确的成功/失败回显；否则 unknown，不记失败
-    for verb, needles in SUCCESS:
-        if head == verb and any(x in text for x in needles):
-            return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
-                                ok=True, known=True, changes=changed)
-
+    # 没有 delta：不靠回显短语猜成功，一律 unknown；不记失败
     # 移动：没有 look 就无法知道到了哪；有变化才算成功
     if head in DIRS or head == "climb":
         return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
