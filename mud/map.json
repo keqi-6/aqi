@@ -203,16 +203,14 @@
   },
   "尚武堂": {
    "first": "10-28 10:44",
-   "visits": 46,
+   "visits": 60,
    "desc": "",
    "items": [
     "Ye guo"
    ],
    "npcs": [
-    "shelf",
-    "drink",
-    "Wu shi",
-    "Qianjin"
+    "A shu",
+    "You kunyi"
    ],
    "exits": [
     "south",
@@ -220,7 +218,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 11:37"
+   "last": "10-28 12:05"
   },
   "岩桂花园": {
    "first": "10-28 10:47",

@@ -373,6 +373,12 @@ def test_commit_semantic():
     finally:
         C._verify = old; runtime.load, runtime.save = _l, _s
 
+def test_hint_clean():
+    from aqi.mind import hint
+    s = "你可以看看(look):shelf。\n这里明显的出口有 south 和 north。\n二枚野果(Ye guo)\n回到厢房睡一觉补充体力"
+    assert hint.clean(s) == "回到厢房睡一觉补充体力"
+    assert hint.clean("向游鲲翼依次打听，here、name") .startswith("向游鲲翼")
+
 def test_experience():
     from aqi.mind import experience
     from aqi.memory import lessons
@@ -441,6 +447,17 @@ def test_chat_summary():
         assert C.get("1") == ""
     finally:
         runtime.load, runtime.save = _l, _s
+
+def test_memory_age():
+    from aqi.social import chat_memory as C
+    from aqi.memory import memories
+    old = memories.recall
+    memories.recall = lambda *a, **k: [{"text": "我在镇上", "created": 1}]
+    try:
+        out = C.recall_for("在哪")
+        assert out and out[0].startswith("[")
+    finally:
+        memories.recall = old
 
 def test_chat_memory():
     from aqi.social import chat_memory as C

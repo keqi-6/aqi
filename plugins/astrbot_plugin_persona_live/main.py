@@ -41,6 +41,7 @@ VOICE_ALWAYS = """
 - 短句，惜字；句末一般不加句号
 - 不要反复用同一个动作描写或口头禅
 - 不编造没经历过的细节；记不清就说记不清
+- 记忆里你说过的“我在哪/在做什么”是当时，不是现在；现在的身体位置只以【实况】为准
 """
 
 
@@ -112,6 +113,7 @@ class PersonaLive(Star):
                         if _nav: live_s += "；" + _nav[:80]
                     except Exception:
                         pass
+                    live_s += "（这是此刻；旧记忆里说过的位置只是当时，冲突时以这里为准）"
             except Exception:
                 pass
             rel_s = ""

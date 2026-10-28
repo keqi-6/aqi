@@ -189,9 +189,21 @@ def stage_retrieve(ctx, state, world):
             if _tgt2 and not _real2:
                 from aqi.mind import navigation as _nav5
                 _f2 = _nav5.find_npc(_tgt2, state.get("location") or "")
+                if not _f2:
+                    try:
+                        from aqi.mind import route as _rt2
+                        _seq2 = _rt2.steps(state.get("location") or "", _tgt2)
+                        if _seq2:
+                            _f2 = {"room": _tgt2, "first": _seq2[0][0],
+                                   "steps": [(x[0] if isinstance(x, (list, tuple)) else x) for x in _seq2]}
+                    except Exception:
+                        pass
                 if _f2 and _f2.get("first"):
                     cands.append({"kind": "move", "cmd": _f2["first"], "why": f"去{_f2['room']}做：{_act}",
                                   "need": "quest", "goal": "任务动作", "plan_steps": _f2.get("steps") or []})
+                    _act = ""
+                elif _act.lower().startswith("go ") and state.get("location") == _tgt2:
+                    cands.append({"kind": "quest", "cmd": "jq", "why": "已经到了，看看下一步", "need": "quest"})
                     _act = ""
         _tags0 = _q.get("tags") or []
         if _q.get("has_task") and not _act and _tags0:

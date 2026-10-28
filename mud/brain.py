@@ -122,7 +122,9 @@ def read_jq():
             if not t or t.startswith((">>>", ">")): continue
             if any(k in t for k in ("【北侠QQ群】", "【闲聊】", "【图片", "【表情", "【动画表情")): continue
             keep.append(t)
-        if keep: return " ".join(keep)[:400]
+        if keep:
+            from aqi.mind import hint as _hint
+            return _hint.clean("\n".join(keep))
     except Exception:
         pass
     return ""

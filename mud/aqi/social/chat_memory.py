@@ -23,6 +23,13 @@ def recall_for(message, k=3, world="qq"):
             pass
         key = _norm(t)[:40]
         if key in seen: continue
-        seen.add(key); out.append(t[:80])
+        seen.add(key)
+        _ts = float(r.get("created") or r.get("ts") or 0)
+        if _ts > 0:
+            _h = max(0, (now - _ts) / 3600.0)
+            _age = "刚刚" if _h < 1 else (f"{int(_h)}小时前" if _h < 24 else f"{int(_h/24)}天前")
+            out.append(f"[{_age}] " + t[:70])
+        else:
+            out.append(t[:80])
         if len(out) >= k: break
     return out
