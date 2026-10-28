@@ -7,6 +7,16 @@ import json, os, time, threading
 BUS = MUD + "/bus.jsonl"
 _lock = threading.Lock()
 
+def qq_tags(group_id="", private=False, addressed=False):
+    """QQ 事件的协议标签：群/私聊、可见性、是否点名；不从文本猜。"""
+    out = {"channel": "qq:private" if private else "qq:group",
+           "visibility": "private" if private else "public",
+           "addressed": bool(addressed)}
+    if group_id:
+        out["group_id"] = str(group_id)
+    return out
+
+
 def push(source, kind, text, who="", **fields):
     """所有经历的统一入口。fields 可带 type/refs/salience/confidence/world 等结构化信息。"""
     rec = {"ts": time.time(), "t": time.strftime("%m-%d %H:%M"), "source": source,

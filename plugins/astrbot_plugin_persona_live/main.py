@@ -383,7 +383,14 @@ class PersonaLive(Star):
                              addressed=bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or "")))
             except Exception:
                 pass
-            bus.push("qq", "in", event.message_str, event.get_sender_id())
+            _gid = event.get_group_id() or ""
+            try:
+                _priv = bool(event.is_private_chat())
+            except Exception:
+                _priv = False
+            _addressed = bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or ""))
+            bus.push("qq", "in", event.message_str, event.get_sender_id(),
+                     **bus.qq_tags(_gid, private=_priv, addressed=_addressed))
             try:
                 from aqi.social import qq_policy as _qp
                 _gid1 = event.get_group_id()
