@@ -313,10 +313,12 @@ def test_behavior():
         _rs = R.save
         R.save = lambda *a, **k: None
         try:
-            B.record("找吃的", ["south", "get guo", "eat guo"])
-            assert B.lookup("找吃的") == ["south", "get guo", "eat guo"]
-            B.record("找吃的", ["south", "get guo", "eat guo"])
-            assert len(B.lookup("找吃的")) >= 2
+            _st = {"location": "集镇小道", "hp_num": {"food": 80}, "inventory": []}
+            _w = {"drives": {"饥饿": 0.8}}
+            B.record("找吃的", ["south", "get guo", "eat guo"], state=_st, world=_w)
+            assert B.lookup("找吃的", _st, _w) == ["south", "get guo", "eat guo"]
+            B.record("找吃的", ["south", "get guo", "eat guo"], state=_st, world=_w)
+            assert len(B.lookup("找吃的", _st, _w)) >= 2
         finally:
             R.save = _rs
     finally:
