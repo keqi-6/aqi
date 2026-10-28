@@ -1857,6 +1857,24 @@ P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合
 
 ---
 
+## 84. PRESENCE 结果：面板里的“阿栖常驻”（2026-10-29）
+
+真实现场：
+- `GET /api/status` 只返回 `qq`/`astrbot`/`time`，没有 Aqi 身体/守护/心跳；
+- CLI 14568 活着、daemon 26772、心跳 age 180s，但控制台看不见“她是否常驻”。
+
+修复（commit `c8247d3`）：
+- 新增 `aqi/core/presence.py`：`online`（body+daemon+heartbeat≤1800s）/`partial`/`offline`；
+- panel `/api/status` 增加 `aqi{state,label,room,cycle_age_s,qq_ok}`；
+- panel UI 增加「阿栖（常驻）」卡片；不伪造在线；
+- 重启 panel：PID **30228**；`/api/status` 实测 `aqi=online, room=西厢房, cycle_age_s=264`。
+- 不碰 QQ。
+
+验证：`177/177` + aqi2 **67 套**。
+P3-F 24h 观察继续；下一项 QQ-PRIV（虚拟隔离）。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
