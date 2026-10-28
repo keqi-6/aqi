@@ -38,7 +38,7 @@ def from_look(text):
 def on_fill(name, out=""):
     d = load(); k = _key(name)
     c = d.setdefault(k, {})
-    if re.search(r"灌满|装满了|满了", out or ""):
+    if re.search(r"灌满|装满|满了", out or ""):
         c["level"] = "满"; c["sips"] = 0; c["ts"] = time.time()
     save(d); return c
 
