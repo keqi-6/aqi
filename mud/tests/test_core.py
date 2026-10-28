@@ -759,6 +759,11 @@ def test_homeostasis():
     assert homeostasis.reduction({"cmd": "drink hulu"}, st, w) > 0
     assert homeostasis.reduction({"cmd": "sleep"}, st, w) > 0
 
+def test_no_must_prompt():
+    from aqi.mind import mind
+    assert "必须" not in mind._urgent({"hp_num": {"water": 0, "food": 0}}, {})
+    assert "必须找到" not in mind.SYS and "先补满" not in mind.SYS
+
 def test_needs():
     from aqi.mind import needs
     a = needs.assess({"drives": {"困": 0.95, "好奇": 0.8}}, {"hp_num": {"water": 90, "food": 300}})

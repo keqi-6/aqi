@@ -41,7 +41,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 你自己的想法也算数：想去看什么、想找谁、想试试什么，都行
 - 可以做的：看(look/look X)、走(n/s/e/w)、爬(climb up)、睡(sleep)、拿(get X)、喝(drink X)、装(fill X)、吃(eat X)、查(jq/hp/i)、说话(say)
 - 游戏提示里括号中的英文，就是可以原样输入的命令：比如看到「(climb up)」就输入 climb up
-- 如果「出门还差」里还有缺口，这就是此刻最要紧的事：先把缺口补满（可以连着喝几口、吃几个）
+- 「出门还差」只是身体缺口的信息，不是命令；你可以自己决定先补、先逛还是做别的
 - 已经有了的东西别再 get 一遍，浪费一步
 - 不要重复「上一步做过」的事；说了一次没人应，就换一种做法
 - 在商店里：先 list 看有什么，再 buy <物品>；对着老板 say 不会成交
@@ -55,17 +55,19 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 别重复你刚刚做过且没结果的事"""
 
 def _urgent(state, world):
+    """只描述身体信号，不替她下命令。"""
     hp = state.get("hp_num") or {}
     w, f = hp.get("water"), hp.get("food")
+    bits = []
     if w is not None and w < 20:
-        return "水快没了：必须找到有水的房间（河边/溪边/湖）装水，商店和屋里不行"
+        bits.append("饮水很低")
     if f is not None and f < 20:
-        return "快饿垮了：先弄到吃的（野果、食物）"
+        bits.append("食物很低")
     if (world.get("drives", {}) or {}).get("困", 0) > 0.85:
-        return "极度疲倦：需要找有床的地方（客栈/厢房）睡一觉"
+        bits.append("很疲倦")
     if "还差" in (_gap_text(state) or ""):
-        return "先把「出门还差」的食水补满（要到八成）"
-    return ""
+        bits.append("食水缺口还在")
+    return ("身体提醒：" + "、".join(bits) + "。你可以自己判断要不要处理。") if bits else ""
 
 
 def _gap_text(state):
@@ -75,11 +77,11 @@ def _gap_text(state):
     w, mw = hp.get("water"), hp.get("max_water")
     if None in (f, mf, w, mw): return ""
     need_f, need_w = int(mf * 0.8) - f, int(mw * 0.8) - w
-    if need_f <= 0 and need_w <= 0: return "已经吃饱喝足"
+    if need_f <= 0 and need_w <= 0: return "食水都够"
     parts = []
     if need_f > 0: parts.append(f"食物还差 {need_f}")
     if need_w > 0: parts.append(f"饮水还差 {need_w}")
-    return "、".join(parts) + "（到八成才能出门）"
+    return "、".join(parts)
 
 
 def decide(state, world, drv, memory="", recent="", heard=""):
