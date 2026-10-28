@@ -1,6 +1,14 @@
 """一回合：LLM 选择 → 清理命令 → 建立计划 → 执行 → 判定。"""
 import re, time
 
+
+def turn_status(results):
+    """整轮是否全成功 + 是否至少有一动作推进；两者不互相冒充。"""
+    rs = list(results or [])
+    return {"turn_ok": bool(rs) and all(bool(r.get("ok")) for r in rs),
+            "progress_ok": any(bool(r.get("ok")) for r in rs)}
+
+
 def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     from aqi.mind import mind, plan as plan_mod, tasks
     from aqi.game.commands import sanitize
@@ -8,9 +16,19 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     from aqi.game.result import judge
     import bus
 
-    d = mind.decide(st, world, drv,
-                    memory=(hint or "") + ("\n" + pathmem if pathmem else ""),
-                    recent=world.get("last_out", ""), heard=heard)
+    planned = False
+    if plan_mod.active(world):
+        nxt = plan_mod.next_step(world)
+        exits = st.get("exits") or []
+        if nxt and (not exits or nxt in exits):
+            d = {"think": "按计划走", "action": "mud", "cmd": nxt}
+            planned = True
+        else:
+            plan_mod.clear(world)
+    if not planned:
+        d = mind.decide(st, world, drv,
+                        memory=(hint or "") + ("\n" + pathmem if pathmem else ""),
+                        recent=world.get("last_out", ""), heard=heard)
     world["think"] = d.get("think", "")
     act = d.get("action")
     what = d.get("think", "")[:40] or str(d.get("cmd", ""))[:30]
@@ -43,6 +61,11 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
         sel = next((c for c in cands if c.get("cmd") == cmds[0]), None)
         if sel and len(sel.get("plan_steps") or []) > 1:
             plan_mod.set(world, sel["plan_steps"][1:], goal=sel.get("goal") or sel.get("why", ""), need=sel.get("need", ""))
+        else:
+            _rs = world.get("route_steps") or []
+            if len(_rs) > 1 and cmds and cmds[0] == _rs[0]:
+                # 只有模型自己选了路线第一步，才承诺后续；不自动建立
+                plan_mod.set(world, _rs[1:], goal=(world.get("quest") or {}).get("goal", ""), need="quest")
     except Exception:
         pass
     try:
@@ -52,10 +75,20 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     except Exception:
         pass
     before, allout, results = run_commands(cmds, st, world, send, observe)
-    ok = bool(results) and all(r.get("ok") for r in results)
+    stt = turn_status(results)
+    ok = stt["turn_ok"]
+    if planned:
+        if results and all(r.get("ok") for r in results):
+            plan_mod.advance(world)
+        else:
+            plan_mod.clear(world)
     if results:
         world["turn_results"] = results
-        first = results[0]
-        world["last_result"] = {"cmd": first["cmd"], "ok": first["ok"], "error": first["error"],
-                                "changes": first["changes"], "raw": allout[-300:]}
+        world["turn_ok"] = stt["turn_ok"]
+        world["progress_ok"] = stt["progress_ok"]
+        world["last_command_results"] = results[-8:]
+        pick = next((r for r in results if not r.get("ok")), results[0])
+        world["last_result"] = {"cmd": pick.get("cmd", ""), "ok": pick.get("ok"),
+                                "error": pick.get("error", ""),
+                                "changes": pick.get("changes", {}), "raw": allout[-300:]}
     return ok, " → ".join(cmds), before, cmds, allout

@@ -21,3 +21,38 @@ jobs:
           python3 mud/aqi2/tests/test_containers.py
           python3 mud/aqi2/tests/test_help.py
           python3 mud/aqi2/tests/test_capabilities.py
+          python3 mud/aqi2/tests/test_commands.py
+          python3 mud/aqi2/tests/test_persist.py
+          python3 mud/aqi2/tests/test_observe_full.py
+          python3 mud/aqi2/tests/test_action_learning.py
+          python3 mud/aqi2/tests/test_loop.py
+          python3 mud/aqi2/tests/test_cli_body.py
+          python3 mud/aqi2/tests/test_action_runner.py
+          python3 mud/aqi2/tests/test_observer_merge.py
+          python3 mud/aqi2/tests/test_body_hp_ttl.py
+          python3 mud/aqi2/tests/test_parser_unify.py
+          python3 mud/aqi2/tests/test_turn_status.py
+          python3 mud/aqi2/tests/test_driver.py
+          python3 mud/aqi2/tests/test_budget_round.py
+          python3 mud/aqi2/tests/test_cli_brain_budget.py
+          python3 mud/aqi2/tests/test_ask_candidate.py
+          python3 mud/aqi2/tests/test_ask_retry.py
+          python3 mud/aqi2/tests/test_ask_topic.py
+          python3 mud/aqi2/tests/test_effect_counts.py
+          python3 mud/aqi2/tests/test_habit_learning.py
+          python3 mud/aqi2/tests/test_npc_provenance.py
+          python3 mud/aqi2/tests/test_plan_turn.py
+          python3 mud/aqi2/tests/test_route_priority.py
+          python3 mud/aqi2/tests/test_trade.py
+          python3 mud/aqi2/tests/test_llm_context_fidelity.py
+          python3 mud/aqi2/tests/test_container_context.py
+          python3 mud/aqi2/tests/test_survival_route.py
+          python3 mud/aqi2/tests/test_refresh_quest.py
+          python3 mud/aqi2/tests/test_utility_survival.py
+          python3 mud/aqi2/tests/test_gate_route.py
+          python3 mud/aqi2/tests/test_route_observed.py
+          python3 mud/aqi2/tests/test_task_parse.py
+          python3 mud/aqi2/tests/test_stagnation.py
+          python3 mud/aqi2/tests/test_context.py
+          python3 mud/aqi2/tests/test_ask_protocol.py
+          python3 mud/aqi2/tests/test_look_targets.py

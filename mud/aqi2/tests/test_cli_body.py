@@ -1,0 +1,107 @@
+"""P3 adapter：现有 brain/turn 用 CLI socket 作为身体，不新开连接。"""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+from aqi2 import cli_body, cli_brain
+
+
+def test_cliclient_returns_raw():
+    from aqi2 import cli
+    old = cli.send
+    cli.send = lambda cmd, timeout=20, persist=True: {"raw": "R:" + cmd, "error": ""}
+    try:
+        c = cli_body.CLIClient()
+        assert c.send("look") == "R:look"
+    finally:
+        cli.send = old
+
+
+def test_cliclient_raises_on_error():
+    from aqi2 import cli
+    old = cli.send
+    cli.send = lambda cmd, timeout=20, persist=True: {"raw": "", "error": "boom"}
+    try:
+        c = cli_body.CLIClient()
+        try:
+            c.send("look")
+            assert False, "should raise"
+        except RuntimeError:
+            pass
+    finally:
+        cli.send = old
+
+
+def test_cliclient_disables_service_persist():
+    from aqi2 import cli
+    old = cli.send
+    seen = {}
+    def fake(cmd, timeout=20, persist=True):
+        seen["persist"] = persist
+        return {"raw": "ok", "error": ""}
+    cli.send = fake
+    try:
+        cli_body.CLIClient().send("look")
+        assert seen["persist"] is False
+    finally:
+        cli.send = old
+
+
+def test_cli_service_persist_flag():
+    from aqi2 import cli_service
+    assert cli_service._persist_requested({}) is True
+    assert cli_service._persist_requested({"persist": False}) is False
+
+
+def test_runner_refuses_when_driver_busy():
+    import tempfile
+    from aqi.core import driver
+    old = driver.PATH
+    driver.PATH = os.path.join(tempfile.mkdtemp(), "driver.lock")
+    lease = driver.acquire()
+    try:
+        assert cli_brain.run(1) == 2
+    finally:
+        lease.release()
+        driver.PATH = old
+
+
+def test_service_driver_busy_helper():
+    import tempfile
+    from aqi.core import driver
+    from aqi2 import cli_service
+    old = driver.PATH
+    driver.PATH = os.path.join(tempfile.mkdtemp(), "driver.lock")
+    lease = driver.acquire()
+    try:
+        assert cli_service._driver_busy({}) is True
+        assert cli_service._driver_busy({"persist": False}) is False
+    finally:
+        lease.release()
+        driver.PATH = old
+
+
+def test_clibody_uses_cli_client():
+    b = cli_body.CLIBody()
+    assert isinstance(b._cli, cli_body.CLIClient)
+
+
+def test_runner_injects_body():
+    import brain
+    old_main, old_body = brain.main, brain.BODY
+    seen = {}
+    def fake_main(steps):
+        seen["body"] = brain.BODY
+        return 0
+    brain.main = fake_main
+    try:
+        cli_brain.run(1)
+        assert isinstance(seen["body"], cli_body.CLIBody)
+    finally:
+        brain.main, brain.BODY = old_main, old_body
+
+
+if __name__ == "__main__":
+    test_cliclient_returns_raw(); test_cliclient_raises_on_error()
+    test_cliclient_disables_service_persist(); test_cli_service_persist_flag()
+    test_runner_refuses_when_driver_busy(); test_service_driver_busy_helper()
+    test_clibody_uses_cli_client(); test_runner_injects_body()
+    print("cli body tests ok")

@@ -29,7 +29,7 @@ def stage_retrieve(ctx, state, world):
         if any(c in low for c in CONTAINERS):
             try:
                 from aqi.body import containers as _ct0
-                if str((_ct0.peek(it) or {}).get("level") or "") == "空":
+                if str((_ct0.peek(it) or {}).get("level") or "") in ("", "空", "?"):
                     continue
             except Exception:
                 pass
@@ -311,7 +311,10 @@ def stage_retrieve(ctx, state, world):
                     try:
                         from aqi.social import npc_ask as _na5
                         _tried = set(_na5.tried(str(_real)) or [])
-                        _nextt = next((x for x in _tops if x not in _tried), None)
+                        _normt = lambda x: re.sub(r"[！!。？?，,\s]+$", "", str(x).strip())
+                        _triedn = {_normt(x) for x in _tried}
+                        _nextt = next((x for x in _tops if _normt(x) not in _triedn
+                                       or getattr(_na5, "retryable", lambda *a: False)(_real, _normt(x))), None)
                         if _nextt: _topic2 = _nextt
                         elif _tops:
                             cands.append({"kind": "quest", "cmd": "jq", "why": "都问完了，看看下一步", "need": "quest"})

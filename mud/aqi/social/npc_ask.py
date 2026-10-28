@@ -51,6 +51,9 @@ def parse(npc, topic, out):
     if not topic: return None
     d = load(); p = d.setdefault(str(npc), {"topics": [], "tried": [], "ts": 0})
     p["ts"] = time.time(); p.setdefault("topics", []); p.setdefault("tried", [])
+    p.setdefault("attempts", {})
+    p["attempts"][topic] = int(p["attempts"].get(topic, 0)) + 1
+    p.setdefault("last", {})
     if topic not in p["tried"]: p["tried"].append(topic)
     raw = str(out or "")
     body = _response_body(out)
@@ -61,11 +64,13 @@ def parse(npc, topic, out):
         return {"topic": topic, "ok": False, "reason": "对方没空/没回应"}
     # 拒绝/敷衍：不算问到
     if any(k in body for k in FAIL):
+        p["last"][topic] = {"ok": False, "reason": "拒绝/敷衍"}
         d[str(npc)] = p; save(d); return {"topic": topic, "ok": False, "reason": "拒绝/敷衍"}
     # 有实质信息才算问到；否则只记住"问过"
     if _substantive(body):
         if topic not in p["topics"]: p["topics"].append(topic)
         d[str(npc)] = p; save(d); return {"topic": topic, "ok": True, "evidence": body[:80]}
+    p["last"][topic] = {"ok": False, "reason": "没有可验证信息"}
     d[str(npc)] = p; save(d); return {"topic": topic, "ok": False, "reason": "没有可验证信息"}
 
 def topics(npc):
@@ -83,6 +88,15 @@ def next_topics(npc):
 
 def tried(npc):
     return (load().get(str(npc)) or {}).get("tried") or []
+
+
+def retryable(npc, topic):
+    """只给未成功、且重试次数 <1 的 topic 一次机会；旧数据 attempts=0。"""
+    p = load().get(str(npc)) or {}
+    topic = str(topic or "").strip()
+    if not topic or topic in (p.get("topics") or []):
+        return False
+    return int((p.get("attempts") or {}).get(topic, 0)) < 1
 
 def known(npc):
     return bool(topics(npc))

@@ -53,6 +53,25 @@ def learn_help(cmd, help_text):
 def known():
     return S.query(NS, "（试过）", k=50)
 
+def brief(n=5):
+    """给决策上下文的一行摘要：试过的命令成/败 + 游戏说明。"""
+    parts = []
+    try:
+        for h in known()[:n]:
+            m = h.get("meta") or {}
+            cmd = m.get("cmd") or str(h.get("text") or "").split("（")[0]
+            parts.append(f"{cmd} 成{int(m.get('ok', 0))}/败{int(m.get('fail', 0))}")
+    except Exception:
+        pass
+    try:
+        helps = S.query(NS, "（游戏说明）", k=n)
+        if helps:
+            parts.append("有说明：" + "、".join(str(h.get("text") or "").split("（")[0] for h in helps))
+    except Exception:
+        pass
+    return "；".join(parts)
+
+
 def suggest(known_cmds=None):
     """挑一个还没试过的命令（来自游戏自己的命令表）。"""
     tried = set()

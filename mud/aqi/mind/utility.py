@@ -30,10 +30,67 @@ def _tired(world): return _clamp((world.get("drives") or {}).get("困", 0) * (1 
 def _social(world): return _clamp(max((world.get("drives") or {}).get("想说话", 0), (world.get("drives") or {}).get("关系", 0)))
 def _money(world): return _clamp((world.get("drives") or {}).get("想挣钱", 0))
 
+def _target(cmd):
+    parts = str(cmd or "").split()
+    if len(parts) < 2:
+        return ""
+    if parts[0].lower() == "ask" and "about" in parts:
+        i = parts.index("about")
+        return " ".join(parts[1:i]).strip()
+    return parts[1].strip()
+
+
+def _available(c, state, world):
+    """动作的前置事实：只判可行/不可行，不删候选、不执行。"""
+    v = _v(c.get("cmd"))
+    if not v:
+        return True
+    loc = (state or {}).get("location") or ""
+    target = _target(c.get("cmd"))
+    tl = target.lower()
+    try:
+        if v == "drink":
+            from aqi.body import containers
+            cobj = containers.peek(target or "hulu") or {}
+            lv = str(cobj.get("level") or "")
+            if lv in ("空", "已空"):
+                return False
+        elif v in ("fill", "zhuang"):
+            if (world or {}).get("water_here") != loc:
+                return False
+        elif v == "eat":
+            inv = [str(x).lower() for x in ((state or {}).get("inventory") or [])]
+            room = [str(x).lower() for x in ((state or {}).get("room_items") or (state or {}).get("items") or [])]
+            if tl and not any(tl in x or x in tl for x in inv + room):
+                return False
+        elif v == "get":
+            room = [str(x).lower() for x in ((state or {}).get("room_items") or (state or {}).get("items") or [])]
+            if tl and not any(tl in x or x in tl for x in room):
+                return False
+        elif v == "ask":
+            npcs = [str(x).lower() for x in ((state or {}).get("npcs") or [])]
+            if tl and tl not in npcs:
+                return False
+        elif v in ("north", "south", "east", "west", "northeast", "northwest",
+                   "southeast", "southwest", "up", "down", "n", "s", "e", "w"):
+            ex = [str(x).lower() for x in ((state or {}).get("exits") or [])]
+            if ex and v not in ex:
+                return False
+        elif v == "sleep":
+            from aqi.mind import info
+            if not info.bed_here(state):
+                return False
+    except Exception:
+        return True
+    return True
+
+
 def considerations(c, state, world, ctx):
     v = _v(c.get("cmd"))
     kind = c.get("kind", "")
     cons = {}
+    if not _available(c, state, world):
+        cons["不可行"] = -2.0
 
     # 生存（权重最高）
     if v in ("drink", "fill"):

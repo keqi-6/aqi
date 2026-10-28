@@ -1,5 +1,9 @@
 # CLI 观测能力清单
 
+> **历史探针（14 条命令），不是全量。** 完整审计见 `REQUIREMENTS_LEDGER.md` §11；  
+> 命令表以 `commands_names.txt` 为准（139 个，另有 `localmaps`/`hpbrief` 实测补充），  
+> `help cmds` 是 161 个帮助主题，不是命令表。
+
 探针：`cli_probe.py`（只读安全命令）
 原始数据：`/opt/qqbot/data/cli_capture/20261028-084448.jsonl`
 

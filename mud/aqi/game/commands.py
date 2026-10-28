@@ -13,11 +13,19 @@ def sanitize(raw_commands, state, world):
             continue
         _ma = re.match(r"^ask\s+(.+?)\s+about\s+(.+)$", c, re.I)
         if _ma:
+            _npc = _ma.group(1).strip()
+            _topic = re.sub(r"[！!。？?，,\s]+$", "", _ma.group(2).strip())
+            c = f"ask {_npc} about {_topic}" if _topic else c
             try:
                 from aqi.social import npc_ask as _na
-                if str(_ma.group(2)).strip() in (_na.tried(_ma.group(1).strip()) or []):
-                    world.setdefault("notices", []).append(f"问过{_ma.group(1)}「{_ma.group(2)}」了，换个问法")
-                    continue
+                if _topic in (_na.tried(_npc) or []):
+                    try:
+                        _retry = _na.retryable(_npc, _topic)
+                    except Exception:
+                        _retry = False
+                    if not _retry:
+                        world.setdefault("notices", []).append(f"问过{_npc}「{_topic}」了，换个问法")
+                        continue
             except Exception:
                 pass
         if c.lower() == "sleep":

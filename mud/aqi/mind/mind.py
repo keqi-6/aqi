@@ -84,6 +84,69 @@ def _gap_text(state):
     return "、".join(parts)
 
 
+def _help_brief(world):
+    """游戏 help 学到的东西：主题索引 + 最近几条说明。"""
+    hc = (world or {}).get("help_cache") or {}
+    if not hc:
+        return ""
+    out = []
+    top = hc.get("top") or {}
+    topics = top.get("topics") or []
+    if topics:
+        out.append("help 主题：" + "、".join(str(x) for x in topics[:10]))
+    for k, v in list(hc.items())[-3:]:
+        if k == "top":
+            continue
+        txt = str((v or {}).get("text") or "").strip().replace("\n", " ")
+        if txt:
+            out.append(f"{k}: {txt[:120]}")
+    return "；".join(out)
+
+
+def _cmd_log_brief(world):
+    """她实际敲过的命令：只给次数/解析状态，不把 raw 全灌进 prompt。"""
+    log = (world or {}).get("command_log") or {}
+    rows = sorted(log.items(), key=lambda kv: float((kv[1] or {}).get("at") or 0))[-8:]
+    return [f"{cmd}×{int((e or {}).get('n', 0))}（{(e or {}).get('parse_status', '?')}）"
+            for cmd, e in rows]
+
+
+def _action_brief():
+    try:
+        from aqi.memory import actions
+        return actions.brief(5)
+    except Exception:
+        return ""
+
+
+def _ql_goal(world):
+    q = world.get("quest") or {}
+    goal = q.get("goal") or ""
+    raw = q.get("raw") or ""
+    hint = world.get("jq_hint") or ""
+    if raw and hint and raw != hint:
+        # 旧任务的 goal 不能和当前 jq 同时出现
+        return ""
+    return goal
+
+
+def _hp_age(state):
+    a = (state or {}).get("hp_stale")
+    try:
+        a = float(a)
+        return f"{a:.0f} 秒前" + ("，可能过期" if a > 30 else "")
+    except Exception:
+        return "未知"
+
+
+def _hp_text(state):
+    hp = (state or {}).get("hp_num") or {}
+    def pair(k):
+        v, m = hp.get(k), hp.get("max_" + k)
+        return f"{v}/{m}" if v is not None else "?"
+    return f"水 {pair('water')} 食物 {pair('food')} 精力 {pair('jingli')} 气血 {pair('qi')}"
+
+
 def decide(state, world, drv, memory="", recent="", heard=""):
     from aqi.core import worlds
     try:
@@ -100,6 +163,16 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "地上": state.get("room_items", []),
            "出口": state.get("exits", []),
            "内在需求": drv,
+           "需求层级": world.get("needs", {}),
+           "水壶": world.get("water_left") or "未知",
+           "任务": world.get("jq_hint") or "",
+           "任务目标": _ql_goal(world),
+           "钱": world.get("money") or state.get("money") or "未知",
+           "最近交易": world.get("last_trade") or "",
+           "店里的东西": world.get("shop") or state.get("shop") or [],
+           "天气": state.get("weather") or world.get("weather") or "",
+           "身体数值": _hp_text(state),
+           "身体观测": _hp_age(state),
            "你此刻的情绪": _ctx.get("情绪", ""),
            "你对自己的了解": _ctx.get("对自己的了解", ""),
            "你在意的人": _ctx.get("在意的人", []),
@@ -115,9 +188,9 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "刚才的意外": (world.get("last_surprise_why", "") if (world.get("last_surprise") or 0) >= 0.4 else ""),
            "眼前可以做的事": world.get("opportunities", []),
            "工作记忆": world.get("wm", []),
-           "店里的东西": (world.get("shop") or world.get("shop_memory") or []),
            "值得注意": (world.get("notable") or [])[-3:],
            "路线": world.get("route", ""),
+           "路线步骤": world.get("route_steps", []),
            "最近琢磨": (world.get("focal") or []),
            "要紧的记忆": world.get("hot_memory", []),
            "候选动作（按经验排序）": world.get("candidates", []),
@@ -129,6 +202,9 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", "") or "命令的含义以 help <命令> 为准；下面是我整理过的参考，可能有误",
+           "命令说明": _help_brief(world),
+           "试过的命令": _cmd_log_brief(world),
+           "动作经验": _action_brief(),
            "注意": (world.get("loop_warn", "") + " " + world.get("bad_dir", "")).strip(),
            "上一步做过": world.get("last_plan", []),
            "你记得的路": memory[-200:] if memory else "",

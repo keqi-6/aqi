@@ -53,6 +53,24 @@ def learn_supply(world, st, before, cmds, allout):
             pass
     return {"filled": filled, "got_food": got_food, "water_here": world.get("water_here")}
 
+def learn_trade(world, before, after, cmd):
+    """只记录可观察的现金前后差；没有变化/不可解析就不写。"""
+    try:
+        from aqi.body import parse
+        b = (before or {}).get("wealth") or ""
+        a = (after or {}).get("wealth") or ""
+        if not b or not a or b == a:
+            return None
+        delta = parse.cash_value(a) - parse.cash_value(b)
+        t = {"cmd": str(cmd), "from": b, "to": a, "delta": delta}
+        world["last_trade"] = t
+        world.setdefault("trades", []).append(t)
+        world["trades"] = world["trades"][-10:]
+        return t
+    except Exception:
+        return None
+
+
 def learn_move(world, st, before, cmds):
     """从一次真实移动学习房间/方向/地图边。"""
     from aqi.body import canon
@@ -79,11 +97,34 @@ def learn_move(world, st, before, cmds):
     world["last_dir"] = dirs[0] if dirs else ""
     return {"from": prev, "to": loc, "dir": world["last_dir"]}
 
+def learn_appraisal(world, results, turn_ok, progress_ok):
+    """动作结果→情绪：只按 outcome，不按具体命令/词表。"""
+    try:
+        from aqi.social import affect
+        if progress_ok:
+            affect.feel("play", 0.03, "做到了一点")
+            affect.feel("seeking", 0.02, "还有得做")
+        if not turn_ok:
+            affect.feel("panic", 0.02, "没完全做成")
+            if not progress_ok:
+                affect.feel("fear", 0.01, "卡住了")
+        world["appraisal"] = {"turn_ok": bool(turn_ok), "progress_ok": bool(progress_ok),
+                              "n": len(results or [])}
+        return world["appraisal"]
+    except Exception:
+        return None
+
+
 def _verb(c):
     return str(c or "").split()[0].lower() if str(c or "").strip() else ""
 
-def learn_action_effects(world, st, before, ok, cmds, allout):
-    """成功/失败带来的行为、教训、意图进展、饱足、饮水收益。"""
+def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None):
+    """成功/失败带来的行为、教训、意图进展、饱足、饮水收益。
+
+    ok 是整轮是否全成功；progress_ok 是至少一条动作有效。eat 成功
+    不能被同轮 drink 失败吃掉，但整轮计划仍算未完成。
+    """
+    progress_ok = ok if progress_ok is None else bool(progress_ok)
     try:
         if ok and not world.get("plan") and len(cmds or []) >= 2:
             from aqi.mind import behavior as _bh, intentions as _I
@@ -106,7 +147,7 @@ def learn_action_effects(world, st, before, ok, cmds, allout):
         pass
     try:
         _eats = sum(1 for c in (cmds or []) if c.lower().startswith("eat "))
-        if _eats and ok:
+        if _eats and progress_ok:
             from aqi.mind import outcome as _oc
             _oc.learn_food(st.get("hp_num"), before.get("hp_num"), _eats)
     except Exception:
@@ -129,7 +170,7 @@ def learn_action_effects(world, st, before, ok, cmds, allout):
     except Exception:
         pass
     try:
-        if ok:
+        if progress_ok:
             from aqi.mind import needs as _nd
             for _c in (cmds or []):
                 _l = _c.lower()
@@ -143,7 +184,7 @@ def learn_action_effects(world, st, before, ok, cmds, allout):
         pass
     try:
         _drinks = sum(1 for c in (cmds or []) if c.lower().startswith(("drink ", "he ")))
-        if _drinks and ok:
+        if _drinks and progress_ok:
             from aqi.body import containers as _ct
             _g = _ct.learn_sip_gain(st.get("hp_num"), before.get("hp_num"), _drinks)
             if _g:

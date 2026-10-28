@@ -1,0 +1,1324 @@
+# 阿栖需求台账（从原始会话与 git 重建）
+
+> 依据：DSH 主会话 `session-7a2d964d`，**357 条真人消息**（2026-10-26 12:49 → 10-28 09:12）+ **347 次提交**（10-26 17:35 → 10-28 09:13）+ 当前代码核查。  
+> 这不是实现文档。**代码是事实**；本表只回答三件事：你要什么、现在到哪、证据在哪。  
+> 状态：✅ 有代码/有测试/有实跑 · ◐ 部分 · ✗ 未落地/被回退 · ? 待验证 · ⛔ 已明确否决
+
+---
+
+## 0. 一句话结论
+
+你要的不是“再加几个机制”，而是一个**在 QQ 和 MUD 两个世界里连续活着的同一个她**；同时，维护这个项目的代理必须**先读代码/聊天/git，研究过标杆源码，再动手，不能靠补丁、正则和猜**。
+
+上一阶段真正的问题不是功能少，而是：
+- 机制越加越多，但很多没有接线、互相重叠，能力反复“静默丢失”；
+- 行为仍然机械：443 行候选插件里有 102 个 if，大量中文词表/正则；
+- 文档状态通胀，`ROADMAP` 全 ✅，但 `REQUIREMENTS` 20/22 未完成；
+- 你反复说“像真人”，回复却总落在“修一个 bug / 加一个模块”。
+
+---
+
+## 1. 六条真需求（按你的原话）
+
+| # | 真需求 | 你的原话（时间） |
+|---|---|---|
+| 1 | **像真人活着，不是脚本/应答机** | 「核心目的是让阿栖能够真正像一个人类玩家一样生活在这个世界里，而不是某种行动脚本」10-27 02:53；「我已经不清楚我说了多少遍了，我希望她像真实人类一样在群里聊天」10-27 13:08 |
+| 2 | **两个世界、同一个她** | 「qq 里的聊天会影响她在 MUD 里的角色吗？在 MUD 里的经历会影响她在 qq 聊天里的表现吗」10-27 11:38；「这是两个世界，背后确是同一个她」10-27 11:41；「群里的对话应该不影响在游戏内的操作」10-28 04:49 |
+| 3 | **自主选择，开发者只能间接影响** | 「不允许加任何强制行为」10-28 07:46；「仅允许通过间接的方式……需求层级，习惯，知识，记忆」10-28 07:47；「你这不是在违背她意愿吗」10-28 04:42 |
+| 4 | **经历反哺人设，人设动态变化** | 「MUD 的经历她也能够长期记忆并化为人设的一部分……人设是随着记忆动态变化的」10-26 17:19；「我一直也要求着阿栖的人设是动态变化的」10-27 15:33 |
+| 5 | **游戏里像真人玩家** | 「她缺少对于这个设备基本的常识，甚至都不知道东西要由钱来换」10-27 08:15；「真正的人类是如何通过游戏知道的，不要仗着自己能看源码就随便造轮子」10-27 15:17；「人是按照意图来消费的……不应该再占决策预算」10-28 00:55 |
+| 6 | **工程上可维护、可验证、不丢能力** | 「太依赖于打补丁和只应对眼前情况」10-27 06:52；「你一直在依赖正则而不是具体机制与 llm 语境理解」10-28 01:25；「回顾我们的聊天记录，想想有哪些要求是被你静默丢失了的」10-28 08:31 |
+
+---
+
+## 2. 元要求：你要求“我”怎么工作
+
+### M0 学习前置（最高优先级，先于一切代码）
+
+> 「先把……研究清楚再过来接着去做」；「把标杆项目完整看完后再动手」；「做之前优先看参考项目的代码实现，学习充分后再动手实现」；「我要的是已经公认经过检验的工程方法」。
+
+**铁律：没有学习简报，不许改代码。** 这不是“建议先看看”，而是和测试、编译同级的硬门槛。
+
+**每次改动前必须交出的三档分析 + 历史证据：**
+
+| 档/源 | 必须做到 | 不合格 |
+|---|---|---|
+| 1. 源码分析 | 读完相关模块、调用方、测试、状态文件；游戏机制再读游戏源码/一手资料；给出 `file:line` | 只看函数名/只 grep 一次/只读 README |
+| 2. 优秀参考项目分析 | 至少 2 个成熟项目的**实际源码**（钉 commit），写清抄/改/拒 | 只搜不读、只读 README、拿概念当实现 |
+| 3. 实验分析 | 真实游戏/群聊受控实验：假设、命令、raw、分类、反例、样本量、状态前后 | 只跑一次、只看成功样本、凭源码推断实际反馈 |
+| 历史 | 查本会话/旧会话原话 + `git log`/`git show`，确认以前是否做过、回退过 | 不看 revert、不看旧需求 |
+
+**三档的关系**：源码给“可能是什么”，参考项目给“别人怎么解”，实验给“这台服务器实际怎么反应”。三者不一致时，**以实验为准**，并记录差异；实验不能替代历史/方法/ADR/验证。
+
+外加两项：
+- **方法/skill**：先看已装 skill；有公认方法就用（superpowers / codebase-analysis / code-archaeologist / SDD；spec-kit 参考副本 `spec-kit@222a973`），缺什么再装，不从野路子现编。
+- **迁移判断**：写清楚抄什么、改什么、拒绝什么、为什么；不能“参考了”却说不清差异。
+
+**学习简报模板（写在对话里，不新增文档）：**
+
+```text
+## Learning brief: <任务>（R#/M#）
+1. 源码分析：现有代码/调用方/测试/真相源 + 游戏源码（file:line）
+2. 历史：旧会话原话 + 相关 commit/revert
+3. 优秀参考项目：项目@commit + 具体文件/行 + 它怎么解决 + 我们抄/改/拒
+4. 一手资料：文档/规范/论文/游戏源码
+5. 实验分析：假设 + 命令 + raw + 分类 + 反例 + 样本量 + 状态前后
+6. 方法：加载/安装了哪些 skill，为什么
+7. 决定：ADR（背景/选项/选择/后果）
+8. 验证：单测 + 真实样本 + 回滚条件
+```
+
+**实验报告的硬要求**：
+- 先写假设（“ask X about Y 应该得到 Z 类回答”）；
+- 记录具体命令、时间、raw（含噪声）、前后 `hp/jq/location/quest/balance`；
+- 至少覆盖：成功、失败、未知、对象不在、限速、重复、状态变化；
+- 失败/未知也要记录；不能只挑成功样本；
+- 结论只分到“已证实/未证实/需要更多样本”，不直接写“机制就是这样”。
+
+**禁止的借口**：  
+「这个改动很简单」·「我知道怎么做」·「先写再补学习」·「时间不够」·「只是修个 bug」·「README 看过了」·「以前做过类似」。  
+以上每一条都出现过，并且都导致了回退或静默丢失。
+
+**例外**：纯错别字/格式调整可以只写一行“为什么不需要外部学习”，但仍要读目标文件。
+
+**落地**：已安装项目 skill `aqi-learning-gate`（用户级 `/root/.dsh/skills/aqi-learning-gate`），在任何代码改动前加载并执行。
+
+| ID | 要求 | 你的原话 | 现状 | 证据 |
+|---|---|---|---|---|
+| M1 | **三源核对**：代码、聊天、git，先读后改 | 「先完整读取整个项目的代码」「回顾我们的聊天记录，对账我们的具体实现」「你还得去看 git 记录」 | ◐ 有时做，但常先改后审 | 10-27 09:08/09:28；10-28 08:32；`AGENTS.md` 已写规则 |
+| M2 | **研究标杆源码**，不重复造轮子 | 「文档始终是不可靠的，只有代码才可靠」「你再去研究一下标杆项目」「看看别人究竟如何让 ai 在游戏内活起来」 | ◐ 引用了 Voyager/BEA/AIRI/MemoryOS/LIDA，但多为概念移植 | 10-26 18:05；10-27 01:13；`mud/MIND_RESEARCH.md` |
+| M3 | **根因、最少代码、禁正则假装语义** | 「太依赖于打补丁」「用最少的代码应对最多的情况」「你总是在用正则」 | ◐ 语义层已加，但候选层仍有 443 行/102 个 if | 10-27 06:52；10-28 01:25；`mud/plugins/stage_retrieve/main.py` |
+| M4 | **改前审查、改后对账、防能力丢失** | 「建立新实现前记得先审查已有实现」「看看还有没有能力在推进过程中被莫名丢失」 | ◐ 有 `AGENTS.md` 和 `REQUIREMENTS.md`，但没有自动化的需求→代码→测试追踪 | 10-27 05:13；10-28 05:09；`mud/REQUIREMENTS.md` |
+| M5 | **自主推进，不要一步一报告** | 「自己自动去推进不要一步一报告」「先做前四样」「一鼓作气去做」 | ◐ 能连续做，但仍频繁汇报/等待 | 10-27 00:20；10-26 17:41；10-27 08:26 |
+| M6 | **模块化/插件化/结构化** | 「借鉴 deepseek harness 一切皆插件的思想」「重新做一下结构化 模块化，插件化的封装」 | ◐ `aqi` 已分包、有 registry；仍有重复目标/群上下文/事件流 | 10-27 08:21；10-27 11:16；`mud/aqi/` |
+| M7 | **git 维护、跨设备、同一个她可迁移** | 「通过 github 建仓库来进行维护」「把能推的都推上去，方便我在另一个设备一键化部署」 | ◐ 347 commits、bootstrap/CI 已有；72 个运行态文件入库，工作树长期脏 | 10-26 17:34；10-27 14:28；`.gitignore` |
+| M8 | **预算约 1 元/天；QQ 回复 10 秒内** | 「我一天给 mud 的预算一块钱左右」「即时聊天里回复超过 10 秒都是原罪」 | ◐ 预算已实现但今日超支；QQ 曾测到 2s，但没有持续 SLA | 10-27 05:27/12:33；10-27 12:43；`mud/budget.py` |
+
+---
+
+## 3. 产品要求：她应该是什么样
+
+| ID | 要求 | 验收（可测） | 现状 | 证据/断点 |
+|---|---|---|---|---|
+| R1 | **人类感**：有生活、有连续性、会主动也会沉默 | 7 天真实群聊/游戏样本，像人评分；无“AI 味/流水账” | ◐ | 10-27 13:08；当前仍靠 AngelHeart + persona_live |
+| R2 | **同一个她**：共享记忆/自我；游戏经历影响聊天；聊天不打断游戏 | 问近况能答出当前游戏事实；群聊不产生游戏动作 | ◐ | `selfstate` 统一；`refresh.social` 不把 QQ 塞进游戏；P1 加“观测于 N 分钟前”，QQ 不再把旧状态当现在 |
+| R3 | **自主**：不强制、不脚本、不替她理解世界 | 无“水 0 必须去 north”这类硬命令；动作来自她自己的候选/计划/习惯 | ◐ | 强制生存已回退（`f6fb48d`）；但候选层仍有硬编码，习惯/计划会自动执行 |
+| R4 | **动态人设**：经历→角色卡→权重/说话 | 每次大经历后 card 有可解释变化；不是只有夜间一次 | ◐ | `card.merge_delta` 只在 `reflect3.py:138` 夜间调用；无动作级反哺 |
+| R5 | **统一记忆**：事件/事实/技能/常识/关系一处维护 | 同一事实只有一个来源；QQ/MUD 不打架 | ◐ | `store.db` 已统一；但 `bus`/`world.log`/`store.events` 三套事件，群上下文四套 |
+| R6 | **游戏像真人玩家**：观察/指令/地图/任务/钱/店/NPC/水食睡/探索/学习 | 能完成“饿→想野果→回忆地点→规划→去→摘→吃” | ◐ | `aqi` 机制多；`aqi2` 才起步；`stage_retrieve` 仍机械 |
+| R7 | **QQ 像真人**：不@也能接、时机对、短句、2 气泡内、统一语域、私聊独立 | 7 天群聊样本：p95 < 10s；无 3 条挤 1 气泡；无跨世界问路 | ◐ | 已做 2 气泡/私聊/统一语域；但 10-27 13:08 你仍判“不够像人” |
+| R8 | **CLI 观测**：raw 全保留，结构化解出 look/hp/i/score/jq/time/localmaps/help | 每条命令有 raw+parsed；断线/登录可恢复 | ◐ | **P1.1–P1.3 完成**：Observation 落 `world.last_state`；141 命令目录 + `parse_status`；`help_cache`/`command_log`；localmaps 并图；动作 `known` 契约 + help/action 学习 + 决策上下文注入；决策循环仍未接 |
+| R9 | **社交/关系**：群友卡、承诺、读心、陌生人边界、百人群 | 不同人不同说法；承诺能兑现；百人群一周不刷屏 | ◐ | `people/commitments` 在用；`mindreading` 只有测试，没有接线；百群未实测 |
+| R10 | **自我认知/自进化**：知道自己是程序；可有限自改；只读上网 | 自省/记下可用；改动有评估，不崩人设 | ◐ | `self.md`、`card`、只读搜索已有；L3/L4 自改未做 |
+| R11 | **生活细节**：表情包、空间、拍一拍、资料 | 插件实际发得出、不干扰主对话 | ? | 插件已装（`meme_manager/pokepro/qqprofile`），未做真实回归 |
+| R12 | **运维**：一键启动、体检、断线重连、夜间总结、面板、跨设备 | 状态真实；暂停有显式状态；clone 可恢复 | ◐ | `boot_all/healthcheck/panel` 有；预算停 daemon 时 `smoke` 仍可全绿 |
+
+---
+
+## 4. 你明确否决过的做法（不要再引入）
+
+| 做法 | 你的话 | 已被哪次提交回退/修正 |
+|---|---|---|
+| 强制生存/整备 | 「不允许加任何强制行为」10-28 07:46 | `f6fb48d`、`fedea31` |
+| 任务提示直接变成意图 | 「任务不应该直接成为意图」10-28 00:35 | `25e9ba8` |
+| BFS/写死路线 | 「怎么还有 BFS 的事情，不应该阿栖自行决策往哪里走吗」10-27 15:44 | `a729c73` |
+| 看源码猜数值/作弊 | 「怎么又在用源码作弊了」「不要仗着自己能看源码就随便造轮子」 | `f4dcb0c`、`1c9c409` |
+| 两套语言风格 | 「两套语言风格……不符合我的期望，我希望是一个统一的语言风格」10-27 16:40 | `9a678bb` |
+| 3 条挤 1 个气泡/空行 | 「那是三条，却挤在同一个气泡里，且有非常诡异的空行」10-28 06:21 | `0a85255`、`39a39a8` |
+| 反射式问话 | 「问问题这件事又不是能够不假思索就做的」10-28 04:43 | `ff747c5` |
+| QQ 未读进入游戏决策 | 「群里的对话应该不影响在游戏内的操作」10-28 04:49 | `c00a4c9`、`604b04d` |
+| 一关了之 | 「你关掉的功能是不是太多了」10-27 12:59 | 后续恢复记忆/异常/节律，关键路径只留一次生成 |
+| 一步一报告 | 「自己自动去推进不要一步一报告」10-27 00:20 | 仍是待改的工作方式 |
+| 硬过滤世界边界 | 「不应该用硬强制，主要是要让她能够理解这是两个世界」10-27 11:41 | `091e3fe` 改为共享世界模型 |
+| 用 `sleep 200` 等消息测延迟 | 10-27 13:08 上下文 | 已停；延迟测试要可复现、不能占住回合 |
+
+---
+
+## 5. 当前确认的“断点/静默丢失”
+
+> 只列**能在当前代码里核实**的；`REQUIREMENTS.md` 里有些条目已经被后续提交修掉，不能照抄。
+
+| # | 断点 | 证据 | 影响 |
+|---|---|---|---|
+| 1 | **读心模块没接线** | `mindreading` 只被 `mud/tests/test_core.py` 引用 | 你 10-27 03:39/07:28 要的“他者心智”实际没进决策 |
+| 2 | **角色卡只有夜间反哺** | `card.merge_delta` 仅 `reflect3.py:138` | 动作级经历不会改人设，和“动态人设”有距离 |
+| 3 | **事件三套账** | `bus.jsonl` / `world.log` / `store.events` | 同一经历三种写法，QQ/游戏各读一套 |
+| 4 | **目标四套账** | `objectives/intentions/commitments/tasks` | 重叠、清理规则不一，容易出现重复意图 |
+| 5 | **群上下文四套账** | `group_memory/qq_mind/ambient/chat_summary` | 群聊状态可能互相矛盾 |
+| 6 | **aqi2 没有持久化/循环** | `mud/aqi2/cli_service.py` 只返回 raw/parsed；无 `world` 写入 | CLI 重建还只是“观测层”，不是“身体” |
+| 7 | **人格正文在 AstrBot DB** | 线上 `personas` id=2（1455 字）vs 工作区 `人设-定稿.md`（约 1000 字） | 改仓库不改线上；改线上不回仓库 |
+| 8 | **健康/冒烟会假绿** | `smoke.py` 查数据新鲜度；`healthcheck` 才是进程；预算停 daemon 时前者仍可能全绿 | 外部以为她还在游戏里 |
+| 9 | **测试仍会写运行态** | `inner/commitments/intentions/selfstate` 写后恢复；world 已修 | 与 live 并发时仍可能覆盖 |
+| 10 | **旧 aqi 与 aqi2 并行** | `daemon.sh` 调 `brain.py`；`cli_service` 另开一条 CLI | 世界状态两个写入口/两个身体 |
+
+**上一版报告的错误修正**：`workspace.tick(..., qq=[])` 和 `heard` 不是“静默丢失”。你在 10-28 04:49 明确要“群聊不影响游戏操作”；`refresh.social` 现在返回空 `heard`（`mud/aqi/game/refresh.py:184-193`），这是正确设计，不该改回去。
+
+---
+
+## 6. 六个设计张力（必须写清楚再实现）
+
+1. **自主 vs 保命**：不能强制，但可以让她“怕渴/怕饿/有储备习惯”。做法：只调需求权重、习惯、知识、记忆，不发命令。
+2. **统一心智 vs 不打断**：同一份记忆/自我，但游戏/QQ/内心是独立注意力通道；QQ 内容不进入游戏动作上下文。
+3. **像人 vs 2 气泡/10 秒**：关键路径只做一次生成；分段/记忆/摘要/图片转述全部异步或有界；2 气泡是上限，不是目标。
+4. **代码是唯一事实 vs 聊天是需求源**：实现真相看代码；需求意图看聊天；本台账做桥，不写“愿望式文档”。
+5. **重建 vs 不丢能力**：旧 `aqi` 先归档不删；`aqi2` 每补一块，先做能力对照（观察/动作/记忆/反馈），达到一条再退役一条。
+6. **像人 vs 可测**：把“像人”拆成可测代理指标：回复延迟、长度、气泡数、接话时机、世界混淆率、重复问率、意图完成率、24h 生存率。
+
+---
+
+## 7. 接手规划（按你的最后指令：CLI-first 完全重建）
+
+### P0：需求基线（1–2 天，不改功能）
+
+- 以本台账为准，逐条标“有代码/有测试/有实跑/断点”。
+- 做一次**能力对照**：旧 `aqi` 有的观察/动作/记忆/反馈，`aqi2` 现在有哪些；列缺口，不急着补。
+- 冻结新功能；旧 `aqi` 游戏循环保持停止，不再往旧 `brain.py` 加机制。
+- 在 P1 前，QQ 侧不要把旧 `world` 当“现在”：要么停用游戏近况注入，要么标成“上次在线时”。
+- **验收**：每条 R 有文件/测试/真实样本；Top 10 断点有复现命令；QQ 不再用旧状态冒充现在。
+
+### P1：真相层（第 1 周）
+
+- `aqi2` 成为唯一身体：`Session` → Observation → 写 `world.last_state`（带 `observed_at`/source）。
+- 一条常驻 CLI 连接；DSH 通过 socket 读写；断线重连/登录状态机可恢复。
+- 人格单一真相源：`人设-定稿.md` ↔ AstrBot persona 做同步脚本 + diff，不再两边手改。
+- 体检改为进程感知；预算暂停要有显式状态（`paused_by_budget`），不是静默。
+- 测试隔离：`AQI_TEST_RUNTIME`；所有运行态写入走临时目录。
+- **验收**：只有一个进程写 `world`；QQ 读到的是新鲜状态；测试不碰生产；无强制行为。
+
+### P2：QQ 像真人（第 2 周）
+
+- 取 7 天真实群聊样本，量：p95 延迟、字数、气泡数、接话时机、跨世界问路率、重复/空回。
+- 调整 AngelHeart/linxi 的参与策略；2 气泡、无空行、私聊独立；统一语域。
+- QQ 只读游戏近况（`selfstate`/`bus`），不产生游戏动作。
+- **验收**：p95 < 10s；无 3 条挤 1 气泡；无“群里问游戏路”；你人工评分“像人”≥ 约定阈值。
+
+### P3：MUD 像真人玩家（第 3–4 周）
+
+- 先把 CLI 观测补全：`look/hp/i/score/jq/time/localmaps/help/look item` 全部结构化，raw 保留。
+- 再建：Observation → world/map → 需求/意图 → 动作 → 结果/反馈 → 记忆。
+- 不做源码作弊；水/食/睡/容器只从动作反馈学；配方原子化；路线承诺后不再每步重决策。
+- **验收**：24h 自主运行 ≤ 1 元；无“原地打转/重复问/渴死”；能完成一条 jq 链；日志里没有强制命令。
+
+### P4：动态人设 + 自进化（第 5 周）
+
+- 动作级 + 夜间两级反哺；角色卡改动可追溯；群友卡；承诺。
+- 自省/记下/有限自改；改动先过评测，不直接改线上人格。
+- **验收**：一周后能引用自己的经历/价值做选择；技术话题不污染自我。
+
+### P5：退役旧实现 + 跨设备
+
+- 能力对照达标后再删 `brain.py`/旧 `aqi` 入口；归档而不是直接删。
+- 运行态快照/恢复；bootstrap 真机验证；新设备 clone 后能恢复“同一个她”。
+- **验收**：一台设备一个实例；clone 后 store/世界/人设一致；`ops.sh` 能说清“在跑/暂停/为什么”。
+
+---
+
+## 8. 工作协议（我会按这个做）
+
+1. **每批开始**：写 5 行审查——现有哪个模块做这件事、真相源是谁、复用/改造/退役、测试会不会写真实数据、怎么实跑验证。
+2. **每批结束**：需求 diff（R/M 编号）+ 测试 + 一次真实样本 + 能力对照；不再一步一报告。
+3. **提交信息**：带 `R#`/`M#`，例如 `R6: CLI observation persists observed_at`。
+4. **新模块门槛**：先证明现有模块不能改；否则不新建。
+5. **文档**：只保留本台账 + `TAKEOVER.md` 快照；不再新增维护型文档。
+6. **禁止**：强制行为、正则假装语义、源码猜数值、静默关功能、未审查就重构。
+
+---
+
+## 9. P0 能力对照（2026-10-28）
+
+> 只做对照，不改行为代码。外部参考钉在 commit：Voyager `55e45a8`、Generative Agents `fe05a71`。
+
+### 9.0 学习简报（P0，无代码改动）
+
+- **现有实现**：aqi2 读全了 `transport.py` / `session.py` / `observe/*` / `body.py` / `world.py` / `result.py` / `feedback.py` / `mind.py` / `tests/*`；aqi 读全了 `body/body.py`、`game/observer|result|learning|turn|action_runner`、`core/store.py`、`world/map|places`、`mind/drives|homeostasis|needs|mind|intentions|plan|route|habits|workspace|card|selfstate`、`social/qq_mind|qq_policy|people|commitments|mindreading|group_memory`。
+- **历史**：10-28 09:12 你定「直接 CLI，把 DSH 接到 CLI」；`b665499`→`476075a` 是 aqi2 骨架；`241b7b8` 是测试覆盖 production world 的回滚；`604b04d` 把 QQ 撤出游戏决策。
+- **外部**：Voyager `55e45a8`、Generative Agents `fe05a71`，见 9.1；读的是源码与调用链，不是 README。
+- **方法**：`aqi-learning-gate` + `codebase-analysis` + `code-archaeologist` + SDD/spec-kit 产物链。
+- **决定**：见 ADR-001（9.3）——aqi2 是应用层，aqi 是库；不复制第二份。
+- **验证**：`175/175` + aqi2 8 套全过；`world.json` 前后 sha256 不变。
+
+### 9.1 外部对照（读的是源码，不是 README）
+
+| 参考 | 具体位置 | 它怎么解决 | 抄/改/拒 |
+|---|---|---|---|
+| Voyager | `Voyager@55e45a8:voyager/voyager.py:203-267` | 每步 动作→环境事件→critic 判成功/给 critique→带 critique 重试；成功后 `SkillManager.add_new_skill` | **抄**迭代反馈环；**改**为 MUD 命令 + `judge`；不执行任意代码 |
+| Voyager | `Voyager@55e45a8:voyager/agents/critic.py`（`check_task_success`） | 成功判定交给独立 critic，不靠动作回显 | **抄**“动作后独立判效”；接 `aqi.game.result` |
+| Voyager | `Voyager@55e45a8:voyager/agents/skill.py`（`add_new_skill`/`retrieve_skills`） | 技能=可复用程序，向量检索 top-k，带成功/失败 | **抄**技能检索；**改**配方带前置条件；不把失败技能当可用 |
+| GenAgents | `GenAgents@fe05a71:reverie/backend_server/persona/cognitive_modules/perceive.py` | 视野半径 + 注意力带宽 + retention，先筛事件再入记忆 | **抄**注意力带宽/保留；MUD 用房间/在场者代替瓦片 |
+| GenAgents | `GenAgents@fe05a71:reverie/backend_server/persona/cognitive_modules/retrieve.py:199-271` | recency × importance × relevance 归一化加权检索 | **抄**三因子；已在 `mud/aqi/core/store.py:115` 有近似，补 importance 权重 |
+| GenAgents | `GenAgents@fe05a71:reverie/backend_server/persona/cognitive_modules/reflect.py` | 重要度累积触发反思，生成 focal point → insight | **抄**触发式反思；**改**夜间低预算；不做每日固定长篇 |
+| GenAgents | `GenAgents@fe05a71:reverie/backend_server/persona/cognitive_modules/plan.py` / `execute.py` | 日计划→小时计划→路径执行 | **改**为意图+路线承诺，允许打断/重新考虑；不写死日程 |
+
+### 9.2 旧 aqi ↔ aqi2 能力矩阵
+
+| # | 能力 | 旧 aqi | aqi2 | 缺口 | 决定 |
+|---|---|---|---|---|---|
+| 1 | CLI 连接/登录/raw | `mud/aqi/transport/mud.py:9`；Body 共用 | `mud/aqi2/transport.py:9` connect/login/send/paged | aqi2 无重连守护 | **保留 aqi2**，补重连 |
+| 2 | 基础观察 | `mud/aqi/body/body.py:98` look/hp/i | `mud/aqi2/session.py:25`、`mud/aqi2/observe/parsers.py:6` look/hp/i/score/jq/time/item | aqi2 缺 localmaps/skills/shop/ask | **保留 aqi2**，补 4 个 parser |
+| 3 | 观察新鲜度 | `effects.diff` + state | `Body.observed_at/ages` | aqi2 不落盘 | **P1 持久化** |
+| 4 | 世界地图/地点 | `mud/aqi/world/map.py:49`、`mud/aqi/world/places.py` | 只有 `mud/aqi2/world.py` 的 `Room` | 无地图/边/置信/店货 | **复用 aqi world** |
+| 5 | 记忆存储 | `mud/aqi/core/store.py:57,115` | 无 | 无 store | **复用 store**，不重写 |
+| 6 | 记忆检索/巩固 | `mud/aqi/memory/*`、`mud/aqi/memory/memory_os.py`、`mud/aqi/memory/hygiene.py` | 无 | 无检索/巩固 | 只 port **已接线**模块；未接线的先修 |
+| 7 | 需求/稳态 | `mud/aqi/mind/drives.py`、`mud/aqi/mind/homeostasis.py`、`mud/aqi/mind/needs.py` | `mind.drives` 基础版 | 无稳态/饱足/层级 | **port aqi**，去掉强制 |
+| 8 | 决策 | `mud/aqi/mind/mind.py:87` + `mud/plugins/stage_retrieve/main.py` 443 行 | `mud/aqi2/mind.py` 的 `choose` 基础版 | 旧候选 102 个 if | **port LLM 决策，退役 stage_retrieve** |
+| 9 | 意图/计划/路线 | `mud/aqi/mind/intentions.py:69`、`mud/aqi/mind/plan.py:8`、`mud/aqi/mind/route.py:26` | 无 | 无长期意图/路线 | **port**；route 只走亲自走过的边 |
+| 10 | 习惯 | `mud/aqi/mind/habits.py`、`mud/aqi/game/habits_runner.py` | 无 | 无系统1 | **port**；只学不硬编码 |
+| 11 | 动作/结果/反馈 | `mud/aqi/game/action_runner.py`、`mud/aqi/game/result.py:26`、`mud/aqi/game/learning.py`、`mud/aqi/game/feedback_learning.py` | `mud/aqi2/result.py:24`、`mud/aqi2/feedback.py:4` | aqi2 不持久化、无 plan 校验 | **port**；逐命令结果落盘 |
+| 12 | 社交/QQ | `mud/aqi/social/people.py`/`qq_mind.py`/`qq_policy.py`/`commitments.py` | 无 | aqi2 无 | **复用 aqi**，接 selfstate |
+| 13 | 读心/群上下文 | `mud/aqi/social/mindreading.py` ⚠ 未接线；4 套上下文 | 无 | 未接线/重复 | **先接线或退役；合并上下文** |
+| 14 | 人格/自我 | `mud/aqi/mind/card.py:92`、`mud/aqi/mind/selfstate.py:11`、`reflect3` | 无 | 线上 DB 双源；无动作级反哺 | **单一源 + 动作级反哺** |
+| 15 | 运维 | budget/health/panel/MCP/CLI socket | CLI service | 无进程感知/暂停态 | **保留，补 paused_by_budget** |
+| 16 | 测试 | 175/175 | 20 个（8 套） | 无集成/跨层测试 | **每 port 一块加对照测试** |
+
+> 关键缺口：`mud/aqi2/app.py` 的 `one_turn` 只用于离线演示，`mud/aqi2/cli_service.py` 只返回 raw/parsed，不调用它，也不写 `world`。所以 aqi2 现在是“观测层”，不是“身体”。
+
+### 9.3 ADR-001：`aqi2` 是应用层，`aqi` 是库
+
+- **背景**：`REBUILD.md` 写“新代码只依赖 aqi2，旧 aqi 不 import”，但 aqi 的 store/world/memory/mind 是成熟资产；全量重写会重复造轮子。
+- **选项 A**：aqi2 完全重写所有能力——慢、重复、易丢能力。
+- **选项 B（采用）**：Strangler 式迁移。`aqi2` 是新应用/循环；允许依赖 `aqi.core`（store/runtime/llmcfg）、`aqi.world`、`aqi.memory`、`aqi.mind` 的**纯逻辑**；禁止依赖 `aqi.game`/`brain.py`/旧插件。
+- **后果**：短期依赖旧包，但真相源不分裂；每迁一块，旧入口退役一块。禁止复制代码到 aqi2 形成第二份。
+
+### 9.4 退役清单（不是现在删，是迁完再删）
+
+- `mud/plugins/stage_retrieve/main.py` 443 行 if-tree → 由 observation + LLM/机会候选替代。
+- `mud/brain.py` 主编排 → 由 aqi2 loop 替代。
+- `mud/session.py` 旧文件队列 → CLI 模式已不需要。
+- `mud/aqi/world/rooms.py` 死副本、`mud/aqi/game/execution.py` 未用。
+- `objectives/tasks` 与 `intentions/commitments` 合并；`group_memory/qq_mind/ambient/chat_summary` 合并。
+- `legacy/`、`archive/` 只保留参考，不接线。
+
+---
+
+## 10. P1 学习简报：观测持久化 + 单一身体
+
+> 需求：R2（同一个她）/R8（CLI 观测）/M1（三源核对）/M4（防静默丢失）。  
+> 范围：只让 aqi2 的 Observation 落进 `world.last_state`，并让 selfstate 能看到新鲜度；**不做决策、不执行动作、不改行为策略**。
+
+### 10.1 现有实现（已读）
+
+- `mud/aqi2/cli_service.py:27-30`：收命令 → `cli.send` → `parse` → 返回 `{raw, parsed}`；**不落盘**。
+- `mud/aqi2/session.py:21-56`：`run/body/room/capabilities`；有 `Body.observed_at`/`ages`，但只存在内存。
+- `mud/aqi2/observe/model.py`：`Observation(cmd, raw, at, parsed, error)`；`at` 已有，但没人用。
+- `mud/aqi/core/runtime.py:69-88`：原子写 + 文件锁；现有唯一的运行态写入口。
+- `mud/aqi/mind/selfstate.py:11-90`：从 `world.last_state` 生成 QQ/游戏共用的“此刻”；目前没有“观测于多久前”。
+- `mud/aqi/game/observer.py:8-29`：旧 aqi 的回填规则；aqi2 不应复制它的“回填旧值”，只记录本次观测。
+
+### 10.2 历史
+
+- 10-28 09:12 你定「直接 CLI，把 DSH 接到 CLI」；`3d1fb09` 是 CLI socket，`476075a` 是观测时间/新鲜度。
+- `241b7b8` 证明过“测试/写路径覆盖 production world”会造成回滚；本次必须用临时 runtime 做测试。
+- `604b04d` 已把 QQ 撤出游戏决策；P1 不能把 QQ 重新塞回游戏动作。
+
+### 10.3 外部源码（钉 commit）
+
+| 参考 | 位置 | 它怎么做 | 抄/改/拒 |
+|---|---|---|---|
+| Voyager | `Voyager@55e45a8:voyager/env/bridge.py:105-125` | 每次 `step` 都返回一份新的环境观测（含 status/inventory/events），下一步直接用新观测，不靠缓存 | **抄**“每动作后新鲜观测”；**改**为 MUD raw + parse |
+| Voyager | `Voyager@55e45a8:voyager/voyager.py:203-267` | 观测→critic→带 critique 重试 | 本阶段只抄观测新鲜度；critic 留到 P1.2 |
+| GenAgents | `GenAgents@fe05a71:reverie/backend_server/persona/cognitive_modules/perceive.py:97-175` | 按注意力带宽取最近事件，只把“新的、未保留过”的事件写入记忆 | **抄**“只写新事实/带时间”；**改**为按命令合并，不重复写 |
+| GenAgents | `GenAgents@fe05a71:reverie/backend_server/persona/cognitive_modules/retrieve.py:199-271` | 检索按 recency/importance/relevance 加权，访问时更新时间 | 本阶段只落 `observed_at`；检索留 P1.3 |
+
+### 10.4 ADR-002：观测写入 `world.last_state`，不新建存储
+
+- **背景**：aqi2 有 Observation 但无持久化；旧 aqi 的 `world.last_state` 是 QQ/游戏共用的当前事实。
+- **选项 A**：新建 `aqi2/state.db`——会形成第二份世界状态。
+- **选项 B（采用）**：复用 `aqi.core.runtime.update("world", ...)`，把 Observation 合并进 `world.last_state`；新增 `observed_at`/`observation_source`。
+- **规则**：
+  - 只合并本次观测里**存在**的字段；不推断、不清空、不回填旧值。
+  - `look` 写 room/exits/npcs/items/desc/weather/screen；`hp`/`hpbrief` 写 hp_num 与顶层数值；`i` 写 inventory/equipment；`jq` 写 `world.jq_hint` + `jq_ts`；`score`/`time`/`look item` 写 `last_state` 子对象。
+  - `cli_service` 每次 parse 后调用 `persist.record(obs)`，响应里带 `persisted`/`persist_error`，不静默吞错。
+  - `selfstate` 增加“观测于 N 分钟前”，让 QQ 不把旧状态当现在。
+- **后果**：只有一个 world 写入路径（runtime），不迁移 schema；旧字段保留；回滚只需恢复代码/删 `observed_at` 字段。
+
+### 10.5 验证
+
+- 新增 `mud/aqi2/tests/test_persist.py`：用内存 runtime + 真实 fixture，覆盖 look/hp/i/jq/score、字段不覆盖、错误不清空、observed_at/source。
+- 全量 `mud/tests/test_core.py` 175/175；aqi2 套件全过；测试前后 `world.json` sha256 不变。
+- 真实验证：重启 `cli_service` 后发 `look`/`hp`，检查 `world.last_state.observed_at` 更新；失败则停服务并回滚。
+
+### 10.6 P1 第一块结果（2026-10-28）
+
+- 新增 `mud/aqi2/persist.py`：Observation → `world.last_state`，只合并存在字段；`observed_at`/`observation_source`/`last_cmd`/`last_observation_error`；并按字段记 `look_at`/`body_at`/`inventory_at`/`jq_at`，`jq` 不会把身体观测刷新成“刚刚”。
+- `mud/aqi2/cli_service.py`：每次 `parse` 后 `persist.record(obs)`；响应带 `persisted`/`persist_error`，失败不静默。
+- `mud/aqi/mind/selfstate.py`：增加“观测：刚刚/N分钟前”，QQ 不再把旧状态当现在。
+- `mud/aqi2/observe/parsers.py`：`jq` 过滤谣言/闲聊/群消息（真机抓到“谣言被当成任务”）。
+- `mud/aqi2/tests/test_persist.py`：内存 runtime + 真实 fixture；覆盖 look/hp/i/jq/score/错误不清空/新鲜度/jq 噪声；CI 已加。
+- 真机验证：`look`/`hp`/`i`/`jq` 均 `persisted:true`；`world.last_state.observed_at` 更新；`look_at`/`body_at`/`jq_at` 分开；`jq` 后 `body_at` 保持 hp 的时间；`jq_hint` 正确为“到票号把钱都给取出来”；`selfstate.brief()` 出现“观测：刚刚”。
+- 验证：`175/175` + aqi2 9 套全过；测试前后 `world.json` sha256 不变。
+- 仍未做（P1 后续）：地图/记忆/决策接 aqi2；world.log 的“刚在游戏里”仍是旧回合；localmaps/skills/shop/ask parser。
+
+---
+
+## 11. P1.1 学习简报：观测完备性与命令学习
+
+> 需求：R8（CLI 观测）/M1（三源核对）/M2（标杆）/M4（防静默丢失）。  
+> 范围：只做“抓得到/抓不到/怎么不猜”的观测基础；不做行为决策。
+
+### 11.1 现状审计（数字来自本机）
+
+| 来源 | 数量 | 问题 |
+|---|---:|---|
+| `mud/commands_names.txt` | **139 个命令**（标准 42 / 玩家 53 / 功夫 44） | 真正的命令表；aqi2 没读它 |
+| `mud/commands.txt` | 33 个有说明的命令 | 旧 aqi 的提示词片段，不是全表 |
+| `help cmds`（真机） | **161 个帮助主题** | 是主题目录，**不是命令表** |
+| `aqi2/help.py:commands()` 解析真机 `help cmds` | 6 个 | 把主题当命令，严重低估 |
+| `aqi2/observe/parsers.py:dispatch()` | 8 类 | look/hp/hpbrief/i/score/jq/time/look * |
+| `CLI_CAPTURE.md` 探针 | 14 条命令 | 是样本，不是全量 |
+| `aqi2/tests/fixtures/CLI` | 14 条 | 同上 |
+
+**结论：没有抓全。** 但“抓全”不等于“给 139 个命令都写 parser”——很多命令只需要 raw + 语义理解；关键是：
+1. **raw 永远保留**；
+2. **每条观测标明 parse_status（parsed/raw/error/unknown），不猜**；
+3. **命令目录从 `commands_names.txt` 来，不从 `help cmds` 猜**；
+4. **未知命令先 `help <cmd>`，再动作反馈学习**。
+
+### 11.2 能抓/不能抓/只能反馈学
+
+| 类别 | 内容 | 处理 |
+|---|---|---|
+| 直接可抓 | look（房间/描述/出口/NPC/地上物/天气）、hp/hpbrief、i（背包/装备/负重）、score（属性/门派/存款/杀生…）、skills、jq、time、localmaps、help/help topics、look item/npc、list | 加 parser；raw 全留 |
+| 只能动作反馈 | 水/食变化、fill/drink/eat/sleep 成败、容器剩余、冷却、伤害/毒/病 | before/after + 回显；不猜 |
+| 语义理解 | ask 对话、say/tell、NPC 意图、任务文本歧义 | raw + LLM；不写死正则 |
+| 抓不到 | 服务器内部源码版本、NPC 记忆/隐藏意图、精确 food_supply/睡眠时长（无回显时） | 标 unknown；不假装知道 |
+
+### 11.3 外部对照（源码）
+
+| 参考 | 位置 | 做什么 | 抄/改/拒 |
+|---|---|---|---|
+| Voyager | `Voyager@55e45a8:voyager/env/bridge.py:105-125` | 每步返回完整环境观测（status/inventory/events） | **抄**每动作完整观测；**改**为 raw + parser |
+| Voyager | `Voyager@55e45a8:voyager/agents/skill.py` | 技能=可复用程序 + 描述 + 向量检索 | **抄**“试过才入库”；**改**为命令+效果+前置 |
+| GenAgents | `GenAgents@fe05a71:persona/cognitive_modules/perceive.py:97-175` | 只把新的、保留期内的事件写入记忆 | **抄**去重/时间；**改**为按命令观测 |
+| GenAgents | `GenAgents@fe05a71:persona/cognitive_modules/retrieve.py:199-271` | recency/importance/relevance 检索 | P1.2 接 store 时用 |
+
+### 11.4 ADR-003：raw-first + 命令目录 + 学习闭环
+
+- **命令目录**：`commands_names.txt` 是命令表；`help cmds` 只做主题索引。`Capabilities` 改为从目录加载，不再把主题当命令。
+- **观测状态**：`Observation.parse_status = parsed | raw | error`；每条命令都写 `last_raw`/`parse_status`；未知命令不填业务字段。
+- **Parser 范围**：只给稳定、只读、高价值命令写 parser（look/hp/hpbrief/i/score/skills/jq/time/localmaps/help/look item/list）；其余保留 raw，交 LLM。
+- **学习闭环**：
+  1. 未知命令 → `help <cmd>`（只读）→ 存 `cmd_help`；
+  2. 动作 → `ActionResult`（ok/error/before/after）→ 存 `actions`；
+  3. 成功序列 → 夜间编译 `recipes`（已有旧模块）；
+  4. LLM 看到：命令目录 + help + 试过结果 + 当前状态；不知道自己不知道时标 unknown。
+- **安全**：自动探针只跑只读 allowlist；kill/quit/suicide/drop/give/sell/steal 等绝不自动试。
+
+### 11.5 验证
+
+- 单元：catalog 139；`help cmds` 主题 161；`Capabilities` 不再漏 look；skills/localmaps/help/date/look npc/score 解析；unknown 命令 parse_status=raw。
+- 真机只读：`skills`/`localmaps`/`help`/`date`/`look A shu`，检查 raw 与 parse_status。
+- 全量 175/175 + aqi2 套件；不写 production world（测试用内存 runtime）。
+
+### 11.6 P1.1 结果（2026-10-28）
+
+- 新增 `mud/aqi2/catalog.py`：从 `commands_names.txt` 读 **139 个命令**（42/53/44），加实测补充 `localmaps`/`hpbrief`，共 141；只读 allowlist 28 个；危险命令单独标出。
+- 修复 `Capabilities`/`Session.capabilities`：不再把 `help cmds` 的 6 个主题当命令表；改为 catalog。
+- 新增 parser：`skills`、`localmaps`（复用 `aqi.world.map.parse_localmap`，真机 24 房间/52 边）、`help`（顶层 8 个主题、`help cmds` 161 个主题）、`date`（明确是玩笑文本，不解析成日期）、`look <npc>`（target + raw）、`list`（复用 `aqi.body.parse.shop`）、`ask`（npc/topic + raw）、移动方向。
+- `score` 从 7 个字段扩到通用键值 + 属性 + 姓名/ID + 杀生/死亡/被杀。
+- `persist` 每条命令都写 `last_raw` 与 `parse_status`（parsed/raw/error）；未知命令不再假装有字段。
+- 真机只读探针：`skills`、`localmaps`、`help`、`date`、`look A shu` 全部 `persisted:true`；`localmaps` 24 房间/52 边；`help` 顶层 8 主题；`date` 保留玩笑原文；`look A shu` 保留 NPC 原文。
+- 验证：`175/175` + aqi2 10 套全过；测试前后 `world.json` sha256 不变。
+- **仍未做**：动作成功/失败学习（需要动作契约，P1.3）；`list`/`ask` 只有 raw，语义交给 LLM；`help` 缓存已落 world，但决策上下文还没读它。
+
+### 11.7 P1.2 结果（2026-10-28）
+
+- `persist` 增加 `command_log`：每条命令记 `n/last_raw/parse_status/parsed_keys/at`，最多 80 条；不判断成功，避免假学习。
+- `persist` 增加 `help_cache`：`help`/`help <topic>` 原文与主题缓存到 `world.help_cache`（最多 80 条）。
+- `localmaps` 不再只解析：`persist.record(..., merge_map=True)` 调 `aqi.world.map.merge_localmap` 并入 `map.json`；亲自走过的边优先，localmap 只补未知/低置信边。
+- 真机：`localmaps` 合并 `24 rooms/52 edges`，`map.json` 边数 `58 → 71`；`help` 缓存 `top` 主题；`command_log` 有 `localmaps`/`help`。
+- 验证：`175/175` + aqi2 10 套全过；测试前后 `world.json` sha256 不变。
+- **没做**：动作成功/失败 `actions` 学习。原因：CLI 服务目前没有动作契约（before/after 与 ok），fill/sleep 的成功不能仅凭 water 变化判断；先做 P1.3 动作结果契约，不硬写假成功。
+
+### 11.8 P1.3 结果（2026-10-28）
+
+- `aqi2/result.py`：`ActionResult` 增加 `known`；只有“能看到变化/明确成功/明确报错”的动作才 known。移动没 `look`、语义问话、观察命令 → `known=False`，学习层跳过。
+- `aqi2/learn.py`：`record_action` 只写 known 的动作到 `actions`；`record_help` 把 `help <topic>` 原文写进“游戏说明”。
+- `cli_service`：发命令前取 `before`，持久化后取 `after`，`judge` 出 `action`，再 `record_action`/`record_help`；响应带 `action.known/ok`、`learned`、`help_learned`，失败不静默。
+- `mind.decide`：上下文新增「命令说明」「试过的命令」「动作经验」，LLM 能看到 help/试过的命令/成败，而不是只靠猜。
+- 真机只读：`help` → `help_learned:true`，`actions` 出现“help（游戏说明）”；`look` → `action.known:false`，不写动作失败。
+- 验证：`176/176` + aqi2 11 套全过；测试前后 `world.json` sha256 不变。
+- **没做**：真机动作（fill/drink/eat/sleep）没有为了验证而强制执行；用 fixtures 验证契约。移动成功仍需要后续 `look` 才能确认，属于 P1.4。
+
+---
+
+## 12. P1.4 学习简报：最小自主回合（dry-run 优先）
+
+> 需求：R1/R3/R6/R8；M5（自主推进）/M0（学习门槛）。  
+> 范围：observe → decide → act → judge → learn；**不新开 MUD 连接**，走现有 CLI socket；默认 dry-run。
+
+### 12.1 现有实现
+
+- `aqi2/app.py:one_turn`：有 observe→choose→send→feedback，但 choose 是基础候选，不接 LLM；`cli_service` 不调用它。
+- `aqi2/cli.py`：单命令 socket 客户端；`cli_service` 已有 before/after/judge/learn。
+- `aqi/mind/mind.py:decide`：成熟 LLM 决策入口，已注入 help/command/action 经验。
+- `aqi/mind/drives.py:compute`：从身体/世界推导驱力；不执行。
+- `aqi2/result.py:judge`：动作契约（known/ok/changes）。
+- `aqi2/learn.py`：只写 known 动作；help 原文进 actions。
+
+### 12.2 历史
+
+- 「核心目的是让阿栖真正像一个人类玩家一样生活，而不是行动脚本」10-27 02:53。
+- 「现在我想让她自主活起来，而不是被安排的一条条线」10-27 11:28。
+- 「不允许加任何强制行为；仅通过需求/习惯/知识/记忆间接影响」10-28 07:46–47。
+- 「直接 CLI，把 DSH 接到 CLI」10-28 09:12。
+
+### 12.3 外部（源码）
+
+| 参考 | 位置 | 做什么 | 抄/改/拒 |
+|---|---|---|---|
+| Voyager | `Voyager@55e45a8:voyager/voyager.py:203-267` | 每轮动作→事件→critic→重试 | **抄**单轮闭环；**改**为 MUD 命令+judge |
+| Voyager | `Voyager@55e45a8:voyager/agents/critic.py` | 独立判效，不靠回显猜 | **抄**known 判效 |
+| GenAgents | `GenAgents@fe05a71:persona/cognitive_modules/plan.py` / `execute.py` | 计划→路径执行 | **改**为意图/路线，不写死日程 |
+
+### 12.4 ADR-004：loop 是客户端，身体仍是 cli_service
+
+- **背景**：不能再开第二条 MUD 连接；`cli_service` 已负责登录/raw/持久化/动作判效。
+- **选项 A**：loop 直接 `MudCLI` 登录——会双连接、互踢。
+- **选项 B（采用）**：loop 通过 `/tmp/aqi2_cli.sock` 发命令；身体唯一，loop 只做决策/编排。
+- **规则**：
+  - 默认 `--dry-run`：只 observe + decide，不执行动作；
+  - `--live` 才执行；每轮最多 3 条命令；移动后补 `look`，再用 `judge` 确认位置；
+  - 没有强制生存/整备；LLM 决定；idle 就停；
+  - 每轮有预算/间隔上限，不常驻开机自启。
+- **后果**：决策层与身体解耦；可 dry-run 验证；不会双登录。
+
+### 12.5 验证
+
+- 单元：dry-run 只发观察命令、不发动作；`idle` 不发命令；移动后补 `look`；unknown 不写失败。
+- 真机：只跑 `--dry-run`（look/hp/i/jq 只读），不执行动作；输出决策摘要。
+- 全量 176+ / aqi2 套件；测试不写 production world。
+
+### 12.6 P1.4 结果（2026-10-28）
+
+- 新增 `mud/aqi2/loop.py`：observe（look/hp/i/jq）→ `mind.decide` → act → `judge` → `learn`；**不新开 MUD 连接**，走 `/tmp/aqi2_cli.sock`。
+- 默认 dry-run；`--live` 才执行；每轮最多 3 条命令；移动后补 `look`，再用 `judge` 确认位置；`known=False` 不写失败。
+- 单元 `test_loop`：dry-run 不发动作、idle 不发命令、移动后发 `look` 并只学 known 结果。
+- 真机 dry-run：观察 4 条只读命令成功；决策为「先问阿姝水、问厢房、再睡」；**没有执行任何动作**（水/食物仍是 0/0）。
+- 验证：`176/176` + aqi2 12 套全过；测试前后 `world.json` sha256 不变。
+- **下一步**：`--live` 需要你明确点头；先跑 1 回合并观察；预算/间隔/停机阈值还没做，不能常驻。
+
+### 12.7 P1.5 结果：live 前置门禁（2026-10-28）
+
+按 B 执行：先不 live，补预算/间隔/停机阈值。
+
+- `loop.Guard`：live 前检查 `cli_socket`、`max_runtime`、`max_failures`、当日 `game/total` 预算；预算不可读则拒绝 live。
+- `main`：`--live` 先打印 preflight；超预算直接 `exit 2`，**一条命令都不发**；`--interval` 默认 600s；`--steps` 默认 1；`--max-runtime` 1800s；`--max-failures` 3。
+- 真机 `--live`：`game 1.037/0.95`、`total 1.407/1.0` → `stopped:"budget"`，退出码 2，没有 observe/action。  
+  （预算数字比之前浮动的 2.784 小，是 `/tmp` 用量日志变化；门禁仍以实时计算结果为准。）
+- 单元：预算超限只拦 live、不拦 dry-run；连续 known 失败到阈值停；socket 缺失停。
+- 验证：`176/176` + aqi2 12 套全过；`world.json` sha256 不变。
+- **结论**：live 现在被预算硬门禁挡住；要让她自己动，必须先重置/提高当日预算，或等到次日。dry-run 仍可用来观察决策。
+
+### 12.8 首次 live 回合（2026-10-28，按用户选择 1）
+
+- 预算重置：把 `/tmp/token_usage.jsonl` 归档到 `data/backup/token_usage-20261028-104329.jsonl`，不删数据；重置后游戏 `0.000/0.95`、总 `0.370/1.0`。
+- `loop --live --steps 1` preflight 通过（game 0.0 / total 0.37）。
+- 她的决策：`west` → `sleep`；执行结果：移动到 **西厢房**，睡眠成功，状态从「极度疲倦」变为「健康、精力充沛」。
+- 学习：`west` 记录 location 变化，`sleep` 记录成功；`help` 说明也在 actions；没有 forced survival。
+- 代价：1 次模型调用，`game 0.003`，总 `0.373/1.0`。
+- **但**：水 0 / 食物 0 仍未解决；她选择先睡，没喝水/吃东西。下一次要不要继续由用户决定，不能替她强制。
+
+### 12.9 10 回合 live 观察（2026-10-28）
+
+- 结果：10 回合全部跑完，没有触发预算/失败停机；游戏消耗 `0.032/0.95`，总 `0.401/1.0`。
+- 轨迹（地点）：
+  - T0 `north` 西厢房→女浴室
+  - T1 `ask Nv shitong about 水` + `south` 回西厢房
+  - T2 `west` 失败（什么？）
+  - T3 `north` →女浴室
+  - T4 `ask Nv shitong` + `south` →西厢房
+  - T5 `north` →女浴室
+  - T6 `south` →西厢房
+  - T7 `north` →女浴室
+  - T8 `south` →西厢房
+  - T9 `north` →女浴室
+- 统计：`north` 5 次、`south` 4 次、`west` 1 次失败、`ask Nv shitong` 2 次；**0 次 drink/eat/fill/look hulu**。
+- 终态：女浴室；水 0 / 食物 0；`hp` 状态仍显示「健康、精力充沛」（状态文字不可靠，数值才是）。
+- 学习：`north/south/west/sleep` 进 actions；`ask` 的“不知道”没被判失败（unknown，符合契约），但也没有形成“问过没用”的记忆。
+- **诊断（loop 太薄，不是她笨）**：
+  1. `loop.one_tick` 直接调 `mind.decide`，没有走旧 `_refresh`/candidates/workspace/`memory`/pathmem；任务 `jq` 与意图上下文没有喂进去。
+  2. 没有“原地打转/无进展”检测；`max_failures` 被成功动作清零，所以南北往返不算停机。
+  3. `ask` 的未知回复不学习，导致重复问同一个人。
+  4. 0/0 时她仍按“先找水”叙事走，但没有 `look hulu/fill/drink` 的实验；信息缺口没有变成“试一下”的动作。
+- 结论：P1.4 的 loop 只是骨架，还不能算“自主生活”。P1.6 必须先接上下文/任务/路线/停滞检测，而不是继续调 prompt。
+
+---
+
+## 13. P1.6 M0 学习简报：loop 接上下文 / 停滞 / 负面经验 / 实验
+
+> 状态：**只研究，未改代码。** 需你确认 13.7 的四个决策后再动手。  
+> 需求：R1/R3/R6；M0（先学习）/M3（根因）/M5（自主推进）。
+
+### 13.1 现象（10 回合 live 证据）
+
+- `loop.one_tick` 直接 `mind.decide`，没有旧 `_refresh` / `context.build` / `pathmem`；`memory=""`。
+- 轨迹：`north/south` 往返 9 次、`west` 失败 1 次、`ask Nv shitong` 2 次；`drink/eat/fill/look hulu` 0 次。
+- 终态：女浴室，水 0 / 食物 0；`max_failures` 被成功动作清零，没有停滞停机。
+- 任务 `jq`、意图、路线、信息缺口都没有进入这次 `mind.decide` 的 `memory` 参数。
+
+### 13.2 现有实现（可复用，不重写）
+
+| 模块 | 位置 | 作用 | 现状 |
+|---|---|---|---|
+| 决策刷新 | `mud/aqi/game/refresh.py:5` | context/quest/social：路线、地图、nav、机会、配方、记忆索引 | **loop 没调用** |
+| 决策上下文 | `mud/aqi/game/context.py:4` | 路径记忆、注意力、知识提示、工作记忆 | **loop 没调用** |
+| 任务解析 | `mud/aqi/mind/quest.py:47` | jq 文本→has_task/action/tags | `loop` 只 observe jq，不 parse |
+| 信息缺口 | `mud/aqi/mind/info.py:19` | 缺口、问过谁、置信；`choose` 生成候选 | 未接入 |
+| 经验回灌 | `mud/aqi/mind/experience.py:7` | lessons/坏技能/配方 | 未接入 |
+| 意图/计划/路线 | `mud/aqi/mind/intentions.py` / `plan.py` / `route.py` | 当前意图、计划、观测边路线 | 未接入 loop |
+| 动作经验 | `mud/aqi2/learn.py` / `mud/aqi/memory/actions.py` | known 动作、help 说明 | 已接 CLI 服务 |
+| 命令目录/日志 | `mud/aqi2/catalog.py` / `persist.py` | 141 命令、`command_log`/`help_cache` | 已在 world |
+
+### 13.3 外部源码（钉 commit）
+
+| 参考 | 位置 | 它怎么解决 | 抄/改/拒 |
+|---|---|---|---|
+| Voyager | `Voyager@55e45a8:voyager/agents/curriculum.py:240` | `propose_next_task` 带 `completed_tasks`/`failed_tasks`/QA cache；任务级上下文 | **抄**“任务/完成/失败”进入下一轮；**改**为 jq/intention，不做自动课程 |
+| Voyager | `Voyager@55e45a8:voyager/voyager.py:203-267,287` | 每步 动作→事件→critic→带 critique 重试；`rollout` 有 max retries | **抄**失败重试/任务中止；**改**为 loop 的停滞停机，不无限重试 |
+| GenAgents | `GenAgents@fe05a71:reverie/backend_server/persona/cognitive_modules/plan.py:461,521,931` | 长计划→小时计划→`_determine_action`，事件触发重规划 | **改**为 intentions+route+重考虑，不写死日程 |
+| GenAgents | `GenAgents@fe05a71:.../retrieve.py:199-271` | recency/importance/relevance 检索后再决策 | **抄**决策前检索；已在 `store` 有近似，补 importance |
+| GenAgents | `GenAgents@fe05a71:.../reflect.py` | 重要度触发反思 | P1.6 不做反思，留 P2 |
+
+### 13.4 根因（按证据）
+
+1. **上下文断链**：`loop.py:108` 只把 `state/world/drv` 给 `mind.decide`；`memory` 为空，`refresh.py`/`context.build` 的路线、任务、nav、机会都没进来。
+2. **任务未解析**：`jq` 只存 `jq_hint`，没有 `quest.parse`，所以 `mind.decide` 只看到“口渴”，看不到“票号任务”。
+3. **停滞不可见**：`max_failures` 只数 known 失败；`north/south` 成功会清零，A-B-A-B 往返永远不触发。
+4. **问话无负面经验**：`ask` 回复“不知道”是 `known=False`，不写 actions；下次仍问同一个人。
+5. **信息缺口没变成实验**：`info.gaps()` 有“水/床未知”，但 loop 没把缺口和可试动作给 LLM；她只会在两个房间走。
+6. **没有“路线承诺”**：`plan/route` 存在但 loop 没用；每回合重新决策，必然摆动。
+
+### 13.5 拟采用的方案（ADR-005，待确认）
+
+- **A. 薄上下文构建器**：新增 `aqi2/context.py`，只读、无副作用，聚合：
+  - `quest.parse(world.jq_hint)` → 任务/动作；
+  - `intentions.current()` + `plan.active()` → 当前承诺；
+  - `worldmap.summary` + `route.describe` → 观测边路线；
+  - `info.gaps()` → 水/床/食物缺口；
+  - `experience.brief` + `actions.brief` → 教训/试过；
+  - `help_cache`/`command_log` → 已学说明/试过命令。
+  输出一段 `memory` 文本，传给 `mind.decide`；**不复制**旧 `refresh.py` 的 200 行，不调用它的写副作用。
+- **B. 停滞账本**：`world["progress_ledger"]` 记最近 8 个 `(loc, water, food, plan)`；检测 A-B-A-B 或 N 回合水/食无改善。第一次注入“你在重复”到上下文；第二次停 loop，`stopped:"stagnation"`。**只停，不强制换方向**。
+- **C. 问话负面经验**：`feedback.ask_outcome(raw)` 识别 `不知道/没听说/不清楚`，写 `lessons`/`info.gaps.asked`；不把 `ask` 记成全局失败，但让上下文知道“问过没用”。
+- **D. 实验提示**：从 `info.gaps` 生成**可选的**实验候选（如 `look hulu`、`fill hulu`、`look bed`），只作为 LLM 看到的“可试”，不自动执行；LLM 不选就继续别的。
+- **E. 预算/门禁不变**：live 前预算/时长/连续失败/socket 仍生效；P1.6 不放开自动常驻。
+
+### 13.6 验收
+
+- 单元：
+  - 上下文含 quest/intention/route/gaps/experience；
+  - A-B-A-B 轨迹第一次 warning、第二次 `stagnation` 停机；
+  - `ask` “不知道”写 `no_info` 且不重复同一人；
+  - 实验候选只出现、不自动执行。
+- 回放：把 10 回合轨迹喂给检测器，必须在 T3-T4 前识别“往返”。
+- 真机：先 dry-run 看上下文；再 1 回合 live；不强制。
+- 全量 176/176 + aqi2 套件；测试不写 production world。
+
+### 13.7 需要你确认的四个决策
+
+1. **停滞**：A. 先警告一次，第二次停 loop（推荐）；B. 只警告不停；C. 立即停。
+2. **问话无信息**：A. 写 `lessons`/`info.asked`，不记动作失败（推荐）；B. 记 `actions` 失败并计入 `max_failures`。
+3. **实验候选**：A. 允许 `look hulu`/`fill hulu`/`look bed` 作为 LLM 可选候选，不自动执行（推荐）；B. 只允许 `look`；C. 不允许。
+4. **上下文实现**：A. 新增薄 `aqi2/context.py`，复用旧模块纯函数（推荐）；B. 直接调用旧 `refresh.context`（会写 world/加意图，副作用大）。
+
+### 13.8 `ask` 机制实验（2026-10-28，真机；旧版）
+
+> 注：13.8/13.9 的 `not_listed` 硬拦已被 §15 软约束取代；实验事实仍有效。
+
+**结论：raw 抓得到；但当前 aqi2 只存了整段 raw，没有提取回答/判定有效性。有效信息不是“问了就有”，要看 NPC 的 inquiry、话题是否在 `ask all` 里、任务状态/顺序。**
+
+源码（`pkuxkx-utf8@main:cmds/std/ask.c`）：
+
+- 语法 `ask <someone> about <something>`；NPC 必须 `present` 在同房间，否则“这里没有这个人”。
+- 有效回答：`ob->query("inquiry/"+topic)` 或 `env/answer_<topic>`；未知话题随机走 `msg_dunno`（没听说过/不清楚/问别人）。
+- 特殊 topic：`here`/`name`/`rumors`/`all`/`猪头`/`家门不幸`/`修理`。
+- `ask all`：列出 NPC 的 `inquiry` 话题；源码里 18 岁以下免费（阿栖 15 岁，实测没扣钱）。
+- 源码只是假设；当前服务器版本与 2021 源码有差异（女侍童/阿姝源码没有 inquiry，但实机 `ask all` 有默认话题）。
+
+真机实验：
+
+| 实验 | 结果 |
+|---|---|
+| `ask Nv shitong about all` | `ferry、name、here、rumors、wagon`；**没有“水”** |
+| `ask A shu about all` | 同上 |
+| `ask You kunyi about all` | `闯荡江湖、葫芦、ferry、rumors、wagon、here、name` |
+| `ask Nv shitong about 水` | 「嗯....这我可不清楚，你最好问问别人吧。」→ no_info |
+| `ask Nv shitong about here` | 「这里就是女浴室啊，你不会自己看啊？」→ 有效但无用 |
+| `ask Nv shitong about name` | 「不敢，小女子就是女侍童。」→ 有效但无用 |
+| `ask Nv shitong about ferry` | 「这里没有渡口。」→ 有效负信息 |
+| `ask Nv shitong about wagon` | 「从来没见过马车，你去其他城市看看吧。」→ 有效负信息 |
+| `ask Nv shitong about rumors` | 提示 `clamber/leap <树id>` → 有效提示 |
+| `ask You kunyi about 葫芦` | 「让小姑娘劳心了，这葫芦只是庄内仆人的用具。」→ 当前任务状态下 fallback |
+| `ask You kunyi about 闯荡江湖` | 「小姑娘能有这份心思，实属不易。」→ fallback |
+| 按 `here→name→葫芦→闯荡江湖` 顺序问 | 仍是 fallback；因为当前 `jq` 已是「到票号把钱都给取出来」，不在新兵问话链 |
+
+其他实测：
+
+- **限速**：连续 4 条 `ask`，除第一条外都回「你说话太快，对方听不懂，慢点说吧。」；间隔 5 秒正常。loop 必须给 ask 节流，不能连发。
+- **频道噪声**：raw 前面混着 `【谣言】`/`【北侠QQ群】`；实际回答在尾部。当前 `parsers.ask` 把整段当 `dialog.text`，LLM 会读到一堆噪声。
+- **状态性**：游鲲翼的 `here/name/葫芦/闯荡江湖` 用 `newbie/askyou` 顺序推进；顺序错/任务阶段不对就回 fallback。同一个词在不同 quest 状态下有效性不同，不能只看“非 dunno”就判成功。
+- **当前 aqi2 缺口**：`ask` 的 `judge` 恒为 unknown，不写 actions；`dialog` 只存最后一条整段 raw；没有 `ask all` 话题缓存、没有 `no_info/absent/too_fast/state_mismatch` 分类；old `aqi/social/npc_ask.py` 已有 FAIL/ABSENT/BUSY/substantive，但没接 aqi2，也没处理 `ask all`/限速/频道噪声。
+
+**对 P1.6 的新增要求**：
+
+1. `ask all` 先发现话题，存 `npc_topics`；不在列表里的 topic 不再瞎问。
+2. 回答分类：`absent | too_fast | no_info | valid_trivial | valid_info | valid_negative | state_mismatch`；`valid_info` 仍需 cross-check，不能直接当事实。
+3. 提取回答：过滤 `【...】`/`你向...`/命令回显，只留 NPC 的 `说道/道/看/摇头` 段；多行保留。
+4. `ask` 5 秒节流；同一 NPC 同一 topic 不重复问，除非状态变化（quest/jq 变化）。
+5. 任务状态：先读 `jq_hint`/quest；同一 topic 的 fallback 标 `state_mismatch`，不是 no_info。
+6. 有效性判定要写“证据/来源”，不能只靠文本长度；最终是否有效可由 LLM 结合 `map/jq/quest` 判断，但必须标置信。
+
+### 13.9 更新后的 P1.6 决策（新增第 5 条）
+
+1. 停滞：**1A**（先警告一次，第二次停 loop）。
+2. 问话无信息：**2A**（写 lessons/info.asked，不记动作失败）。
+3. 实验候选：**3A**（`look hulu`/`fill hulu`/`look bed` 作为 LLM 可选，不自动执行）。
+4. 上下文：**4A**（薄 `aqi2/context.py`，复用旧纯函数）。
+5. **ask 处理：5A 先 `ask all` 发现话题 + 回答分类 + 5s 节流（推荐）**；5B 只分类不 discovery；5C 不做。
+
+---
+
+## 14. P1.6 实现结果（2026-10-28）
+
+- 新增 `mud/aqi2/context.py`：只读 ContextPack，聚合 jq/意图/路线/信息缺口/NPC 话题/help/试过命令；不写 runtime。
+- 新增 `mud/aqi2/ask.py`：`parse_command`/`parse_all`/`classify`/`target_in_state`/`should_wait`/`run`；**动作层不按 topic 白名单硬拦**：`ask all` 话题、问过结果、限速、代价进 ContextPack；LLM 自己决定；执行后分类并记录 `npc_topics`/`npc_ask_attempts`；5s 节流只是真实游戏限速。
+- 新增 `mud/aqi2/stagnation.py`：A-B-A-B + 水/食无改善 → 第一次警告，第二次 `stagnation` 停机；不强制换方向。
+- 修 `mud/aqi2/observe/parsers.py:look`：NPC 只从出口后的实体区取；过滤 QQ/谣言/物品；`bed` 不再进 `npcs`，`xinyipopo` 不再被当 NPC。
+- `loop.one_tick`：observe → stagnation → context → `mind.decide(memory=...)`；ask 动作走 AskProtocol；只合并 loop 自己的 world 键，避免覆盖 CLI 最新观测。
+- 测试：`176/176`；aqi2 **16 套**；`test_loop` 已注入 `_persist_world`，测试不写 production world；测试前后 `world.json` sha256 不变。
+- dry-run：ContextPack 显示任务/路线/NPC 话题/问过结果；决策仍说“问庄主水”，但不再硬拦——执行后会记 `no_info`，下次上下文能看到“问过、列表外”。
+
+**事故与恢复（必须记住）**：实现中 `test_loop` 的 fake runtime 让 `_persist_world` 把测试 world 写进 `mud/world.json`（last_state 变成 A，文件仅 198 字节）。已：
+1. 修测试隔离（`_persist_world` 可注入，测试不写 production）；
+2. 从 `git show HEAD:mud/world.json` 恢复完整旧世界；
+3. 用最近真实观测（正厅 look、hp、jq）覆盖 `last_state`/`jq_hint`，并写入实验得到的 `npc_topics`；
+4. 不伪造丢失的 `help_cache`/部分 `command_log`。
+当前：正厅、水/食物 0、`jq` 到票号；`npc_topics` 有 Nv shitong/A shu/You kunyi。
+
+下一步：先 dry-run 看 ContextPack 是否把“话题/问过结果/限速/代价”讲清楚；再决定是否 live 1 回合。P1.6 尚未接 `refresh` 全部上下文，也不宣称“自主生活已完成”。
+
+---
+
+## 15. 软约束原则（2026-10-28，用户纠正）
+
+用户原话：「硬约束始终是不太合理的，得学会让 llm 理解知道这些限制。」
+
+修正：
+
+- **不再用 topic/NPC 白名单硬拦 `ask`**。`ask.run` 执行 LLM 选的命令；回答分类、`listed`/`no_info`/`absent`/`too_fast` 写入 `npc_ask_attempts`，下次进 ContextPack。
+- ContextPack 提供事实：NPC 能答话题、列表外通常 no_info、问过什么、结果、限速、代价；LLM 自己判断值不值得试。
+- 动作层只保留**真实约束**（5s 限速、同房间、目标解析）和**安全不变量**（不泄密/不强制/不越权）；不替 LLM 做“这个话题不许问”的决定。
+- 运营守卫（预算/socket/停滞暂停）不是行为白名单；停滞目前是 loop 的输出，不是命令门禁。若用户认为停滞停机也应软化，再改。
+- 测试同步：`test_run_allows_unlisted_probe_and_records`、`test_run_allows_absent_target_and_records`、`test_ask_plan_executes_and_learns_from_no_info`；不再测试 `not_listed`。
+
+---
+
+## 16. 软约束 live 验证（2026-10-28）
+
+- `loop --live --steps 1`：preflight `game 0.039/0.95`、`total 0.409/1.0`。
+- 决策：`ask You kunyi about 水` → `east` → `north`。
+- 执行：
+  - `ask You kunyi about 水` → `no_info`（「不清楚，你最好问问别人吧」），**没有硬拦**；
+  - `east` → known fail「男子的厢房」（她是女性；真实世界限制）；
+  - `north` 未执行：known 失败后本回合停止。
+- 学习：`npc_ask_attempts["You kunyi"]["水"] = no_info/listed:false`；ContextPack 现在显示「问过：You kunyi.水:no_info/列表外」。
+- 终态：正厅；水 0 / 食物 0；`hp` 状态「健康、疲倦」；预算 `game 0.043/0.95`、`total 0.413/1.0`。
+- 结论：软约束按预期工作——她可以试，试完得到真实反馈，下一次能看到；不是系统替她拦。
+- 下一步：再跑 1 回合，看她是否从 `no_info` 改问 `ask all`/别的 NPC/别的办法；不强制。
+
+---
+
+## 17. 5 回合 live 观察（2026-10-28，软约束后）
+
+- 预算：`game 0.059/0.95`、`total 0.429/1.0`；5 回合全部跑完；没有触发失败停机（临时 `max_failures=20`）。
+- 轨迹：
+  - T0 `east` → 「男子的厢房」失败
+  - T1 `east` → 同样失败
+  - T2 `east` → 同样失败
+  - T3 `south` → 岩桂花园；`look`/`jq`
+  - T4 `south` → 长廊；`look`/`jq`
+- 统计：`east` 失败 3 次，`south` 成功 2 次；**0 次 drink/eat/fill/ask all**。
+- 终态：长廊；水 0 / 食物 0；`hp`「健康、疲倦」。
+- 学习：`npc_ask_attempts` 有 `You kunyi.水:no_info/列表外`；但第 0-2 回合仍连续 `east`，说明失败经验没有进入她的决策（或不够显眼）。
+- 两个新缺口：
+  1. `actions.brief(8)` 只列出 `look/west/south/drink/...`，**没有列出 fail 5 的 east**；ContextPack 只显示 `east×4` 次数，没有“男子的厢房失败”；
+  2. `stagnation` 只检测 A-B-A-B，不检测“同一地点连续 N 回合 + 水食无改善”；T0-T2 都在正厅，没有 warning；
+  3. `look` 在长廊仍把 `gate` 放进 `npcs`（门/物品没分清）。
+- 结论：软约束方向对（她能试、能拿 no_info），但“经验回灌”还不完整；下一步先把失败结果做进 ContextPack，再谈更多回合。
+
+---
+
+## 18. P3 第一刀：CLI Body 接回现有 brain/turn（2026-10-28）
+
+按 ADR-006 执行，不加新 loop：
+
+- 新增 `mud/aqi2/cli_body.py`：`CLIBody` 继承 `aqi.body.Body`，只把 `_cli` 换成 `CLIClient`（走 `/tmp/aqi2_cli.sock`）；解析/锁/快照仍用旧 Body。
+- 新增 `mud/aqi2/cli_brain.py`：`brain.BODY = CLIBody()` 后调用 `brain.main(steps)`；决策/动作/judge/学习仍由 `aqi.game.turn`/`action_runner`/`brain._record` 负责。
+- `P1.6` 的 `aqi2/loop.py`/`context.py`/`ask.py`/`stagnation.py` **冻结**，不接 production。
+- 测试：`test_cli_body.py`（CLIClient raw/error、CLIBody 使用 socket、runner 注入 Body）；CI 已加。
+- 真机 1 回合：`brain.main` 通过 CLI 身体执行 `eat ye guo → north → look`；结果 food 0→99，位置长廊→岩桂花园；water 仍 0；`last_command_results` 记录 eat/north。
+- 预算：`game 0.062/0.95`、总 `0.432/1.0`。
+- 验证：`176/176` + aqi2 17 套全过；测试前后 `world.json` sha256 不变。
+- 结论：P3 的“单一身体 + 现有 turn”路径成立；下一步只做一条完整的 `jq` 链，不铺新模块。
+
+---
+
+## 19. A：单写者收口（P3 模式，2026-10-28）
+
+- `cli.send(cmd, timeout, persist=True)` 增加 persist 标志；`CLIClient` 固定 `persist=False`。
+- `cli_service`：`persist=False` 时只返回 raw/parsed，不写 world、不 judge、不 learn；P3 驱动时由 `brain._record` 唯一写 world。
+- 真机 1 回合：`drink hulu` 失败（空壶）→ `eat ye guo` 成功（food 0→99，inventory 去 ye guo）；world 由 brain 写，服务未落盘。
+- `ok=False`：旧 brain 仍是“整轮全成功才算成功”，一个失败动作把整轮判失败；逐命令 `last_command_results` 里有 eat 成功。这是下一个要改的点，不是本次收口。
+- 预算 `game 0.068/0.95`、总 `0.432/1.0`；位置岩桂花园，水 0/食物 99。
+- 测试：`176/176` + aqi2 17 套全过；CLI Body/持久化开关有测试。
+- **仍未完成**：直接 DSH 命令默认 `persist=True`，如果它和 brain 同时驱动，仍可能两个写者；需要 driver lock / 单 daemon 才能全局单写者。当前只保证 P3 驱动模式下 brain 独占写 world。
+
+---
+
+## 20. A 真机验证与交互层问题（2026-10-28）
+
+- Driver lease 真机生效：持锁进程存在时，直接 `cli.py look` 返回 `{"error":"driver_busy"}`，不发送命令。
+- brain 1 回合（lease + `persist=False`）：服务只传输，brain 写 world；`turn_ok=False`、`progress_ok=False`。
+- 这一回合动作：`ask Qcxqcxqcx about 水`、`ask Lior about 票号` → 都是「这里没有这个人」；目标来自旧 `look/Observer` 的 NPC 列表，仍会把聊天玩家/物品混进来。
+- 回合中 `hp` 被游戏限速：「你用HP太频繁了，请尽量使用hpbrief」。旧 `Body/Observer` 没把 `hp_num` 合并回顶层水/食，`last_state.water/food` 变成 `None`；已用 `hp_num` 做一次数据修复到 `0/72`，不是代码修复。
+- 说明 A 只完成了“单驱动者 lease + 服务不落盘”；**P3 的真实交互还差：hp 限速、hpbrief 补充、旧 look 目标解析**。这些都需要先 M0，不能继续补。
+
+---
+
+## 21. ADR-009/010/011 结果（2026-10-28）
+
+- **ADR-010 解析统一**：旧 `mud/aqi/body/parse.py:look/hp` 改成实体区解析；`mud/aqi2/observe/parsers.py:look/hp` 只委托旧解析，不再两套。`xinyipopo`/`bed` 不再进 NPC，`二个葫芦` 仍进 items。
+- **ADR-009 观测预算**：`Body.HP_TTL=30`；TTL 内复用 `_last_hp`，限速/空回显不清空已知水食；`hp_stale` 显式；`Observer` 把 `hp_num` 合回顶层 water/food，避免 `None`。
+- **ADR-011 ask 目标不存在**：允许发出一次；`action_runner` 遇到「这里没有这个人」停止后续 ask，不再浪费整轮。
+- 真机 1 回合：brain 只 `look`，`turn_ok=True/progress_ok=True`；`hp_stale=7.8`；world `water=0/food=16`，顶层不再 `None`；没有 ask 聊天玩家。
+- 测试：`176/176` + aqi2 **23 套**全过；测试前后 `world.json` sha256 不变。
+- **仍未做**：`hpbrief` 作为每动作的轻量补测；hp TTL 30s 只是实证安全值，不是精确阈值；直接 DSH 与 brain 并发仍由 driver lease 拒绝，但 lease 崩溃恢复/超时还没做。
+- 当前：岩桂花园，水 0/食物 16，`turn_ok`/`progress_ok` 字段已落 world。
+
+---
+
+## 22. P3-2b：localmap guidance / 出口观察（2026-10-28）
+
+按用户要求撤掉机械化硬编码：
+
+- `route` 不再硬过滤 `source==observed`；localmap/geometry 作为 guidance 可用。
+- `world.map.edge_usable` 只按 `blocked/stale` 判断；source 不直接禁用。
+- 新增 `world.map.sync_exits(room, exits)`：动作后 `look` 的 exits 有该方向→清 blocked/stale；没有→block/stale。
+- `action_runner` 删除 `open gate` 专用分支、`south/山庄大门/15s` 硬编码；改为通用 exits 同步。
+- 路线仍在执行时验证：localmap 可规划，但走不通会被 block；observed 成功后仍由 `record_move` 升级。
+- 测试：`test_route_observed`（localmap 可走/blocked/stale 不可走）、`test_gate_route`（exits 出现/消失）、`test_action_runner`（open gate 由 exits diff 驱动）。
+- `176/176` + aqi2 **26 套**全过；测试不改 world。
+- 当前 `route.steps('柳秀山庄正厅','票号')` = `south,south,south,east`；长廊 south 是否可用由当时 look exits 决定，不靠 15s 常数。
+- 当前状态：山庄大门、水 0/食物 0、jq「去药铺买药」；票号已 `qu 1 gold`，jq 已进入下一段。
+
+---
+
+## 23. P3 任务板（防静默偏移，2026-10-28）
+
+> DSH goal 仍 active（5/12）；但任务列表会丢，所以台账保留这份任务板。改一块更新一行。
+
+| ID | 任务 | 状态 | 证据/下一步 |
+|---|---|---|---|
+| P3-0 | 基线：冻结 P1.6、driver lease、单写者、测试隔离 | ✅ | `test_driver`、`test_cli_body`、world sha 不变 |
+| P3-1 | 观测：parser 统一、hp TTL、jq 任务、hpbrief/容器/钱 | ◐ | look/hp/jq 已统一；hpbrief/钱/容器事实待补 |
+| P3-2 | 世界：localmap guidance、出口观察、路线、错误边 provenance | ◐ | 正厅→票号 `south,south,south,east`；错误边审计/动态门 live 待做 |
+| P3-3 | 需求/情绪/注意：需求曲线、affect、attention | ✅核心 | needs 进 decide、appraisal 按 outcome、utility 可行性；attention live 待观察 |
+| P3-4 | 意图/习惯/技能：jq 不自动 intent、路线承诺、储备、原子配方 | ◐ | jq 缓存/quest 已修；路线承诺/储备 live/配方待做 |
+| P3-5 | 动作/反馈：turn_ok/progress_ok/absent、效果学习、模型因果 | ◐ | 双层结果+无结果不沿用；effect/model 待做 |
+| P3-6 | 社会/经济/生存：NPC/关系/商店/钱/水食容器 | ◐核心 | 水/食物/容器/买药/吃药已通；关系/商店价格/钱记账待做 |
+| P3-7 | jq 链：到票号→qu→买药→吃药→jq 更新 | ✅手工 | 全链已手工走通；autonomous 未完成 |
+| P3-8 | 稳定性：10 回合/24h 预算、无打转、无渴死 | ✗ | 等 P3-4/5/6 |
+| P3-9 | 反哺：动作记忆→selfstate/card/夜间巩固 | ✗ | 等 P3-5 |
+
+**当前优先**：P3-3b（needs/affect/attention 接线）→ P3-4（意图/习惯）→ P3-5（效果）→ P3-6（容器/钱/生存）→ P3-7（autonomous jq）。
+
+---
+
+## 24. P3-3b 结果：needs / affect / attention（2026-10-28）
+
+- `game/refresh.context` 写 `world["needs"] = needs.assess(...)`；`mind.decide` 上下文新增「需求层级」。
+- `game/learning.learn_appraisal`：只按 `turn_ok/progress_ok` 调 affect（推进→play/seeking；失败→panic/fear），不按命令/中文词。
+- `brain._record` 调 appraisal；无 `turn_results` 时也写 `turn_ok/progress_ok`，不再沿用上一轮 True。
+- 真机 1 回合：`ask 丫鬟 about 水`（山庄大门无丫鬟）→ absent，`look gate`；整体 `ok=False`，world `turn_ok=False/progress_ok=False`，appraisal n=1；没有强制动作。
+- 当前 needs 主导 = 生理；水 0/食物 0；jq 去药铺买药。
+- 验证：`176/176` + aqi2 **28 套**全过；测试不改 world。
+- 仍未做：attention/workspace 的 live 焦点（当前窗口为空，brain 会 tick）；情绪的半衰期/事件源还需要更多样本。
+
+---
+
+## 25. P3-4a 结果：jq 缓存/quest 更新（2026-10-28）
+
+- `refresh.quest` 不再在 `jq_ts<=600` 时直接 return；缓存只省“重新发 jq”，仍用当前 hint 解析 quest。
+- 真机 1 回合：jq「去药铺买药」→ `quest.name=药铺`、`action=go 药铺`、`goal=买药治好身上的伤`；不再停在旧 `go 票号`。
+- 任务没有自动变成 intention；当时 active 只有旧的 `去睡一觉（西厢房）(self)`。
+- 动作：`south` 到集镇小道，`ok=True`；水 0/食物 0；没有强制。
+- 测试：`test_refresh_quest` 覆盖“jq 缓存新、hint 已变”；`176/176` + aqi2 **29 套**全过；world 不变。
+- 仍未做：路线承诺（plan）、储备习惯 live、原子配方；P3-4 只完成 jq 解析这一半。
+
+---
+
+## 26. P3-6a 结果：生存路线去硬编码（2026-10-28）
+
+- `refresh.context` 删除写死的水路线 `未明谷`/`缓坡`、食物 `ye guo`/`guo` 搜索。
+- 新增 `_route_for_need`：先 `places.known(kind)`，再 `navigation.places(kind,start)`；都没有 → 空路线，不猜。
+- 删除 `navigation` 自动 `intentions.add`；nav 改为 `world["opportunities"]` 候选，由模型自己决定。
+- 真机 1 回合：`look hulu → drink hulu（空壶失败）→ east`，到杂货铺；水 0/食物 0；`route=""`；`nav=想睡/西厢房`；`opportunities[0]` 是 nav 候选；没有新增 active intention；`turn_ok=False/progress_ok=True`。
+- 仍未解决：空壶仍被 LLM 选择；已知水源为空、到未明谷无路线；真正取水/买药链未完成。
+- 验证：`176/176` + aqi2 **30 套**全过；world 不变。
+
+---
+
+## 27. P3-6b 结果：容器水位进入上下文（2026-10-28）
+
+问题：`look hulu` 回显有「七、八分满」，`containers.from_look` 能解析；但：
+- `refresh` 的 `water_left` 空时置空；
+- `mind/context._b_stock` 只数容器，不读 level；
+- `mind.decide` 上下文没有水壶字段；
+- 直接 CLI `look hulu` 不走 action_runner，状态仍是旧的「空」。
+
+修复：
+- `refresh.context` 始终写 `water_left=containers.describe()`，并写 `world["stock"]=habits.stock(st)`；
+- `mind/context._b_stock` 增加「水壶 <等级>」；
+- `mind.decide` 增加「水壶」字段；
+- `action_runner` 原有 `containers.from_look(allout)` 保留，`look hulu` 在 brain 内会更新。
+
+真机 1 回合：`fill hulu → drink hulu → eat ye guo`；水 20/食物 91（此前 0/0）；葫芦喝空；`water_left=壶是空的或不知道`；jq 仍是买药；`turn_ok=False`，但没有强制。
+验证：`176/176` + aqi2 **31 套**全过；world 不变。
+
+---
+
+## 28. P3-QA1 结果：raw→LLM 上下文保真（2026-10-28）
+
+发现：
+- `world.jq_hint` 有任务，但 `mind.decide` 没有「任务」字段；
+- `score` 有「存款 1 黄金」，但上下文没有「钱」；
+- `look hulu` 有「七分」，但之前上下文只有「容器 1 个」；已在前一节修。
+
+修复：
+- `mind.decide` 增加「任务」「任务目标」「钱」「水壶」；
+- `refresh.context` 从 `state.score.deposit` / `state.money` 写 `world["money"]`，未知为空；
+- `test_llm_context_fidelity` 直接抓 `messages[1]`，断言 jq/目标/钱出现；
+- 测试不走 parser 单独验证，而是验证 LLM 真正收到的 JSON。
+
+验证：`176/176` + aqi2 **32 套**全过；world 不变。
+
+仍未覆盖的 raw 事实：exits、NPC、地面物品、商店货架/价格、天气/时间、hp 数值和 `drives` 的对应；下一轮用 fixture 做差异矩阵。
+
+---
+
+## 29. P3-6c/P3-7 真机 jq 链收尾（2026-10-28）
+
+真机路径：
+
+```text
+未明谷 climb up → 缓坡 → north → 集镇小道 → northeast → 药铺
+list → buy yao → eat yao → jq
+```
+
+结果：
+
+- `buy yao` 买下金创药；
+- `eat yao` 伤治好，奖励 20 经验/500 潜能；
+- `jq` 更新为「向游鲲翼打听闯荡江湖！！」；
+- 当前药铺，水 20/食物 91，葫芦空；
+- 这是**手工验证**的完整 jq 第一段；autonomous 全链仍未做。
+- 直接 CLI `jq` 不改 `world.quest`；下一次 brain `refresh.quest` 会重解析（P3-4a 已修）。
+- 没有改代码；最近全量 `176/176` + aqi2 **32 套**。
+
+---
+
+## 30. P3 v2 阶段目标/任务板（2026-10-28）
+
+新 goal：`goal-5567ca04-10a2-4f57-850a-68be94767865`，24 rounds，active。
+
+> 任务状态以 DSH `todo` 为唯一驱动；本节只归档阶段地图，禁止再用本表替代 todo 更新。
+
+| ID | 任务 | 状态 | 验收 |
+|---|---|---|---|
+| P3-A | raw→state→LLM 保真矩阵 | 进行中 | money/shop/weather/hp/items/exits/NPC/容器在 messages[1] 可见 |
+| P3-B | 世界/动态出口/路线承诺 | 待 | plan 按步走；路断才重规划；不写死路线/门 |
+| P3-C | 生存/经济 | 待 | 水食/容器/钱/商店价格/买药扣款一致 |
+| P3-D | 任务/意图/习惯/配方 | 待 | jq 只候选；储备习惯；原子配方 |
+| P3-E | autonomous jq | 待 | 票号→药铺→游鲲翼全程无手写 |
+| P3-F | 10 回合/24h 稳定 | 待 | 无打转/无重复问/无渴死；≤1 元 |
+| P3-G | 反哺 | 待 | 动作→memory/skill/recipe→selfstate/card |
+| P3-H | 收口 | 待 | 全量测试、commit/push、文档 |
+
+**硬约束**：每次具体大改前写小 M0；不强制；不源码作弊；不写死路线/门/水源；不新建平行 loop。  
+**当前现场**：药铺，水 20/食物 91，葫芦空，jq「向游鲲翼打听闯荡江湖」；`world.quest` 待下一回合重解析。
+
+---
+
+## 31. P3-A 进展：shop/weather/身体数值/旧任务冲突（2026-10-28）
+
+实查发现并修复：
+- `state.shop` 有药铺货架，但 `world.shop` 空 → LLM「店里的东西」为空；`mind.decide` 改为 world/state 双读，`refresh` 写 world.shop。
+- `state.weather` 有天气，上下文没有 → 增加「天气」。
+- `world.quest` 旧「买药」与当前 jq「向游鲲翼」冲突 → 增加 `_ql_goal`：quest.raw != jq_hint 时不出旧 goal。
+- 增加「身体数值」直接显示水/食物/精力/气血，不等 context.select 预算。
+
+真机抓 `messages[1]` 现在可见：
+- 任务：向游鲲翼…
+- 店里的东西：金创药/养精丹/没药/田七 及价格
+- 天气：阳春/起风
+- 身体数值：水 20/300 食物 91/300 精力 1030/100 气血 100/100
+- 钱：未知；水壶：壶是空的或不知道
+
+新发现：`精力 1030/100` 的 max 明显不对，说明 hp 原始数值/max 还有解析或字段错位，下一刀查 raw。
+
+验证：`176/176` + aqi2 **32 套**全过；world 不变。
+
+---
+
+## 32. P3-A2 结果：hp 新鲜度进入 LLM（2026-10-28）
+
+- `hpbrief`/`hp` raw 已确认：`jingli=1030,max_jingli=100` 是游戏原样，不是 parser 造错；`hp` 当前 0/0，`hp_stale≈10s`。
+- `mind.decide` 增加「身体观测」：`hp_stale` 秒数 + >30s 标「可能过期」；不拿旧值冒充。
+- 真机上下文：
+  - 身体数值：水 0/300 食物 0/300 精力 1030/100 气血 100/100
+  - 身体观测：10 秒前
+  - 店里的东西：药铺四种药及价格
+  - 任务：向游鲲翼…
+  - 钱：未知（score 存款为空）
+- `world.quest` 旧目标仍被隔离；下一次 brain refresh 才更新。
+- 验证：`176/176` + aqi2 **32 套**全过；world 不变。
+
+仍未做：`score` 存款为空/花销记账、hp 数值与 drives 的因果、`店里的东西`购买后的扣款。
+
+---
+
+## 33. P3-A3 结果：现金/存款分账（2026-10-28）
+
+真实验证：
+- `i` raw `[财  宝] 白银×50`；
+- `score` 存款为空；
+- 旧上下文「钱：未知」，LLM 看不到现金。
+
+修复：
+- `parse.wealth` 从 `[财宝]` 提取现金；
+- `Body.snapshot` 写 `state.wealth`；
+- `aqi2` inventory 也带 `wealth`；
+- `refresh.context` 写 `money` 为「现金 白银×50；存款 …」，未知不猜；
+- `mind.decide` 的「钱」直接显示。
+
+真机 1 回合后：
+- `state.wealth=白银×50`；
+- `world.money=现金 白银×50`；
+- LLM `钱=现金 白银×50`；
+- 身体 0/0，观测 12 秒前；
+- 动作：`ask Yaopu huoji about 水 → southwest`，`ok=True`；
+- 当前集镇小道，jq 向游鲲翼。
+
+验证：`176/176` + aqi2 **32 套**全过；world 不变。
+
+---
+
+## 34. P3-C1 结果：先用现金恢复水食（2026-10-28）
+
+真机：
+```text
+集镇小道 southeast → 酒铺
+list：烧刀子 90文、烤鸡腿 30文
+buy jitui → eat jitui
+buy shaodaozi → drink shaodaozi
+```
+
+结果：
+- 现金：50 白银 → 48 白银 + 80 铜板（花 1 银 20 文，和 30+90 文一致）；
+- `hp`：水 29/300、食物 39/300（此前 0/0）；
+- brain 快照后 `state.wealth=白银×48 铜板×80`，`world.money=现金 白银×48 铜板×80`；
+- 当前酒铺，水 29/食物 39，jq 向游鲲翼；
+- 下一回合 `eat jitui → eat ye guo → ask Lao han`，`ok=False`，没有强制；
+- 这证明“现金→买→吃/喝→hp”链能真实走通。
+
+仍未做：水/食物储备、葫芦补水、24h 稳定性。
+
+---
+
+## 35. P3-C2 结果：交易现金差（2026-10-28）
+
+- `parse.cash_value`：白银=100 铜板、黄金=10000；`learn_trade` 只记录前后现金差。
+- `action_runner` 每步调 `learn_trade`；无变化/不可解析不写。
+- 真机 `buy jitui`：
+  - before：白银×48 铜板×80
+  - after：白银×48 铜板×50
+  - `last_trade={cmd: buy jitui, delta: -30}`
+  - 与 `list` 价格 30 文一致。
+- 当前：酒铺，水 22/食物 172，现金 48 银 50 文，jq 向游鲲翼。
+- 仍未做：存款（score）与现金并列、进货/卖出的价格记忆、24h 预算。
+- 验证：`176/176` + aqi2 **33 套**全过；world 不变。
+
+---
+
+## 36. P3-B1 进展：observed 优先导航（2026-10-28）
+
+- `route` 从 BFS 改为带代价 Dijkstra：observed=0、localmap/geometry=1、未知=2；blocked/stale 排除。
+- 修复 Dijkstra 早期返回错误：不能一遇到目标就返回，要等目标以最低代价弹出。
+- 真机补 observed：
+  - 酒铺 northwest→集镇小道
+  - 集镇小道 northeast→药铺
+- 结果：
+  - `集镇小道→药铺` = northeast（不再是 localmap 的 south）
+  - `酒铺→药铺` = northwest, northeast
+- 仍存在同名“集镇小道”两个房间的 key 冲突；localmap 错误边还未清完。
+- 验证：`176/176` + aqi2 **34 套**全过；world 不变。
+
+---
+
+## 37. P3-B2 结果：路线承诺机制（2026-10-28）
+
+- `turn.take` 现在：若 `plan.active` 且下一步仍在当前 exits，直接按 plan 走，不再调 LLM；出口不符/动作失败清 plan。
+- 只有模型自己选了 `route_steps[0]`，才建立后续 plan；不自动把 jq 变 plan/intent。
+- `refresh.context` 为 `quest.action=ask ...` 找 NPC 路线，写 `route_steps`。
+- 测试：plan active 跳过 LLM；出口不符清 plan；模型第一步匹配 route 才建 plan。
+- 真机检查：当前 `route_steps=[southwest,north]`，target=山庄大门；但 map 里 You kunyi 位置可能过期，说明“路线承诺前要先验证目标地点 provenance”，否则会承诺错目的地。
+- 验证：`176/176` + aqi2 **35 套**全过；world 不变。
+
+---
+
+## 38. P3-B2a 结果：NPC 目的地 provenance（2026-10-28）
+
+- `navigation.find_npc(..., world=, fresh_only=True)`：只认 `world.npc_seen` 中 30 分钟内的 observed 位置；
+- `refresh.context` 每次把当前 `st.npcs` 写成 `npc_seen`；
+- 旧 `map.rooms.npcs` 只作线索，不再直接建 `route_steps`；
+- 真机：当前药铺只有 `xue muhua/yaopu huoji`，没有 fresh 的 `You kunyi`，所以 `route_steps=[]`，不再错误承诺去山庄大门；
+- 测试：无 fresh→None；fresh→route；stale→None。
+- 验证：`176/176` + aqi2 **36 套**全过；world 不变。
+
+---
+
+## 39. P3-D2 进展：生存动作习惯学习（2026-10-28）
+
+- 问题：`habits.learn` 只在 `context_learning` 且 `len(cmds)==1` 时调用；多命令/普通成功动作不学，`habits.best=None`。
+- 修复：`action_runner` 对成功的 `eat/drink/fill/get` 调 `habits.learn(cmd, before, world)`，只学 cue，不强制动作。
+- 测试：多命令成功 `eat jitui` 会学习；失败不学；配方仍走 `behavior/recipes`。
+- 当前 `habits.best` 仍可能 None（一次成功强度 0.35 < 阈值 0.55），需要真实重复成功才成为 fast habit；没有伪造。
+- 验证：`176/176` + aqi2 **37 套**全过；world 不变。
+
+---
+
+## 40. P3-D2a 结果：背包数量→动作效果（2026-10-28）
+
+- `i` raw 有 `烤鸡腿(Jitui)×4`，旧 `inventory` 只留名字，`eat` 名字不变→`judge` 失败→习惯不学。
+- 新增 `parse.inventory_counts`；`Body.snapshot` 写 `inventory_counts`；`judge` 比较数量变化。
+- 真机两次 `eat jitui`：
+  - 第一次 counts 4→4，仍 `ok=False`（没有可观察消耗，不伪造成功）；
+  - 第二次 4→3，`ok=True`，`changes.inventory_counts` 出现。
+- `habits.learn` 仍可能因 cue `need:food` 不成立而不提高；`habits.best` 仍 None，没有伪装成习惯。
+- 验证：`176/176` + aqi2 **38 套**全过；world 不变。
+
+---
+
+## 41. P3-Ea 结果：ask topic 归一化（2026-10-28）
+
+真机：
+- jq 文本 `向游鲲翼打听闯荡江湖！！` → LLM 生成 `ask You kunyi about 闯荡江湖！！`；
+- NPC 回「没听说过」；
+- 去标点后 `ask You kunyi about 闯荡江湖` 得到正常回答。
+
+修复：
+- `sanitize` 对 `ask <npc> about <topic>` 只去掉 topic 末尾标点/空白；
+- `npc_ask.tried` 比较也用归一化 topic；
+- 不做同义词猜测；不硬编码 NPC/任务。
+- 注意：旧 tried 里可能已有无标点 topic，仍会被防重复；这次是工具行为，不是任务脚本。
+
+真机：正厅 `ask You kunyi about 闯荡江湖` 有正常回答；`jq` 仍未更新，因为直接 CLI 不走 brain refresh。
+
+验证：`176/176` + aqi2 **39 套**全过；world 不变。
+
+---
+
+## 42. P3-Eb 结果：失败 topic 一次重试（2026-10-28）
+
+- `npc_ask` 新增 `attempts[topic]` / `last[topic]`；`retryable` 只允许未成功且 attempts<1 的 topic 再试一次。
+- `sanitize` 对 tried topic 先问 `retryable`；一次失败后仍拉黑，不无限重试。
+- 测试：旧 tried 允许一次；attempts=1 拒绝；成功 topic 不再重试。
+- 真机 1 回合：brain 没有 ask，而是 `west` 到西厢房；jq 未推进。说明“允许重试”不等于“模型会选重试”，autonomous 仍缺目标/候选。
+- 当前：西厢房，水 31/食物 249，现金 47 银 90 铜，jq 向游鲲翼。
+- 验证：`176/176` + aqi2 **40 套**全过；world 不变。
+
+---
+
+## 43. P3-E1 结论：ask 候选存在，但未被选（2026-10-28）
+
+- 在正厅、`You kunyi` 在场时，`stage_retrieve` 已生成：
+  `ask You kunyi about 闯荡江湖`（quest 候选）。
+- 目标不在场时不会伪造 ask 候选。
+- 真机 brain 在正厅仍选 `west`，不是“缺候选”，而是候选权重/LLM 选择问题；当前 `candidates` 里任务 ask 没有排到前面。
+- 新增 `test_ask_candidate`：正厅生成 ask；无目标不生成。
+- 验证：`176/176` + aqi2 **41 套**全过；world 不变。
+- 下一步 P3-E1b：只调查候选分数/上下文 salience，不硬塞 ask。
+
+---
+
+## 44. P3-E1b 结论：ask 候选/topic 去重（2026-10-28）
+
+- `stage_retrieve` 的 ask 分支会用 `_q.topics` 与 `npc_ask.tried` 比较；topic 带 `！！`、tried 是去标点形式时，会误判“都问完了”。
+- 修复：比较前对 topic 去尾部标点；保留 retryable 的一次机会。
+- 但实际 `You kunyi/闯荡江湖` 已在 `topics` 里成功过，所以 stage 现在生成 `jq` 刷新，而不是重复 ask；这是正确的防重复。
+- 真机 1 回合：LLM 选 `drink hulu`（水 15/233），没有选 jq；jq 仍未推进。说明剩余问题是候选优先级/生存竞争，不是 ask 生成。
+- 验证：`176/176` + aqi2 **41 套**全过；world 不变。
+- 下一步 P3-E1c：调查候选/上下文排序，不硬塞 ask/jq。
+
+---
+
+## 45. P3-E1c 结论：jq 候选排在生存之后（2026-10-28）
+
+在正厅重算三阶段候选（retrieve→propose→select）：
+
+```text
+ask A shu about 水        0.632
+ask You kunyi about 厢房  0.632
+jq                        0.615
+look hulu                 0.318
+eat Jitui                 0.141
+```
+
+- `drink Hulu` 已被 Utility 的不可行项排除（壶空）；
+- jq 只差 0.017，但“渴”让问水略高；
+- 这不是候选丢失，而是正常生存竞争；不强行把 jq 顶到第一。
+- 需要先解决水，再看 jq 是否自然冒头；不写死 ask/jq。
+
+验证：`176/176` + aqi2 **41 套**；world 不变。
+
+---
+
+## 46. P3-E1d 结论：jq 自己出现但仍不推进（2026-10-28）
+
+3 回合真机：
+
+```text
+ask You kunyi about 水 → west
+sleep（失败）
+east → look → jq
+```
+
+结果：
+- jq 没被强行选，但在第三回合自然出现并执行；
+- jq 前后仍是「向游鲲翼打听闯荡江湖」；
+- water 30/218，葫芦空；没有强制；
+- 说明入口/候选已通，剩下是“成功 ask 后 quest 如何完成/刷新”的问题。
+
+验证：`176/176` + aqi2 **41 套**；world 不变。
+
+---
+
+## 47. P3-E1e 结果：jq 推进是 call_out 竞态（2026-10-28）
+
+- 源码：`youkunyi.c` 成功后 `call_out("set_nextquest",1,...)`，1 秒后才推进 quest index。
+- 真机：成功 ask 后立即 `jq` 仍是「向游鲲翼打听闯荡江湖！！」；等 2 秒再 `jq` 得到：
+  `找武师拜师学艺，bai wushi`。
+- 结论：不是 quest 完成判定错，是刷新时机太早；`action_runner`/`jq` 不应在成功 ask 的同一 tick 立刻判定旧任务。
+- 当前 jq：找武师拜师学艺；world.quest 仍是上一段，等下一次 brain refresh。
+- 验证：`176/176` + aqi2 **41 套**；world 不变。
+
+---
+
+## 48. P3-F1 结果：10 回合小样本（2026-10-28）
+
+真机 10 回合：
+
+```text
+south×3
+north → ask Ya huan about 水
+plan 找wushi: north
+plan 找wushi: north
+drink → ask Wu shi about 拜师
+jq → ask Wu shi about 水 → look
+bai wushi → jq → south
+south → look → ask You kunyi about 酒铺
+ask A shu about 铁匠铺 → ask A shu about 酒铺
+north → look
+```
+
+结果：
+- 位置：尚武堂；
+- 水 114 / 食物 202；
+- 现金 53 银 90 铜；
+- jq：帮武师去铁匠铺买钢剑、去酒铺买烧刀子，回来交给武师；
+- 无 `loop_warn`，无连续三次同一动作；
+- 有失败动作（south×3 的 ok=False、问丫鬟水 absent），但没有死亡/强制；
+- jq 自己推进了一段，不是手写。
+
+仍未证明：24h、≤1 元、无渴死、跨任务连续性。
+
+验证：`176/176` + aqi2 **41 套**；world 不变。
+
+---
+
+## 49. P3-F2 预算审计/门禁（2026-10-28）
+
+当前日花费：
+- 游戏 0.195/0.95 元（80 次，命中 113,536）
+- 聊天 0.300 元
+- 试点 0.070 元
+- 合计 0.564/1.0 元，余 0.436
+
+10 回合样本没有单独精确记账，但 mind 单价低；24h 连续跑会超，不能直接宣称 24h 通过。
+已加 `cli_brain._budget_ok`：超总预算或游戏封顶时直接 `budget_blocked`，不启动 brain。
+测试：预算不通过 → run 返回 3，brain 不调用；`176/176` + aqi2 **42 套**全过；world 不变。
+
+仍未做：24h 调度/cadence、每回合预算记录、断线续跑。
+
+---
+
+## 50. P3-F2b 结果：每批预算差（2026-10-28）
+
+- `cli_brain` 在 brain 前后抓 `budget.total()/cost(game)`，写 `mud/budget_rounds.jsonl`：
+  `steps/rc/before/after/delta_total/delta_game`。
+- 只记录，不改变决策；预算门禁仍在 run 前。
+- 测试：fake budget 写一行，delta_total=0.03、delta_game=0.02；日志失败不影响运行。
+- 验证：`176/176` + aqi2 **43 套**全过；world 不变。
+- 24h cadence 仍需真实数据；目前只有日总量 0.564/1.0、游戏 0.195/0.95。
+
+---
+
+## 51. P3-F2c 结果：真实 5 步预算样本（2026-10-28）
+
+- 日总：0.579/1.0 元；游戏：0.209/0.95 元。
+- 5 步 batch 实际使游戏从 0.1956→0.2090，约 **0.0134 元/5 步**，即 **0.0027 元/步**。
+- 若 24h 每 5 分钟 1 步：288 步/天 ≈ 0.78 元；若每分钟 1 步会超；cadence 必须低频。
+- 发现 `budget_rounds.jsonl` 的 live 记录不完整：只有一条 `steps:1`、delta 0 的旧行，没有这次 5 步行；per-batch 记录仍需修，不能宣称可靠。
+- 当前：尚武堂，水 114/食物 202，jq 买钢剑/烧刀子。
+- 验证：`176/176` + aqi2 **43 套**；world 不变。
+
+---
+
+## 52. P3-F2d 结果：per-batch 日志修复（2026-10-28）
+
+- 根因：`brain.main` 成功时返回 `None`，`_record_batch` 里 `int(rc)` 抛异常被静默吞掉；日志没写。
+- 修复：`rc=None` 记 0；测试改为 None 也写。
+- 真机 1 步：
+  - before total 0.584599 / game 0.214727
+  - after total 0.599153 / game 0.217130
+  - delta_total 0.014554；delta_game 0.002403
+- 24h 粗算（仅 game）：每 5 分钟 1 步 → 288 × 0.0024 ≈ 0.69 元，低于 0.95；但 total 还含聊天/试点，不能混算。
+- 当前总 0.599/1.0，game 0.217/0.95。
+- 验证：`176/176` + aqi2 **43 套**全过；world 不变。
+
+---
+
+## 53. P3-F2e 结果：两批间隔续跑（2026-10-28）
+
+- 两次独立 `cli_brain --steps 1`，中间 sleep 3s：
+  - batch1: south→look（ok=False）
+  - batch2: north→look（ok=False）
+- lease 正常释放/重新获取；world 连续，没有双写；
+- `budget_rounds` 两行：
+  - 0.002905 元（total=game）
+  - 0.002872 元（total=game）
+- 两批都没有推进 jq；当前尚武堂，水 114/食物 202。
+- 结论：批间隔续跑可用；24h 仍未证明；低频 cadence 仍需真实调度。
+- 验证：`176/176` + aqi2 **43 套**；world 不变。
+
+---
+
+## 附录：统计与阶段
+
+- 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
+- 主题命中（按消息条数）：MUD 66、QQ 57、标杆/研究 63、像人 35、记忆 27、根因/防丢失 25、人设 20、自主 20、统一 18、工程化 15、git/跨设备 13、自进化 9、预算 4、延迟 4。
+- 提交：10-26 14 次、10-27 145 次、10-28 188 次；4 次明确 revert。
+- 阶段：10-26 搭环境/人设/QQ；10-27 全天补机制与群聊；10-28 凌晨做心智/记忆/双世界，07:00 后转 CLI 重建。
+- 关键转折提交：`f6fb48d`（撤强制）、`25e9ba8`（任务不生成意图）、`c00a4c9`（QQ 不进游戏）、`b665499`（aqi2 起步）、`3d1fb09`（CLI socket）。
+
+> 维护：只在本台账追加/改状态，不再另开“需求文档”。代码变了就更新证据，不写口号。

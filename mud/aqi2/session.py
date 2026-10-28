@@ -50,8 +50,14 @@ class Session:
     def capabilities(self):
         if self._caps is None:
             from aqi2.capabilities import Capabilities
-            raw = self.cli.send_paged("help cmds", timeout=20)
-            self._caps = Capabilities.from_help(raw)
+            from aqi2.catalog import sections as catalog_sections
+            secs = catalog_sections()
+            if secs:
+                self._caps = Capabilities.from_catalog(secs)
+            else:
+                # 兜底：旧 fixture / 没有 commands_names.txt 时，才从 help 读
+                raw = self.cli.send_paged("help cmds", timeout=20)
+                self._caps = Capabilities.from_help(raw)
         return self._caps
 
     def close(self):

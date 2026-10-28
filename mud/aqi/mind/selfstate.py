@@ -41,6 +41,13 @@ def tick(world=None, state=None, group="987654321"):
                   "任务动作": str(_q.get("action") or "")[:40],
                   "刚做": (f"{_last.get('t','')} {str(_last.get('task') or '')[:40]}".strip() if _last else ""),
                   "正想去": (world.get("nav") or {}).get("need", "")}
+    _obs = state.get("body_at") or state.get("observed_at") or world.get("last_observed_at")
+    if _obs:
+        try:
+            _age = max(0, int((time.time() - float(_obs)) / 60))
+            out["mud"]["观测"] = "刚刚" if _age < 1 else f"{_age}分钟前"
+        except Exception:
+            pass
     # 群聊界面
     try:
         from aqi.social import qq_mind
@@ -103,6 +110,7 @@ def brief(surface="qq", group=""):
         if m.get("任务提示"): _line += f"；任务提示：{m['任务提示']}"
         if m.get("刚做"): _line += f"；刚在游戏里：{m['刚做']}"
         if m.get("正想去"): _line += f"；正想去：{m['正想去']}"
+        if m.get("观测"): _line += f"；观测：{m['观测']}"
         parts.append(_line)
     _qshow = d.get("qq") or ""
     if group:

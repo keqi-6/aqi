@@ -95,6 +95,13 @@ def _b_stock(state, world):
     except Exception:
         need = False
     txt = f"水 {s['water']:.0%}、食物 {s['food']:.0%}；果子 {s.get('food_items',0)} 个、容器 {s.get('containers',0)} 个"
+    try:
+        from aqi.body import containers
+        _d = containers.describe()
+        if _d:
+            txt += "；水壶 " + _d
+    except Exception:
+        pass
     return txt, (0.65 if need else 0.2)
 
 def _b_ready(state, world):

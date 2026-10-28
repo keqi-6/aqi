@@ -14,9 +14,36 @@ def run_commands(cmds, st, world, send, observe):
         except Exception:
             after = prev
         _r = judge(c, prev, after, _o)
+        try:
+            from aqi.game.learning import learn_trade
+            learn_trade(world, prev, after, c)
+        except Exception:
+            pass
+        try:
+            _w = str(c).strip().lower()
+            if _r.ok and any(_w.startswith(x) for x in ("eat ", "drink ", "fill ", "get ")):
+                from aqi.mind import habits
+                habits.learn(c, prev, world)
+        except Exception:
+            pass
         results.append({"cmd": c, "ok": _r.ok, "error": _r.error,
                         "changes": _r.changes, "raw": (_o or "")[-500:]})
         prev = after
+        # 通用出口校正：动作后 look 的 exits 决定边是否仍可用；不写死门/方向/秒数
+        try:
+            _loc = (prev or {}).get("location") or ""
+            _exits = (prev or {}).get("exits")
+            if _loc and isinstance(_exits, list):
+                from aqi.world import map as _wm
+                _m = _wm.load()
+                _wm.sync_exits(_m, _loc, _exits)
+                _wm.save(_m)
+        except Exception:
+            pass
+        # ask 目标不在场：允许试一次，但不继续后面的 ask，避免整轮浪费
+        if c.lower().startswith("ask ") and " about " in c and any(
+                k in (_o or "") for k in ("这里没有这个人", "没有这个人", "此人不在")):
+            break
         try:
             if any(k in _o for k in ("获得", "得到", "奖励", "给你")):
                 from aqi.mind import jqexp

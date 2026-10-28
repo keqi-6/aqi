@@ -24,6 +24,11 @@ class Observer:
         if not st.get("inventory"):
             st["inventory"] = prev.get("inventory") or []
         st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})
+        # hp_num 是权威观测；顶层水食不能因 hp 限速/空回显变 None
+        for _k in ("water", "food", "max_water", "max_food", "qi", "max_qi",
+                   "jing", "max_jing", "jingli", "max_jingli", "neili", "max_neili"):
+            if st.get(_k) is None and st["hp_num"].get(_k) is not None:
+                st[_k] = st["hp_num"][_k]
         st["inventory_count"] = len(st.get("inventory") or [])
         st = gstate.validate(st)
         return st, st.get("raw", "")

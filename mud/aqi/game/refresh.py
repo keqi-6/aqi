@@ -2,26 +2,77 @@
 import time
 from aqi.core.num import num
 
+def _route_for_need(st, world):
+    """目标必须来自已知地点/地图 guidance；不知道就空，不猜。"""
+    try:
+        aims = world.get("aims") or []
+        kind = (aims[0] or {}).get("id", "") if aims else ""
+        if kind not in ("water", "food", "sleep", "shop"):
+            return ""
+        loc = st.get("location") or ""
+        from aqi.world import places
+        target = places.known(kind)
+        if not target:
+            from aqi.mind import navigation
+            opts = navigation.places(kind, loc)
+            target = (opts[0] or {}).get("room") if opts else ""
+        if not target:
+            return ""
+        from aqi.mind import route
+        return route.describe_steps(loc, target)
+    except Exception:
+        return ""
+
+
 def context(st, world):
     try:
-        aim_id = (world.get("aims") or [{}])[0].get("id", "")
-        loc = st.get("location") or ""
-        if aim_id == "water":
-            from aqi.mind import route
-            d1 = route.describe_steps(loc, "未明谷")
-            if d1:
-                world["route"] = d1 + "（溪边 fill）"
-            else:
-                d2 = route.describe_steps(loc, "缓坡")
-                world["route"] = (d2 + "，到了再 climb down 进谷找溪水") if d2 else ""
-        elif aim_id == "food":
-            from aqi.mind import route
-            room, dirs = route.toward_room(loc, want_items=("ye guo", "guo"))
-            world["route"] = f"往{room}走：{' → '.join(dirs[:4])}" if dirs else ""
-        else:
-            world["route"] = ""
+        from aqi.mind import needs, habits
+        world["needs"] = needs.assess(world, st)
+        world["stock"] = habits.stock(st)
+    except Exception:
+        world["needs"] = {}
+        world["stock"] = {}
+    try:
+        sc = st.get("score") or {}
+        _cash = st.get("wealth") or st.get("money") or ""
+        _dep = sc.get("deposit") or sc.get("存款") or ""
+        _parts = []
+        if _cash:
+            _parts.append("现金 " + str(_cash))
+        if _dep:
+            _parts.append("存款 " + str(_dep))
+        world["money"] = "；".join(_parts) or world.get("money") or ""
+        world["shop"] = st.get("shop") or world.get("shop") or []
+        world["weather"] = st.get("weather") or world.get("weather") or ""
+    except Exception:
+        world["money"] = world.get("money") or ""
+        world["shop"] = world.get("shop") or []
+        world["weather"] = world.get("weather") or ""
+    try:
+        world["route"] = _route_for_need(st, world)
     except Exception:
         world["route"] = ""
+    try:
+        world["route_steps"] = []
+        npcs = st.get("npcs") or []
+        if npcs:
+            seen = world.setdefault("npc_seen", {})
+            now = time.time()
+            for n in npcs:
+                seen[str(n).lower()] = {"room": st.get("location") or "", "ts": now,
+                                        "source": "observed"}
+        q = world.get("quest") or {}
+        act = str(q.get("action") or "")
+        if act.lower().startswith("ask ") and " about " in act:
+            tgt = act[4:].split(" about ", 1)[0].strip()
+            from aqi.mind import navigation
+            found = navigation.find_npc(tgt, st.get("location") or "", world=world, fresh_only=True)
+            if found:
+                world["route"] = found.get("route") or world.get("route")
+                world["route_steps"] = found.get("steps") or []
+                world["route_target"] = found.get("room") or ""
+    except Exception:
+        world["route_steps"] = []
     try:
         from aqi.mind import worldmap
         m = worldmap.load()
@@ -49,7 +100,7 @@ def context(st, world):
         world["chat_availability"] = 1.0
     try:
         from aqi.body import containers
-        world["water_left"] = containers.describe() if containers.best()[1] else ""
+        world["water_left"] = containers.describe()
     except Exception:
         world["water_left"] = ""
     try:
@@ -67,14 +118,7 @@ def context(st, world):
         from aqi.mind import navigation, intentions
         world["nav"] = navigation.advise(st, world)
         world["nav_text"] = navigation.describe(world["nav"])
-        adv = world["nav"]
-        if adv and (adv.get("options") or []):
-            o = adv["options"][0]
-            goal = {"sleep": "去睡一觉", "water": "去补水", "food": "去找吃的", "shop": "去镇上找活"}[adv["need"]]
-            goal = goal + "（" + o["room"] + "）"
-            existed = any(goal == i.get("goal") for i in intentions.all() if i.get("status") == "active")
-            if not existed:
-                intentions.add(goal, why=world["nav_text"], next_step=o.get("first", ""))
+        # 不自动生成 intention：nav 只做候选，由她自己在决策里选
     except Exception:
         world["nav"] = None
         world["nav_text"] = ""
@@ -113,21 +157,29 @@ def context(st, world):
         world["opportunities"] = autonomy.opportunities(st, world)
     except Exception:
         world["opportunities"] = []
+    try:
+        nav = world.get("nav") or {}
+        opts = nav.get("options") or []
+        if opts:
+            o = opts[0]
+            cand = {"kind": "nav", "text": nav.get("text") or world.get("nav_text") or "身体需要",
+                    "cmd": o.get("first") or "", "why": world.get("nav_text") or "",
+                    "need": nav.get("need") or ""}
+            lst = world.setdefault("opportunities", [])
+            if cand.get("cmd") and not any(x.get("kind") == "nav" for x in lst):
+                lst.insert(0, cand)
+    except Exception:
+        pass
 
 def quest(st, world, read_jq):
     hint = world.get("jq_hint") or ""
     age = time.time() - float(world.get("jq_ts") or 0)
-    if age <= 600 and hint:
-        try:
-            from aqi.memory import knowledge
-            knowledge.add("当前任务", hint, "jq")
-        except Exception:
-            pass
-        return hint
-    hint = read_jq()
-    if hint:
-        world["jq_hint"] = hint
-        world["jq_ts"] = time.time()
+    # 缓存只省“重新发 jq”，不省“解析 quest”：hint 变了必须更新任务
+    if age > 600 or not hint:
+        hint = read_jq()
+        if hint:
+            world["jq_hint"] = hint
+            world["jq_ts"] = time.time()
     try:
         from aqi.mind import quest as _quest, understand, questflow, jqexp
         prev = world.get("quest") or {}

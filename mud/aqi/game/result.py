@@ -40,6 +40,9 @@ def judge(cmd, before, after, raw):
     bi = [str(x).lower() for x in (b.get("inventory") or [])]
     ai = [str(x).lower() for x in (a.get("inventory") or [])]
     if bi != ai: changed["inventory"] = (bi, ai)
+    bc = b.get("inventory_counts") or {}
+    ac = a.get("inventory_counts") or {}
+    if bc != ac: changed["inventory_counts"] = (bc, ac)
     ok = (not err) and (bool(changed) or head in OBSERVE_ONLY)
     return ActionResult(cmd=c, raw=str(raw or ""), before=b, after=a, ok=ok,
                         error=err.group(0) if err else "", changes=changed)

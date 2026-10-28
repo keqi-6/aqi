@@ -1139,10 +1139,18 @@ def test_jq_exp():
 
 def test_npc_place():
     from aqi.core import runtime
-    runtime.save("world", {**runtime.load("world", {}), "npc_places": {"yahuan": "山庄大门"}})
-    w = runtime.load("world", {})
-    assert w["npc_places"]["yahuan"] == "山庄大门"
-    runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
+    # 内存替身：测试不得写生产 world.json
+    _l, _s = runtime.load, runtime.save
+    mem = {"world": {}}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        runtime.save("world", {**runtime.load("world", {}), "npc_places": {"yahuan": "山庄大门"}})
+        w = runtime.load("world", {})
+        assert w["npc_places"]["yahuan"] == "山庄大门"
+        runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
+    finally:
+        runtime.load, runtime.save = _l, _s
 
 def test_follow_state():
     from aqi.mind import follow as F
@@ -1579,6 +1587,31 @@ def test_mind_ctx():
     assert ctx.get("群里听说的（只是听说，他们不在你身边）") == []
     assert "你只有一个「自己」" in seen["sys"]
 
+def test_mind_learning_ctx():
+    from aqi.mind import mind
+    seen = {}
+    old_chat = mind._llmcfg.chat
+    class Fake:
+        @staticmethod
+        def chat(messages, **kw):
+            seen["user"] = messages[1]["content"]
+            return '{"think":"看看","action":"idle"}'
+    mind._llmcfg.chat = Fake.chat
+    try:
+        st = {"location": "A", "hp_num": {"water": 100, "food": 100},
+              "exits": [], "screen": "", "inventory": [], "room_items": [], "npcs": []}
+        w = {"help_cache": {"top": {"topics": ["list", "maps"]}},
+             "command_log": {"look": {"n": 2, "parse_status": "parsed", "at": 1}}}
+        mind.decide(st, w, {"口渴": 0.2})
+        import json
+        ctx = json.loads(seen["user"])
+        assert "list" in ctx.get("命令说明", "")
+        assert any("look" in x for x in (ctx.get("试过的命令") or []))
+        assert "动作经验" in ctx
+    finally:
+        mind._llmcfg.chat = old_chat
+
+
 def test_worlds_provenance():
     from aqi.core import worlds
     assert "亲身" in worlds.source_label("mud")
@@ -1773,21 +1806,22 @@ def test_actions():
 
 def test_observe_room_isolation():
     import brain
+    from aqi.core import runtime
     old_body = brain.BODY
     class _B:
         def snapshot(self, full=None):
             return {"location": "岩桂花园", "look_ok": True, "npcs": [], "items": [], "exits": ["north"], "hp_num": {}}
     brain.BODY = _B()
-    w = brain.runtime.load("world", {})
-    old = w.get("last_state")
-    w["last_state"] = {"location": "尚武堂", "npcs": ["Wu shi"], "items": ["Ye guo"]}
-    brain.runtime.save("world", w)
+    # 用内存替身隔离 runtime，禁止测试写生产 world.json（AGENTS.md：测试不得写真实数据）
+    _load, _save = runtime.load, runtime.save
+    mem = {"world": {"last_state": {"location": "尚武堂", "npcs": ["Wu shi"], "items": ["Ye guo"]}}}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
     try:
         st, _ = brain.observe(full=True)
         assert st["npcs"] == [] and st["items"] == []
     finally:
-        w["last_state"] = old
-        brain.runtime.save("world", w)
+        runtime.load, runtime.save = _load, _save
         brain.BODY = old_body
 
 def test_state_validate():
@@ -1834,6 +1868,9 @@ def test_water_route_not_empty_drink():
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     old = info.known_water
     info.known_water = lambda: "女浴室"
+    from aqi.body import containers as _ct
+    _old_load, _old_save = _ct.load, _ct.save
+    _ct.load = lambda: {}; _ct.save = lambda d: None
     try:
         w = {"quest": {"has_task": True, "raw": "去票号", "action": "go 票号"}}
         st = {"location": "岩桂花园", "exits": ["north"], "npcs": [], "inventory": ["Hulu"],
@@ -1844,6 +1881,7 @@ def test_water_route_not_empty_drink():
         assert any(c.get("goal") == "补水" for c in (w.get("candidates_raw") or []))
     finally:
         info.known_water = old
+        _ct.load, _ct.save = _old_load, _old_save
 
 def test_unknown_destination():
     import importlib.util, os

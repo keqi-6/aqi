@@ -46,6 +46,54 @@ def see_room(m, name, desc="", exits=None, items=None, npcs=None):
     if npcs: r["npcs"] = list(dict.fromkeys(npcs))[:6]
     return m
 
+def edge_usable(m, key, now=None):
+    """边可用性：blocked/stale 才不可用；localmap/geometry 是 guidance，可走但需执行验证。"""
+    if key in ((m or {}).get("blocked") or {}):
+        return False
+    meta = ((m or {}).get("edge_meta") or {}).get(key) or {}
+    if meta.get("stale"):
+        return False
+    return True
+
+
+def sync_exits(m, room, exits, now=None):
+    """用当前房间的 look exits 校正边：有则激活，无则 block；不猜目标。"""
+    import time as _t
+    now = _t.time() if now is None else float(now)
+    cur = set(str(x) for x in (exits or []))
+    m.setdefault("blocked", {})
+    m.setdefault("edge_meta", {})
+    for k in list((m.get("edges") or {})):
+        if "|" not in k:
+            continue
+        frm, d = k.split("|", 1)
+        if frm != room:
+            continue
+        meta = m["edge_meta"].setdefault(k, {"source": "unknown", "conf": 0.3})
+        if d in cur:
+            meta["stale"] = False
+            meta["last_seen"] = now
+            m["blocked"].pop(k, None)
+        else:
+            meta["stale"] = True
+            m["blocked"][k] = _t.strftime("%m-%d %H:%M", _t.localtime(now))
+    r = m["rooms"].setdefault(room, {"first": "", "visits": 0, "desc": "", "items": [], "npcs": [], "exits": []})
+    if exits:
+        r["exits"] = list(cur)
+    return m
+
+
+def record_gate(m, frm, direction, to, ttl=15):
+    """开门成功后写一条有时效的动态边；过期自动不可导航。"""
+    k = f"{frm}|{direction}"
+    m["edges"][k] = to
+    m.setdefault("edge_meta", {})[k] = {"source": "observed", "conf": 1.0,
+                                        "ts": time.time(), "dynamic": "gate",
+                                        "expires": time.time() + float(ttl)}
+    m.setdefault("blocked", {}).pop(k, None)
+    return m
+
+
 def record_move(m, frm, direction, to, ok=True):
     """记一条路：从 frm 往 direction 到 to；走不通也记，免得再撞。"""
     if not frm or frm == "未知": return m
@@ -206,6 +254,15 @@ def learn_localmap(raw):
     """纯几何兜底：只补未知/不冲突的边。"""
     parsed = parse_localmap(raw)
     return _merge_localmap(parsed, source="geometry")
+
+
+def merge_localmap(raw, source="localmaps", load_fn=None, save_fn=None):
+    """把游戏画的 ASCII 地图并入她的世界模型。
+
+    亲自走过的边（source=observed）优先；localmap 只补未知/低置信边。
+    """
+    parsed = parse_localmap(raw)
+    return _merge_localmap(parsed, source=source, load_fn=load_fn, save_fn=save_fn)
 
 
 if __name__ == "__main__":

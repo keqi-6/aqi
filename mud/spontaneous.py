@@ -93,7 +93,12 @@ def main():
         send(text); _qp.record(_k)
     except Exception:
         send(text)
-    runtime.update("world", lambda x: {**x, "last_proactive_ts": time.time()})
+    try:
+        from aqi.core import driver as _driver
+        if not _driver.held():
+            runtime.update("world", lambda x: {**x, "last_proactive_ts": time.time()})
+    except Exception:
+        pass
     try:
         import bus
         bus.push("qq", "out", text)

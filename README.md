@@ -2,6 +2,9 @@
 
 一个在《北大侠客行》里活着、同时在 QQ 群里说话的 AI。
 
+> 接手/排查先看 [`TAKEOVER.md`](TAKEOVER.md) 与 [`mud/REQUIREMENTS_LEDGER.md`](mud/REQUIREMENTS_LEDGER.md)。  
+> 本文件是运行手册；当前运行态的准确快照在 TAKEOVER，不在历史文档的 ✅ 里。
+
 ## 事实来源
 
 **代码是唯一的事实。** 本文件只记运行方式，不解释实现；实现看代码和 `mud/tests/test_core.py`。

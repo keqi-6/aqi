@@ -222,10 +222,19 @@ def _decide(st, world, skills, drv, pending, hint, heard):
 
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
+    _tr = None
     try:
         _tr = world.pop("turn_results", None)
         if _tr is not None:
             world["last_command_results"] = _tr[-8:]
+            try:
+                from aqi.game.turn import turn_status
+                _stt = turn_status(_tr)
+            except Exception:
+                _stt = {"turn_ok": bool(_tr) and all(r.get("ok") for r in _tr),
+                        "progress_ok": any(r.get("ok") for r in _tr)}
+            world["turn_ok"] = _stt["turn_ok"]
+            world["progress_ok"] = _stt["progress_ok"]
             try:
                 from aqi.game.feedback_learning import learn_results
                 world["feedback_learned"] = learn_results(world, _tr,
@@ -239,12 +248,28 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                         effects.observe_delta(_r.get("cmd"), _r["changes"])
             except Exception:
                 pass
-            ok = bool(_tr) and all(r.get("ok") for r in _tr)
+            ok = _stt["turn_ok"]
         else:
             _res = judge(cmds[0] if cmds else what, st, before, allout)
             ok = _res.ok
-        world["last_result"] = {"cmd": (cmds[0] if cmds else what), "ok": ok,
-                                "raw": (allout or "")[-300:]}
+            # 没有逐命令结果时也要写本轮状态，不能沿用上一轮 True
+            world["turn_ok"] = bool(ok)
+            world["progress_ok"] = bool(ok)
+        if _tr:
+            _pick = next((r for r in _tr if not r.get("ok")), _tr[0])
+            world["last_result"] = {"cmd": _pick.get("cmd", ""), "ok": _pick.get("ok"),
+                                    "error": _pick.get("error", ""),
+                                    "changes": _pick.get("changes", {}),
+                                    "raw": (allout or "")[-300:]}
+        else:
+            world["last_result"] = {"cmd": (cmds[0] if cmds else what), "ok": ok,
+                                    "raw": (allout or "")[-300:]}
+    except Exception:
+        pass
+    try:
+        from aqi.game.learning import learn_appraisal
+        learn_appraisal(world, list(_tr or []), bool(world.get("turn_ok", ok)),
+                        bool(world.get("progress_ok", ok)))
     except Exception:
         pass
     if ok and pending:
@@ -277,7 +302,8 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     try:
         from aqi.game.learning import learn_action_effects
-        world["learn_result"] = learn_action_effects(world, st, before, ok, cmds, allout)
+        world["learn_result"] = learn_action_effects(world, st, before, ok, cmds, allout,
+                                                     progress_ok=world.get("progress_ok", ok))
     except Exception:
         pass
     try:

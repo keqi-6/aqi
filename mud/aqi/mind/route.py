@@ -12,42 +12,53 @@ from aqi.world import map as worldmap
 
 def _graph():
     try: m = worldmap.load()
-    except Exception: return {}, {}
-    edges, blocked = {}, set(m.get("blocked") or [])
+    except Exception: return {}, {}, {}
+    edges, costs, blocked = {}, {}, set(m.get("blocked") or [])
     _blocked = blocked
     for k, v in (m.get("edges") or {}).items():
         if "|" not in k: continue
         if k in _blocked or k.split("|")[0] + "|" + k.split("|")[1] in _blocked: continue
+        if not worldmap.edge_usable(m, k):
+            continue
         a, d = k.split("|", 1)
         edges.setdefault(a, {})[d] = v
+        src = ((m.get("edge_meta") or {}).get(k) or {}).get("source")
+        costs[k] = 0 if src == "observed" else (1 if src in ("localmaps", "geometry") else 2)
     # 不自动补反向边：只走她真正记录过的路，避免凭空生成"尚武堂 south→西厢房"
-    return edges, m.get("rooms", {})
+    return edges, m.get("rooms", {}), costs
 
 def path(frm, to):
-    edges, _ = _graph()
+    edges, _, costs = _graph()
     if not frm or not to or frm == to: return []
-    q = deque([(frm, [])]); seen = {frm}
+    import heapq
+    q = [(0, 0, frm, [])]; best = {frm: 0}
     while q:
-        cur, acc = q.popleft()
+        cost, n, cur, acc = heapq.heappop(q)
+        if cost > best.get(cur, 10**9): continue
+        if cur == to: return acc
         for d, nxt in (edges.get(cur) or {}).items():
-            if nxt in seen: continue
-            step = acc + [d]
-            if nxt == to: return step
-            seen.add(nxt); q.append((nxt, step))
+            nk = f"{cur}|{d}"
+            nc = cost + costs.get(nk, 2)
+            if nc >= best.get(nxt, 10**9): continue
+            best[nxt] = nc
+            heapq.heappush(q, (nc, n + 1, nxt, acc + [d]))
     return []
 
 def steps(frm, to):
     """逐步：[(方向, 到达房间)]，比只给方向更不容易走错。"""
-    edges, _ = _graph()
-    from collections import deque
-    q = deque([(frm, [])]); seen = {frm}
+    edges, _, costs = _graph()
+    import heapq
+    q = [(0, 0, frm, [])]; best = {frm: 0}
     while q:
-        cur, acc = q.popleft()
+        cost, n, cur, acc = heapq.heappop(q)
+        if cost > best.get(cur, 10**9): continue
+        if cur == to: return acc
         for d, nxt in (edges.get(cur) or {}).items():
-            if nxt in seen: continue
-            seq = acc + [(d, nxt)]
-            if nxt == to: return seq
-            seen.add(nxt); q.append((nxt, seq))
+            nk = f"{cur}|{d}"
+            nc = cost + costs.get(nk, 2)
+            if nc >= best.get(nxt, 10**9): continue
+            best[nxt] = nc
+            heapq.heappush(q, (nc, n + 1, nxt, acc + [(d, nxt)]))
     return []
 
 def describe_steps(frm, to):
@@ -56,7 +67,7 @@ def describe_steps(frm, to):
 
 def toward_room(frm, want_items=("ye guo", "guo"), want_words=("溪", "河", "湖")):
     """找一个"地上有吃的"或"是水源"的房间，返回 (房间, 方向序列)。"""
-    edges, rooms = _graph()
+    edges, rooms, _ = _graph()
     targets = []
     for name, info in rooms.items():
         items = [str(x).lower() for x in (info.get("items") or [])]

@@ -10,36 +10,67 @@ def _lines(raw):
     return [l.rstrip() for l in (raw or "").splitlines()]
 
 def look(raw):
-    """房间、出口、地上物、在场的人。缺的字段不出现。"""
+    """房间/出口/描述物品/实体区 NPC；聊天行和描述里的物品不算 NPC。"""
+    lines = [l.rstrip() for l in str(raw or "").splitlines()]
     out = {}
-    ls = _lines(raw)
-    for l in ls:
-        # 房间标题可能带 ★/☆ 标记，例如「柳秀山庄正厅 - ★」
-        m = re.match(r"^([^\s\-]{2,14})\s*-\s*(?:[★☆✦✧·\s].*)?$", l.strip())
+    room_idx = None
+    for i, l in enumerate(lines):
+        m = re.match(r"^([^\s\-【]{2,14})\s*-\s*(?:[★☆✦✧·\s].*)?$", l.strip())
         if m:
-            out["room"] = m.group(1)
-    m = re.search(r"(?:方向|出口)有\s*([^\n。]+)", raw or "")
-    if m:
-        out["exits"] = re.findall(DIRS, m.group(1))
+            out["room"] = m.group(1); room_idx = i; break
+    if room_idx is None:
+        room_idx = 0
+    body = lines[room_idx:]
+
+    exit_idx = None
+    for i, l in enumerate(body):
+        if any(k in l for k in ("这里明显的出口", "这里唯一的出口", "这里明显的方向")):
+            m = re.search(r"(?:方向|出口)有?\s*([^\n。]+)", l)
+            if m:
+                out["exits"] = re.findall(DIRS, m.group(1))
+            exit_idx = i
+            break
+    desc_lines = body[1:exit_idx] if exit_idx is not None else body[1:]
+    entity_lines = body[exit_idx + 1:] if exit_idx is not None else []
+
     items = []
-    for l in ls:
-        mm = re.match(r"^\s*(?:[一二三四五六七八九十百]+|\d+)\s*(?:个|枚|件|把|张|块|只|本|条)?\s*[\u4e00-\u9fa5]{1,6}\(([A-Za-z][A-Za-z ]{1,16})\)", l)
-        if mm:
-            e = mm.group(1).strip()
-            if e and e not in items: items.append(e)
-    if items: out["items"] = items
+    item_re = re.compile(r"(?:[一二两三四五六七八九十百]+|\d+)\s*(?:张|个|枚|件|把|块|只|本|条|口|座|间)?\s*[^\s(（]{0,10}\(([A-Za-z][A-Za-z ]{1,16})\)")
+    for l in body[1:]:
+        for e in item_re.findall(l):
+            e = e.strip()
+            if e and e not in items:
+                items.append(e)
+    if items:
+        out["items"] = items
+
     npcs = []
-    for l in ls:
+    for l in entity_lines:
         s = l.strip()
-        if not s or s.startswith(("你可以", "这里", "耳边", "山谷")): continue
-        if re.match(r"^\s*[一二三四五六七八九十\d]+", s): continue
+        if not s or s.startswith(">") or s.startswith("【"):
+            continue
+        if any(k in s for k in ("QQ群", "谣言", "闲聊", "【图片", "【表情", "【系统")):
+            continue
+        if re.match(r"^\s*(?:[一二两三四五六七八九十百]+|\d+)\s*(?:张|个|枚|件|把|块|只|本|条|口|座|间)", s):
+            continue
         for cn, en in re.findall(r"([\u4e00-\u9fa5]{2,8})\(([A-Za-z][A-Za-z ]{1,14})\)", s):
             en = en.strip()
-            if en.lower() in NOISE or en in npcs: continue
-            npcs.append(en)
-    if npcs: out["npcs"] = npcs
-    if not out.get("room") and not out.get("exits"):
-        return {}   # 这一段不是房间描述
+            if en and en not in npcs and en not in items:
+                npcs.append(en)
+    if npcs:
+        out["npcs"] = npcs
+
+    desc = []
+    for l in desc_lines:
+        t = l.strip()
+        if not t or t.startswith("【"):
+            continue
+        desc.append(t)
+    if desc:
+        out["desc"] = "\n".join(desc)[:1200]
+
+    m = re.search(r"「([^」]+)」\s*[:：]\s*([^\n]+)", raw or "")
+    if m:
+        out["weather"] = {"season": m.group(1), "desc": m.group(2).strip()}
     return out
 
 def hp(raw):
@@ -55,13 +86,37 @@ def hp(raw):
         "qi": num(r"【气血】\s*(-?\d+)"),
         "max_qi": num(r"【气血】\s*-?\d+\s*/\s*(\d+)"),
         "jing": num(r"【精神】\s*(-?\d+)"),
+        "max_jing": num(r"【精神】\s*-?\d+\s*/\s*(\d+)"),
         "jingli": num(r"【精力】\s*(-?\d+)"),
         "max_jingli": num(r"【精力】\s*-?\d+\s*/\s*(\d+)"),
+        "neili": num(r"【内力】\s*(-?\d+)"),
+        "max_neili": num(r"【内力】\s*-?\d+\s*/\s*(\d+)"),
+        "potential": num(r"【潜能】\s*(\d+)"),
+        "exp": num(r"【经验】\s*(\d+)"),
     }
     out = {k: v for k, v in out.items() if v is not None}
     m = re.search(r"【状态】\s*([^│\n]{0,40})", raw or "")
     if m: out["status_text"] = m.group(1).strip()
     return out
+
+def cash_value(text):
+    """现金字符串 → 铜板值；1 白银=100 铜板，1 黄金=10000 铜板。"""
+    t = str(text or "")
+    total = 0
+    for kind, mult in (("黄金", 10000), ("白银", 100), ("铜板", 1)):
+        m = re.search(rf"{kind}[×x]?\s*(\d+)", t)
+        if m:
+            total += int(m.group(1)) * mult
+    return total
+
+
+def wealth(raw):
+    """从 i 的[财宝]框取现金，不把 score 的存款混进来。"""
+    m = re.search(r"\[财\s*宝\](.*?)(?:\n\s*[├└]|\n\s*>|$)", str(raw or ""), re.S)
+    block = m.group(1) if m else ""
+    vals = re.findall(r"(?:黄金|白银|铜板)[×x]?\s*\d+", block)
+    return " ".join(dict.fromkeys(vals))
+
 
 def money_flags(raw):
     """从回显里识别"没钱"这类状态。"""
@@ -80,6 +135,17 @@ def shop(raw):
     return out
 
 INV_NOISE = {"look", "river", "path", "air", "lake", "zhaopai", "gate", "say", "hp", "i"}
+
+def inventory_counts(raw):
+    """i 框里的物品数量；只在数量明确时返回。"""
+    t = str(raw or "")
+    m = re.search(r"\[食\s*物\](.*?)(?:\n\s*└|\n\s*>|$)", t, re.S)
+    block = m.group(1) if m else t.split("> ")[0]
+    out = {}
+    for _cn, en, n in re.findall(r"([\u4e00-\u9fa5]{1,8})\(([A-Za-z][A-Za-z ]{1,16})\)\s*[×x*]\s*(\d+)", block):
+        out[en.strip()] = int(n)
+    return out
+
 
 def inventory(raw):
     """背包框里的物品英文名（过滤"你可以看看(look)"这类提示）。"""

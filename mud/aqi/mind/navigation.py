@@ -2,6 +2,7 @@
 路线用已知地图（BFS 只用于"去已知目的地"，不替她决定去哪）。
 """
 import sys
+import time
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.core.paths import MUD
@@ -51,14 +52,29 @@ def find_item(item, start, map_data=None):
 def norm_name(x):
     return "".join(str(x or "").lower().split())
 
-def find_npc(npc, start, map_data=None):
-    """去记忆里上次见到这个 NPC 的房间。"""
+def find_npc(npc, start, map_data=None, world=None, fresh_only=False):
+    """去记忆里上次见到这个 NPC 的房间；fresh_only 只认近期 observed。"""
     from aqi.mind import route
     if map_data is None:
-        import json, os
         try: map_data = worldmap.load()
         except Exception: map_data = {}
     npc = str(npc or "").strip().lower()
+    if fresh_only:
+        e = ((world or {}).get("npc_seen") or {}).get(npc) or {}
+        try:
+            fresh = e.get("room") and time.time() - float(e.get("ts") or 0) <= 1800
+        except Exception:
+            fresh = False
+        if not fresh:
+            return None
+        name = e["room"]
+        seq = route.steps(start, name)
+        if seq:
+            _f = seq[0]
+            return {"room": name, "first": (_f[0] if isinstance(_f, (list, tuple)) else _f),
+                    "steps": [(x[0] if isinstance(x, (list, tuple)) else x) for x in seq],
+                    "route": route.describe_steps(start, name), "fresh": True}
+        return None
     for name, r in (map_data.get("rooms") or {}).items():
         if any(norm_name(npc) == norm_name(x) for x in (r.get("npcs") or [])):
             seq = route.steps(start, name)
@@ -68,6 +84,7 @@ def find_npc(npc, start, map_data=None):
                         "steps": [(x[0] if isinstance(x, (list, tuple)) else x) for x in seq],
                         "route": route.describe_steps(start, name)}
     return None
+
 
 def places(kind, start, map_data=None):
     from aqi.mind import route

@@ -40,9 +40,13 @@ def _wait_prompt(pos, timeout=12):
     return buf
 
 class Body:
+    HP_TTL = 30.0
+
     def __init__(self):
         self._n = 0
         self.last = {}
+        self._last_hp = {}
+        self._hp_at = 0.0
         self._cli = MudCLI() if os.environ.get("AQI_MUD_CLI", "1") == "1" else None
 
     # ---------- 动作 ----------
@@ -101,7 +105,17 @@ class Body:
         if full is None:
             full = (self._n % 3 == 1)
         look_raw, look_p = self.look()
-        hp_raw, hp_p = self.hp()
+        now = time.time()
+        hp_raw, hp_p = ("", {})
+        if not self._last_hp or now - self._hp_at >= self.HP_TTL:
+            hp_raw, hp_p = self.hp()
+            if hp_p:
+                self._last_hp = dict(hp_p)
+                self._hp_at = now
+            else:
+                hp_p = dict(self._last_hp)
+        else:
+            hp_p = dict(self._last_hp)
         inv_raw, inv_p = ("", [])
         if full:
             inv_raw, inv_p = self.inventory()
@@ -113,7 +127,20 @@ class Body:
         st.update(look_p)
         st["location"] = st.get("room")
         st.update(hp_p)
+        st["hp_at"] = self._hp_at
+        st["hp_stale"] = round(max(0.0, now - self._hp_at), 1) if (self._hp_at or self._last_hp) else None
         if inv_p: st["inventory"] = inv_p
+        if inv_raw:
+            try:
+                st["inventory_counts"] = gparse.inventory_counts(inv_raw)
+            except Exception:
+                st["inventory_counts"] = {}
+            try:
+                st["wealth"] = gparse.wealth(inv_raw)
+            except Exception:
+                st["wealth"] = ""
+        elif "wealth" in self.last:
+            st["wealth"] = self.last.get("wealth")
         st["hp_num"] = {k: v for k, v in hp_p.items()
                         if k in ("food","max_food","water","max_water","qi","max_qi","eff_qi","jing","jingli","max_jingli")}
         st["room_items"] = st.get("items") or []
