@@ -86,7 +86,12 @@ def stage_retrieve(ctx, state, world):
             break
     drv = world.get("drives") or {}
     if (drv.get("困") or 0) > 0.85 or (drv.get("疲惫") or 0) > 0.8:
-        cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，找床", "need": "sleep"})
+        from aqi.mind import info as _info
+        if _info.bed_here(state):
+            cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，这有床", "need": "sleep"})
+        elif not _info.known_bed():
+            for _c in _info.choose(state, world, npcs):
+                cands.append(_c)
     # 知识里若提到"这个房间 + 某个动作"，把它变成候选（她自己的经验优先）
     try:
         loc = state.get("location") or ""
@@ -253,5 +258,10 @@ def stage_retrieve(ctx, state, world):
         pass
     t = world.get("try_cmd")
     if t: cands.append({"kind": "learn", "cmd": f"help {t}", "why": "没试过的命令", "need": "curiosity"})
-    world["candidates_raw"] = cands
+    _seen, _uniq = set(), []
+    for _c in cands:
+        _k = str(_c.get("cmd") or "").lower()
+        if _k and _k in _seen: continue
+        _seen.add(_k); _uniq.append(_c)
+    world["candidates_raw"] = _uniq
     return len(cands)

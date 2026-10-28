@@ -503,6 +503,17 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         except Exception:
             pass
         try:
+            if c.strip().lower() == "sleep":
+                from aqi.mind import info as _info1
+                if not re.search(r"不能睡|不是睡|睡不着", _o or ""):
+                    _info1.learn_bed(st.get("location") or "")
+            if c.lower().startswith("ask ") and _o:
+                from aqi.mind import info as _info2
+                _b = _info2.known("bed_location")
+                if _b: _info2.learn_bed(_b)
+        except Exception:
+            pass
+        try:
             if c.strip().lower() == "jq":
                 world["jq_ts"] = 0
                 if "任务" in _o or "打听" in _o or "未接受" in _o:
@@ -525,6 +536,9 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                         if _pl:
                             if _nu.get("is_water"): _nv3.learn("water", _pl)
                             if _nu.get("is_shop"): _nv3.learn("shop", _pl)
+                            if _nu.get("is_bed"):
+                                from aqi.mind import info as _info3
+                                _info3.learn_bed(_pl)
                 except Exception:
                     pass
         except Exception:

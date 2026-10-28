@@ -326,6 +326,29 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_needs():
+    from aqi.mind import needs
+    a = needs.assess({"drives": {"困": 0.95, "好奇": 0.8}}, {"hp_num": {"water": 90, "food": 300}})
+    assert a["dominant"] == "生理"
+    assert a["weights"]["自我实现"] < a["weights"]["生理"]
+    b = needs.assess({"drives": {"困": 0.1, "好奇": 0.8, "关系": 0.7}}, {"hp_num": {"water": 300, "food": 300}})
+    assert b["dominant"] in ("归属", "自我实现")
+
+def test_info_gap():
+    from aqi.mind import info as I
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        I.want("bed_location", "找床", "哪有床")
+        cs = I.choose({"location": "未明谷", "npcs": ["Qianjin"]}, {"frontier": ["west"]}, ["Qianjin"])
+        assert cs and cs[0]["cmd"].startswith("ask Qianjin about")
+        assert not any(c.get("kind") == "sleep" for c in cs)
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_practice_learn():
     from aqi.social import practices as P
     from aqi.core import runtime

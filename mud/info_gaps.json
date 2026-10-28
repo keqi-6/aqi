@@ -1,0 +1,11 @@
+{
+ "bed_location": {
+  "goal": "找到能睡的地方",
+  "question": "哪里有床/客栈",
+  "known": "",
+  "ts": 1793151044.7670457,
+  "asked": [],
+  "explored": [],
+  "jq": 0
+ }
+}

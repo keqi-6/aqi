@@ -10,5 +10,17 @@
    ]
   },
   "ts": 1793150763.0444582
+ },
+ "ccf286b32300dbb4": {
+  "out": {
+   "about": "向Qianjin打听客栈的事",
+   "place": "",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖在向Qianjin询问客栈，似乎想找个能睡觉的地方。"
+  },
+  "ts": 1793150956.144307
  }
 }
