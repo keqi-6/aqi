@@ -1195,6 +1195,20 @@ def test_rooms_facade():
     assert rooms.has_item("厅", "ye guo", m)
     assert rooms.npcs("厅", m) == ["A shu"]
 
+def test_map_save_atomic():
+    from aqi.world import map as wm
+    import tempfile, os
+    old = wm.PATH
+    with tempfile.TemporaryDirectory() as d:
+        wm.PATH = os.path.join(d, "map.json")
+        try:
+            wm.save({"rooms": {"厅": {"exits": ["north"]}}, "edges": {}, "blocked": {}})
+            assert os.path.exists(wm.PATH)
+            assert "厅" in wm.load()["rooms"]
+            assert not os.path.exists(wm.PATH + ".tmp")
+        finally:
+            wm.PATH = old
+
 def test_map_schema():
     from aqi.world import map as wm
     d = wm._normalize({"rooms": None, "edges": {"a": "b"}})
