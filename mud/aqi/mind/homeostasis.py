@@ -44,9 +44,23 @@ def _cmd(c):
     return str(c or "").strip().split()[0].lower() if str(c or "").strip() else ""
 
 def expected_effect(c, state, world):
-    """一步动作的预期驱力下降（启发式，后续可从日志学）。只做估计。"""
+    """一步动作的预期驱力下降：优先学到的效果，再退启发式。只做估计。"""
     cmd = _cmd(c.get("cmd") if isinstance(c, dict) else c)
     need = (c.get("need") if isinstance(c, dict) else "") or ""
+    try:
+        from aqi.mind import effects
+        learned = effects.expected(cmd)
+        if learned:
+            hp = state.get("hp_num") or {}
+            out = {}
+            for k, v in learned.items():
+                m = hp.get("max_" + k)
+                if m:
+                    out[k] = float(v) / float(m)
+            if out:
+                return out
+    except Exception:
+        pass
     eff = {}
     if cmd in ("drink", "he"):
         eff["water"] = 0.25

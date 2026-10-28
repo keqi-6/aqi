@@ -151,6 +151,12 @@ def learn_action_effects(world, st, before, ok, cmds, allout):
     except Exception:
         pass
     try:
+        from aqi.mind import effects
+        for _c in (cmds or []):
+            effects.observe(_c, st, before)
+    except Exception:
+        pass
+    try:
         from aqi.mind import explore as _ex
         _ex.visit(before.get("location") or before.get("room") or "")
     except Exception:

@@ -720,6 +720,21 @@ def test_utility_ask_need():
     b, _ = utility.score({"kind": "ask", "cmd": "ask 人 about 天气", "need": "social"}, st, w)
     assert a > b
 
+def test_effects_learning():
+    from aqi.mind import effects
+    old = (effects.runtime.load, effects.runtime.save)
+    mem = {}
+    effects.runtime.load = lambda k, d=None: mem.get(k, d)
+    effects.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        b = {"hp_num": {"water": 0, "food": 10}}
+        a = {"hp_num": {"water": 30, "food": 10}}
+        for _ in range(3):
+            effects.observe("drink hulu", b, a)
+        assert effects.expected("drink hulu")["water"] == 30
+    finally:
+        effects.runtime.load, effects.runtime.save = old
+
 def test_homeostasis():
     from aqi.mind import homeostasis
     st = {"hp_num": {"water": 0, "max_water": 300, "food": 30, "max_food": 300}}
