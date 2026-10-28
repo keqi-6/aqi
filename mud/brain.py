@@ -831,6 +831,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     world["last_out"] = (allout or "")[-400:]
     try:
+        _c0l = [str(x).lower() for x in (cmds or [])]
+        if any(x.startswith("wear") for x in _c0l) and ok: world["dressed"] = True
+        if any(x.startswith("remove") for x in _c0l) and ok: world["dressed"] = False
+    except Exception:
+        pass
+    try:
         from aqi.mind import affordance as _afd
         _afd.learn(before.get("location") or st.get("location") or "", allout or "")
     except Exception:

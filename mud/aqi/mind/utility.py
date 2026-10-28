@@ -85,7 +85,7 @@ def considerations(c, state, world, ctx):
     q = world.get("quest") or {}
     if (v == "jq" or (q.get("has_task") and not q.get("finished")
                       and (c.get("why", "").find("任务") >= 0 or c.get("need") == "quest"))):
-        cons["任务"] = 0.6 if q.get("has_task") else 0.4
+        cons["任务"] = 0.9 if q.get("has_task") else 0.4
 
     # 意图承诺 + 预期进展
     try:

@@ -82,5 +82,7 @@ def weight_for(cons, world, state):
     for k in list(cons.keys()):
         lv = m.get(k)
         if lv and cons[k] != 0:
-            cons[k] = cons[k] * w.get(lv, 0.6)
+            _w = w.get(lv, 0.6)
+            if k == "任务": _w = max(0.8, _w)   # 已接的任务是承诺，不该被压没
+            cons[k] = cons[k] * _w
     return cons
