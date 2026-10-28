@@ -12,12 +12,12 @@
  "柯祁.": {
   "addressed": true,
   "sentiment": 0.0,
-  "intent": "闲聊",
-  "about": "咦，真的不够吗",
+  "intent": "问",
+  "about": "唔，现在能够到票号了吗？还是说还在反复找水源？",
   "knows": [],
   "note": "",
   "who": "柯祁.",
-  "ts": 1793167743.2517674
+  "ts": 1793168193.161532
  },
  "shunny.": {
   "addressed": false,

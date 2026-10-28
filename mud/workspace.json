@@ -11,49 +11,16 @@
     {
      "channel": "qq",
      "kind": "qq",
-     "text": "咦，你之前在室内的时候没补上水吗",
+     "text": "唔，现在能够到票号了吗？还是说还在反复找水源？",
      "score": 1.0,
      "source": "qq",
-     "since": 1793167695.1707425,
+     "since": 1793168193.8287587,
      "ttl": 120,
      "why": "",
      "repeat": 0
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "咦，你之前在室内的时候没补上水吗",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793167695.8414521,
-     "ttl": 120,
-     "why": "",
-     "repeat": 1
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "咦，真的不够吗",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793167743.2498312,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "咦，真的不够吗",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793167743.9411652,
-     "ttl": 120,
-     "why": "",
-     "repeat": 1
     }
    ],
-   "updated": 1793167743.9411652
+   "updated": 1793168193.8287587
   }
  },
  "broadcast": [],

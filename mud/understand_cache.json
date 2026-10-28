@@ -551,5 +551,25 @@
    "concrete": false
   },
   "ts": 1793167750.3518102
+ },
+ "ebd7b2bb516f3f87": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己在园子里转着找、还没去票号，是自述行动而非要求他人"
+  },
+  "ts": 1793168198.1618075
+ },
+ "563c841f2e08385e": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793168199.7020378
  }
 }

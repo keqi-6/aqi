@@ -1,5 +1,20 @@
 [
  {
+  "id": "01e811c9",
+  "goal": "去票号办事",
+  "why": "我在群里说过",
+  "next": "",
+  "progress": 0.0,
+  "status": "active",
+  "created": 1793168200.797055,
+  "last": 1793168200.7970552,
+  "last_progress_at": 1793168200.7970555,
+  "ttl": 259200,
+  "source": "chat",
+  "kind": "quest",
+  "notes": []
+ },
+ {
   "id": "907ae52a",
   "goal": "答应：回头去看看",
   "why": "我答应过：柯祁",
