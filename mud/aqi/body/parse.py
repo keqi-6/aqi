@@ -134,8 +134,6 @@ def shop(raw):
             out.append({"name": m.group(1), "id": m.group(2).strip(), "price": m.group(3).strip()})
     return out
 
-INV_NOISE = {"look", "river", "path", "air", "lake", "zhaopai", "gate", "say", "hp", "i"}
-
 def inventory_counts(raw):
     """i 框里的物品数量；只在数量明确时返回。"""
     t = str(raw or "")
@@ -147,14 +145,43 @@ def inventory_counts(raw):
     return out
 
 
-def inventory(raw):
-    """背包框里的物品英文名（过滤"你可以看看(look)"这类提示）。"""
+def inventory_detail(raw):
+    """背包唯一实现：只取 [食物] 框；谣言/聊天/装备/地上物不算背包。
+
+    返回 inventory/wealth/carry/equipment；共享原语只此一份，
+    aqi2 的命令分发只能转调这里，不能另写一套。
+    """
+    text = str(raw or "")
+    block = ""
+    m = re.search(r"\[食\s*物\](.*?)(?:\n\s*└|\n\s*>|$)", text, re.S)
+    block = m.group(1) if m else text.split("> ")[0]
     items = []
-    for cn, en in re.findall(r"([\u4e00-\u9fa5]{1,6})\(([A-Za-z][A-Za-z ]{1,16})\)", raw or ""):
+    for cn, en in re.findall(r"([\u4e00-\u9fa5]{1,6})\(([A-Za-z][A-Za-z ]{1,16})\)", block):
         en = en.strip()
-        if not en or en.lower() in INV_NOISE: continue
-        if en not in items: items.append(en)
-    return items
+        if en and en not in items:
+            items.append(en)
+    out = {"inventory": items}
+    w = wealth(text)
+    if w:
+        out["wealth"] = w
+    m = re.search(r"你共携带([^\n，]+)", text)
+    if m:
+        out["carry"] = m.group(1).strip()
+    eq = []
+    m = re.search(r"\[装\s*备\](.*?)(?:\[食\s*物\]|$)", text, re.S)
+    if m:
+        for cn, en in re.findall(r"([\u4e00-\u9fa5]{2,8})\(([A-Za-z][A-Za-z ]{1,16})\)", m.group(1)):
+            en = en.strip()
+            if en and en not in eq:
+                eq.append(en)
+    if eq:
+        out["equipment"] = eq
+    return out
+
+
+def inventory(raw):
+    """背包物品英文名；与 inventory_detail 共用同一实现。"""
+    return inventory_detail(raw).get("inventory", [])
 
 if __name__ == "__main__":
     from aqi.body import capture
