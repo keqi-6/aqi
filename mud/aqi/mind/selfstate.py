@@ -40,14 +40,14 @@ def tick(world=None, state=None, group="987654321"):
         out["打算"] = {"目标": it["goal"], "下一步": it.get("next", "")} if it else None
     except Exception:
         out["打算"] = None
-    # 焦点：群里悬着的问题 > 打算 > 游戏需求
+    # 焦点：身体所在优先；群聊只是屏幕里的背景
     focus = ""
-    if out["qq"] and "悬着" in out["qq"]:
-        focus = "群里：" + out["qq"].split("悬着：", 1)[-1][:40]
+    if loc:
+        focus = "游戏：" + loc
     elif out.get("打算"):
         focus = "自己：" + out["打算"]["目标"]
-    elif loc:
-        focus = "游戏：" + loc
+    elif out["qq"]:
+        focus = "群里：" + out["qq"][:40]
     out["焦点"] = focus
     runtime.save(KEY, out)
     return out
@@ -61,7 +61,11 @@ def brief():
     parts = []
     if d.get("焦点"): parts.append("此刻：" + d["焦点"])
     m = d.get("mud") or {}
-    if m.get("在"): parts.append(f"身体在{m['在']}（江湖；水{m.get('水')}/食物{m.get('食物')}）")
+    if m.get("在"):
+        _line = f"身体在{m['在']}（江湖；水{m.get('水')}/食物{m.get('食物')}）"
+        if m.get("任务"): _line += f"；手头任务：{m['任务']}"
+        if m.get("正想去"): _line += f"；正想去：{m['正想去']}"
+        parts.append(_line)
     if d.get("qq"): parts.append("QQ 最近（不一定此刻）：" + d["qq"][:80])
     if d.get("心情"): parts.append(d["心情"])
     try:

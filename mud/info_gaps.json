@@ -41,8 +41,8 @@
  "npc:youkunyi": {
   "goal": "找到youkunyi",
   "question": "youkunyi在哪",
-  "known": "西厢房",
-  "ts": 1793156709.4178052,
+  "known": "柳秀山庄正厅",
+  "ts": 1793162782.1639354,
   "asked": [],
   "explored": [],
   "jq": 0,
