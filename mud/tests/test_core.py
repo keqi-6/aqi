@@ -1260,6 +1260,14 @@ def test_interview():
     c = interview.check("我在正厅", {})
     assert "covered" in c and "missing" in c
 
+def test_selfstate_private_key():
+    from aqi.mind import selfstate
+    from aqi.core import runtime
+    old = runtime.load("selfstate", {})
+    selfstate.tick({"last_state": {"location": "正厅", "hp_num": {"water": 100, "food": 100}}}, {}, group="private:1")
+    assert selfstate.load().get("qq") == ""   # 私聊不读群摘要
+    runtime.save("selfstate", old)
+
 def test_selfstate_commitments():
     from aqi.mind import selfstate
     from aqi.core import runtime

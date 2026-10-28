@@ -108,7 +108,9 @@ class PersonaLive(Star):
             try:
                 _wj = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
                 from aqi.mind import selfstate as _ss0
-                _ss0.tick(_wj, _wj.get("last_state") or {})
+                # 私聊不套群会话；群聊才读群摘要
+                _gid0 = event.get_group_id() or ("private:" + str(event.get_sender_id()))
+                _ss0.tick(_wj, _wj.get("last_state") or {}, group=_gid0)
                 live_s = _ss0.brief()
             except Exception:
                 try:

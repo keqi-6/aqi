@@ -85,8 +85,8 @@
    "north",
    "north"
   ],
-  "n": 55,
-  "ts": 1793165750.4473782,
+  "n": 56,
+  "ts": 1793167229.7971075,
   "pre": {
    "need": "water"
   },
@@ -200,26 +200,40 @@
  "票号": {
   "goal": "票号",
   "steps": [
-   "north",
-   "look"
+   "fill hulu",
+   "drink hulu",
+   "drink hulu",
+   "eat ye guo",
+   "eat ye guo"
   ],
-  "n": 19,
-  "ts": 1793167190.8200994,
+  "n": 20,
+  "ts": 1793167272.5493908,
   "pre": {
    "loc_kind": "food"
   },
   "abs": [
    {
-    "op": "locate"
+    "op": "fill"
    },
    {
-    "op": "plan"
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
    },
    {
-    "op": "go"
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
    },
    {
-    "op": "scan"
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
+   },
+   {
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
    }
   ]
  },

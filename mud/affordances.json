@@ -8,7 +8,6 @@
  },
  "尚武堂": {
   "cmds": [
-   "shelf",
    "drink",
    "look",
    "attack",
@@ -16,9 +15,11 @@
    "sleep",
    "ooolwlpluto",
    "bedazzle",
-   "wjl"
+   "wjl",
+   "xinyipopo",
+   "ncpeth"
   ],
-  "ts": 1793166488.836749
+  "ts": 1793167272.5787876
  },
  "岩桂花园": {
   "cmds": [
@@ -30,7 +31,7 @@
    "wjl",
    "deaph"
   ],
-  "ts": 1793164990.3877838
+  "ts": 1793167296.726657
  },
  "西厢房": {
   "cmds": [
