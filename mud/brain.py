@@ -221,56 +221,15 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             return _ref
     except Exception:
         pass
-    # 快路径：熟练习惯先做，命中就不进入慢思考
     try:
-        from aqi.mind import habits as _hb
-        _h = _hb.best(st, world)
-        if _h and _hb.allow(_h.get("cmd"), st):
-            _bf, _ = observe(full=True)
-            _o = send_wait(_h["cmd"][:40])
-            _af, _ = observe(full=True)
-            _hb.note_result(_h["cmd"], _bf, _af)
-            _ok = not bool(re.search(r"什么？|你不能|没有这样|没有这个|听不懂", _o or ""))
-            return _ok, "习惯：" + _h["cmd"], _bf, [_h["cmd"]], _o
+        from aqi.game.habits_runner import fast as _fast_habit
+        _r = _fast_habit(st, world, send_wait, observe)
+        if _r is not None:
+            return _r
     except Exception:
         pass
-    try:
-        pathmem = worldmap.summary(worldmap.load(), st.get("location") or "")
-    except Exception:
-        pathmem = ""
-    try:
-        _b = (world.get("workspace") or {}).get("broadcast") or []
-        world["attention"] = [{"想": x.get("text", ""), "权重": round(float(x.get("score") or 0), 2)} for x in _b[:4]]
-    except Exception:
-        world["attention"] = []
-    try:
-        hp = st.get("hp_num") or {}
-        need = []
-        if num(hp, "water") < 30: need.append("装水 水源 河边 溪水")
-        if num(hp, "food") < 30: need.append("找吃的 野果 食物")
-        if (world.get("drives") or {}).get("困", 0) > 0.8: need.append("睡觉 客栈 厢房")
-        q = " ".join([st.get("location") or "", world.get("body_blocked") or ""] + need + ["商店 出门"])
-        world["kb_hints"] = [k["text"][:80] for k in knowledge.search(q)[:3]]
-    except Exception:
-        world["kb_hints"] = []
-    try:
-        cands = []
-        aims = world.get("aims") or []
-        if aims: cands.append({"kind": "aim", "text": "最要紧：" + aims[0]["aim"]})
-        if world.get("jq_hint"): cands.append({"kind": "quest", "text": "任务提示：" + world["jq_hint"][:80], "rel": 0.9})
-        if world.get("last_out"): cands.append({"kind": "recent", "text": "刚发生：" + world["last_out"][-160:], "ts": time.time()})
-        cands.append({"kind": "affect", "text": "心情：" + affect.tone()})
-        for k in (world.get("kb_hints") or [])[:3]:
-            cands.append({"kind": "knowledge", "text": str(k)[:80], "rel": 0.7})
-        try:
-            for m in memories.recall(" ".join([st.get("location") or "", (aims[0]["aim"] if aims else "")]), k=3):
-                cands.append({"kind": "memory", "text": m["text"][:60], "ts": m.get("ts")})
-        except Exception:
-            pass
-        world["wm"] = wm.assemble(cands)
-    except Exception:
-        world["wm"] = []
-
+    from aqi.game.context import build as _build_ctx
+    pathmem = _build_ctx(st, world)
     try:
         from aqi.mind import intentions as _I3, behavior as _bh3
         _cur = _I3.current()
@@ -279,40 +238,13 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             if _ch: _I3.touch(_cur["id"], next_step=_ch[0])
     except Exception:
         pass
-    # 习惯（系统1）：线索足够强，直接做，不进入深思
-    try:
-        from aqi.mind import habits as _hb
-        _h = _hb.best(st, world)
-        world["habit"] = _h
-        _hp9 = st.get("hp_num") or {}
-        if (_h and not world.get("plan") and min(num(_hp9, "water"), num(_hp9, "food")) > 35
-                and _hb.allow(_h["cmd"], st)):
-            _o = send_wait(_h["cmd"][:40])
-            _b, _ = observe(full=True)
-            _hb.note_result(_h["cmd"], st, _b)
-            return True, f"习惯：{_h['cmd']}（{_h['strength']}）", _b, [_h["cmd"]], _o
-    except Exception:
-        world["habit"] = None
-    try:
-        from aqi.mind import readiness as _rd
-        _r = _rd.state(st)
-        _loc = st.get("location") or ""
-        _w_need = (_r.get("water") is not None and _r["water"] < 0.95)
-        _f_need = (_r.get("food") is not None and _r["food"] < 0.95)
-        _cool = time.time() - float(world.get("supply_cooldown") or 0) < 600
-        _at_w = world.get("water_here") == _loc and _w_need and not _cool
-        _at_f = world.get("food_here") == _loc and _f_need and not _cool
-        if not _r.get("ready") and (_at_w or _at_f):
-            _routine = _supply_routine(st, world)
-            if _routine:
-                world["habit_supply"] = True
-                _out = ""
-                for _c in _routine: _out += send_wait(_c[:40])
-                _before, _ = observe(full=True)
-                _ok = not re.search(r"什么？|你不能|没有这样", _out)
-                return _ok, "整备 → " + " → ".join(_routine), _before, _routine, _out
-    except Exception:
-        pass
+    from aqi.game.habits_runner import slow as _slow_habit, supply as _supply_habit
+    _r = _slow_habit(st, world, send_wait, observe)
+    if _r is not None:
+        return _r
+    _r = _supply_habit(st, world, send_wait, observe, _supply_routine)
+    if _r is not None:
+        return _r
     d = mind.decide(st, world, drv,
                     memory=(hint or "") + ("\n" + pathmem if pathmem else ""),
                     recent=world.get("last_out", ""), heard=heard)
@@ -362,10 +294,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         pass
     from aqi.game.action_runner import run_commands
     before, allout = run_commands(cmds, st, world, send_wait, observe)
-    before, _ = observe(full=True)
     _res = judge(cmds[0] if cmds else "", st, before, allout)
     return _res.ok, " → ".join(cmds), before, cmds, allout
-    return ok, " → ".join(cmds), before, cmds, allout
 
 
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
