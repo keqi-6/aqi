@@ -1,0 +1,37 @@
+{
+ "focus": {
+  "kind": "attention",
+  "text": "objective:去镇上看看有没有活接",
+  "score": 0.9,
+  "why": "她自己说要做的",
+  "since": 1793152296.895291,
+  "ttl": 120
+ },
+ "candidates": [
+  {
+   "kind": "attention",
+   "text": "objective:去镇上看看有没有活接",
+   "score": 0.9,
+   "why": "她自己说要做的"
+  },
+  {
+   "kind": "attention",
+   "text": "objective:自己走",
+   "score": 0.9,
+   "why": "她自己说要做的"
+  },
+  {
+   "kind": "info",
+   "text": "补信息：哪里有床/客栈",
+   "score": 0.7,
+   "why": "不知道才要找"
+  },
+  {
+   "kind": "attention",
+   "text": "去north看看",
+   "score": 0.6,
+   "why": "待了太久，该走走了"
+  }
+ ],
+ "updated": 1793152296.895291
+}

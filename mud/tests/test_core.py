@@ -440,6 +440,11 @@ def test_stalled():
     assert not I.stalled()
     I.save(old)
 
+def test_metrics():
+    import behavior_metrics as M
+    m = M.compute()
+    assert "意图_活跃" in m and "已知房间" in m
+
 def test_intent_fail():
     from aqi.mind import intentions as I
     from aqi.core import runtime
