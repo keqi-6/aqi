@@ -616,97 +616,11 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             _tasks.advance()
     except Exception:
         pass
-    allout = ""
-    for c in cmds:
-        _o = send_wait(c[:40])
-        allout += _o
-        try:
-            if any(k in _o for k in ("获得", "得到", "奖励", "给你")):
-                from aqi.mind import jqexp as _jx3
-                _jx3.on_reward()
-        except Exception:
-            pass
-        try:
-            if c.strip().lower().startswith("help "):
-                from aqi.mind import learn_cmd as _lc2
-                _lc2.record(c.split(maxsplit=1)[1], _o)
-            if c.strip().lower() in ("score", "skills"):
-                from aqi.mind import progress as _pg2
-                _pg2.mark_scan()
-            if c.strip().lower() == "jq":
-                world["jq_ts"] = 0
-                if "任务" in _o or "打听" in _o or "未接受" in _o:
-                    _ok = True
-        except Exception:
-            pass
-        try:
-            if c.lower().startswith("ask ") and " about " in c:
-                _parts = c.split(" about ", 1)
-                _npc = _parts[0][4:].strip()   # 去掉 ask，保留带空格的名字
-                _topic = _parts[1].strip()
-                from aqi.social import npc_ask as _na
-                _na.parse(_npc, _topic, _o)
-                try:
-                    from aqi.mind import guidance as _gd0
-                    if not _gd0.active(world):
-                        _gd0.learn_from_answer(world, _o, st)
-                except Exception:
-                    pass
-                try:
-                    from aqi.mind import understand as _und3, navigation as _nv3
-                    _nu = _und3.parse("npc", _o, st, world)
-                    if _nu:
-                        world["npc_hint"] = _nu.get("note") or _nu.get("about") or ""
-                        _pl = _nu.get("place") or ""
-                        if _pl:
-                            try:
-                                _qa2 = (world.get("quest") or {}).get("action") or ""
-                                if _qa2.lower().startswith("ask ") and " about " in _qa2:
-                                    _tgt = _qa2.split()[1]
-                                    world.setdefault("npc_places", {})[_tgt] = _pl
-                                    from aqi.mind import info as _info_q2
-                                    _info_q2.learn_place("npc:" + _tgt, "npc", _pl)
-                            except Exception:
-                                pass
-                            if _nu.get("is_water"):
-                                _nv3.learn("water", _pl)
-                                from aqi.mind import info as _info_w2
-                                _info_w2.learn_place("water_location", "water", _pl)
-                            if _nu.get("is_shop"): _nv3.learn("shop", _pl)
-                            if _nu.get("is_bed"):
-                                _ev = (_pl + " " + str(_nu.get("note") or "") + " " + str(_nu.get("about") or ""))
-                                if _pl and any(w in _ev for w in ("厢房", "客房", "客栈", "床", "卧房")):
-                                    from aqi.mind import info as _info3
-                                    _info3.learn_bed(_pl)
-                                else:
-                                    world["bed_hint"] = _pl or _nu.get("note") or ""
-                except Exception:
-                    pass
-        except Exception:
-            pass
-        try:
-            from aqi.body import containers as _ct
-            _w = c.split()[0].lower()
-            if _w in ("fill", "zhuang") and len(c.split()) > 1: _ct.on_fill(c.split()[1], allout)
-            elif _w in ("drink", "he") and len(c.split()) > 1: _ct.on_drink(c.split()[1], allout)
-            _ct.from_look(allout)
-        except Exception:
-            pass
-        if c.lower().startswith("help "):
-            try: actions.learn_help(c.split()[1], allout)
-            except Exception: pass
+    from aqi.game.action_runner import run_commands
+    before, allout = run_commands(cmds, st, world, send_wait, observe)
     before, _ = observe(full=True)
-    room_now = before.get("room") or before.get("location")
-    _err = bool(re.search(r"什么？|你不能|没有这样|不能进|进不去|男子的厢房|女子的厢房|走不动", allout or ""))
-    _room_changed = bool(room_now and room_now != (st.get("room") or st.get("location")))
-    _hp_before, _hp_after = st.get("hp_num") or {}, before.get("hp_num") or {}
-    _state_changed = (_room_changed
-                      or _hp_before.get("water") != _hp_after.get("water")
-                      or _hp_before.get("food") != _hp_after.get("food")
-                      or [str(x).lower() for x in (st.get("inventory") or [])]
-                         != [str(x).lower() for x in (before.get("inventory") or [])])
-    _observe_only = str(cmds[0]).split()[0].lower() in ("look", "ask", "hp", "i", "sc", "score", "skills", "jq", "list", "help")
-    ok = (not _err) and (_state_changed or _observe_only)
+    _res = judge(cmds[0] if cmds else "", st, before, allout)
+    return _res.ok, " → ".join(cmds), before, cmds, allout
     return ok, " → ".join(cmds), before, cmds, allout
 
 

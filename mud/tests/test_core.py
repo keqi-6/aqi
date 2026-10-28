@@ -1460,6 +1460,16 @@ def test_world_boundary():
     finally:
         U.parse = old
 
+def test_action_runner():
+    from aqi.game.action_runner import run_commands
+    sent = []
+    def send(cmd):
+        sent.append(cmd); return "你看了看四周。\n> "
+    def observe(full=None):
+        return {"location": "厅", "hp_num": {}}, ""
+    before, out = run_commands(["look"], {}, {}, send, observe)
+    assert sent == ["look"] and "看了看" in out and before["location"] == "厅"
+
 def test_commands_sanitize():
     from aqi.game.commands import sanitize
     st = {"exits": ["north"], "hp_num": {"water": 0, "food": 10}}
