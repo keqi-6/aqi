@@ -1568,6 +1568,24 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 67. ROUTE1 结果：确定性路由（2026-10-29）
+
+真实现场：
+- MUD `turn.take` 直接 `send("say ...")` / `run_commands`，没有 target 校验；
+- QQ `fix_period` 只改写文本，发送由 AstrBot 核心完成，插件没有“拒绝错误频道”；
+- TAG2 已有 envelope，但没有 router。
+
+修复（commit `2cde89e`）：
+- 新增 `aqi/core/router.py`：`validate()` → `target==current` → `deliver`；否则 `drop`（含 reason）；
+- MUD `turn`：所有 `action`/`say` 先走 router，失败只写 `world.route_drop`，不发送、不换频道；
+- QQ `fix_period`：当前群/私聊生成 reply envelope，校验失败就清空 `completion_text`，AstrBot 不会发出；
+- 不做内容改写，不做 fallback 投放。
+
+验证：`177/177` + aqi2 **53 套**。
+仍未做：PRIV1 的 private_refs 接线；AstrBot reload 后 QQ 路由才 live。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
