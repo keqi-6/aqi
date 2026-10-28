@@ -110,17 +110,9 @@ def places(kind, start, map_data=None):
     return found[:3]
 
 def advise(state, world):
-    hp = state.get("hp_num") or {}
-    drv = world.get("drives") or {}
+    from aqi.mind import homeostasis as _h
     here = state.get("location") or ""
-    def ratio(k):
-        v, m = hp.get(k), hp.get("max_" + k)
-        return (v / m) if (v is not None and m) else 1
-    need = None
-    if (drv.get("困") or 0) > 0.85: need = "sleep"
-    elif ratio("water") < 0.8: need = "water"
-    elif ratio("food") < 0.5: need = "food"
-    elif (drv.get("想挣钱") or 0) > 0.45: need = "shop"
+    need = _h.choose_need(state, world)
     if not need: return None
     opts = places(need, here)
     return {"need": need, "here": here, "options": opts, "unknown": not opts}

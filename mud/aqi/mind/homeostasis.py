@@ -1,6 +1,8 @@
 """稳态需求：水/食物/睡眠/安全/社交/胜任/好奇。
 只产生驱力和候选的预期驱力下降，供效用打分；不执行动作。
 """
+import time
+
 from aqi.core.num import num
 
 SETPOINTS = {
@@ -15,6 +17,51 @@ SETPOINTS = {
 
 WEIGHTS = {"water": 1.0, "food": 1.0, "sleep": 0.7, "safety": 0.9,
            "social": 0.35, "competence": 0.3, "curiosity": 0.25}
+
+CRITICALITY = {"water": 1.0, "food": 0.95, "sleep": 0.55, "shop": 0.30}
+
+
+def confidence(state):
+    """身体事实的置信度：越旧越不敢当“此刻”。"""
+    ts = state.get("body_at") or state.get("hp_at")
+    if not ts:
+        return 0.35
+    try:
+        age = max(0.0, (time.time() - float(ts)) / 60.0)
+    except Exception:
+        return 0.35
+    if age <= 5:
+        return 1.0
+    if age <= 10:
+        return 0.75
+    if age <= 30:
+        return 0.45
+    return 0.2
+
+
+def urgency_scores(state, world):
+    """唯一的需求竞争：deficit × weight × criticality × confidence。"""
+    hp = state.get("hp_num") or {}
+    drv = (world or {}).get("drives") or {}
+
+    def ratio(k):
+        v, m = hp.get(k), hp.get("max_" + k)
+        return (v / m) if (v is not None and m) else 1.0
+
+    c = confidence(state)
+    out = {
+        "water": (1.0 - _clamp(ratio("water"))) * WEIGHTS["water"] * CRITICALITY["water"] * c,
+        "food": (1.0 - _clamp(ratio("food"))) * WEIGHTS["food"] * CRITICALITY["food"] * c,
+        "sleep": _clamp(drv.get("困", 0)) * WEIGHTS["sleep"] * CRITICALITY["sleep"] * 0.9,
+        "shop": _clamp(drv.get("想挣钱", 0)) * 0.30 * CRITICALITY["shop"],
+    }
+    return {k: round(v, 3) for k, v in out.items()}
+
+
+def choose_need(state, world, floor=0.18):
+    scores = urgency_scores(state, world)
+    need, score = max(scores.items(), key=lambda kv: kv[1])
+    return need if score >= floor else None
 
 def _clamp(x):
     try:
