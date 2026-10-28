@@ -2032,6 +2032,23 @@ P5 不标 complete（旧 loop 退役/线上接线未完成）。
 
 ---
 
+## 94. P5 旧 loop 守卫 + daemon 重启（2026-10-29）
+
+真实现场：
+- `brain.py` 直跑仍会自建 `MudCLI`；`eval.py` 已改；`boot.sh` 默认 `AQI_MUD_CLI=1` 跳过 `session.py`；
+- daemon 26772 仍跑旧脚本（无 snapshot）。
+
+修复（commit `1a48bf6`）：
+- `brain.py __main__`：无 `AQI_ALLOW_LEGACY_BRAIN=1` 即退出 2，指向 `aqi2/cli_brain.py`；
+- cadence 测试钉 guard/boot；
+- 重启 daemon：PID **9488**，心跳写入，health 全绿；
+- 新 daemon 已含每日 `snapshot.py`（03:00 后才实际跑）。
+
+验证：`177/177` + aqi2 **74 套**；`python3 mud/brain.py` 实测 rc=2。
+`session.py` 文件保留但默认不启；P5 的旧 loop 入口已加闸。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
