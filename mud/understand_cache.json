@@ -13,6 +13,63 @@
     "go"
    ]
   },
-  "ts": 1793162064.6735814
+  "ts": 1793162225.426733
+ },
+ "0217bf4613a6d576": {
+  "out": {
+   "has_task": true,
+   "task": "向游鲲翼打听闯荡江湖的事",
+   "action": "ask youkunyi about 闯荡江湖",
+   "target": "游鲲翼",
+   "finished": false,
+   "note": "回显显示要去找游鲲翼打听江湖消息，尚未完成",
+   "goal": "从游鲲翼那里打听闯荡江湖的信息",
+   "tags": [
+    "ask"
+   ]
+  },
+  "ts": 1793162458.0992959
+ },
+ "30ac13be93ab27de": {
+  "out": {
+   "about": "想向阿舒打听江湖的事，但系统提示这里没有这个人",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "阿栖想找阿舒问江湖的事，却没找到人。"
+  },
+  "ts": 1793162341.2859704
+ },
+ "8c2099b2885e8cf5": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": ""
+  },
+  "ts": 1793162420.8026516
+ },
+ "d76e7e6e440ad56c": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": ""
+  },
+  "ts": 1793162444.1664062
+ },
+ "5eb19fb9b8faa282": {
+  "out": {
+   "about": "向丫鬟打听山庄的消息，但丫鬟不知道",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向丫鬟询问山庄的事，她一脸茫然不知情。"
+  },
+  "ts": 1793162487.3488605
  }
 }

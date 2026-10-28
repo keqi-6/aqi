@@ -1190,6 +1190,18 @@ def test_shop():
     s = parse.shop(raw)
     assert len(s) == 2 and s[0]["id"] == "Shaodaozi"
 
+def test_go_arrival_refresh():
+    import importlib.util, os
+    _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")
+    spec = importlib.util.spec_from_file_location("sr_ar", _p)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    w = {"quest": {"has_task": True, "raw": "回到厢房", "action": "go 西厢房", "tags": ["go"]},
+         "jq_ts": 123}
+    st = {"location": "西厢房", "exits": [], "npcs": [], "inventory": [], "hp_num": {}, "room_items": []}
+    m.stage_retrieve({}, st, w)
+    assert w["jq_ts"] == 0
+    assert any(c.get("cmd") == "jq" for c in (w.get("candidates_raw") or []))
+
 def test_propose_plan_steps():
     import importlib.util, os
     _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_propose", "main.py")

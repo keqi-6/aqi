@@ -187,6 +187,7 @@ def stage_retrieve(ctx, state, world):
                                   "need": "quest", "goal": "任务动作", "plan_steps": _f2.get("steps") or []})
                     _act = ""
                 elif _act.lower().startswith("go ") and state.get("location") == _tgt2:
+                    world["jq_ts"] = 0  # 已到达，下一轮必须刷新任务
                     cands.append({"kind": "quest", "cmd": "jq", "why": "已经到了，看看下一步", "need": "quest"})
                     _act = ""
         _tags0 = _q.get("tags") or []
@@ -267,10 +268,6 @@ def stage_retrieve(ctx, state, world):
         cands.append({"kind": "info", "cmd": "skills", "why": "看看自己会什么", "need": "info"})
         if not (world.get("quest") or {}).get("has_task"):
             cands.append({"kind": "info", "cmd": "localmaps", "why": "看看附近还有什么地方", "need": "info"})
-        for n in (state.get("npcs") or [])[:1]:
-            for _w, _why, _nd in (("任务", "问问有没有活", "quest"), ("这里", "打听这一带", "info")):
-                _c = _ask(n, _w, _why, _nd)
-                if _c: cands.append(_c)
     except Exception:
         pass
     try:

@@ -1,10 +1,10 @@
 {
  "focus": {
-  "kind": "mud",
-  "text": "west → look",
-  "score": 0.5,
-  "source": "mud",
-  "since": 1793162116.5151472,
+  "kind": "info",
+  "text": "补信息：Youkunyi在哪",
+  "score": 0.7,
+  "why": "不知道才要找",
+  "since": 1793162603.5153062,
   "ttl": 120
  },
  "candidates": [
@@ -27,5 +27,5 @@
    "why": "待了太久，该走走了"
   }
  ],
- "updated": 1793162116.515154
+ "updated": 1793162603.5153062
 }
