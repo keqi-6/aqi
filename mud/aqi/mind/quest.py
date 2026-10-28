@@ -18,8 +18,11 @@ def _action(text):
     # 游戏把可执行动作写在括号里，例如 (knock gate)
     m = re.search(r"\(([a-z][a-z ]{1,24})\)", t)
     if m: return m.group(1).strip()
+    # follow a shu 这类可能出现在中文句子里
+    m = re.search(r"(follow)\s+([a-z][a-z ]*?)(?=命令|[，,。；;]|$)", t, re.I)
+    if m: return f"follow {m.group(2).strip()}"
     # 英文命令前缀：give hulu to you kunyi / kill xxx / knock gate
-    m = re.match(r"((?:give|kill|fight|buy|sell|get|fill|drink|eat|knock|enter|climb|go)\b[^，,。；;]*)", t, re.I)
+    m = re.search(r"\b((?:give|kill|fight|buy|sell|get|fill|drink|eat|knock|enter|climb|go)\b[^，,。；;]*)", t, re.I)
     if m: return m.group(1).strip()
     m = re.search(r"(?:去|到)([\u4e00-\u9fa5A-Za-z0-9]{1,10})", t)
     if m and any(k in t for k in ("找", "打听", "看看", "一趟", "救", "送")): return None

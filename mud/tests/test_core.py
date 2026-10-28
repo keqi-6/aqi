@@ -737,6 +737,11 @@ def test_npc_place():
     assert w["npc_places"]["yahuan"] == "山庄大门"
     runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
 
+def test_quest_follow():
+    from aqi.mind import quest as q
+    a = q.parse("使用follow a shu命令跟随丫鬟阿姝，然后她会带你熟悉一下山庄")
+    assert a["has_task"] and a["action"] == "follow a shu"
+
 def test_quest_topics():
     from aqi.mind import quest as q
     t = q.parse("向游鲲翼依次打听，here、name、葫芦、闯荡江湖")

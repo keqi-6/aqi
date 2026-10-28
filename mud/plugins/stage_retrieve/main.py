@@ -180,8 +180,12 @@ def stage_retrieve(ctx, state, world):
             cands.append({"kind": "quest", "cmd": "jq", "why": "这一步做完了，看看下一步/复命", "need": "quest"})
             _act = ""
         if _q.get("has_task") and _act and not _act.lower().startswith("ask "):
-            _tgt2 = _act.split()[1] if len(_act.split()) > 1 else ""
-            if _tgt2 and _tgt2 not in (state.get("npcs") or []):
+            if _act.lower().startswith("follow "):
+                _tgt2 = _act[7:].strip()
+            else:
+                _tgt2 = _act.split()[1] if len(_act.split()) > 1 else ""
+            _real2 = next((x for x in (state.get("npcs") or []) if _nvn.norm_name(x) == _nvn.norm_name(_tgt2)), None) if _tgt2 else None
+            if _tgt2 and not _real2:
                 from aqi.mind import navigation as _nav5
                 _f2 = _nav5.find_npc(_tgt2, state.get("location") or "")
                 if _f2 and _f2.get("first"):
@@ -190,6 +194,10 @@ def stage_retrieve(ctx, state, world):
                     _act = ""
         if _q.get("has_task") and _act:
             _ok = True
+            if _act.lower().startswith("follow ") and _tgt2:
+                _real3 = next((x for x in (state.get("npcs") or []) if _nvn.norm_name(x) == _nvn.norm_name(_tgt2)), None)
+                if _real3:
+                    _act = "follow " + _real3
             if _act.lower().startswith("ask ") and " about " in _act:
                 _npc = _act.split()[1]
                 from aqi.mind import navigation as _nvn

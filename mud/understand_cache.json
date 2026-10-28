@@ -282,5 +282,28 @@
    "note": "回显要求向游鲲翼依次打听四项内容，当前尚未开始。"
   },
   "ts": 1793156738.3912694
+ },
+ "95ba3787fd575aab": {
+  "out": {
+   "has_task": true,
+   "task": "跟随丫鬟阿姝熟悉山庄",
+   "action": "follow a shu",
+   "target": "A shu",
+   "finished": false,
+   "note": "回显明确要求使用follow a shu命令跟随阿姝，任务尚未完成。"
+  },
+  "ts": 1793157033.3377705
+ },
+ "5b2c1904e704534b": {
+  "out": {
+   "about": "向阿姝打听山庄的消息，但对方拒绝回答",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向阿姝询问山庄的事，她只说了句对不起就继续忙自己的了。"
+  },
+  "ts": 1793157039.7262206
  }
 }

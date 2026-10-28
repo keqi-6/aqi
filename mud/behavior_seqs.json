@@ -82,15 +82,20 @@
  "去补水女浴室": {
   "goal": "去补水（女浴室）",
   "steps": [
-   "north",
-   "look"
+   "drink hulu",
+   "north"
   ],
-  "n": 5,
-  "ts": 1793156811.1951997,
+  "n": 10,
+  "ts": 1793157085.2444277,
   "pre": {
    "need": "water"
   },
   "abs": [
+   {
+    "op": "consume",
+    "item": "hulu",
+    "how": "drink"
+   },
    {
     "op": "locate"
    },
@@ -99,9 +104,6 @@
    },
    {
     "op": "go"
-   },
-   {
-    "op": "scan"
    }
   ]
  }
