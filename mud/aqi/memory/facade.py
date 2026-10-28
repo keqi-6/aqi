@@ -1,0 +1,96 @@
+"""单库记忆门面：类型化 remember/recall/forget/conflict。
+
+不新增存储：所有记忆仍在 aqi.core.store 的 docs 表。
+- ns 表示类型：events / facts / self / people / skills / recipes / notes
+- meta 存 provenance：refs / subject / predicate / object / observed_at / tags
+- bus 只做事件流，不是记忆。
+"""
+import json
+import time
+
+from aqi.core import store as S
+
+TYPES = ("events", "facts", "self", "notes", "people", "skills", "recipes")
+
+
+def _meta(base=None, **kw):
+    m = dict(base or {})
+    for k, v in kw.items():
+        if v not in (None, "", [], {}):
+            m[k] = v
+    return m
+
+
+def remember_event(text, world="mud", source="", refs=None, importance=0.5,
+                   ts=None, kind="event", meta=None):
+    m = _meta(meta, refs=list(refs or []) or None, observed_at=float(ts or time.time()))
+    return S.put("events", text, kind=kind, meta=m, source=source,
+                 importance=importance, ts=ts, world=world)
+
+
+def remember_fact(text, world="mud", source="", subject="", predicate="", object="",
+                  conf=0.7, importance=0.6, tags=None, ts=None, meta=None):
+    # 同一 subject+predicate 的旧事实先标 suspect，再写新事实；不静默覆盖
+    for old in _conflicts(world, subject, predicate, text):
+        try: S.mark_status(old, "suspect", "contradicted by: " + str(text)[:60])
+        except Exception: pass
+    m = _meta(meta, subject=subject, predicate=predicate, object=object,
+              tags=list(tags or []) or None, observed_at=float(ts or time.time()))
+    return S.put("facts", text, kind=predicate or "fact", meta=m, source=source,
+                 conf=conf, importance=importance, ts=ts, world=world)
+
+
+def remember_self(text, world="", source="", importance=0.8, meta=None):
+    return S.put("self", text, kind="self", meta=_meta(meta, observed_at=time.time()),
+                 source=source, importance=importance, world=world)
+
+
+def _conflicts(world, subject, predicate, text):
+    if not subject or not predicate:
+        return []
+    c = S._conn()
+    rows = c.execute("SELECT id, meta, text FROM docs WHERE ns='facts' AND status='active' "
+                     "AND (world=? OR world='')", (world,)).fetchall()
+    c.close()
+    out = []
+    for i, raw, old_text in rows:
+        try: m = json.loads(raw or "{}")
+        except Exception: continue
+        if (m.get("subject") == subject and m.get("predicate") == predicate
+                and old_text != text):
+            out.append(i)
+    return out
+
+
+def recall(query, world=None, k=5, ns=("facts", "events", "self"), budget_chars=800):
+    """跨类型检索；返回带 ns/world/source/conf/score/meta 的条目。"""
+    merged = {}
+    for name in ns:
+        try:
+            for r in S.query(name, query, k=k, world=world):
+                merged[r["id"]] = r
+        except Exception:
+            continue
+    items = sorted(merged.values(), key=lambda x: -float(x.get("score") or 0))[:k]
+    out, used = [], 0
+    for r in items:
+        g = S.get(r.get("id")) or {}
+        text = str(g.get("text") or r.get("text") or "")
+        if used + len(text) > budget_chars:
+            text = text[:max(0, budget_chars - used)]
+        out.append({"id": r.get("id"), "ns": g.get("ns"), "text": text,
+                    "world": g.get("world") or "", "source": g.get("source") or "",
+                    "conf": g.get("conf"), "score": r.get("score"),
+                    "meta": g.get("meta") or {}})
+        used += len(text)
+        if used >= budget_chars:
+            break
+    return out
+
+
+def forget(i, reason=""):
+    return S.mark_status(i, "invalid", reason)
+
+
+def stats():
+    return S.stats()

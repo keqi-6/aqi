@@ -1,0 +1,75 @@
+"""MEM1：单库记忆门面；world/source/provenance/冲突。"""
+import os, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+from aqi.core import store as S
+
+
+def _with_db(fn):
+    old = S.DB
+    fd, p = tempfile.mkstemp(prefix="aqi-mem-", suffix=".db")
+    os.close(fd)
+    S.DB = p
+    try:
+        return fn()
+    finally:
+        S.DB = old
+        try: os.unlink(p)
+        except OSError: pass
+
+
+def test_event_and_fact_provenance():
+    from aqi.memory import facade as M
+    def go():
+        e = M.remember_event("在尚武堂喝水", world="mud", source="cli:drink",
+                             refs=["evt1"], importance=0.7)
+        f = M.remember_fact("尚武堂有水源", world="mud", source="observed",
+                            subject="尚武堂", predicate="has_water", object="true", conf=0.8)
+        assert e and f
+        g = S.get(e)
+        assert g["world"] == "mud" and g["source"] == "cli:drink"
+        assert g["meta"]["refs"] == ["evt1"]
+        gf = S.get(f)
+        assert gf["meta"]["subject"] == "尚武堂"
+    _with_db(go)
+
+
+def test_recall_filters_world():
+    from aqi.memory import facade as M
+    def go():
+        M.remember_fact("尚武堂有水源", world="mud", subject="尚武堂", predicate="has_water")
+        M.remember_fact("群里说水源在河边", world="qq", subject="群", predicate="chat")
+        mud = M.recall("水源", world="mud", k=5)
+        qq = M.recall("水源", world="qq", k=5)
+        assert all(x["world"] == "mud" for x in mud), mud
+        assert all(x["world"] == "qq" for x in qq), qq
+    _with_db(go)
+
+
+def test_conflict_marks_old_suspect():
+    from aqi.memory import facade as M
+    def go():
+        a = M.remember_fact("药铺金创药五十文", world="mud", subject="药铺", predicate="price:金创药",
+                            object="五十文", source="list")
+        b = M.remember_fact("药铺金创药四十文", world="mud", subject="药铺", predicate="price:金创药",
+                            object="四十文", source="buy")
+        assert a != b
+        assert S.get(a)["status"] == "suspect", S.get(a)
+        assert S.get(b)["status"] == "active"
+    _with_db(go)
+
+
+def test_forget_invalidates():
+    from aqi.memory import facade as M
+    def go():
+        i = M.remember_event("旧事", world="mud")
+        M.forget(i, "她确认记错了")
+        assert S.get(i)["status"] == "invalid"
+    _with_db(go)
+
+
+if __name__ == "__main__":
+    test_event_and_fact_provenance()
+    test_recall_filters_world()
+    test_conflict_marks_old_suspect()
+    test_forget_invalidates()
+    print("memory facade tests ok")

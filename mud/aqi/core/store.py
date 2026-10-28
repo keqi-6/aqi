@@ -178,11 +178,13 @@ def set_meta(i, patch):
 
 def get(i):
     c = _conn()
-    r = c.execute("SELECT id,ns,kind,text,meta,conf,importance,status,world FROM docs WHERE id=?", (i,)).fetchone()
+    r = c.execute("SELECT id,ns,kind,text,meta,conf,importance,status,world,source "
+                  "FROM docs WHERE id=?", (i,)).fetchone()
     c.close()
     if not r: return None
     return {"id": r[0], "ns": r[1], "kind": r[2], "text": r[3],
-            "meta": json.loads(r[4] or "{}"), "conf": r[5], "importance": r[6], "status": r[7], "world": r[8]}
+            "meta": json.loads(r[4] or "{}"), "conf": r[5], "importance": r[6],
+            "status": r[7], "world": r[8], "source": r[9] or ""}
 
 def related(i, k=2, min_sim=0.5):
     """A-MEM 式关联：找语义相近的同类记忆。"""
@@ -212,6 +214,18 @@ def invalidate(i, reason="", superseded_by=None):
     if superseded_by:
         c.execute("UPDATE docs SET supersedes=? WHERE id=?", (i, superseded_by))
     c.commit(); c.close()
+
+def mark_status(i, status, reason=""):
+    """唯一状态迁移入口：active/suspect/invalid；reason 只做审计。"""
+    if status not in ("active", "suspect", "invalid"):
+        return False
+    c = _conn()
+    c.execute("UPDATE docs SET status=?, updated=? WHERE id=?", (status, time.time(), i))
+    c.commit(); c.close()
+    if reason:
+        try: set_meta(i, {"status_reason": str(reason)[:80]})
+        except Exception: pass
+    return True
 
 def stats():
     c = _conn()
