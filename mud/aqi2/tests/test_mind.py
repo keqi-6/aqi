@@ -14,7 +14,7 @@ def test_choose_no_force():
     b = Body(water=0, food=0)
     r = Room(name="厅", exits=["north"])
     d, cs = choose(b, r, ["Hulu", "Ye guo"])
-    assert cs and any(c.cmd.startswith("drink") for c in cs)
+    assert cs and any(c.cmd.startswith("look Hulu") for c in cs)
     assert any(c.cmd == "north" for c in cs)
     assert cs[0].score >= cs[-1].score
 

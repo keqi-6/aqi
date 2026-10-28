@@ -134,5 +134,9 @@ def item(raw):
     m = re.search(r"可以用来([^\n，。]+)", raw or "")
     if m: out["use"] = m.group(1).strip()
     m = re.search(r"里面装(满|了)([^\n。]*)", raw or "")
-    if m: out["liquid"] = (m.group(1) + m.group(2)).strip()
+    if m:
+        out["liquid"] = (m.group(1) + m.group(2)).strip()
+    elif out.get("container"):
+        # 空容器 look 不显示 liquid 行（源码的 extra_long 为空）
+        out["empty"] = True
     return out

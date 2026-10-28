@@ -37,14 +37,19 @@ def drives(body):
         curiosity=0.2,
     )
 
-def candidates(body, room, inventory):
+def candidates(body, room, inventory, containers=None):
     out = []
     inv = [str(x) for x in (inventory or [])]
     has_hulu = any("hulu" in x.lower() for x in inv)
     has_food = any(x.lower() in ("ye guo", "guo", "food") for x in inv)
     if has_hulu:
-        out.append(Candidate("drink Hulu", "身上有容器", {"water": 0.25}, 0.05))
-        out.append(Candidate("fill Hulu", "先把容器灌满", {"water": 0.0}, 0.15))
+        c = (containers or {}).get("hulu")
+        if c is None or not c.known:
+            out.append(Candidate("look Hulu", "先确认壶里有没有水", {"competence": 0.05}, 0.02))
+        if c is not None and not c.empty:
+            out.append(Candidate("drink Hulu", "壶里有水", {"water": 0.25}, 0.05))
+        if c is not None and c.empty:
+            out.append(Candidate("fill Hulu", "壶是空的，先灌水", {"water": 0.0}, 0.12))
     if has_food:
         out.append(Candidate("eat Ye guo", "身上有吃的", {"food": 0.30}, 0.05))
     for d in (room.exits or []):
@@ -63,9 +68,9 @@ def score(c, drv):
     c.score = round(total, 4)
     return c
 
-def choose(body, room, inventory):
+def choose(body, room, inventory, containers=None):
     drv = drives(body)
-    cs = candidates(body, room, inventory)
+    cs = candidates(body, room, inventory, containers)
     for c in cs:
         score(c, drv)
     cs.sort(key=lambda x: -x.score)

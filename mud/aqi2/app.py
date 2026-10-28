@@ -13,7 +13,13 @@ def one_turn(session):
         return {"error": f"{type(e).__name__}: {e}"}
     inv_obs = session.run("i")
     inv = inv_obs.get("inventory") or []
-    drv, cands = choose(body, room, inv)
+    containers = {}
+    if any("hulu" in str(x).lower() for x in inv):
+        from aqi2.containers import Container
+        item = session.run("look Hulu")
+        c = Container.from_item("hulu", item.parsed)
+        if c: containers["hulu"] = c
+    drv, cands = choose(body, room, inv, containers)
     if not cands:
         return {"body": body.to_dict(), "room": room.to_dict(), "drives": drv.__dict__,
                 "chosen": None, "candidates": []}
