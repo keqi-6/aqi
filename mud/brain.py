@@ -953,7 +953,8 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                     from aqi.social import npc_ask as _na6
                     _cmd5 = next((x for x in (cmds or []) if _qf5.same(x, _qa5)), "")
                     _who = _cmd5[4:].split(" about ")[0].strip() if _cmd5.lower().startswith("ask ") else ""
-                    _tr = set(_na6.tried(_who) or [])
+                    # 只有"答出了实质内容"才算问到，问过不算
+                    _tr = set(_na6.topics(_who) or [])
                     _done5 = all(t in _tr for t in _tops5)
                 except Exception:
                     _done5 = True

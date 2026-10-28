@@ -2,22 +2,38 @@
  "channels": {
   "mud": {
    "focus": {
-    "kind": "info",
-    "text": "补信息：Youkunyi在哪",
+    "channel": "mud",
+    "kind": "mud",
+    "text": "补信息：you在哪",
     "score": 0.7,
-    "why": "不知道才要找",
-    "since": 1793163054.55402,
+    "source": "info",
+    "since": 1793163534.3161278,
     "ttl": 120,
-    "channel": "mud"
+    "why": "不知道才要找",
+    "repeat": 0
    },
    "items": [
     {
-     "kind": "info",
-     "text": "补信息：Youkunyi在哪",
-     "score": 0.7,
-     "why": "不知道才要找",
-     "since": 1793163054.55402,
-     "ttl": 120
+     "channel": "mud",
+     "kind": "mud",
+     "text": "south → jq → look",
+     "score": 0.5,
+     "source": "mud",
+     "since": 1793163518.918237,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "eat ye guo → south → look",
+     "score": 0.5,
+     "source": "mud",
+     "since": 1793163530.9845743,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
     },
     {
      "channel": "mud",
@@ -25,7 +41,7 @@
      "text": "补信息：Youkunyi在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793163117.0339828,
+     "since": 1793163534.3161278,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -36,7 +52,7 @@
      "text": "补信息：you在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793163117.0339828,
+     "since": 1793163534.3161278,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -44,27 +60,177 @@
     {
      "channel": "mud",
      "kind": "mud",
-     "text": "ask A shu about 闯荡江湖",
+     "text": "north → look",
      "score": 0.5,
      "source": "mud",
-     "since": 1793163137.8297648,
+     "since": 1793163553.7649777,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "补信息：Youkunyi在哪",
+     "score": 0.7,
+     "source": "info",
+     "since": 1793163560.0205765,
+     "ttl": 120,
+     "why": "不知道才要找",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "补信息：you在哪",
+     "score": 0.7,
+     "source": "info",
+     "since": 1793163560.0205765,
+     "ttl": 120,
+     "why": "不知道才要找",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "drink → look shelf → north",
+     "score": 0.5,
+     "source": "mud",
+     "since": 1793163585.1615138,
      "ttl": 120,
      "why": "",
      "repeat": 0
     }
    ],
-   "updated": 1793163137.8297648
+   "updated": 1793163585.1615138
+  },
+  "qq": {
+   "focus": {
+    "channel": "qq",
+    "kind": "qq",
+    "text": "？",
+    "score": 0.45,
+    "source": "qq",
+    "since": 1793163591.081386,
+    "ttl": 120,
+    "why": "",
+    "repeat": 0
+   },
+   "items": [
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "还在忙工作的事情，不知道往哪走？不是有很多可以干的事情吗？",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793163472.5359285,
+     "ttl": 120,
+     "why": "",
+     "repeat": 1
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "而且你没接到任务？",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793163484.3261497,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "而且你没接到任务？",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793163484.6580424,
+     "ttl": 120,
+     "why": "",
+     "repeat": 1
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "不太顺…",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793163494.8046875,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "不太顺…",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793163495.0850484,
+     "ttl": 120,
+     "why": "",
+     "repeat": 1
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "可能是问的方法不对？话说你都问了什么？",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793163562.958703,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "可能是问的方法不对？话说你都问了什么？",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793163563.3069232,
+     "ttl": 120,
+     "why": "",
+     "repeat": 1
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "？",
+     "score": 0.45,
+     "source": "qq",
+     "since": 1793163591.081386,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    }
+   ],
+   "updated": 1793163591.081386
   }
  },
  "broadcast": [
   {
-   "kind": "info",
-   "text": "补信息：Youkunyi在哪",
+   "channel": "mud",
+   "kind": "mud",
+   "text": "补信息：you在哪",
    "score": 0.7,
-   "why": "不知道才要找",
-   "since": 1793163054.55402,
+   "source": "info",
+   "since": 1793163534.3161278,
    "ttl": 120,
-   "channel": "mud"
+   "why": "不知道才要找",
+   "repeat": 0
+  },
+  {
+   "channel": "qq",
+   "kind": "qq",
+   "text": "？",
+   "score": 0.45,
+   "source": "qq",
+   "since": 1793163591.081386,
+   "ttl": 120,
+   "why": "",
+   "repeat": 0
   }
  ],
  "updated": 0

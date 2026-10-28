@@ -7,16 +7,26 @@
   "knows": [],
   "note": "",
   "who": "柯祁",
-  "ts": 1793163257.6514635
+  "ts": 1793163592.4605327
  },
  "柯祁.": {
-  "addressed": false,
+  "addressed": true,
   "sentiment": 0.0,
-  "intent": "闲聊",
-  "about": "@shunny.(2263400284)",
+  "intent": "问",
+  "about": "可能是问的方法不对？话说你都问了什么？",
   "knows": [],
   "note": "",
   "who": "柯祁.",
-  "ts": 1793162484.5461135
+  "ts": 1793163562.9602911
+ },
+ "shunny.": {
+  "addressed": false,
+  "sentiment": 0.0,
+  "intent": "问",
+  "about": "？",
+  "knows": [],
+  "note": "",
+  "who": "shunny.",
+  "ts": 1793163591.0829268
  }
 }

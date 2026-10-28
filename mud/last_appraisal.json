@@ -1,15 +1,15 @@
 {
  "dims": {
-  "相关": 0.81,
+  "相关": 0.79,
   "一致": 1.0,
   "能动": "self",
   "确定": 0.7,
-  "新颖": 0.2
+  "新颖": 0.0
  },
  "emotions": {
-  "play": 0.07050000000000001,
-  "seeking": 0.044300000000000006
+  "play": 0.0695,
+  "seeking": 0.0437
  },
- "importance": 0.77,
- "why": "ask A shu about 闯荡江湖"
+ "importance": 0.7,
+ "why": "drink → look shelf → north"
 }

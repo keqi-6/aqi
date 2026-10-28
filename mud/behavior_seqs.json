@@ -82,12 +82,11 @@
  "去补水女浴室": {
   "goal": "去补水（女浴室）",
   "steps": [
-   "south",
-   "south",
-   "fill hulu"
+   "north",
+   "look"
   ],
-  "n": 45,
-  "ts": 1793161784.0319376,
+  "n": 48,
+  "ts": 1793163553.730156,
   "pre": {
    "need": "water"
   },
@@ -102,20 +101,26 @@
     "op": "go"
    },
    {
-    "op": "fill"
+    "op": "scan"
    }
   ]
  },
  "在尚武堂": {
   "goal": "在尚武堂",
   "steps": [
-   "north",
+   "eat ye guo",
+   "south",
    "look"
   ],
-  "n": 1,
-  "ts": 1793161304.7013311,
+  "n": 2,
+  "ts": 1793163530.9360056,
   "pre": {},
   "abs": [
+   {
+    "op": "consume",
+    "item": "ye guo",
+    "how": "eat"
+   },
    {
     "op": "locate"
    },
@@ -159,13 +164,15 @@
  "游鲲翼": {
   "goal": "游鲲翼",
   "steps": [
-   "east",
-   "look",
-   "jq"
+   "south",
+   "jq",
+   "look"
   ],
-  "n": 8,
-  "ts": 1793163069.8614645,
-  "pre": {},
+  "n": 11,
+  "ts": 1793163518.8652432,
+  "pre": {
+   "loc_kind": "food"
+  },
   "abs": [
    {
     "op": "locate"
@@ -177,11 +184,11 @@
     "op": "go"
    },
    {
-    "op": "scan"
-   },
-   {
     "op": "cmd",
     "cmd": "jq"
+   },
+   {
+    "op": "scan"
    }
   ]
  }

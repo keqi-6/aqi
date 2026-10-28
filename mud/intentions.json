@@ -1,5 +1,22 @@
 [
  {
+  "id": "b2ac45cc",
+  "goal": "换个法子再问那人到底在哪儿",
+  "why": "我在群里说过",
+  "next": "",
+  "progress": 0.011666666666666659,
+  "status": "active",
+  "created": 1793163565.4581442,
+  "last": 1793163585.0858288,
+  "last_progress_at": 1793163585.0858324,
+  "ttl": 259200,
+  "source": "chat",
+  "kind": "quest",
+  "notes": [
+   "做了 drink → look shelf → north"
+  ]
+ },
+ {
   "id": "907ae52a",
   "goal": "答应：回头去看看",
   "why": "我答应过：柯祁",
