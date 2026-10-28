@@ -1269,6 +1269,22 @@ def test_selfstate_hulu():
     assert "葫芦" in selfstate.brief()
     runtime.save("selfstate", old)
 
+def test_private_no_group_summary():
+    from aqi.mind import selfstate
+    from aqi.social import qq_mind
+    from aqi.core import runtime
+    old_load, old_save, old_sum = runtime.load, runtime.save, qq_mind.summary
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    qq_mind.summary = lambda g: "群话题"
+    try:
+        selfstate.tick({"last_state": {"location": "正厅", "hp_num": {"water": 100, "food": 100}}}, {}, group="109")
+        assert "群话题" in selfstate.brief("qq")
+        assert "群话题" not in selfstate.brief("private")
+    finally:
+        runtime.load, runtime.save, qq_mind.summary = old_load, old_save, old_sum
+
 def test_selfstate_brief_surface():
     from aqi.mind import selfstate
     from aqi.core import runtime
@@ -1385,6 +1401,17 @@ def test_worlds_provenance():
     assert "亲身" in worlds.source_label("mud")
     assert "听说的" in worlds.source_label("qq")
     assert "不是你的经历" in worlds.provenance_note("heard")
+
+def test_world_self_statement():
+    from aqi.core import worlds
+    import aqi.mind.understand as U
+    old = U.parse
+    U.parse = lambda *a, **k: {"world": "mud", "speech_act": "statement",
+                               "needs_game_action": True, "target": "self", "reason": "自述"}
+    try:
+        assert not worlds.boundary_check("我在游戏里喝了水", "qq")["violation"]
+    finally:
+        U.parse = old
 
 def test_world_boundary():
     from aqi.core import worlds
