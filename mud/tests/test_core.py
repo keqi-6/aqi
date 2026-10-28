@@ -960,13 +960,19 @@ def test_safety():
 
 def test_growth_death():
     from aqi.mind import growth
-    w = {}
-    assert growth.note("你死了。", {}, w) == "dead"
-    assert w["dead"]
-    assert growth.note("你复活了。", {}, w) == "revive"
-    assert not w["dead"]
-    growth.note("你学会了「基本拳法」技能", {}, w)
-    assert "first_skill" in growth.milestones(w)
+    import bus
+    _p = bus.push
+    bus.push = lambda *a, **k: None
+    try:
+        w = {}
+        assert growth.note("你死了。", {}, w) == "dead"
+        assert w["dead"]
+        assert growth.note("你复活了。", {}, w) == "revive"
+        assert not w["dead"]
+        growth.note("你学会了「基本拳法」技能", {}, w)
+        assert "first_skill" in growth.milestones(w)
+    finally:
+        bus.push = _p
 
 def test_survival():
     from aqi.mind import survival as sv

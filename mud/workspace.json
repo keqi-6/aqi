@@ -4,25 +4,36 @@
    "focus": {
     "channel": "mud",
     "kind": "mud",
-    "text": "补信息：you在哪",
-    "score": 0.7,
-    "source": "info",
-    "since": 1793164193.2341058,
+    "text": "fill hulu → drink hulu",
+    "score": 0.5,
+    "source": "mud",
+    "since": 1793164312.153585,
     "ttl": 120,
-    "why": "不知道才要找",
+    "why": "",
     "repeat": 0
    },
    "items": [
     {
      "channel": "mud",
      "kind": "mud",
-     "text": "east → look",
+     "text": "补信息：you在哪",
+     "score": 0.7,
+     "source": "info",
+     "since": 1793164257.7580206,
+     "ttl": 120,
+     "why": "不知道才要找",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "look",
      "score": 0.5,
      "source": "mud",
-     "since": 1793164092.4303312,
+     "since": 1793164277.9240565,
      "ttl": 120,
      "why": "",
-     "repeat": 1
+     "repeat": 0
     },
     {
      "channel": "mud",
@@ -30,7 +41,7 @@
      "text": "补信息：Youkunyi在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793164193.2341058,
+     "since": 1793164290.4004016,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -41,7 +52,7 @@
      "text": "补信息：you在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793164193.2341058,
+     "since": 1793164290.4004016,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -49,16 +60,49 @@
     {
      "channel": "mud",
      "kind": "mud",
-     "text": "west → south → fill hulu",
+     "text": "补信息：Youkunyi在哪",
+     "score": 0.7,
+     "source": "info",
+     "since": 1793164292.8954973,
+     "ttl": 120,
+     "why": "不知道才要找",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "补信息：you在哪",
+     "score": 0.7,
+     "source": "info",
+     "since": 1793164292.8954973,
+     "ttl": 120,
+     "why": "不知道才要找",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "fill hulu → drink hulu",
      "score": 0.5,
      "source": "mud",
-     "since": 1793164208.255012,
+     "since": 1793164312.153585,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "mud",
+     "kind": "mud",
+     "text": "east → look",
+     "score": 0.5,
+     "source": "mud",
+     "since": 1793164313.9367862,
      "ttl": 120,
      "why": "",
      "repeat": 0
     }
    ],
-   "updated": 1793164208.255012
+   "updated": 1793164313.9367862
   },
   "qq": {
    "focus": null,
@@ -70,12 +114,12 @@
   {
    "channel": "mud",
    "kind": "mud",
-   "text": "补信息：you在哪",
-   "score": 0.7,
-   "source": "info",
-   "since": 1793164193.2341058,
+   "text": "fill hulu → drink hulu",
+   "score": 0.5,
+   "source": "mud",
+   "since": 1793164312.153585,
    "ttl": 120,
-   "why": "不知道才要找",
+   "why": "",
    "repeat": 0
   }
  ],

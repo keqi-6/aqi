@@ -38,6 +38,11 @@ def note(out, state=None, world=None):
             memories.remember("我死了：" + t[-80:], 0.7)
         except Exception:
             pass
+        try:
+            import bus
+            bus.push("mud", "death", "我死了", type="death", salience=1.0)
+        except Exception:
+            pass
         return "dead"
     if world.get("dead") and any(k in t for k in REVIVE):
         world["dead"] = False

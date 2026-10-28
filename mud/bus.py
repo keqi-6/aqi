@@ -7,9 +7,11 @@ import json, os, time, threading
 BUS = MUD + "/bus.jsonl"
 _lock = threading.Lock()
 
-def push(source, kind, text, who=""):
+def push(source, kind, text, who="", **fields):
+    """所有经历的统一入口。fields 可带 type/refs/salience/confidence/world 等结构化信息。"""
     rec = {"ts": time.time(), "t": time.strftime("%m-%d %H:%M"), "source": source,
            "kind": kind, "who": who, "text": str(text)[:300]}
+    rec.update({k: v for k, v in fields.items() if v is not None})
     with _lock:
         with open(BUS, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")

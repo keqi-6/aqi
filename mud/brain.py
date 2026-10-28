@@ -313,7 +313,7 @@ def _refresh(st, world):
                 try:
                     memories.remember(f"完成了一次任务：{_q.get('name')}", 0.75)
                 except Exception: pass
-                bus.push("mud", "quest_done", _q.get("name", ""))
+                bus.push("mud", "quest_done", _q.get("name", ""), type="task", salience=0.8)
             world["quest"] = _q
             try:
                 _act = str(_q.get("action") or "")
@@ -420,14 +420,26 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 return True, f"按计划（{_goal[:14]}）：{_stp}", _b, [_stp], _o
     except Exception:
         pass
+    # 快路径：熟练习惯先做，命中就不进入慢思考
+    try:
+        from aqi.mind import habits as _hb
+        _h = _hb.best(st, world)
+        if _h and _hb.allow(_h.get("cmd"), st):
+            _bf, _ = observe(full=True)
+            _o = send_wait(_h["cmd"][:40])
+            _af, _ = observe(full=True)
+            _hb.note_result(_h["cmd"], _bf, _af)
+            _ok = not bool(re.search(r"什么？|你不能|没有这样|没有这个|听不懂", _o or ""))
+            return _ok, "习惯：" + _h["cmd"], _bf, [_h["cmd"]], _o
+    except Exception:
+        pass
     try:
         pathmem = worldmap.summary(worldmap.load(), st.get("location") or "")
     except Exception:
         pathmem = ""
     try:
-        cands = attention.candidates(st, world, [], None,
-                                     objectives=objectives.pending(), hp_status=st.get("status_words"))
-        world["attention"] = [{"想": n, "权重": round(sc, 2)} for n, sc, _ in cands[:4]]
+        _b = (world.get("workspace") or {}).get("broadcast") or []
+        world["attention"] = [{"想": x.get("text", ""), "权重": round(float(x.get("score") or 0), 2)} for x in _b[:4]]
     except Exception:
         world["attention"] = []
     try:
@@ -971,13 +983,13 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                 else:
                     _qf5.note_action(world, _qa5)
                     try:
-                        bus.push("mud", "quest", "任务推进：" + str(world.get("jq_hint") or _qa5)[:60], loc)
+                        bus.push("mud", "quest", "任务推进：" + str(world.get("jq_hint") or _qa5)[:60], loc, type="task", salience=0.8)
                     except Exception:
                         pass
                     world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
     except Exception:
         pass
-    bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc)
+    bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc, type="action", salience=0.4)
     try:
         from aqi.mind import workspace as _ws2
         _ws2.offer("mud", what or "在江湖里", 0.5, "mud")

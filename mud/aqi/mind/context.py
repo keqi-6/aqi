@@ -148,6 +148,16 @@ def _b_reg(state, world):
     except Exception:
         return "", 0.0
 
+def _b_broadcast(state, world):
+    try:
+        from aqi.mind import workspace as _w
+        b = _w.broadcast()
+        if b:
+            return ([{"channel": x.get("channel"), "text": x.get("text"), "why": x.get("why")} for x in b[:4]], 0.95)
+    except Exception:
+        pass
+    return [], 0.0
+
 def _b_exp(state, world):
     try:
         from aqi.mind import experience
@@ -169,6 +179,7 @@ BLOCKS = {
     "你现在的样子": (120, _b_card),
     "走过的路": (150, _b_map),
     "语域": (80, _b_reg),
+    "此刻广播": (80, _b_broadcast),
     "经验": (110, _b_exp),
     "找地方": (90, _b_nav),
     "教训": (70, _b_lesson),
