@@ -1605,6 +1605,20 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 69. QQ 侧部署与 reload（2026-10-29）
+
+- 发现：AstrBot 加载的是 `/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py`，与仓库是**两份拷贝**，不是软链；此前 TAG/ROUTE/PRIV 代码未生效。
+- 处理：备份 host 插件到 `/tmp/persona_live_main.py.bak-20261028-164637`，把仓库版本同步过去（md5 一致），重启 AstrBot。
+- 结果：AstrBot PID **21106**；6185/6199 均开；日志 `Loading plugin astrbot_plugin_persona_live`；`healthcheck` 全绿。
+- Live 验证（不记录私聊内容）：
+  - 新 QQ 私聊入站事件：`channel=qq:private, visibility=private, addressed=True, id`；
+  - 出站事件：`channel=qq:private, visibility=private, id`；
+  - `persona_live` 注入 313ms，端到端 4s（单条样本）。
+- 结论：TAG1/TAG2/PRIV1 已 live；ROUTE1 的 `fix_period` 也随插件加载。
+- 仍未做：`SYS_GROUP` 里仍有“两边不通”的旧提示，需 ATT1/VOICE 改；private 内容不落日志摘要。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
