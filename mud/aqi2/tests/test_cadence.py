@@ -22,6 +22,12 @@ def test_mcp_uses_cli_body():
         "mcp 不能自建 Body"
 
 
+def test_plugin_wander_uses_cli_brain():
+    s = _read("plugins/astrbot_plugin_persona_live/main.py")
+    assert "aqi2/cli_brain.py" in s, "QQ 去转转也必须走 cli_brain"
+    assert "/mud/brain.py" not in s, "QQ 走 brain.py 会开第二身体"
+
+
 def test_daemon_shell_syntax():
     subprocess.check_call(["bash", "-n", os.path.join(ROOT, "mud", "daemon.sh")])
 

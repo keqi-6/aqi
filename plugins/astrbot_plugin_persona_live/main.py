@@ -11,7 +11,7 @@ if "/opt/qqbot/mud" not in _sys.path:
 
 STATE = "/opt/qqbot/mud/state.json"
 JOURNAL = "/opt/qqbot/legacy/journal.jsonl"
-AGENT = "/opt/qqbot/mud/brain.py"
+AGENT = "/opt/qqbot/mud/aqi2/cli_brain.py"
 
 
 from aqi.core import llmcfg
@@ -646,7 +646,8 @@ class PersonaLive(Star):
 
         def run():
             env = dict(os.environ, STEPS="5")
-            subprocess.run(["python3", AGENT], env=env, timeout=300,
+            subprocess.run(["python3", AGENT, "--steps", str(env.get("STEPS", "1"))],
+                           env=env, timeout=300,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         try:
