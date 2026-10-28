@@ -566,7 +566,13 @@ class PersonaLive(Star):
                 try:
                     import threading as _th
                     from aqi.social import commitments as _cmt2
-                    _th.Thread(target=_cmt2.extract, args=(text, event.get_sender_name() or ""), daemon=True).start()
+                    _eid = event.get_extra("aqi_event_id", "") or ""
+                    _meta_c = {"group_id": _gid_out or None,
+                               "visibility": "private" if _priv_out else "public",
+                               "refs": [_eid] if _eid else []}
+                    _th.Thread(target=_cmt2.extract,
+                               args=(text, event.get_sender_name() or "", _meta_c),
+                               daemon=True).start()
                     _cmt2.check_message(text)
                 except Exception:
                     pass

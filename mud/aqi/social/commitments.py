@@ -18,14 +18,18 @@ def keywords(what):
 
 _NON = ("动身", "走了", "我去了", "回来再", "再聊", "回见", "先这样", "去去就回", "待会说", "回头聊")
 
-def add(what, to="", when="", source=""):
+def add(what, to="", when="", source="", meta=None):
     what = str(what or "").strip()
     if not what or len(what) <= 3 or what in _NON or any(x in what for x in _NON): return None
     d = load()
     for c in d:
-        if c.get("what") == what and c.get("status") == "open": return c
+        if c.get("what") == what and c.get("status") == "open":
+            c.setdefault("meta", {}).update(meta or {})
+            runtime.save(KEY, d)
+            return c
     c = {"id": str(int(time.time() * 1000))[-8:], "what": what[:80], "kw": keywords(what), "to": str(to)[:30],
-         "when": str(when)[:30], "source": str(source)[:60], "ts": time.time(), "status": "open"}
+         "when": str(when)[:30], "source": str(source)[:60], "ts": time.time(), "status": "open",
+         "meta": dict(meta or {})}
     try:
         from aqi.mind import intentions as I
         c["intent_goal"] = "答应：" + what[:30]
@@ -64,7 +68,7 @@ def match_action(cmds, loc=""):
     for c in open_items():
         kw = c.get("kw") or keywords(c.get("what", ""))
         if kw and kw in text and _verify(c, text):
-            close(c["id"], "做了：" + str(loc or "")[:20]); hit.append(c)
+            close(c["id"], "做了：" + str(loc or "")[:20], source="mud"); hit.append(c)
     return hit
 
 def check_message(text):
@@ -74,7 +78,7 @@ def check_message(text):
     for c in open_items():
         kw = c.get("kw") or keywords(c.get("what", ""))
         if kw and kw in t and _verify(c, t):
-            close(c["id"], "回复里提到"); hit.append(c)
+            close(c["id"], "回复里提到", source="qq"); hit.append(c)
     return hit
 
 def expire_open(days=7):
@@ -99,7 +103,7 @@ def expire_open(days=7):
     if lost: runtime.save(KEY, d)
     return lost
 
-def close(cid, why=""):
+def close(cid, why="", source="mud"):
     d = load(); hit = None
     for c in d:
         if c.get("id") == cid:
@@ -113,16 +117,38 @@ def close(cid, why=""):
                 I.complete(it["id"], "承诺有进展"); break
     except Exception:
         pass
+    meta = hit.get("meta") or {}
+    if meta:
+        try:
+            import bus
+            bus.push(source, "commitment_done", "兑现承诺：" + str(hit.get("what") or ""),
+                     who="", type="commitment", commitment_id=hit.get("id"),
+                     refs=meta.get("refs") or None,
+                     group_id=meta.get("group_id") or None,
+                     visibility=meta.get("visibility") or None)
+        except Exception:
+            pass
+        try:
+            from aqi.memory import facade
+            facade.remember_event(
+                "兑现承诺：" + str(hit.get("what") or ""),
+                world=("mud" if source == "mud" else "qq"),
+                source="commitment", importance=0.6, kind="promise_done",
+                refs=meta.get("refs") or None,
+                meta={"commitment_id": hit.get("id"), "evidence": str(why)[:80],
+                      "group_id": meta.get("group_id"), "visibility": meta.get("visibility")})
+        except Exception:
+            pass
     return hit
 
-def extract(text, who=""):
+def extract(text, who="", meta=None):
     t = str(text or "").strip()
     if not t: return None
     try:
         from aqi.mind import understand
         out = understand.parse("commitment", t, {}, {})
         if out and out.get("has") and out.get("what") and out.get("concrete", True):
-            return add(out["what"], out.get("to") or who, out.get("when") or "", t[:60])
+            return add(out["what"], out.get("to") or who, out.get("when") or "", t[:60], meta=meta)
     except Exception:
         pass
     return None
