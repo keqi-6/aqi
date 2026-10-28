@@ -6,8 +6,11 @@ from aqi2.result import judge
 from aqi2.feedback import learn
 
 def one_turn(session):
-    body = session.body()
-    room = session.room()
+    try:
+        body = session.body()
+        room = session.room()
+    except Exception as e:
+        return {"error": f"{type(e).__name__}: {e}"}
     inv_obs = session.run("i")
     inv = inv_obs.get("inventory") or []
     drv, cands = choose(body, room, inv)

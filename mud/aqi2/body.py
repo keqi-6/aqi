@@ -3,39 +3,39 @@ from dataclasses import dataclass, asdict
 
 @dataclass
 class Body:
-    water: int = 0
-    max_water: int = 300
-    food: int = 0
-    max_food: int = 300
-    qi: int = 0
-    max_qi: int = 100
-    jing: int = 0
-    max_jing: int = 125
-    jingli: int = 0
-    max_jingli: int = 100
-    neili: int = 0
-    max_neili: int = 0
+    water: int | None = None
+    max_water: int | None = None
+    food: int | None = None
+    max_food: int | None = None
+    qi: int | None = None
+    max_qi: int | None = None
+    jing: int | None = None
+    max_jing: int | None = None
+    jingli: int | None = None
+    max_jingli: int | None = None
+    neili: int | None = None
+    max_neili: int | None = None
     status: str = ""
 
     @classmethod
     def from_hp(cls, parsed):
-        def g(k, d=0):
+        def g(k, d=None):
             v = parsed.get(k)
             return int(v) if isinstance(v, (int, float)) else d
         return cls(
-            water=g("water"), max_water=g("max_water", 300),
-            food=g("food"), max_food=g("max_food", 300),
-            qi=g("qi"), max_qi=g("max_qi", 100),
-            jing=g("jing"), max_jing=g("max_jing", 125),
-            jingli=g("jingli"), max_jingli=g("max_jingli", 100),
+            water=g("water"), max_water=g("max_water"),
+            food=g("food"), max_food=g("max_food"),
+            qi=g("qi"), max_qi=g("max_qi"),
+            jing=g("jing"), max_jing=g("max_jing"),
+            jingli=g("jingli"), max_jingli=g("max_jingli"),
             neili=g("neili"), max_neili=g("max_neili"),
             status=str(parsed.get("status_text") or ""),
         )
 
     def ratio(self, key):
-        cur = getattr(self, key, 0)
-        mx = getattr(self, "max_" + key, 0) or 0
-        return (cur / mx) if mx else 0.0
+        cur = getattr(self, key, None)
+        mx = getattr(self, "max_" + key, None)
+        return (cur / mx) if (cur is not None and mx) else None
 
     def to_dict(self):
         return asdict(self)

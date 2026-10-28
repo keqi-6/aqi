@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field, asdict
 import re
 
-ERROR = re.compile(r"什么？|你不能|没有这样|不能进|进不去|男子的厢房|女子的厢房|走不动|不在这里|没有这个")
+ERROR = re.compile(r"什么？|你不能|没有这样|不能进|进不去|男子的厢房|女子的厢房|走不动|不在这里|没有这个|没有东西可以解渴|是空的|已经空|喝太多|吃太饱")
 
 @dataclass
 class ActionResult:
@@ -27,7 +27,7 @@ def judge(cmd, before, after, raw):
     a = after or {}
     changed = {}
     for k in ("water", "food", "qi", "jing", "jingli", "neili"):
-        if b.get(k) != a.get(k):
+        if k in b and k in a and b.get(k) is not None and a.get(k) is not None and b.get(k) != a.get(k):
             changed[k] = (b.get(k), a.get(k))
     if b.get("location") != a.get("location"):
         changed["location"] = (b.get("location"), a.get("location"))

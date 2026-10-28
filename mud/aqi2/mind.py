@@ -23,6 +23,9 @@ class Candidate:
 def drives(body):
     wet = body.ratio("water")
     food = body.ratio("food")
+    # 未知不是 0，也不是满：用中间值，避免假装知道
+    if wet is None: wet = 0.5
+    if food is None: food = 0.5
     tired = 0.65 if "疲倦" in (body.status or "") else 0.2
     return Drive(
         water=max(0.0, 0.85 - wet),
