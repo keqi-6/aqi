@@ -326,6 +326,22 @@ def test_behavior():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_belief():
+    from aqi.mind import belief as B
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        assert B.info("room", "A")["conf"] == 0
+        B.observe("room", "A"); c1 = B.info("room", "A")["conf"]
+        B.observe("room", "A"); c2 = B.info("room", "A")["conf"]
+        assert c2 > c1 > 0
+        assert B.stale("room", "B", 1)
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_workspace():
     from aqi.mind import workspace as W
     from aqi.core import runtime

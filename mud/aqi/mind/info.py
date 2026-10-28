@@ -91,10 +91,19 @@ def choose(state, world, npcs=None):
                 return [{"kind": "ask", "cmd": f"ask {n} about {topic}", "why": f"问{n}哪有床", "need": "sleep", "info": "bed_location"}]
     except Exception:
         pass
-    # 3) 探索没走过的地方
+    # 3) 探索：按信息气味排序；久待同一处先换地方
     fr = world.get("frontier") or []
     if fr:
-        return [{"kind": "move", "cmd": fr[0], "why": "没床的信息，往没走过的地方找", "need": "sleep", "info": "bed_location"}]
+        try:
+            from aqi.mind import belief as _b
+            sc = _b.scent(state, world)
+            _d = sc[0]["dir"] if sc else fr[0]
+            _why = "往气味更强的方向找" if sc and sc[0]["scent"] > 0.3 else "没信息，往没走过的地方找"
+        except Exception:
+            _d, _why = fr[0], "没信息，往没走过的地方找"
+        if int(world.get("stay_count") or 0) >= 6:
+            _why = "在一个地方待太久了，换个方向"
+        return [{"kind": "move", "cmd": _d, "why": _why, "need": "sleep", "info": "bed_location"}]
     # 4) 看 jq（可能给隐藏线索）
     if time.time() - float(world.get("jq_ts") or 0) > 600:
         return [{"kind": "jq", "cmd": "jq", "why": "问不到床，看看任务有没有线索", "need": "sleep", "info": "bed_location"}]

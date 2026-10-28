@@ -60,6 +60,13 @@ def stage_retrieve(ctx, state, world):
             pass
     _shop_now = world.get("shop") or []
     _shop_mem = world.get("shop_memory") or []
+    try:
+        from aqi.mind import belief as _b
+        if _shop_mem and _b.stale("shop", loc, 24):
+            _shop_mem = []
+            cands.append({"kind": "info", "cmd": "list", "why": "记忆里的货过期了，重新看看", "need": "info"})
+    except Exception:
+        pass
     if not _shop_now and any(w in loc for w in ("铺", "店", "行")) and not _shop_mem:
         cands.append({"kind": "info", "cmd": "list", "why": "进店了，先看看卖什么", "need": "info"})
     elif not _shop_now and _shop_mem:

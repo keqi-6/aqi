@@ -18,6 +18,12 @@ def save(d):
     json.dump(d, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 def see_room(m, name, desc="", exits=None, items=None, npcs=None):
+    try:
+        from aqi.mind import belief as _b
+        _b.observe("room", name); _b.note_landmark(name)
+        for n in (npcs or []): _b.observe("npc", n)
+    except Exception:
+        pass
     if not name or name == "未知": return m
     r = m["rooms"].setdefault(name, {"first": time.strftime("%m-%d %H:%M"), "visits": 0,
                                      "desc": "", "items": [], "npcs": [], "exits": []})

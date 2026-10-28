@@ -79,7 +79,13 @@ def places(kind, start, map_data=None):
         if any(w in name for w in want) or name in learned().get(kind, []):
             seq = route.steps(start, name)
             if seq:
-                found.append({"room": name, "route": route.describe_steps(start, name),
+                _cf = 1.0
+                try:
+                    from aqi.mind import belief as _b
+                    _cf = _b.info("room", name)["conf"] or 0.3
+                except Exception:
+                    pass
+                found.append({"room": name, "conf": _cf, "route": route.describe_steps(start, name),
                               "first": seq[0][0], "steps": [d for d, _ in seq]})
     return found[:3]
 
