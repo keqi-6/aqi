@@ -1,12 +1,13 @@
 """世界边界：QQ 是聊天室，MUD 是另一个世界。防止她把群友当成同路的人。"""
 import re
 
-DIRECTION = re.compile(r"(怎么走|往哪走|怎么去|带我去|你们在哪|你在哪|哪条路|怎么过去|同路|一起走|一起来|过来吧|水源|哪里有水|哪儿有水|水在哪|河在哪|井在哪)")
+DIRECTION = re.compile(r"(怎么走|往哪走|怎么去|带我去|你们在哪|你在哪|哪条路|怎么过去|同路|一起走|一起来|过来吧)")
+WATER_Q = re.compile(r"((水源|水|井|河|湖).{0,8}(在哪|哪儿|哪里|哪边|怎么走|怎么去|有吗|有没有)|(哪|怎么).{0,8}(水源|井|河|湖))")
 GAME = re.compile(r"(游戏|江湖|谷|镇上|客栈|酒铺|树林|溪|河|湖|井|水源|水快|MUD|北侠|任务|副本)")
 
 def asking_group_for_directions(reply, latest_msg=""):
     r = reply or ""
-    if not DIRECTION.search(r):
+    if not (DIRECTION.search(r) or WATER_Q.search(r)):
         return False
     # 回复里在问路，且当前话题沾游戏 → 判定为"拿群友当同路的人"
     return bool(GAME.search(r) or GAME.search(latest_msg or ""))
