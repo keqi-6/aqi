@@ -196,6 +196,13 @@ def stage_retrieve(ctx, state, world):
                                           "plan_steps": [(x[0] if isinstance(x, (list, tuple)) else x) for x in _seq]})
                     _f = _nav3.find_npc(_npc, state.get("location") or "")
                     if not _f:
+                        try:
+                            from aqi.mind import affordance as _afd2
+                            for _ac in _afd2.for_room(state.get("location") or "")[:2]:
+                                cands.append({"kind": "interact", "cmd": _ac, "why": f"这里能：{_ac}", "need": "quest",
+                                              "goal": f"找{_npc}"})
+                        except Exception:
+                            pass
                         from aqi.mind import info as _info_q3
                         _info_q3.want("npc:" + _npc, "找到" + _npc, _npc + "在哪")
                         for _q in _info_q3.choose("npc:" + _npc, state, world, state.get("npcs") or [],

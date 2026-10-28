@@ -4,7 +4,7 @@
   "text": "objective:去镇上看看有没有活接",
   "score": 0.9,
   "why": "她自己说要做的",
-  "since": 1793155005.3197458,
+  "since": 1793155484.7533567,
   "ttl": 120
  },
  "candidates": [
@@ -28,10 +28,10 @@
   },
   {
    "kind": "attention",
-   "text": "去east看看",
+   "text": "去south看看",
    "score": 0.6,
    "why": "待了太久，该走走了"
   }
  ],
- "updated": 1793155025.9542744
+ "updated": 1793155560.8983746
 }

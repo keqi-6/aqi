@@ -507,6 +507,12 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     for c in (d.get("plan") or [d.get("cmd")]):
         c = str(c).strip()
         if not c: continue
+        if c.strip().lower() == "sleep":
+            try:
+                from aqi.mind import info as _info_s
+                if not _info_s.bed_here(st): continue
+            except Exception:
+                pass
         m = re.match(r"^(get|drink|eat|fill)\s+(.+)$", c, re.I)
         if m: c = m.group(1).lower() + " " + m.group(2).lower()
         cmds.append(c)
@@ -786,6 +792,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     world["last_out"] = (allout or "")[-400:]
+    try:
+        from aqi.mind import affordance as _afd
+        _afd.learn(before.get("location") or st.get("location") or "", allout or "")
+    except Exception:
+        pass
     try:
         if gparse.money_flags(allout or "").get("broke"):
             world["broke"] = True

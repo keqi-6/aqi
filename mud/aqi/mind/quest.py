@@ -15,6 +15,9 @@ def _action(text):
     t = str(text or "")
     m = re.search(r"\bask\s+([A-Za-z0-9_]+)\s+about\s+([^\s，。；,;]+)", t, re.I)
     if m: return f"ask {m.group(1)} about {m.group(2)}"
+    # 游戏把可执行动作写在括号里，例如 (knock gate)
+    m = re.search(r"\(([a-z][a-z ]{1,24})\)", t)
+    if m: return m.group(1).strip()
     m = re.search(r"(?:去|到)([\u4e00-\u9fa5A-Za-z0-9]{1,10})", t)
     if m and any(k in t for k in ("找", "打听", "看看", "一趟", "救", "送")): return None
     return None

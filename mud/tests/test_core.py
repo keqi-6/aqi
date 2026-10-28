@@ -356,6 +356,21 @@ def test_habit_guard():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_affordance():
+    from aqi.mind import affordance as A
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        acts = A.extract("一扇红漆大门……似乎可以敲门。(knock gate)")
+        assert acts == ["knock gate"]
+        A.learn("山庄大门", "(knock gate)")
+        assert "knock gate" in A.for_room("山庄大门")
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_learn_cmd():
     from aqi.mind import learn_cmd as L
     from aqi.core import runtime
@@ -716,6 +731,11 @@ def test_npc_place():
     assert w["npc_places"]["yahuan"] == "山庄大门"
     runtime.save("world", {k: v for k, v in w.items() if k != "npc_places"})
 
+def test_quest_paren():
+    from aqi.mind import quest as q
+    a = q.parse("再次敲门(knock gate)，去见山庄庄主")
+    assert a["has_task"] and a["action"] == "knock gate"
+
 def test_questflow():
     from aqi.mind import questflow as Q
     w = {}
@@ -816,7 +836,7 @@ def test_social_bridge():
     runtime.save("qq_activity", {"last_in": now, "last_out": now})
     d = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d["想说话"] < 0.2
-    runtime.save("qq_activity", {"last_in": 0, "last_out": 0})
+    runtime.save("qq_activity", {"last_in": 1, "last_out": 1})
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 

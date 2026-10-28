@@ -82,5 +82,41 @@
    "note": "对方想找人问睡觉的地方，却找不到 gate 这个人。"
   },
   "ts": 1793154897.5319586
+ },
+ "c0978ffe59a49700": {
+  "out": {
+   "about": "向阿姝打听厢房的消息，但对方没听说过",
+   "place": "",
+   "direction": "",
+   "is_bed": true,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向阿姝询问厢房的事，她表示从未听说过。"
+  },
+  "ts": 1793155413.0006108
+ },
+ "878d41cec9615530": {
+  "out": {
+   "about": "向阿姝打听厢房的消息，但对方不知道",
+   "place": "",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向阿姝询问厢房的事，她一脸茫然，同时传来非雨被韩员外派去行刺的谣言。"
+  },
+  "ts": 1793155532.6177917
+ },
+ "5eb8a21b9fd5cb62": {
+  "out": {
+   "about": "向游鲲翼打听任务消息，对方拒绝回答",
+   "place": "尚武堂",
+   "direction": "",
+   "is_bed": false,
+   "is_shop": false,
+   "is_water": false,
+   "note": "你向游鲲翼打听任务，他皱眉让你去问别人。"
+  },
+  "ts": 1793155536.151911
  }
 }

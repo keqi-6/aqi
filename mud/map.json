@@ -78,12 +78,11 @@
   },
   "集镇小道": {
    "first": "10-27 13:11",
-   "visits": 64,
+   "visits": 68,
    "desc": "",
    "items": [],
    "npcs": [
-    "gate",
-    "Laisira"
+    "gate"
    ],
    "exits": [
     "northeast",
@@ -93,7 +92,7 @@
     "north",
     "east"
    ],
-   "last": "10-28 10:37"
+   "last": "10-28 10:41"
   },
   "杂货铺": {
    "first": "10-27 13:29",
@@ -113,12 +112,14 @@
   },
   "山庄大门": {
    "first": "10-27 14:52",
-   "visits": 21,
+   "visits": 33,
    "desc": "",
    "items": [],
    "npcs": [
-    "gate",
-    "Laisira"
+    "A shu",
+    "You kunyi",
+    "Oldplayer",
+    "sthn"
    ],
    "exits": [
     "south",
@@ -126,7 +127,7 @@
     "west",
     "north"
    ],
-   "last": "10-28 10:36"
+   "last": "10-28 10:44"
   },
   "酒铺": {
    "first": "10-27 15:07",
@@ -199,6 +200,25 @@
     "southwest"
    ],
    "last": "10-28 10:32"
+  },
+  "尚武堂": {
+   "first": "10-28 10:44",
+   "visits": 6,
+   "desc": "",
+   "items": [
+    "Ye guo"
+   ],
+   "npcs": [
+    "A shu",
+    "You kunyi"
+   ],
+   "exits": [
+    "south",
+    "north",
+    "east",
+    "west"
+   ],
+   "last": "10-28 10:46"
   }
  },
  "edges": {
@@ -228,7 +248,9 @@
   "未明谷|up": "缓坡",
   "缓坡|up": "集镇小道",
   "集镇小道|northeast": "药铺",
-  "药铺|southwest": "集镇小道"
+  "药铺|southwest": "集镇小道",
+  "山庄大门|north": "尚武堂",
+  "尚武堂|south": "岩桂花园"
  },
  "blocked": {}
 }
