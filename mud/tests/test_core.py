@@ -1155,6 +1155,23 @@ def test_social_bridge():
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 
+def test_localmap_semantic():
+    from aqi.mind import worldmap
+    import aqi.mind.understand as U
+    old, old_load, old_save = U.parse, worldmap.load, worldmap.save
+    mem = {"rooms": {}, "edges": {}, "blocked": {}}
+    worldmap.load = lambda: mem
+    worldmap.save = lambda d: None
+    U.parse = lambda *a, **k: {"rooms": ["甲", "乙"], "edges": [
+        {"from": "甲2", "to": "乙3", "dir": "east"}]}
+    try:
+        r = worldmap.learn_localmap("假地图", semantic=True)
+        assert r["source"] == "llm"
+        assert mem["edges"].get("甲|east") == "乙"
+        assert mem["edges"].get("乙|west") == "甲"
+    finally:
+        U.parse, worldmap.load, worldmap.save = old, old_load, old_save
+
 def test_recent_game():
     import bus as _bus
     from aqi.mind import selfstate
@@ -1168,6 +1185,36 @@ def test_recent_game():
         assert rows and "闯荡江湖" in rows[0]["text"]
     finally:
         _bus.recent = old
+
+def test_guidance():
+    from aqi.mind import guidance as G
+    w = {}
+    G.start(w, [{"dir": "south", "landmark": "桥", "to": "集镇小道"},
+                {"dir": "east", "landmark": "", "to": "票号"}], "票号")
+    assert G.active(w)
+    v = G.verify(w, {"location": "正厅"}, {"location": "集镇小道"}, "")
+    assert v["ok"]
+    G.advance(w)
+    v = G.verify(w, {"location": "集镇小道"}, {"location": "杂货铺"}, "")
+    # 预计票号但到了杂货铺：应判失败，不盲信
+    assert not v["ok"]
+    G.note(w, False, "走错")
+    G.note(w, False, "再错")
+    assert w["guidance"]["lost"]
+
+def test_guidance_from_answer():
+    from aqi.mind import guidance as G
+    import aqi.mind.understand as U
+    old = U.parse
+    U.parse = lambda *a, **k: {"target": "票号", "confidence": 0.6, "steps": [
+        {"dir": "south", "landmark": "长廊", "to": "长廊"},
+        {"dir": "east", "landmark": "", "to": "票号"}]}
+    try:
+        w = {}
+        g = G.learn_from_answer(w, "往南走到长廊，再往东就是票号", {})
+        assert g and G.active(w) and len(g["steps"]) == 2
+    finally:
+        U.parse = old
 
 def test_interview():
     from aqi.mind import interview

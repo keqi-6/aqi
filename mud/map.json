@@ -226,12 +226,13 @@
   },
   "岩桂花园": {
    "first": "10-28 10:47",
-   "visits": 66,
+   "visits": 78,
    "desc": "",
    "items": [],
    "npcs": [
-    "gate",
-    "Ya huan"
+    "Unclepy",
+    "A shu",
+    "You kunyi"
    ],
    "exits": [
     "south",
@@ -239,7 +240,7 @@
     "east",
     "west"
    ],
-   "last": "10-28 12:42",
+   "last": "10-28 13:30",
    "shop": [
     {
      "name": "牛皮酒袋",
@@ -279,7 +280,7 @@
   },
   "长廊": {
    "first": "10-28 11:06",
-   "visits": 4,
+   "visits": 6,
    "desc": "",
    "items": [],
    "npcs": [
@@ -289,14 +290,15 @@
    "exits": [
     "north"
    ],
-   "last": "10-28 12:41"
+   "last": "10-28 13:22"
   },
   "柳秀山庄正厅": {
    "first": "10-28 04:32",
-   "visits": 53,
+   "visits": 55,
    "desc": "",
    "items": [],
    "npcs": [
+    "Unclepy",
     "A shu",
     "You kunyi"
    ],
@@ -306,7 +308,7 @@
     "south",
     "east"
    ],
-   "last": "10-28 13:15",
+   "last": "10-28 13:22",
    "shop": [
     {
      "name": "基本轻功",
@@ -314,6 +316,66 @@
      "price": "不足挂齿"
     }
    ]
+  },
+  "藏书阁": {
+   "first": "localmap",
+   "visits": 0,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [],
+   "source": "localmaps",
+   "conf": 0.55
+  },
+  "男浴室": {
+   "first": "localmap",
+   "visits": 0,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [],
+   "source": "localmaps",
+   "conf": 0.55
+  },
+  "东厢房": {
+   "first": "localmap",
+   "visits": 0,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [],
+   "source": "localmaps",
+   "conf": 0.55
+  },
+  "当铺": {
+   "first": "localmap",
+   "visits": 0,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [],
+   "source": "localmaps",
+   "conf": 0.55
+  },
+  "票号": {
+   "first": "localmap",
+   "visits": 0,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [],
+   "source": "localmaps",
+   "conf": 0.55
+  },
+  "扬州": {
+   "first": "localmap",
+   "visits": 0,
+   "desc": "",
+   "items": [],
+   "npcs": [],
+   "exits": [],
+   "source": "localmaps",
+   "conf": 0.55
   }
  },
  "edges": {
@@ -344,7 +406,6 @@
   "缓坡|up": "集镇小道",
   "集镇小道|northeast": "药铺",
   "药铺|southwest": "集镇小道",
-  "山庄大门|north": "尚武堂",
   "尚武堂|south": "柳秀山庄正厅",
   "岩桂花园|north": "柳秀山庄正厅",
   "西厢房|north": "尚武堂",
@@ -353,11 +414,27 @@
   "岩桂花园|south": "长廊",
   "长廊|north": "岩桂花园",
   "柳秀山庄正厅|north": "尚武堂",
-  "柳秀山庄正厅|west": "西厢房",
   "西厢房|east": "柳秀山庄正厅",
   "柳秀山庄正厅|south": "岩桂花园",
   "柳秀山庄正厅|": "尚武堂",
-  "尚武堂|north": "柳秀山庄正厅"
+  "尚武堂|north": "柳秀山庄正厅",
+  "藏书阁|south": "柳秀山庄正厅",
+  "男浴室|south": "西厢房",
+  "东厢房|north": "女浴室",
+  "柳秀山庄正厅|east": "东厢房",
+  "东厢房|west": "柳秀山庄正厅",
+  "长廊|south": "山庄大门",
+  "当铺|east": "山庄大门",
+  "山庄大门|west": "当铺",
+  "山庄大门|east": "票号",
+  "票号|west": "山庄大门",
+  "药铺|north": "集镇小道",
+  "杏子林|north": "集镇小道",
+  "扬州|east": "杏子林",
+  "杏子林|west": "扬州",
+  "酒铺|north": "杏子林",
+  "柳秀山庄正厅|west": "西厢房",
+  "山庄大门|north": "长廊"
  },
  "blocked": {}
 }

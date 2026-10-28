@@ -7,26 +7,26 @@
   "knows": [],
   "note": "",
   "who": "柯祁",
-  "ts": 1793164700.1798668
+  "ts": 1793165621.6862304
  },
  "柯祁.": {
   "addressed": false,
   "sentiment": 0.0,
   "intent": "闲聊",
-  "about": "可以可以",
+  "about": "把nerou的仓库发我看看",
   "knows": [],
   "note": "",
   "who": "柯祁.",
-  "ts": 1793164570.0723107
+  "ts": 1793165004.9003186
  },
  "shunny.": {
   "addressed": false,
   "sentiment": 0.0,
   "intent": "闲聊",
-  "about": "惊了",
+  "about": "活在游戏世界和打游戏区别很大吗",
   "knows": [],
   "note": "",
   "who": "shunny.",
-  "ts": 1793163596.6284409
+  "ts": 1793165019.6054215
  }
 }

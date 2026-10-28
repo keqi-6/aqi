@@ -4,10 +4,10 @@
    "focus": {
     "channel": "mud",
     "kind": "mud",
-    "text": "补信息：you在哪",
+    "text": "补信息：票号在哪",
     "score": 0.7,
     "source": "info",
-    "since": 1793164516.4457123,
+    "since": 1793165464.081919,
     "ttl": 120,
     "why": "不知道才要找",
     "repeat": 0
@@ -16,43 +16,10 @@
     {
      "channel": "mud",
      "kind": "mud",
-     "text": "补信息：西厢房在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793164553.5514371,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "补信息：票号在哪",
-     "score": 0.7,
-     "source": "info",
-     "since": 1793164553.5514371,
-     "ttl": 120,
-     "why": "不知道才要找",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "west → south → look",
-     "score": 0.5,
-     "source": "mud",
-     "since": 1793164597.3747447,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "mud",
-     "kind": "mud",
      "text": "补信息：Youkunyi在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793164602.6766171,
+     "since": 1793165464.081919,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -63,7 +30,7 @@
      "text": "补信息：you在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793164602.6766171,
+     "since": 1793165464.081919,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -74,7 +41,7 @@
      "text": "补信息：西厢房在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793164602.6766171,
+     "since": 1793165464.081919,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -85,7 +52,7 @@
      "text": "补信息：票号在哪",
      "score": 0.7,
      "source": "info",
-     "since": 1793164602.6766171,
+     "since": 1793165464.081919,
      "ttl": 120,
      "why": "不知道才要找",
      "repeat": 0
@@ -93,88 +60,33 @@
     {
      "channel": "mud",
      "kind": "mud",
-     "text": "east → look",
+     "text": "north → north",
      "score": 0.5,
      "source": "mud",
-     "since": 1793164625.0487409,
+     "since": 1793165538.2281022,
      "ttl": 120,
      "why": "",
      "repeat": 0
     }
    ],
-   "updated": 1793164625.0487409
+   "updated": 1793165538.2281022
   },
   "qq": {
-   "focus": {
-    "channel": "qq",
-    "kind": "qq",
-    "text": "可以可以",
-    "score": 0.45,
-    "source": "qq",
-    "since": 1793164570.070603,
-    "ttl": 120,
-    "why": "",
-    "repeat": 0
-   },
-   "items": [
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "感觉如果我真把阿栖完善出来，我可以写篇论文了",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793164551.8355298,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "感觉如果我真把阿栖完善出来，我可以写篇论文了",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793164552.342515,
-     "ttl": 120,
-     "why": "",
-     "repeat": 1
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "可以可以",
-     "score": 0.45,
-     "source": "qq",
-     "since": 1793164570.070603,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    }
-   ],
-   "updated": 1793164570.070603
+   "focus": null,
+   "items": [],
+   "updated": 1793165019.603745
   }
  },
  "broadcast": [
   {
    "channel": "mud",
    "kind": "mud",
-   "text": "补信息：you在哪",
+   "text": "补信息：票号在哪",
    "score": 0.7,
    "source": "info",
-   "since": 1793164516.4457123,
+   "since": 1793165464.081919,
    "ttl": 120,
    "why": "不知道才要找",
-   "repeat": 0
-  },
-  {
-   "channel": "qq",
-   "kind": "qq",
-   "text": "可以可以",
-   "score": 0.45,
-   "source": "qq",
-   "since": 1793164570.070603,
-   "ttl": 120,
-   "why": "",
    "repeat": 0
   }
  ],

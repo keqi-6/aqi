@@ -388,6 +388,25 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 return True, "跟随中：" + str((world.get("follow") or {}).get("target", "")), _b, [], ""
     except Exception:
         pass
+    # 临时路线：别人口述的指引，走一步核一步，不盲信
+    try:
+        from aqi.mind import guidance as _gd
+        if _gd.active(world):
+            _stp = _gd.next_step(world)
+            _ex = set(st.get("exits") or [])
+            if not _stp or (_ex and _stp.get("dir") not in _ex):
+                _gd.clear(world); world.setdefault("notices", []).append("这条路和眼前出口对不上，先停下")
+                return False, "指引和出口不符，停下", st, [], ""
+            _bf, _ = observe(full=True)
+            _o = send_wait(_stp["dir"])
+            _af, _ = observe(full=True)
+            _v = _gd.verify(world, _bf, _af, _o)
+            _gd.note(world, _v.get("ok"), _v.get("why", ""))
+            if _v.get("ok"): _gd.advance(world)
+            else: world.setdefault("notices", []).append("路不对：" + (_v.get("why") or "")[:40])
+            return bool(_v.get("ok")), "按指引：" + _stp["dir"], _bf, [_stp["dir"]], _o
+    except Exception:
+        pass
     # 计划执行：路线已定，就自然走完；只在路断/濒死时退出
     try:
         from aqi.mind import plan as _plan
@@ -624,6 +643,12 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 from aqi.social import npc_ask as _na
                 _na.parse(_npc, _topic, _o)
                 try:
+                    from aqi.mind import guidance as _gd0
+                    if not _gd0.active(world):
+                        _gd0.learn_from_answer(world, _o, st)
+                except Exception:
+                    pass
+                try:
                     from aqi.mind import understand as _und3, navigation as _nv3
                     _nu = _und3.parse("npc", _o, st, world)
                     if _nu:
@@ -842,6 +867,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         if any(str(c).strip().lower().split()[0:1] == ["localmaps"] for c in (cmds or [])):
             world["localmaps_raw"] = (allout or "")[-2000:]
             world["localmaps_ts"] = time.time()
+            try:
+                from aqi.mind import worldmap as _wm9
+                world["localmap_learned"] = _wm9.learn_localmap(allout or "")
+            except Exception:
+                pass
     except Exception:
         pass
     world["last_action_ts"] = time.time()
