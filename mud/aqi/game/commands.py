@@ -23,9 +23,6 @@ def sanitize(raw_commands, state, world):
         if c.lower() == "sleep":
             try:
                 from aqi.mind import info as _info
-                _hp = state.get("hp_num") or {}
-                if num(_hp, "water") <= 0 or num(_hp, "food") <= 0:
-                    continue
                 if not _info.bed_here(state):
                     continue
             except Exception:

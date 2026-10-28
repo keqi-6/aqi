@@ -178,31 +178,6 @@ def _refresh(st, world):
     return hint, pending, heard
 
 
-def _supply_routine(st, world):
-    """在补给点又没满：这是游侠的执拗——一次补到满再走。"""
-    hp = (st.get("hp_num") or {})
-    inv = [str(x) for x in (st.get("inventory") or [])]
-    items = [str(x) for x in (st.get("room_items") or [])]
-    try:
-        from aqi.body import containers as _ct
-        left, cname, level = _ct.best()
-    except Exception:
-        left, cname, level = 0, "", ""
-    cmds = []
-    water = hp.get("water") or 0
-    food = hp.get("food") or 0
-    wmax = hp.get("max_water") or 300
-    fmax = hp.get("max_food") or 300
-    if water < wmax * 0.9:
-        if cname and left:
-            cmds += [f"drink {cname}"] * min(4, max(1, int((wmax * 0.9 - water) / 40)))
-        elif any("Hulu" in x for x in inv):
-            cmds += ["fill hulu", "drink hulu", "drink hulu"]
-    if food < fmax * 0.9:
-        if any("ye guo" in x.lower() for x in inv): cmds += ["eat ye guo", "eat ye guo"]
-        elif any("ye guo" in x.lower() for x in items): cmds += ["get ye guo", "eat ye guo"]
-    return cmds[:5]
-
 def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
     try:
@@ -241,11 +216,8 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             if _ch: _I3.touch(_cur["id"], next_step=_ch[0])
     except Exception:
         pass
-    from aqi.game.habits_runner import slow as _slow_habit, supply as _supply_habit
+    from aqi.game.habits_runner import slow as _slow_habit
     _r = _slow_habit(st, world, send_wait, observe)
-    if _r is not None:
-        return _r
-    _r = _supply_habit(st, world, send_wait, observe, _supply_routine)
     if _r is not None:
         return _r
     from aqi.game.turn import take as _take_turn

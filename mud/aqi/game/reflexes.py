@@ -43,46 +43,6 @@ def guidance(st, world, send, observe):
     except Exception:
         return None
 
-def survival(st, world, send, observe):
-    try:
-        hp = st.get("hp_num") or {}
-        if num(hp, "water") > 0 and num(hp, "food") > 0:
-            return None
-        try:
-            from aqi.mind import plan as _p
-            _p.clear(world)
-        except Exception:
-            pass
-        kw = ""
-        try:
-            from aqi.mind import info as _info
-            kw = _info.known_water() if num(hp, "water") <= 0 else ""
-        except Exception:
-            pass
-        if kw and kw != (st.get("location") or ""):
-            try:
-                from aqi.mind import route
-                seq = route.steps(st.get("location") or "", kw)
-                if seq:
-                    bf, _ = observe(full=True)
-                    out = send(seq[0][0])
-                    return True, "渴急了，去" + kw, bf, [seq[0][0]], out
-            except Exception:
-                pass
-        if kw and kw == (st.get("location") or ""):
-            try:
-                from aqi.body import containers
-                lv = str((containers.peek("hulu") or {}).get("level") or "")
-                cmd = "drink hulu" if lv not in ("", "空") else "fill hulu"
-                bf, _ = observe(full=True)
-                out = send(cmd)
-                return True, "在水边：" + cmd, bf, [cmd], out
-            except Exception:
-                pass
-        return None
-    except Exception:
-        return None
-
 def plan(st, world, send, observe):
     try:
         from aqi.mind import plan as _p
@@ -92,8 +52,7 @@ def plan(st, world, send, observe):
         ex = set(st.get("exits") or [])
         hp = st.get("hp_num") or {}
         age = time.time() - float((world.get("plan") or {}).get("ts") or 0)
-        bad = ((not step) or (ex and step not in ex) or num(hp, "water") < 35
-               or num(hp, "food") < 35 or age > 1200)
+        bad = ((not step) or (ex and step not in ex) or age > 1200)
         if bad:
             _p.clear(world)
             return None
@@ -123,7 +82,7 @@ def plan(st, world, send, observe):
         return None
 
 def run(st, world, send, observe):
-    for fn in (follow, guidance, survival, plan):
+    for fn in (follow, guidance, plan):
         r = fn(st, world, send, observe)
         if r is not None:
             return r
