@@ -1,12 +1,12 @@
 {
  "valence": 0.03,
  "arousal": 0.32,
- "why": "east → look",
+ "why": "west → south → fill hulu",
  "seeking": 1.0,
  "play": 1.0,
  "care": 0.09,
- "panic": 0.98,
+ "panic": 0.96,
  "fear": 0.06,
- "rage": 0.19,
- "ts": 1793164092.427088
+ "rage": 0.18,
+ "ts": 1793164208.2502756
 }
