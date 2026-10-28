@@ -34,12 +34,14 @@ def add(text, kind="other", source="chat"):
         return None
     it = {"id": int(time.time() * 1000), "text": text[:120], "kind": kind,
           "status": "todo", "source": source, "outcome": "",
-          "created": time.strftime("%m-%d %H:%M")}
+          "created": time.strftime("%m-%d %H:%M"), "ts": time.time()}
     items.append(it); save(items)
     return it
 
 def pending():
-    return [i for i in load() if i.get("status") in ("todo", "doing")]
+    now = time.time()
+    return [i for i in load() if i.get("status") in ("todo", "doing")
+            and now - float(i.get("ts") or 0) < 24 * 3600]
 
 def close(oid, outcome=""):
     items = load()

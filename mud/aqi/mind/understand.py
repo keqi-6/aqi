@@ -26,6 +26,11 @@ SPECS = {
         "to": "str，答应给谁",
         "when": "str，时间/条件，没有就空",
     },
+    "commit_done": {
+        "done": "bool，证据是否足以说明这个承诺已经兑现",
+        "why": "str，一句判断依据",
+        "confidence": "float 0~1",
+    },
     "social": {
         "addressed_to_aqi": "bool，是否在对阿栖说",
         "sentiment": "float -1~1，对阿栖的态度",
@@ -78,6 +83,9 @@ def _norm(kind, out):
     if kind == "commitment":
         return {"has": _bool(out.get("has", False)), "what": str(out.get("what") or ""),
                 "to": str(out.get("to") or ""), "when": str(out.get("when") or "")}
+    if kind == "commit_done":
+        return {"done": _bool(out.get("done", False)), "why": str(out.get("why") or ""),
+                "confidence": max(0.0, min(1.0, float(out.get("confidence") or 0)))}
     if kind == "social":
         return {"addressed": _bool(out.get("addressed_to_aqi", False)),
                 "sentiment": max(-1.0, min(1.0, float(out.get("sentiment") or 0))),

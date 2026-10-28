@@ -27,7 +27,8 @@ def add(what, to="", when="", source=""):
     d.append(c); runtime.save(KEY, d[-20:])
     try:
         from aqi.mind import intentions as I
-        I.add("答应：" + what[:30], why="我答应过" + (("：" + to) if to else ""), ttl=3 * 86400)
+        c["intent_goal"] = "答应：" + what[:30]
+        I.add(c["intent_goal"], why="我答应过" + (("：" + to) if to else ""), ttl=3 * 86400)
     except Exception:
         pass
     return c
@@ -41,13 +42,25 @@ def open_items():
     if len(keep) != len(d): runtime.save(KEY, keep)
     return keep
 
+def _verify(c, evidence):
+    """关键词命中后再让语义层判断：真的兑现了吗？"""
+    try:
+        from aqi.mind import understand
+        out = understand.parse("commit_done",
+                               "承诺：" + str(c.get("what") or "") + "\n证据：" + str(evidence or ""), {}, {})
+        if out:
+            return bool(out.get("done")) and float(out.get("confidence") or 0) >= 0.5
+    except Exception:
+        pass
+    return True  # 模型不可用时退回关键词
+
 def match_action(cmds, loc=""):
-    """动作/地点里出现承诺关键词 → 这件事有进展。"""
+    """动作/地点里出现承诺关键词 → 语义确认后兑现。"""
     text = " ".join([str(loc or "")] + [str(c) for c in (cmds or [])])
     hit = []
     for c in open_items():
         kw = c.get("kw") or keywords(c.get("what", ""))
-        if kw and kw in text:
+        if kw and kw in text and _verify(c, text):
             close(c["id"], "做了：" + str(loc or "")[:20]); hit.append(c)
     return hit
 
@@ -57,7 +70,7 @@ def check_message(text):
     hit = []
     for c in open_items():
         kw = c.get("kw") or keywords(c.get("what", ""))
-        if kw and kw in t:
+        if kw and kw in t and _verify(c, t):
             close(c["id"], "回复里提到"); hit.append(c)
     return hit
 
@@ -66,6 +79,20 @@ def expire_open(days=7):
     for c in d:
         if c.get("status") == "open" and now - float(c.get("ts", 0)) > days * 86400:
             c["status"] = "lost"; lost.append(c)
+            try:
+                from aqi.social import affect
+                affect.feel("panic", 0.06, "答应的事没做到")
+                from aqi.memory import memories
+                memories.remember("我答应了「" + str(c.get("what"))[:40] + "」，但一直没做到", 0.55, kind="promise", world="qq")
+            except Exception:
+                pass
+            try:
+                from aqi.mind import intentions as I
+                for it in I.all():
+                    if it.get("status") == "active" and it.get("goal") == c.get("intent_goal"):
+                        I.fail(it["id"], "承诺没兑现", "ability")
+            except Exception:
+                pass
     if lost: runtime.save(KEY, d)
     return lost
 
@@ -78,7 +105,7 @@ def close(cid, why=""):
     try:
         from aqi.mind import intentions as I
         for it in I.all():
-            if it.get("status") == "active" and it.get("goal", "").startswith("答应："):
+            if it.get("status") == "active" and it.get("goal") == c.get("intent_goal"):
                 I.complete(it["id"], "承诺有进展"); break
     except Exception:
         pass

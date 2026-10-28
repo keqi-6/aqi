@@ -71,7 +71,7 @@ def main():
 
     # 直接读写旧文件的代码
     print("\n== 仍直接读写旧文件的模块 ==")
-    for f in ("skills.json", "map.json", "objectives.json", "world.json", "state.json", "self.md"):
+    for f in ("map.json", "objectives.json", "world.json", "state.json", "self.md"):
         users = [os.path.basename(p) for p, t in texts.items() if f in t]
         if users: print(f"  {f}: {', '.join(sorted(set(users)))}")
 

@@ -3,90 +3,90 @@
   "id": 1793067465576,
   "text": "去镇上看看有没有活接",
   "kind": "quest",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-27 02:17"
  },
  {
   "id": 1793094573401,
   "text": "自己走",
   "kind": "explore",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-27 17:49"
  },
  {
   "id": 1793095371787,
   "text": "攒出几个铜板后再去镇上",
   "kind": "survive",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-27 18:02"
  },
  {
   "id": 1793095430607,
   "text": "去找人打听任务的事",
   "kind": "quest",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-27 18:03"
  },
  {
   "id": 1793095509344,
   "text": "去镇上打听消息",
   "kind": "explore",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-27 18:05"
  },
  {
   "id": 1793115482205,
   "text": "回头再补些干粮",
   "kind": "quest",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-27 23:38"
  },
  {
   "id": 1793117530941,
   "text": "往镇东去找客栈",
   "kind": "explore",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-28 00:12"
  },
  {
   "id": 1793120089159,
   "text": "去桥头看水里有没有鱼",
   "kind": "explore",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-28 00:54"
  },
  {
   "id": 1793120146981,
   "text": "找个墙根靠着休息",
   "kind": "survive",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-28 00:55"
  },
  {
   "id": 1793158422963,
   "text": "在镇上转，找活接并找能睡觉的地方",
   "kind": "explore",
-  "status": "todo",
+  "status": "done",
   "source": "chat",
-  "outcome": "",
+  "outcome": "过期清理",
   "created": "10-28 11:33"
  }
 ]
