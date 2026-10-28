@@ -22,14 +22,11 @@ def learn_supply(world, st, before, cmds, allout):
         except Exception:
             pass
     if any(c.startswith("fill") for c in cmds_l) and not filled:
-        world["water_here"] = None
+        from aqi.world import places
+        places.clear_here(world, "water")
         world["supply_cooldown"] = time.time()
         try:
-            from aqi.mind import navigation as _nav
-            d = _nav.learned()
-            d["water"] = [x for x in (d.get("water") or []) if x != loc]
-            from aqi.core import runtime as _rt
-            _rt.save("place_learned", d)
+            places.forget("water", loc)
         except Exception:
             pass
         try:
@@ -39,18 +36,19 @@ def learn_supply(world, st, before, cmds, allout):
             pass
         world.setdefault("notices", []).append("这里灌不上水，可能不是水源，先换个地方")
     if filled:
-        world["water_here"] = loc
+        from aqi.world import places
+        places.set_here(world, "water", loc)
         try:
-            from aqi.mind import navigation as _nav2, info as _info
-            _nav2.learn("water", loc)
+            places.learn("water", loc)
+            from aqi.mind import info as _info
             _info.learn_place("water_location", "water", loc)
         except Exception:
             pass
     if got_food:
-        world["food_here"] = loc
+        from aqi.world import places
+        places.set_here(world, "food", loc)
         try:
-            from aqi.mind import navigation as _nav2
-            _nav2.learn("food", loc)
+            places.learn("food", loc)
         except Exception:
             pass
     return {"filled": filled, "got_food": got_food, "water_here": world.get("water_here")}

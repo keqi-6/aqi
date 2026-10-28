@@ -16,13 +16,12 @@ TAGS = {
 }
 
 def learned():
-    return runtime.load("place_learned", {"water": [], "food": [], "sleep": [], "shop": []})
+    from aqi.world import places
+    return places.load()
 
 def learn(kind, room):
-    if not room: return
-    d = learned(); arr = d.setdefault(kind, [])
-    if room not in arr: arr.append(room); arr[:] = arr[-20:]
-    runtime.save("place_learned", d)
+    from aqi.world import places
+    return places.learn(kind, room)
 
 def find_item(item, start, map_data=None):
     """记忆里哪间房地上有过这个物品，返回第一步路线。"""

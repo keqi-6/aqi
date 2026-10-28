@@ -1498,6 +1498,25 @@ def test_execution():
             return {"raw": "room\n> ", "cmd": cmd}
     assert "room" in Executor(B()).send("look")
 
+def test_places_model():
+    from aqi.world import places
+    old_load, old_save = places.runtime.load, places.runtime.save
+    mem = {}
+    places.runtime.load = lambda k, d=None: mem.get(k, d)
+    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        assert places.learn("water", "井")
+        assert places.learn("water", "溪")
+        assert places.known("water") == "溪"
+        assert places.known("water", last=False) == ["井", "溪"]
+        w = {}
+        places.set_here(w, "water", "溪")
+        assert places.here(w, "water", "溪")
+        assert places.forget("water", "井")
+        assert "井" not in places.load()["water"]
+    finally:
+        places.runtime.load, places.runtime.save = old_load, old_save
+
 def test_learn_supply():
     from aqi.game.learning import learn_supply
     w = {}

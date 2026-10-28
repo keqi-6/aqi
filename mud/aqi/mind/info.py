@@ -54,20 +54,12 @@ def bed_here(state):
     return any(w in s for w in BED_WORDS)
 
 def known_water():
-    try:
-        from aqi.mind import navigation as nav
-        arr = (nav.learned() or {}).get("water") or []
-        return arr[-1] if arr else ""
-    except Exception:
-        return ""
+    from aqi.world import places
+    return places.known("water")
 
 def known_food():
-    try:
-        from aqi.mind import navigation as nav
-        arr = (nav.learned() or {}).get("food") or []
-        return arr[-1] if arr else ""
-    except Exception:
-        return ""
+    from aqi.world import places
+    return places.known("food")
 
 def known_bed():
     k = known("bed_location")
@@ -85,11 +77,8 @@ def known_bed():
 
 def learn_place(key, kind, place):
     if not place: return
-    try:
-        from aqi.mind import navigation as nav
-        nav.learn(kind, place)
-    except Exception:
-        pass
+    from aqi.world import places
+    places.learn(kind, place)
     close(key, place)
 
 def learn_bed(place):
