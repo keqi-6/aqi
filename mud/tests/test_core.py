@@ -720,6 +720,15 @@ def test_utility_ask_need():
     b, _ = utility.score({"kind": "ask", "cmd": "ask 人 about 天气", "need": "social"}, st, w)
     assert a > b
 
+def test_homeostasis():
+    from aqi.mind import homeostasis
+    st = {"hp_num": {"water": 0, "max_water": 300, "food": 30, "max_food": 300}}
+    w = {"drives": {"困": 0.9, "好奇": 0.8}}
+    d = homeostasis.drives(st, w)
+    assert d["water"] > d["food"] > 0
+    assert homeostasis.reduction({"cmd": "drink hulu"}, st, w) > 0
+    assert homeostasis.reduction({"cmd": "sleep"}, st, w) > 0
+
 def test_needs():
     from aqi.mind import needs
     a = needs.assess({"drives": {"困": 0.95, "好奇": 0.8}}, {"hp_num": {"water": 90, "food": 300}})

@@ -122,6 +122,15 @@ def considerations(c, state, world, ctx):
     except Exception:
         pass
 
+    # 稳态：候选的预期驱力下降，只加权，不执行
+    try:
+        from aqi.mind import homeostasis
+        _h = homeostasis.reduction(c, state, world)
+        if _h:
+            cons["稳态"] = _h
+    except Exception:
+        pass
+
     # 习惯（来自角色卡）
     try:
         from aqi.mind import card as _card
