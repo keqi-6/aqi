@@ -25,9 +25,14 @@ def test_plan_skips_llm_and_advances():
 def test_bad_exit_clears_plan():
     w = {"plan": {"steps": ["north"], "i": 0, "goal": "去"}}
     st = {"location": "A", "exits": ["south"]}
-    b, what, before, cmds, out = turn.take(
-        st, w, {}, "memo", "hint", "", "", lambda c: "ok\n> ",
-        lambda full=True: ({"location": "A", "exits": ["south"]}, ""))
+    old_decide = mind.decide
+    mind.decide = lambda *a, **k: {"think": "idle", "action": "idle"}
+    try:
+        b, what, before, cmds, out = turn.take(
+            st, w, {}, "memo", "hint", "", "", lambda c: "ok\n> ",
+            lambda full=True: ({"location": "A", "exits": ["south"]}, ""))
+    finally:
+        mind.decide = old_decide
     assert not plan.active(w)
 
 
