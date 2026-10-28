@@ -356,6 +356,19 @@ def test_habit_guard():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_chat_summary():
+    from aqi.social import chat_summary as C
+    from aqi.core import runtime
+    _l, _s = runtime.load, runtime.save
+    mem = {}
+    runtime.load = lambda k, d=None: mem.get(k, d)
+    runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        C.add("1", "柯祁", "我考完试了")
+        assert C.get("1") == ""
+    finally:
+        runtime.load, runtime.save = _l, _s
+
 def test_chat_memory():
     from aqi.social import chat_memory as C
     from aqi.memory import memories
