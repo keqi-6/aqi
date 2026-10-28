@@ -4,7 +4,6 @@
 import time
 from aqi.core import runtime
 
-INTENTS = "intents"
 
 def _grams(t):
     t = str(t)
@@ -39,10 +38,8 @@ def add_intent(text, ttl_hours=48, source="self"):
 
 
 def expire_intents():
-    now = time.time()
-    items = [i for i in intents() if now - i.get("ts", 0) < i.get("ttl", 172800)]
-    runtime.save(INTENTS, items)
-    return items
+    """意图的唯一真相源是 intentions；这里只做视图，不再落第二份。"""
+    return intents()
 
 def close_intent(text):
     from aqi.mind import intentions as _I

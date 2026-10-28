@@ -430,7 +430,7 @@ def test_explore_no_bfs():
 def test_explore():
     from aqi.mind import explore as e, card
     m = {"rooms": {"A": {"exits": ["east"]}}, "edges": {"A|east": "B"}}
-    assert e.stuck({"location": "A", "hp_num": {"water": 80, "food": 80}}, {"supply_here": "B", "quest": {}, "drives": {"困": 0.2}})
+    assert e.stuck({"location": "A", "hp_num": {"water": 80, "food": 80}}, {"water_here": "B", "food_here": "B", "quest": {}, "drives": {"困": 0.2}})
     old = card.load()
     from aqi.core import runtime
     runtime.load("card", None)
@@ -442,7 +442,7 @@ def test_utility():
     from aqi.mind import utility as U
     st = {"location": "未明谷", "hp_num": {"water": 90, "max_water": 300, "food": 250, "max_food": 300}}
     w = {"drives": {"口渴": 0.9, "好奇": 0.2}, "readiness": {"ready": False, "gate_ok": False},
-         "supply_here": "未明谷", "frontier": ["east"]}
+         "water_here": "未明谷", "food_here": "未明谷", "frontier": ["east"]}
     drink = U.score({"cmd": "drink hulu"}, st, w)[0]
     east = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
     assert drink > east

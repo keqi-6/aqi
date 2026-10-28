@@ -115,7 +115,7 @@ def stage_retrieve(ctx, state, world):
         _r = _rd.state(state)
         world["readiness"] = _r
         _loc = state.get("location") or ""
-        _at_supply = bool(world.get("supply_here")) and world.get("supply_here") == _loc
+        _at_supply = (world.get("water_here") == _loc) or (world.get("food_here") == _loc)
         if not _r["ready"]:
             cands.append({"kind": "ready", "cmd": "hp", "why": "整备：" + _rd.summary(state), "need": "ready"})
             if _at_supply:
@@ -236,9 +236,13 @@ def stage_retrieve(ctx, state, world):
     if not (world.get("quest") or {}).get("has_task"):
         cands.append({"cmd": "jq", "why": "还没接任务，先看看有什么活", "need": "money"})
     try:
-        for _st in (world.get("recipe_match") or [])[:1]:
-            cands.append({"kind": "recipe", "cmd": _st[0], "why": "有现成配方：" + " → ".join(_st),
-                          "need": "goal"})
+        from aqi.mind import intentions as _I5, behavior as _bh5
+        _it5 = _I5.current()
+        if _it5:
+            _ch5 = _bh5.lookup(_it5.get("goal", ""), state, world)
+            if _ch5:
+                cands.append({"kind": "recipe", "cmd": _ch5[0], "why": "记得怎么做：" + _it5["goal"][:16],
+                              "need": "goal", "goal": _it5["goal"], "plan_steps": _ch5})
     except Exception:
         pass
     t = world.get("try_cmd")

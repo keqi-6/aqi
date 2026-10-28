@@ -588,7 +588,15 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                 from aqi.mind import navigation as _nav2
                 _nav2.learn("food", _loc)
             except Exception: pass
-        world["supply_here"] = world.get("water_here") or world.get("food_here")
+    except Exception:
+        pass
+    try:
+        # 直接多步成功也 chunking（不只在计划里学）
+        if ok and not world.get("plan") and len(cmds or []) >= 2:
+            from aqi.mind import behavior as _bh4, intentions as _I6
+            _it6 = _I6.current()
+            _g6 = (_it6 or {}).get("goal") or ((world.get("quest") or {}).get("name") or ("在" + (before.get("location") or "")))
+            _bh4.record(_g6, cmds, state=st, world=world)
     except Exception:
         pass
     try:
