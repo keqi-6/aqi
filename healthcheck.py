@@ -64,8 +64,22 @@ def cli_body():
     return (len(pids) == 1 and bool(probe.get("ok"))), pids, probe
 
 
+def mud_heartbeat(max_age=1800):
+    """daemon 不只看 PID：最近一轮 cycle 要够新；无心跳时回退日志 mtime。"""
+    for p in ("/tmp/aqi_mud_cycle.heartbeat", "/tmp/mud_cycle.log"):
+        if not os.path.exists(p):
+            continue
+        try:
+            age = max(0.0, time.time() - os.path.getmtime(p))
+            return age <= max_age, int(age)
+        except Exception:
+            continue
+    return False, None
+
+
 login = napcat_login()
 cli_ok, cli_pids, cli_probe = cli_body()
+hb_ok, hb_age = mud_heartbeat()
 checks = {
     "QQ进程": bool(sh("pgrep -x qq")),
     "QQ登录": bool(login.get("isLogin")),
@@ -74,6 +88,7 @@ checks = {
     "面板": port(8770),
     "CLI身体": cli_ok,
     "MUD守护": bool(sh("pgrep -f 'daemon[.]sh'")),
+    "MUD周期": hb_ok,
     "模型API": model_ok(),
 }
 disk = sh("df -h / | tail -1").split()
@@ -88,6 +103,7 @@ ok = all(checks.values())
 status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
           "cli_pids": cli_pids, "cli_probe": cli_probe,
+          "mud_cycle_age_s": hb_age,
           "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
 json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 

@@ -32,8 +32,14 @@ def test_daemon_shell_syntax():
     subprocess.check_call(["bash", "-n", os.path.join(ROOT, "mud", "daemon.sh")])
 
 
+def test_daemon_writes_cycle_heartbeat():
+    s = _read("mud/daemon.sh")
+    assert "aqi_mud_cycle.heartbeat" in s
+
+
 if __name__ == "__main__":
     test_daemon_uses_cli_brain()
     test_mcp_uses_cli_body()
     test_daemon_shell_syntax()
+    test_daemon_writes_cycle_heartbeat()
     print("cadence tests ok")

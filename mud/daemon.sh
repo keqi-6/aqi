@@ -1,8 +1,10 @@
 #!/bin/bash
 export TZ=Asia/Shanghai
-# 她的游戏循环：15 分钟一轮 4 步；每天游戏预算封顶 0.75 元（聊天另算）
+# 她的游戏循环：空闲 10 分钟/轮、高峰 20 分钟/轮；游戏预算另算
 cd ${AQI_ROOT:-/opt/qqbot}/mud
 n=0
+HEARTBEAT=/tmp/aqi_mud_cycle.heartbeat
+date +%s > "$HEARTBEAT"
 # 节奏：空闲时段 10 分钟一轮，高峰时段 20 分钟一轮（高峰单价翻倍）
 next_sleep() {
   P=$(python3 -c "import sys;sys.path.insert(0,'${AQI_ROOT:-/opt/qqbot}/mud');import budget;print(1 if budget.is_peak() else 0)" 2>/dev/null || echo 0)
@@ -36,5 +38,6 @@ while true; do
   fi
   python3 ${AQI_ROOT:-/opt/qqbot}/mud/smoke.py >> /tmp/smoke.log 2>&1 || echo "[$(date +%H:%M)] 冒烟有红灯" >> /tmp/mud_cycle.log
   echo "[$(date +%H:%M)] cycle done" >> /tmp/mud_cycle.log
+  date +%s > "$HEARTBEAT"
   sleep $(next_sleep)
 done
