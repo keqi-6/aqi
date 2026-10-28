@@ -2058,3 +2058,19 @@ P5 不标 complete（旧 loop 退役/线上接线未完成）。
 - 关键转折提交：`f6fb48d`（撤强制）、`25e9ba8`（任务不生成意图）、`c00a4c9`（QQ 不进游戏）、`b665499`（aqi2 起步）、`3d1fb09`（CLI socket）。
 
 > 维护：只在本台账追加/改状态，不再另开“需求文档”。代码变了就更新证据，不写口号。
+
+---
+
+## 95. P3-C2 部分：记住 fill 失败的房间（2026-10-29）
+
+真实现场：
+- 尚武堂是茶水：`drink` 可、`fill` 失败；`habits.best` 在 `water_here` 时同时给 `fill hulu` 和 `drink`，会反复 fill；
+- 岩桂花园无水源；未明谷 river 地图无路线（`route.steps=[]`）；`hulu` 空。
+
+修复（commit `2af3ecd`）：
+- `habits.note_result`：`fill` 状态无变化 → `fill_bad[loc]=ts`；成功 → 清除；
+- `habits.best`：`fill_bad[loc]` 时不生成 `fill hulu`，保留 `drink`；
+- 不写死房间；真 river fill 仍待路线/探索。
+
+验证：`177/177` + aqi2 **75 套**（fill 失败抑制、成功清除）。
+P3-C2 未完成：容器仍未灌满；river/fill 能力未打通。
