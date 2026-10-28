@@ -1,30 +1,8 @@
 {
  "channels": {
   "mud": {
-   "focus": {
-    "channel": "mud",
-    "kind": "mud",
-    "text": "south → look → south",
-    "score": 0.5,
-    "source": "mud",
-    "since": 1793167296.7882318,
-    "ttl": 120,
-    "why": "",
-    "repeat": 0
-   },
-   "items": [
-    {
-     "channel": "mud",
-     "kind": "mud",
-     "text": "south → look → south",
-     "score": 0.5,
-     "source": "mud",
-     "since": 1793167296.7882318,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    }
-   ],
+   "focus": null,
+   "items": [],
    "updated": 1793167296.7882318
   },
   "qq": {
@@ -33,10 +11,10 @@
     {
      "channel": "qq",
      "kind": "qq",
-     "text": "我不知道哇",
+     "text": "咦，你之前在室内的时候没补上水吗",
      "score": 1.0,
      "source": "qq",
-     "since": 1793167400.5532355,
+     "since": 1793167695.1707425,
      "ttl": 120,
      "why": "",
      "repeat": 0
@@ -44,30 +22,18 @@
     {
      "channel": "qq",
      "kind": "qq",
-     "text": "我不知道哇",
+     "text": "咦，你之前在室内的时候没补上水吗",
      "score": 1.0,
      "source": "qq",
-     "since": 1793167401.0089068,
+     "since": 1793167695.8414521,
      "ttl": 120,
      "why": "",
      "repeat": 1
     }
    ],
-   "updated": 1793167401.0089068
+   "updated": 1793167695.8414521
   }
  },
- "broadcast": [
-  {
-   "channel": "mud",
-   "kind": "mud",
-   "text": "south → look → south",
-   "score": 0.5,
-   "source": "mud",
-   "since": 1793167296.7882318,
-   "ttl": 120,
-   "why": "",
-   "repeat": 0
-  }
- ],
+ "broadcast": [],
  "updated": 0
 }

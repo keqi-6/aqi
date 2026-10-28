@@ -94,8 +94,12 @@ def boundary_check(text, surface="qq"):
         from aqi.mind import understand
         r = understand.parse("world", t, {}, {})
         if r:
-            bad = bool(r.get("needs_game_action")) and surface == "qq"
-            return {"violation": bad, "world": r.get("world"), "speech_act": r.get("speech_act"),
+            _need = bool(r.get("needs_game_action"))
+            _act = str(r.get("speech_act") or "statement").lower()
+            _tgt = str(r.get("target") or "none").lower()
+            # 自述游戏经历是允许的；要求/询问别人做游戏动作才违规
+            bad = bool(surface == "qq" and _need and _tgt != "self" and _act in ("question", "request"))
+            return {"violation": bad, "world": r.get("world"), "speech_act": _act, "target": _tgt,
                     "reason": r.get("reason") or "", "source": "llm"}
     except Exception:
         pass

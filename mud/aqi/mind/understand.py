@@ -35,7 +35,8 @@ SPECS = {
     "world": {
         "world": "str，mud/qq/none，这句话主要属于哪个世界",
         "speech_act": "str，question/request/statement",
-        "needs_game_action": "bool，是否在要求/暗示做只有游戏里能做的动作（走路、喝水、问NPC、打怪、做任务）",
+        "needs_game_action": "bool，是否在要求/询问别人做游戏动作，或让群友提供游戏内信息；自己叙述做过的不算",
+        "target": "str，self/other/none，这句话的动作主体/被问的人",
         "reason": "str，一句判断依据",
     },
     "directions": {
@@ -109,6 +110,7 @@ def _norm(kind, out):
         if w not in ("mud", "qq", "none"): w = "none"
         return {"world": w, "speech_act": str(out.get("speech_act") or "statement"),
                 "needs_game_action": _bool(out.get("needs_game_action", False)),
+                "target": str(out.get("target") or "none").lower(),
                 "reason": str(out.get("reason") or "")}
     if kind == "directions":
         D = {"n":"north","s":"south","e":"east","w":"west","u":"up","d":"down"}
