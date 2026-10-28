@@ -611,5 +611,25 @@
    "concrete": false
   },
   "ts": 1793168277.6939547
+ },
+ "3aeb0273a72dbc6a": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己决定就近探索园子，是自我行动打算，未要求他人做游戏动作。"
+  },
+  "ts": 1793168356.6191354
+ },
+ "c8e36e51d07c981b": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793168358.5365825
  }
 }

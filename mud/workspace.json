@@ -11,28 +11,6 @@
     {
      "channel": "qq",
      "kind": "qq",
-     "text": "唔，现在能够到票号了吗？还是说还在反复找水源？",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793168193.8287587,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
-     "text": "不能回到之前的山庄里去补吗",
-     "score": 1.0,
-     "source": "qq",
-     "since": 1793168226.0168474,
-     "ttl": 120,
-     "why": "",
-     "repeat": 0
-    },
-    {
-     "channel": "qq",
-     "kind": "qq",
      "text": "没有记住园子里的水井的位置吗？还是说只是听说有水井？",
      "score": 1.0,
      "source": "qq",
@@ -40,9 +18,20 @@
      "ttl": 120,
      "why": "",
      "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "一直回到未明谷去看看呢？",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793168352.553614,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
     }
    ],
-   "updated": 1793168272.1400983
+   "updated": 1793168352.553614
   }
  },
  "broadcast": [],

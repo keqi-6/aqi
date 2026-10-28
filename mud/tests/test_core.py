@@ -1261,6 +1261,24 @@ def test_interview():
     c = interview.check("我在正厅", {})
     assert "covered" in c and "missing" in c
 
+def test_selfstate_water_source():
+    from aqi.mind import selfstate, info
+    from aqi.core import runtime
+    old_self = runtime.load("selfstate", {})
+    old_known = info.known_water
+    info.known_water = lambda: "女浴室"
+    try:
+        selfstate.tick({"last_state": {"location": "岩桂花园", "hp_num": {"water": 100, "food": 100}}}, {})
+        b = selfstate.brief()
+        assert "此处无水源" in b and "女浴室" in b
+        info.known_water = lambda: ""
+        selfstate.tick({"last_state": {"location": "岩桂花园", "hp_num": {"water": 100, "food": 100}},
+                        "water_here": "岩桂花园"}, {})
+        assert "此处有水源" in selfstate.brief()
+    finally:
+        info.known_water = old_known
+        runtime.save("selfstate", old_self)
+
 def test_selfstate_hulu():
     from aqi.mind import selfstate
     from aqi.core import runtime
