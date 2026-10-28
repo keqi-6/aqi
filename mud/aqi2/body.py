@@ -1,5 +1,6 @@
 """身体事实：只从 CLI hp 观察来，不猜。"""
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
+import time
 
 @dataclass
 class Body:
@@ -16,9 +17,11 @@ class Body:
     neili: int | None = None
     max_neili: int | None = None
     status: str = ""
+    observed_at: float = 0.0
+    ages: dict = field(default_factory=dict)
 
     @classmethod
-    def from_hp(cls, parsed):
+    def from_hp(cls, parsed, at=None, ages=None):
         def g(k, d=None):
             v = parsed.get(k)
             return int(v) if isinstance(v, (int, float)) else d
@@ -30,6 +33,8 @@ class Body:
             jingli=g("jingli"), max_jingli=g("max_jingli"),
             neili=g("neili"), max_neili=g("max_neili"),
             status=str(parsed.get("status_text") or ""),
+            observed_at=float(at or time.time()),
+            ages=dict(ages or {}),
         )
 
     def ratio(self, key):

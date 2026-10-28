@@ -16,6 +16,7 @@ def raw(cmd):
 def test_body():
     b = Body.from_hp(parse("hp", raw("hp")).parsed)
     assert b.water == 0 and b.food == 131 and b.qi == 100
+    assert b.observed_at > 0
     assert 0 <= b.ratio("water") <= 1
 
 def test_room():

@@ -1,6 +1,7 @@
 """aqi2 会话：CLI → Observation → Body/Room。不做决策。"""
 from aqi2.transport import MudCLI
 from aqi2.observe import parse
+from aqi2.commands import canonical
 from aqi2.body import Body
 from aqi2.world import Room
 import time
@@ -18,6 +19,7 @@ class Session:
         self._caps = None
 
     def run(self, cmd, timeout=12):
+        cmd = canonical(cmd)
         return parse(cmd, self.cli.send(cmd, timeout=timeout))
 
     def body(self):
@@ -33,7 +35,8 @@ class Session:
         # hpbrief 缺的用上次 hp 值
         merged.setdefault("water", self._food_water.get("water"))
         merged.setdefault("food", self._food_water.get("food"))
-        b = Body.from_hp(merged)
+        ages = {"water": now - self._body_ts, "food": now - self._body_ts}
+        b = Body.from_hp(merged, at=now, ages=ages)
         if b.water is None or b.food is None or b.qi is None or b.jing is None:
             raise ObservationError("身体不完整：" + repr(merged))
         self.last_body = b

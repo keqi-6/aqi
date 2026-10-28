@@ -18,7 +18,7 @@ def test_candidates():
     b = Body(water=0, food=0)
     r = Room(name="厅", exits=["north"])
     _, cs = choose(b, r, ["Hulu"], {"hulu": Container("hulu", level="未知", known=False)})
-    assert any(c.cmd == "look Hulu" for c in cs)
+    assert any(c.cmd == "look hulu" for c in cs)
 
 if __name__ == "__main__":
     test_unknown(); test_full(); test_candidates()

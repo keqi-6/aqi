@@ -46,12 +46,12 @@ def candidates(body, room, inventory, containers=None):
         c = (containers or {}).get("hulu")
         if c is None or not c.known:
             # 未知：先看，也可以试喝；绝不能预设空
-            out.append(Candidate("look Hulu", "确认葫芦里有没有水", {"competence": 0.05}, 0.02))
-            out.append(Candidate("drink Hulu", "试着喝一口，看反馈", {"water": 0.25}, 0.08))
+            out.append(Candidate("look hulu", "确认葫芦里有没有水", {"competence": 0.05}, 0.02))
+            out.append(Candidate("drink hulu", "试着喝一口，看反馈", {"water": 0.25}, 0.08))
         else:
-            out.append(Candidate("drink Hulu", "葫芦里有液体", {"water": 0.25}, 0.05))
+            out.append(Candidate("drink hulu", "葫芦里有液体", {"water": 0.25}, 0.05))
     if has_food:
-        out.append(Candidate("eat Ye guo", "身上有吃的", {"food": 0.30}, 0.05))
+        out.append(Candidate("eat ye guo", "身上有吃的", {"food": 0.30}, 0.05))
     for d in (room.exits or []):
         out.append(Candidate(d, "没走过的出口", {"curiosity": 0.10}, 0.10))
     out.append(Candidate("look", "看看四周", {"curiosity": 0.03}, 0.01))

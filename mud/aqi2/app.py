@@ -26,7 +26,12 @@ def one_turn(session):
     c = cands[0]
     raw = session.cli.send(c.cmd, timeout=12)
     after = session.body()
-    res = judge(c.cmd, body.to_dict(), after.to_dict(), raw)
+    bd, ad = body.to_dict(), after.to_dict()
+    # 超过 10 秒的饥渴缓存只作背景，不参与本次动作因果
+    for d in (bd, ad):
+        if d.get("ages", {}).get("water", 0) > 10: d.pop("water", None)
+        if d.get("ages", {}).get("food", 0) > 10: d.pop("food", None)
+    res = judge(c.cmd, bd, ad, raw)
     facts = learn(c.cmd, raw, body.to_dict(), after.to_dict())
     return {"body": body.to_dict(), "room": room.to_dict(), "drives": drv.__dict__,
             "chosen": c.cmd, "score": c.score, "raw": raw,

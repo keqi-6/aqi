@@ -84,13 +84,28 @@ def hp(raw):
     return out
 
 def inventory(raw):
+    text = str(raw or "")
+    # 只取背包框里的食物/容器区；谣言、聊天、地上物不能算背包
+    block = ""
+    m = re.search(r"\[食\s*物\](.*?)(?:\n\s*└|\n\s*>|$)", text, re.S)
+    if m:
+        block = m.group(1)
+    else:
+        block = text.split("> ")[0]
     items = []
-    for cn, en in re.findall(r"([\u4e00-\u9fa5]{1,6})\(([A-Za-z][A-Za-z ]{1,16})\)", raw or ""):
+    for cn, en in re.findall(r"([\u4e00-\u9fa5]{1,6})\(([A-Za-z][A-Za-z ]{1,16})\)", block):
         en = en.strip()
         if en and en not in items: items.append(en)
     out = {"inventory": items}
-    m = re.search(r"你共携带([^\n，]+)", raw or "")
+    m = re.search(r"你共携带([^\n，]+)", text)
     if m: out["carry"] = m.group(1).strip()
+    # 装备槽单独记录，仍只来自装备框
+    eq = []
+    m = re.search(r"\[装\s*备\](.*?)(?:\[食\s*物\]|$)", text, re.S)
+    if m:
+        for cn, en in re.findall(r"([\u4e00-\u9fa5]{2,8})\(([A-Za-z][A-Za-z ]{1,16})\)", m.group(1)):
+            if en.strip() and en.strip() not in eq: eq.append(en.strip())
+    if eq: out["equipment"] = eq
     return out
 
 def score(raw):
