@@ -37,14 +37,14 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     cmds = sanitize(d.get("plan") or [d.get("cmd")], st, world)[:5]
     cands = world.get("candidates") or []
     world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
+    if not cmds:
+        return False, what, st, [], ""
     try:
         sel = next((c for c in cands if c.get("cmd") == cmds[0]), None)
         if sel and len(sel.get("plan_steps") or []) > 1:
             plan_mod.set(world, sel["plan_steps"][1:], goal=sel.get("goal") or sel.get("why", ""), need=sel.get("need", ""))
     except Exception:
         pass
-    if not cmds:
-        return False, what, st, [], ""
     try:
         _d, step = tasks.peek()
         if step and cmds and cmds[0].lower() == str(step).lower():
