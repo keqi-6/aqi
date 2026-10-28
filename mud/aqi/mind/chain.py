@@ -7,9 +7,10 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json
+from aqi.world import map as worldmap
 
 def _map():
-    try: return json.load(open(MUD + "/map.json", encoding="utf-8")).get("rooms", {})
+    try: return worldmap.load().get("rooms", {})
     except Exception: return {}
 
 def _kb(q, k=3):

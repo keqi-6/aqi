@@ -3,6 +3,7 @@
 另有 scan / fill / rest / ask。
 """
 import sys
+from aqi.world import map as worldmap
 sys.path.insert(0, "/opt/qqbot/mud")
 
 DIRS = {"north","south","east","west","northeast","northwest","southeast","southwest",
@@ -38,7 +39,7 @@ def _resolve(goal, state, world):
     from aqi.core.paths import MUD
     from aqi.mind import navigation as nav, route
     start = state.get("location") or ""
-    try: m = json.load(open(MUD + "/map.json", encoding="utf-8"))
+    try: m = worldmap.load()
     except Exception: m = {}
     g = str(goal or "")
     kind = "food" if any(k in g for k in ("吃", "饿", "果")) else \

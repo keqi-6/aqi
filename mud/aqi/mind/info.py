@@ -7,12 +7,13 @@ sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.core.paths import MUD
 import json
+from aqi.world import map as worldmap
 
 KEY = "info_gaps"
 BED_WORDS = ("客栈", "厢房", "客房", "旅店", "床", "炕", "卧房")
 
 def _map():
-    try: return json.load(open(MUD + "/map.json", encoding="utf-8"))
+    try: return worldmap.load()
     except Exception: return {}
 
 def gaps():

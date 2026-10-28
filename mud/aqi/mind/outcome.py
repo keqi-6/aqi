@@ -4,6 +4,7 @@
 import sys
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
+from aqi.world import map as worldmap
 
 def _r(state, k):
     hp = state.get("hp_num") or {}
@@ -42,7 +43,7 @@ def predict(cmd, state, world):
     elif v in ("north", "south", "east", "west", "northeast", "northwest", "southeast", "southwest", "up", "down"):
         try:
             import json, os
-            m = json.load(open(os.path.join(os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json")))
+            m = worldmap.load()
             out["location"] = (m.get("edges") or {}).get(f"{state.get('location')}|{v}")
         except Exception:
             pass

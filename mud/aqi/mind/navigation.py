@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.core.paths import MUD
+from aqi.world import map as worldmap
 
 TAGS = {
     "sleep": ("客栈", "厢房", "客房", "旅店"),
@@ -28,7 +29,7 @@ def find_item(item, start, map_data=None):
     from aqi.mind import route
     if map_data is None:
         import json
-        try: map_data = json.load(open(MUD + "/map.json", encoding="utf-8"))
+        try: map_data = worldmap.load()
         except Exception: map_data = {}
     item = str(item or "").strip().lower()
     rooms = map_data.get("rooms") or {}
@@ -55,7 +56,7 @@ def find_npc(npc, start, map_data=None):
     from aqi.mind import route
     if map_data is None:
         import json, os
-        try: map_data = json.load(open(MUD + "/map.json", encoding="utf-8"))
+        try: map_data = worldmap.load()
         except Exception: map_data = {}
     npc = str(npc or "").strip().lower()
     for name, r in (map_data.get("rooms") or {}).items():
@@ -72,7 +73,7 @@ def places(kind, start, map_data=None):
     from aqi.mind import route
     if map_data is None:
         import json, os
-        map_data = json.load(open(os.path.join(os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json")))
+        map_data = worldmap.load()
     rooms = map_data.get("rooms") or {}
     want = TAGS.get(kind, ())
     found = []

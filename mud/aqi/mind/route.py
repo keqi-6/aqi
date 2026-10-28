@@ -8,9 +8,10 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json
 from collections import deque
+from aqi.world import map as worldmap
 
 def _graph():
-    try: m = json.load(open(MUD + "/map.json", encoding="utf-8"))
+    try: m = worldmap.load()
     except Exception: return {}, {}
     edges, blocked = {}, set(m.get("blocked") or [])
     _blocked = blocked
