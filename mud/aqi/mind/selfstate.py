@@ -8,6 +8,100 @@ from aqi.core import runtime
 
 KEY = "selfstate"
 
+
+def build_view(world=None, state=None, group="", surface="mud", now=None):
+    """SelfView：一个只读模型，身体/场景/社交/承诺都带年龄。
+
+    surface 决定社交可见性：mud 不读 QQ；qq:private 才读私聊桶。
+    """
+    world = world or {}
+    state = state or (world.get("last_state") or {})
+    now = time.time() if now is None else now
+    loc = state.get("location") or ""
+    hp = state.get("hp_num") or {}
+
+    def _age_min(ts):
+        try:
+            return max(0, int((now - float(ts)) / 60))
+        except Exception:
+            return None
+
+    body_ts = state.get("hp_at") or state.get("body_at")
+    scene_ts = state.get("look_at") or state.get("observed_at") or world.get("last_observed_at")
+    body_age = _age_min(body_ts) if body_ts else None
+    scene_age = _age_min(scene_ts) if scene_ts else None
+    hulu = ""
+    try:
+        from aqi.body import containers as _ct
+        _h = _ct.peek("hulu") or {}
+        hulu = str(_h.get("level") or "")
+    except Exception:
+        pass
+    water_note = ""
+    try:
+        from aqi.mind import info as _info
+        _known = _info.known_water()
+        _here = world.get("water_here")
+        if _here and _here == loc:
+            water_note = "此处有水源"
+        elif _known:
+            water_note = "此处无水源；记得：" + str(_known)[:16]
+        else:
+            water_note = "此处水源未知"
+    except Exception:
+        pass
+
+    view = {
+        "updated": now, "surface": surface,
+        "body": {"location": loc, "water": hp.get("water"), "food": hp.get("food"),
+                 "hulu": hulu, "water_note": water_note,
+                 "body_age_min": body_age, "scene_age_min": scene_age,
+                 "stale": bool(body_age is None or body_age >= 10)},
+        "commitments": [], "social": {}, "plans": None, "mood": "", "focus": "",
+    }
+    try:
+        from aqi.social import commitments as _cm
+        for c in _cm.open_items()[:5]:
+            view["commitments"].append({"what": c.get("what") or "",
+                                        "age_min": _age_min(c.get("ts"))})
+    except Exception:
+        pass
+    if str(surface).startswith("qq"):
+        g = str(group or "")
+        private = (surface == "qq:private")
+        summ = ""
+        try:
+            from aqi.social import qq_mind
+            if g or private:
+                summ = qq_mind.summary(g)
+        except Exception:
+            pass
+        view["social"] = {"group": g, "summary": summ, "private": private, "people": []}
+        try:
+            from aqi.social import people as _pp
+            view["social"]["people"] = _pp.top(3)
+        except Exception:
+            pass
+    try:
+        from aqi.mind import intentions as _it
+        cur = _it.current()
+        view["plans"] = ({"goal": cur["goal"], "next": cur.get("next", "")} if cur else None)
+    except Exception:
+        pass
+    try:
+        from aqi.social import affect as _af
+        view["mood"] = _af.tone()
+    except Exception:
+        pass
+    if loc:
+        view["focus"] = "游戏：" + loc
+    elif view["plans"]:
+        view["focus"] = "自己：" + view["plans"]["goal"]
+    elif view["social"].get("summary"):
+        view["focus"] = "群里：" + view["social"]["summary"][:40]
+    return view
+
+
 def tick(world=None, state=None, group="987654321"):
     world = world or {}; state = state or (world.get("last_state") or {})
     loc = state.get("location") or ""
@@ -101,6 +195,11 @@ def tick(world=None, state=None, group="987654321"):
     elif out["qq"]:
         focus = "群里：" + out["qq"][:40]
     out["焦点"] = focus
+    try:
+        out["view"] = build_view(world, state, group=group, surface="qq",
+                                 now=out.get("updated"))
+    except Exception:
+        out["view"] = {}
     runtime.save(KEY, out)
     return out
 
@@ -182,8 +281,11 @@ def now():
     """当前自我（给访谈/评估用）：只读，不写。"""
     d = load()
     m = d.get("mud") or {}
+    v = d.get("view") or {}
     return {"where": m.get("在"), "task": m.get("任务"), "task_hint": m.get("任务提示"),
             "last_action": m.get("刚做"), "focus": d.get("焦点"), "hulu": m.get("葫芦"),
             "water": m.get("水源"),
             "commitments": d.get("承诺") or [], "mood": d.get("心情"),
-            "updated": d.get("updated")}
+            "updated": d.get("updated"),
+            "view": v, "body": v.get("body"), "social": v.get("social"),
+            "commitments_detail": v.get("commitments")}
