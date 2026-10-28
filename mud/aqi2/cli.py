@@ -18,6 +18,27 @@ def send(cmd, timeout=15, persist=True):
     finally:
         s.close()
 
+
+def alive(timeout=3):
+    """判活：必须真的拿到房间，不以 socket 存在/无 error 为准。
+
+    参考 PostgreSQL pg_isready：liveness 是一次真实 round-trip 的语义结果，
+    不是文件存在；参考 gunicorn：用“最近一次成功证据”而非进程存在。
+    """
+    try:
+        r = send("look", timeout=timeout, persist=False) or {}
+    except Exception as e:
+        return {"ok": False, "reason": f"{type(e).__name__}: {e}"}
+    raw = str(r.get("raw") or "")
+    room = (r.get("parsed") or {}).get("room") or ""
+    if r.get("error"):
+        return {"ok": False, "reason": "error: " + str(r.get("error"))[:120]}
+    if not raw.strip():
+        return {"ok": False, "reason": "empty_raw"}
+    if not room:
+        return {"ok": False, "reason": "no_room"}
+    return {"ok": True, "reason": "", "room": room, "raw_len": len(raw)}
+
 def main():
     if len(sys.argv) < 2:
         print("用法: aqi2/cli.py <命令> [timeout]")

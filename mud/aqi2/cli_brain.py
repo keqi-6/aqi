@@ -41,11 +41,14 @@ def _record_batch(before, after, steps, rc):
 
 
 def _service_ok():
-    """单身体 preflight：socket/登录可用才允许 brain 启动。"""
+    """单身体 preflight：必须真的回房间，空 raw/半截 raw 不算可用。"""
     try:
         from aqi2 import cli
-        r = cli.send("look", timeout=8, persist=False)
-        return not (r or {}).get("error")
+        r = cli.alive(timeout=8)
+        if not r.get("ok"):
+            print("service_unavailable_reason:", r.get("reason"))
+            return False
+        return True
     except Exception:
         return False
 

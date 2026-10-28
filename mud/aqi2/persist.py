@@ -126,13 +126,41 @@ def _merge_last_state(st, obs):
         if p.get("target"):
             st["look_target"] = p["target"]
 
-    st["observed_at"] = at
+    status = _status(obs)
+    ok, reason = _success(cmd, p, obs, status, raw)
+    st["last_attempt_at"] = at
+    st["last_attempt_status"] = status
+    st["last_attempt_ok"] = bool(ok)
     st["observation_source"] = SOURCE
     st["last_cmd"] = cmd
     st["last_raw"] = raw[-4000:]
-    st["parse_status"] = _status(obs)
-    st["last_observation_error"] = str(getattr(obs, "error", "") or "")
+    st["parse_status"] = status
+    if ok:
+        st["observed_at"] = at
+        st["last_observation_error"] = ""
+    else:
+        # 空回显/半截回显不是观测：保留旧 observed_at，只记录失败尝试
+        st["last_observation_error"] = str(getattr(obs, "error", "") or "") or reason
     return st
+
+
+def _success(cmd, p, obs, status, raw):
+    """一次观测是否足以称为“看到了”。空 raw / 只有噪声都不算。"""
+    if getattr(obs, "error", ""):
+        return False, "error"
+    if not str(raw or "").strip():
+        return False, "empty_raw"
+    if cmd == "look":
+        return (True, "") if p.get("room") else (False, "no_room")
+    if cmd == "hp":
+        return (True, "") if _ints(p, BODY_KEYS) else (False, "no_body")
+    if cmd in ("i", "inventory"):
+        return (True, "") if "inventory" in p else (False, "no_inventory")
+    if cmd in ("jq", "quest"):
+        return (True, "") if p.get("task") else (False, "no_task")
+    if cmd in ("score", "sc"):
+        return (True, "") if p else (False, "no_score")
+    return (True, "") if status != "unknown" else (False, "unknown")
 
 
 def _status(obs):
@@ -168,14 +196,16 @@ def record(obs, source=SOURCE, merge_map=False):
         st = dict((world or {}).get("last_state") or {})
         st = _merge_last_state(st, obs)
         world["last_state"] = st
-        world["last_observed_at"] = at
-        world["last_observation_source"] = source
+        if st.get("last_attempt_ok"):
+            world["last_observed_at"] = at
+            world["last_observation_source"] = source
         # 经验日志：只记“试过什么/看到什么”，不判断成功；成功判定在动作层
         log = dict(world.get("command_log") or {})
         ent = dict(log.get(cmd) or {})
         ent["n"] = int(ent.get("n", 0)) + 1
         ent["last_raw"] = str(getattr(obs, "raw", "") or "")[-1200:]
         ent["parse_status"] = st.get("parse_status")
+        ent["ok"] = bool(st.get("last_attempt_ok"))
         ent["parsed_keys"] = sorted((getattr(obs, "parsed", None) or {}).keys())[:20]
         ent["at"] = at
         log[cmd] = ent

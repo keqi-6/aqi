@@ -41,13 +41,24 @@ def tick(world=None, state=None, group="987654321"):
                   "任务动作": str(_q.get("action") or "")[:40],
                   "刚做": (f"{_last.get('t','')} {str(_last.get('task') or '')[:40]}".strip() if _last else ""),
                   "正想去": (world.get("nav") or {}).get("need", "")}
-    _obs = state.get("body_at") or state.get("observed_at") or world.get("last_observed_at")
+    _obs = state.get("look_at") or state.get("observed_at") or world.get("last_observed_at")
     if _obs:
         try:
             _age = max(0, int((time.time() - float(_obs)) / 60))
             out["mud"]["观测"] = "刚刚" if _age < 1 else f"{_age}分钟前"
         except Exception:
             pass
+    # 身体数值有自己的时间：场景新 ≠ 水食新
+    _body_ts = state.get("hp_at") or state.get("body_at")
+    _body_age = None
+    if _body_ts:
+        try:
+            _body_age = max(0, int((time.time() - float(_body_ts)) / 60))
+        except Exception:
+            _body_age = None
+    out["mud"]["身体观测"] = ("未知" if _body_age is None
+                             else ("刚刚" if _body_age < 1 else f"{_body_age}分钟前"))
+    out["mud"]["水食旧"] = bool(_body_age is None or _body_age >= 10)
     # 群聊界面
     try:
         from aqi.social import qq_mind
@@ -110,7 +121,9 @@ def brief(surface="qq", group=""):
         if m.get("任务提示"): _line += f"；任务提示：{m['任务提示']}"
         if m.get("刚做"): _line += f"；刚在游戏里：{m['刚做']}"
         if m.get("正想去"): _line += f"；正想去：{m['正想去']}"
-        if m.get("观测"): _line += f"；观测：{m['观测']}"
+        if m.get("观测"): _line += f"；场景观测：{m['观测']}"
+        if m.get("水食旧"):
+            _line += f"；水食是上次看到的（{m.get('身体观测') or '时间未知'}）"
         parts.append(_line)
     _qshow = d.get("qq") or ""
     if group:

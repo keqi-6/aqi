@@ -51,14 +51,28 @@ def last_err(path, n=300):
     except Exception:
         return ""
 
+def cli_body():
+    """CLI 身体：进程唯一 + 真回房间，才叫活着。"""
+    pids = [p for p in sh("pgrep -f 'aqi2/cli_service[.]py'").split() if p]
+    try:
+        import sys as _sys
+        _sys.path.insert(0, "/opt/qqbot/mud")
+        from aqi2 import cli as _cli
+        probe = _cli.alive(timeout=3)
+    except Exception as e:
+        probe = {"ok": False, "reason": f"{type(e).__name__}: {e}"}
+    return (len(pids) == 1 and bool(probe.get("ok"))), pids, probe
+
+
 login = napcat_login()
+cli_ok, cli_pids, cli_probe = cli_body()
 checks = {
     "QQ进程": bool(sh("pgrep -x qq")),
     "QQ登录": bool(login.get("isLogin")),
     "AstrBot": port(6185),
     "适配器": port(6199),
     "面板": port(8770),
-    "MUD会话": bool(sh("pgrep -f 'session[.]py'")),
+    "CLI身体": cli_ok,
     "MUD守护": bool(sh("pgrep -f 'daemon[.]sh'")),
     "模型API": model_ok(),
 }
@@ -73,6 +87,7 @@ errors = {k: v for k, v in {
 ok = all(checks.values())
 status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
+          "cli_pids": cli_pids, "cli_probe": cli_probe,
           "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
 json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
