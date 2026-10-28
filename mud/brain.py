@@ -276,7 +276,18 @@ def _refresh(st, world):
             from aqi.mind import quest as _quest
             _q = _quest.parse(hint)
             _prev = world.get("quest") or {}
+            try:
+                from aqi.mind import questflow as _qf
+                if _prev.get("action") and _q.get("action") and not _qf.same(_prev.get("action"), _q.get("action")):
+                    _qf.clear(world)
+            except Exception:
+                pass
             if _quest.completed(_prev, _q):
+                try:
+                    from aqi.mind import questflow as _qf0, jqexp as _jx0
+                    _qf0.clear(world); _jx0.on_done()
+                except Exception:
+                    pass
                 world["quest_done"] = int(world.get("quest_done") or 0) + 1
                 world.setdefault("notices", []).append(f"任务做完了：{_q.get('name')}，可以回去复命")
                 try:

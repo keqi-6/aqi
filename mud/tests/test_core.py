@@ -670,6 +670,15 @@ def test_jq_exp():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_questflow():
+    from aqi.mind import questflow as Q
+    w = {}
+    assert not Q.pending(w)
+    Q.note_action(w, "ask yahuan about 葫芦")
+    assert Q.pending(w) and w["jq_ts"] == 0
+    Q.clear(w); assert not Q.pending(w)
+    assert Q.same("Ask X About Y", "ask x about y")
+
 def test_quest_any():
     from aqi.mind import quest as q
     a = q.parse("ask yahuan about 葫芦，向丫鬟询问有关“葫芦”的事情")

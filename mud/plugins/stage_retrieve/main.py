@@ -166,6 +166,10 @@ def stage_retrieve(ctx, state, world):
     try:
         _q = world.get("quest") or {}
         _act = str(_q.get("action") or "")
+        from aqi.mind import questflow as _qf
+        if _qf.pending(world):
+            cands.append({"kind": "quest", "cmd": "jq", "why": "这一步做完了，看看下一步/复命", "need": "quest"})
+            _act = ""
         if _q.get("has_task") and _act:
             _ok = True
             if _act.lower().startswith("ask ") and " about " in _act:
