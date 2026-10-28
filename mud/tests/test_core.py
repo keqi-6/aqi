@@ -720,6 +720,21 @@ def test_utility_ask_need():
     b, _ = utility.score({"kind": "ask", "cmd": "ask 人 about 天气", "need": "social"}, st, w)
     assert a > b
 
+def test_multi_command_no_effect():
+    from aqi.game.learning import learn_action_effects
+    from aqi.mind import effects
+    old_load, old_save = effects.runtime.load, effects.runtime.save
+    mem = {}
+    effects.runtime.load = lambda k, d=None: mem.get(k, d)
+    effects.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        st = {"hp_num": {"food": 10}, "inventory": []}
+        bef = {"hp_num": {"food": 100}, "inventory": []}
+        learn_action_effects({}, st, bef, True, ["eat ye guo", "south"], "")
+        assert not effects.expected("south")
+    finally:
+        effects.runtime.load, effects.runtime.save = old_load, old_save
+
 def test_effects_learning():
     from aqi.mind import effects
     old = (effects.runtime.load, effects.runtime.save)

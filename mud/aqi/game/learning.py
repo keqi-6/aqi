@@ -151,9 +151,9 @@ def learn_action_effects(world, st, before, ok, cmds, allout):
     except Exception:
         pass
     try:
-        from aqi.mind import effects
-        for _c in (cmds or []):
-            effects.observe(_c, st, before)
+        if len(cmds or []) == 1:
+            from aqi.mind import effects
+            effects.observe(cmds[0], st, before)
     except Exception:
         pass
     try:
