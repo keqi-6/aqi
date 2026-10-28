@@ -1528,6 +1528,28 @@ QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
 
 ---
 
+## 65. TAG1 结果：QQ 入站事件带标签（2026-10-29）
+
+真实现场：
+- `bus.jsonl` 1315 条事件：`keys=[kind,salience,source,t,text,ts,type,who]`；
+  `group_id` 0 条、`private` 0 条、`channel` 全 None。
+- [record_msg](/opt/qqbot/plugins/astrbot_plugin_persona_live/main.py:366) 明明拿到 `event.get_group_id()`，但 `bus.push` 没传。
+- AstrBot 事件 API：`get_group_id()` / `is_private_chat()`（`astr_message_event.py:246-312`），不需要从文本猜。
+
+修复（commit `c221624`）：
+- `bus.qq_tags(group_id, private, addressed)` → `channel/group_id/visibility/addressed`；
+- `record_msg` 用事件字段打标签，再 `bus.push`；旧读者忽略新字段；
+- 私聊 `visibility=private`，群聊带 `group_id`；不在入口改变消费行为。
+
+验证：
+- 单测：group/private 形状；`push` 落盘保留标签；
+- `177/177` + aqi2 **51 套**全过。
+
+仍未做：AstrBot 需要 reload 插件后新事件才会带标签（未重启，避免打断 QQ）；
+TAG2 出站 envelope；PRIV1 私密引用拒绝。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
