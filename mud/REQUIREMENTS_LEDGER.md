@@ -1822,6 +1822,25 @@ P3-C 未完全收口：容器/储备（fill hulu、river）未完成；10 回合
 
 ---
 
+## 82. P3-G 结果：反思不把私聊带进公开自我（2026-10-29）
+
+真实现场：
+- `reflect3.gather()` 取 bus 最后 15 条，`source=="qq"` 即收，**没有过滤 visibility=private**；
+- `S.query("events",...)` 没有 world 过滤，QQ/MUD 事件混用；
+- 结果会写 `state.json`/`card`，再进公开表达——私聊反哺泄漏。
+
+修复（commit `0da6519`）：
+- `gather`：QQ 只取 `visibility != private`（旧事件无 visibility 仍按 public 兼容）；
+- `S.query("events")` 加 `world="mud"`；
+- `S.put("self")` meta 增加 `source="reflect3"`、`observed_at`；
+- 不改 LLM 输出格式/人设正文。
+
+验证：`177/177` + aqi2 **65 套**；临时 bus 含 private/public，`gather` 只出现 public。
+
+仍未做：24h 耐久观察（P3-F 继续）、P3-C2 容器、OPS/QQ/P2。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
