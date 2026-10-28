@@ -17,6 +17,13 @@ def qq_tags(group_id="", private=False, addressed=False):
     return out
 
 
+def qq_out_tags(group_id="", private=False):
+    """出站事件的标签：target 与入站同一套命名，便于路由。"""
+    out = qq_tags(group_id, private=private, addressed=False)
+    out["target"] = "qq:private" if private else "qq:group"
+    return out
+
+
 def push(source, kind, text, who="", **fields):
     """所有经历的统一入口。fields 可带 type/refs/salience/confidence/world 等结构化信息。"""
     rec = {"ts": time.time(), "t": time.strftime("%m-%d %H:%M"), "source": source,

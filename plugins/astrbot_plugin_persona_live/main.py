@@ -508,7 +508,12 @@ class PersonaLive(Star):
             try:
                 import bus as _bus
                 from aqi.memory import memories as _memout
-                _bus.push("qq", "out", text)
+                _gid_out = event.get_group_id() or ""
+                try:
+                    _priv_out = bool(event.is_private_chat())
+                except Exception:
+                    _priv_out = False
+                _bus.push("qq", "out", text, ** _bus.qq_out_tags(_gid_out, _priv_out))
                 try:
                     from aqi.mind import workspace as _ws2
                     _ws2.release("qq")

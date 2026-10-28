@@ -16,6 +16,13 @@ def test_qq_tags_group_and_private():
     assert "group_id" not in p or not p["group_id"]
 
 
+def test_qq_out_tags_target():
+    g = bus.qq_out_tags("123", private=False)
+    assert g["target"] == "qq:group" and g["channel"] == "qq:group"
+    p = bus.qq_out_tags("", private=True)
+    assert p["target"] == "qq:private" and p["visibility"] == "private"
+
+
 def test_push_preserves_tags():
     old = bus.BUS
     p = tempfile.mktemp()
