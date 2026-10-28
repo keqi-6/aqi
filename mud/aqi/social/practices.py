@@ -35,6 +35,16 @@ def observe(text, group=""):
     runtime.save("practice_stats", d)
     runtime.save("practice_pending", {})
 
+def expire(group=""):
+    """5 分钟没人接 → 记一次没落地。"""
+    p = runtime.load("practice_pending", {})
+    if not p or time.time() - p.get("ts", 0) <= 300: return
+    d = _stats(); m = p.get("move", "")
+    e = d.setdefault(m, {"ok": 0, "no": 0})
+    e["no"] = int(e.get("no", 0)) + 1
+    runtime.save("practice_stats", d)
+    runtime.save("practice_pending", {})
+
 def choose(message="", addressed=False, mood="", valence=0.0, has_question=False, group_mood=""):
     m = str(message or "")
     if not m and not addressed:

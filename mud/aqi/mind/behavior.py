@@ -11,16 +11,25 @@ KEY = "behavior_seqs"
 def _norm(t):
     return re.sub(r"[^\u4e00-\u9fa5A-Za-z0-9]", "", str(t or ""))
 
-def _pre(goal, state, world):
+def _pre(goal, state, world, steps=None):
     g = str(goal or ""); loc = str((state or {}).get("location") or "")
+    _ops = []
+    try:
+        from aqi.mind import ops
+        _ops = ops.abstract(steps or [])
+    except Exception:
+        pass
+    _needs_loc = any(o.get("op") in ("go", "locate", "plan") for o in _ops)
     pre = {}
     if any(k in g for k in ("水", "渴", "喝")): pre["need"] = "water"
     elif any(k in g for k in ("吃", "饿", "果", "food")): pre["need"] = "food"
     elif any(k in g for k in ("睡", "困", "客栈", "厢房")): pre["need"] = "sleep"
-    if any(w in loc for w in ("溪", "河", "湖", "井", "泉", "桥")): pre["loc_kind"] = "water"
-    elif any(w in loc for w in ("林", "树", "果", "山", "谷")): pre["loc_kind"] = "food"
-    elif any(w in loc for w in ("铺", "店", "行")): pre["loc_kind"] = "shop"
-    elif any(w in loc for w in ("客栈", "厢房", "客房", "旅店")): pre["loc_kind"] = "inn"
+    # 只有不需要行路的本地链，才把"当前地点类型"当前置条件
+    if not _needs_loc:
+        if any(w in loc for w in ("溪", "河", "湖", "井", "泉", "桥")): pre["loc_kind"] = "water"
+        elif any(w in loc for w in ("林", "树", "果", "山", "谷")): pre["loc_kind"] = "food"
+        elif any(w in loc for w in ("铺", "店", "行")): pre["loc_kind"] = "shop"
+        elif any(w in loc for w in ("客栈", "厢房", "客房", "旅店")): pre["loc_kind"] = "inn"
     return pre
 
 def record(goal, steps, ok=True, state=None, world=None):
@@ -30,7 +39,7 @@ def record(goal, steps, ok=True, state=None, world=None):
     abs_steps = ops.abstract(steps)
     d = runtime.load(KEY, {})
     k = _norm(goal)[:40] or "未命名"
-    pre = _pre(goal, state, world)
+    pre = _pre(goal, state, world, steps)
     e = d.setdefault(k, {"goal": str(goal)[:60], "steps": steps[:8], "n": 0, "ts": 0, "pre": pre})
     e["steps"] = steps[:8]; e["abs"] = abs_steps; e["n"] = int(e.get("n", 0)) + 1; e["ts"] = time.time()
     if pre: e["pre"] = pre

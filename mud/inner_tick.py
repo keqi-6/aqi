@@ -16,6 +16,11 @@ while True:
         if st: inner.tick(st, w)
         selfstate.tick(w, st)
         appraisal.check_group()
+        try:
+            from aqi.social import practices as _pr
+            _pr.expire()
+        except Exception:
+            pass
         intentions.prune(3)
         # 顺带持续读群：新消息进群聊心智
         try:

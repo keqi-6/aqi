@@ -60,6 +60,18 @@ def considerations(c, state, world, ctx):
             cons["整备"] = -0.5 if at_supply else -0.1
 
 
+    # 心情：低落时更想歇/看线索，高涨时更愿意走动
+    try:
+        from aqi.social import affect as _af
+        _moodv = float((_af.current() or {}).get("valence") or 0)
+        if _moodv < -0.25:
+            if v in ("sleep",) or kind == "rest": cons["心情"] = 0.15
+            if v == "jq": cons["心情"] = 0.10
+            if kind == "move": cons["心情"] = -0.10
+        elif _moodv > 0.3 and kind in ("move", "ask"):
+            cons["心情"] = 0.08
+    except Exception:
+        pass
     # 社交 / 钱 / 任务
     if v == "ask": cons["社交"] = _social(world)
     if v in ("buy", "sell", "jq"): cons["钱"] = _money(world)

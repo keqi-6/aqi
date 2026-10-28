@@ -348,8 +348,13 @@ def _decide(st, world, skills, drv, pending, hint, heard):
                 _plan.advance(world)
                 if not _plan.active(world):
                     try:
-                        from aqi.mind import behavior as _bh
+                        from aqi.mind import behavior as _bh, intentions as _I4
                         _bh.record(_goal, _all_steps, ok=not re.search(r"什么？|你不能|没有这样", _o or ""), state=st, world=world)
+                        for _it in _I4.all():
+                            if _it.get("status") == "active" and (_goal[:4] in _it.get("goal", "") or _it.get("goal", "")[:4] in _goal):
+                                _I4.touch(_it["id"], progress=min(0.9, float(_it.get("progress", 0)) + 0.4),
+                                          note="按计划到了")
+                                break
                     except Exception:
                         pass
                 _b, _ = observe(full=True)
