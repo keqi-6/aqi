@@ -1354,6 +1354,36 @@ north → look
 
 ---
 
+## 57. P1 收口第一批：单身体 / 活体判据 / 分字段新鲜度（2026-10-28）
+
+真实现场（不是推测）：
+- `pgrep -af 'aqi2/cli_service[.]py'` = 2 个进程（16268 + 31271），`svc.py status` 同时列出，`healthcheck` 仍 ✅；
+- 15:20:54 一次 `look` 返回 raw 0 字节、无 error，却被写进 `world.command_log.look`：
+  `{n:52, last_raw:0, parse_status:"unknown"}`，`observed_at` 被刷新；
+- 实际 `hp` 水 0/食物 0，`world.last_state` 仍是 114/202，`selfstate` 也报 114；
+- `cli.send("look", timeout=0.001)` → `raw_len=0, error=""`，旧 gate `not error` 直接放行；
+- 内存复现：空 look 使 `observed_at` 前进、`look_at` 不动；
+- `/tmp/aqi2_cli_service.pid` 只有 16268，但实际 2 个进程；仓库无写 pidfile 的代码。
+
+修复（commit `b1ea42b`，已 push）：
+- `cli_service.acquire_lock()`：进程生命周期 `flock('/tmp/aqi2_cli.lock')`；第二实例在 login 前退出 2；
+- `cli.alive()`：判活必须 `raw` 非空且 `parsed.room`；`cli_brain` / `healthcheck` 共用；
+- `healthcheck`：CLI 进程数必须 == 1，且真回房间；`status.json` 记 `cli_pids/cli_probe`；
+- `persist`：`observed_at` 只在成功解析时刷新；新增 `last_attempt_at/status/ok`；
+- `selfstate`：场景观测（`look_at/observed_at`）与身体观测（`hp_at/body_at`）分开；水食过旧标「上次」。
+
+真机验证：
+- `svc status` → `cli 运行 [17939]`；第二个实例 `exit=2`，stderr `already running`；
+- 空 look 后 `observed_at` 不变（1793200854.65），只写 `last_attempt_ok=false / empty_raw`；
+- 真实 look → `room=柳秀山庄正厅`，`observed_at/look_at` 前进；
+- 真机 `hp` 持久化后 world 水 0/食物 0；`selfstate.brief()` 含「水食是上次看到的」；
+- `176/176` + aqi2 **45 套**全过；`world.json` 未被测试改动。
+
+仍未做：运行态 JSON 的 git 收口（P1-3）、brain/daemon cadence 切到 `cli_brain`（P3-F）、
+QQ p95 10.52s > 10s（P2）、P3-C 生存/经济。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
