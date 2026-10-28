@@ -7,6 +7,7 @@ def dispatch(cmd, raw):
     c = str(cmd or "").strip().lower()
     if c == "look": return look(raw)
     if c == "hp": return hp(raw)
+    if c == "hpbrief": return hpbrief(raw)
     if c == "i": return inventory(raw)
     if c == "score": return score(raw)
     if c == "jq": return task(raw)
@@ -137,6 +138,32 @@ def item(raw):
     if m:
         out["liquid"] = (m.group(1) + m.group(2)).strip()
     elif out.get("container"):
-        # 空容器 look 不显示 liquid 行（源码的 extra_long 为空）
-        out["empty"] = True
+        # 没有液体行只说明“不知道”，不推断空
+        out["liquid_unknown"] = True
+    return out
+
+
+def hpbrief(raw):
+    """#exp,potential,max_neili,neili,max_jingli,jingli
+       #max_qi,eff_qi,qi,max_jing,eff_jing,jing
+    """
+    ts = re.findall(r"#([0-9.,KkMm]+)", str(raw or ""))
+    if len(ts) < 2:
+        return {}
+    a = [x for x in ts[0].split(",") if x]
+    b = [x for x in ts[1].split(",") if x]
+    def n(x):
+        try:
+            if x.endswith(("K","k")): return int(float(x[:-1]) * 1000)
+            if x.endswith(("M","m")): return int(float(x[:-1]) * 1000000)
+            return int(float(x))
+        except Exception:
+            return None
+    out = {}
+    keys_a = ("exp", "potential", "max_neili", "neili", "max_jingli", "jingli")
+    keys_b = ("max_qi", "eff_qi", "qi", "max_jing", "eff_jing", "jing")
+    for keys, vals in ((keys_a, a), (keys_b, b)):
+        for k, v in zip(keys, vals):
+            q = n(v)
+            if q is not None: out[k] = q
     return out

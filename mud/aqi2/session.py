@@ -3,6 +3,7 @@ from aqi2.transport import MudCLI
 from aqi2.observe import parse
 from aqi2.body import Body
 from aqi2.world import Room
+import time
 
 class ObservationError(RuntimeError):
     pass
@@ -12,15 +13,28 @@ class Session:
         self.cli = cli or MudCLI()
         self.last_body = Body()
         self.last_room = Room()
+        self._body_ts = 0
+        self._food_water = {}
 
     def run(self, cmd, timeout=12):
         return parse(cmd, self.cli.send(cmd, timeout=timeout))
 
     def body(self):
-        o = self.run("hp")
-        b = Body.from_hp(o.parsed)
+        hb = self.run("hpbrief").parsed
+        now = time.time()
+        # 饥渴/状态用低频 hp；hpbrief 不提供
+        if now - self._body_ts > 55 or not self._food_water:
+            hp = self.run("hp").parsed
+            self._food_water = {k: hp.get(k) for k in ("food", "max_food", "water", "max_water", "status_text")}
+            self._body_ts = now
+        merged = dict(hb)
+        merged.update({k: v for k, v in self._food_water.items() if v is not None})
+        # hpbrief 缺的用上次 hp 值
+        merged.setdefault("water", self._food_water.get("water"))
+        merged.setdefault("food", self._food_water.get("food"))
+        b = Body.from_hp(merged)
         if b.water is None or b.food is None or b.qi is None or b.jing is None:
-            raise ObservationError("hp 不完整：" + repr(o.parsed))
+            raise ObservationError("身体不完整：" + repr(merged))
         self.last_body = b
         return self.last_body
 

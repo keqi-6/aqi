@@ -120,6 +120,23 @@ class MudCLI:
             pass
         return raw
 
+    def send_paged(self, cmd, timeout=20, max_pages=12):
+        """发命令并翻完 MUD pager。"""
+        raw = self.send(cmd, timeout=timeout)
+        for _ in range(max_pages):
+            if "未完继续" not in raw and "下一页" not in raw:
+                break
+            self._send_raw("")
+            chunk = self.read_until(lambda b: ">" in b or "未完继续" in b or "下一页" in b, 6)
+            raw += chunk
+        if ">" not in raw[-20:]:
+            try:
+                self._send_raw("q")
+                raw += self.read_until(lambda b: ">" in b, 3)
+            except Exception:
+                pass
+        return raw
+
     def close(self):
         try: self.sock.close()
         except Exception: pass

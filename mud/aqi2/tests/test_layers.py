@@ -32,7 +32,9 @@ def test_result():
 
 def test_session_fake():
     class Fake:
-        def send(self, cmd, timeout=12): return raw(cmd)
+        def send(self, cmd, timeout=12):
+            if cmd == "hpbrief": return "#350,9531,0,1030,1000\n#100,100,100,125,125,125\n> "
+            return raw(cmd)
         def close(self): pass
     s = Session(Fake())
     assert s.body().food == 131

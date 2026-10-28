@@ -6,9 +6,9 @@ from aqi2.body import Body
 from aqi2.world import Room
 from aqi2.mind import choose
 
-def test_empty():
+def test_unknown():
     c = Container.from_item("hulu", parse("look hulu", "葫芦(Hulu) ◇容器类◇\n这是一个葫芦。").parsed)
-    assert c and c.empty and c.known
+    assert c and not c.known and not c.empty
 
 def test_full():
     c = Container.from_item("hulu", parse("look hulu", "葫芦(Hulu) ◇容器类◇\n里面装满了清水。").parsed)
@@ -17,10 +17,9 @@ def test_full():
 def test_candidates():
     b = Body(water=0, food=0)
     r = Room(name="厅", exits=["north"])
-    _, cs = choose(b, r, ["Hulu"], {"hulu": Container("hulu", empty=True, known=True)})
-    assert not any(c.cmd.startswith("drink") for c in cs)
-    assert any(c.cmd == "fill Hulu" for c in cs)
+    _, cs = choose(b, r, ["Hulu"], {"hulu": Container("hulu", level="未知", known=False)})
+    assert any(c.cmd == "look Hulu" for c in cs)
 
 if __name__ == "__main__":
-    test_empty(); test_full(); test_candidates()
+    test_unknown(); test_full(); test_candidates()
     print("aqi2 container tests ok")

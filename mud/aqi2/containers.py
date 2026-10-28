@@ -12,7 +12,8 @@ class Container:
     def from_item(cls, item_id, parsed):
         if not parsed.get("container"):
             return None
-        if parsed.get("empty"):
-            return cls(id=item_id, empty=True, known=True)
         lv = str(parsed.get("liquid") or "")
-        return cls(id=item_id, level=lv, known=bool(lv))
+        if lv:
+            return cls(id=item_id, level=lv, known=True)
+        # 未知：既不是空，也不是满
+        return cls(id=item_id, level="未知", known=False)

@@ -45,11 +45,11 @@ def candidates(body, room, inventory, containers=None):
     if has_hulu:
         c = (containers or {}).get("hulu")
         if c is None or not c.known:
-            out.append(Candidate("look Hulu", "先确认壶里有没有水", {"competence": 0.05}, 0.02))
-        if c is not None and not c.empty:
-            out.append(Candidate("drink Hulu", "壶里有水", {"water": 0.25}, 0.05))
-        if c is not None and c.empty:
-            out.append(Candidate("fill Hulu", "壶是空的，先灌水", {"water": 0.0}, 0.12))
+            # 未知：先看，也可以试喝；绝不能预设空
+            out.append(Candidate("look Hulu", "确认葫芦里有没有水", {"competence": 0.05}, 0.02))
+            out.append(Candidate("drink Hulu", "试着喝一口，看反馈", {"water": 0.25}, 0.08))
+        else:
+            out.append(Candidate("drink Hulu", "葫芦里有液体", {"water": 0.25}, 0.05))
     if has_food:
         out.append(Candidate("eat Ye guo", "身上有吃的", {"food": 0.30}, 0.05))
     for d in (room.exits or []):
