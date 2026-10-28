@@ -1550,6 +1550,24 @@ TAG2 出站 envelope；PRIV1 私密引用拒绝。
 
 ---
 
+## 66. TAG2 结果：出站 envelope 合约（2026-10-29）
+
+真实现场：
+- `bus.jsonl` 105 条 out 事件：keys 只有 `source/kind/text/who`；没有 `target/visibility/responds_to`。
+- `capture_intent` 能拿到 `event.get_group_id()`/`is_private_chat()`，只没写入事件。
+- AstrBot 的 `unified_msg_origin` 是 `platform:message_type:session_id`，target 本可判定。
+
+修复（commit `bef7c9b`）：
+- 新增 `aqi/core/envelope.py`：`Envelope{target,kind,text,responds_to,commitment,visibility,confidence}`；
+- `parse()`：JSON 或纯文本 fallback（target=当前频道，confidence 0.3）；
+- `validate()`：拒绝未知 target/kind、`qq:group+private`、`action` 非 MUD、private ref 进 public；
+- `capture_intent` 的出站事件带 `target/channel/visibility/group_id`；
+- 不改 prompt/发送行为；ROUTE1 才真正拦截。
+
+验证：`177/177` + aqi2 **52 套**。AstrBot reload 后新出站事件才会带标签。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
