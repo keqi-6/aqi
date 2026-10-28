@@ -3,6 +3,7 @@ import os as _os, sys as _sys, tempfile as _tempfile
 # 测试隔离：store 走 AQI_DATA，运行态走 AQI_RUNTIME；不写生产 mud/*.json。
 _os.environ.setdefault("AQI_DATA", _tempfile.mkdtemp(prefix="aqi-test-data-"))
 _os.environ.setdefault("AQI_RUNTIME", _tempfile.mkdtemp(prefix="aqi-test-runtime-"))
+_os.environ.setdefault("AQI_BODY_LOCK", _tempfile.mktemp(prefix="aqi-test-body-"))
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))

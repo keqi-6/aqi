@@ -1,5 +1,5 @@
 """P3 adapter：现有 brain/turn 用 CLI socket 作为身体，不新开连接。"""
-import os, sys
+import os, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi2 import cli_body, cli_brain
 
@@ -88,6 +88,9 @@ def test_runner_injects_body():
     import brain
     old_main, old_body = brain.main, brain.BODY
     old_service, old_budget = cli_brain._service_ok, cli_brain._budget_ok
+    from aqi.core import driver
+    old_path = driver.PATH
+    driver.PATH = os.path.join(tempfile.mkdtemp(), "driver.lock")
     seen = {}
     def fake_main(steps):
         seen["body"] = brain.BODY
@@ -101,6 +104,7 @@ def test_runner_injects_body():
     finally:
         brain.main, brain.BODY = old_main, old_body
         cli_brain._service_ok, cli_brain._budget_ok = old_service, old_budget
+        driver.PATH = old_path
 
 
 if __name__ == "__main__":

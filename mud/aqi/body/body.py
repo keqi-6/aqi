@@ -13,7 +13,7 @@ from aqi.body import effects
 from aqi.body import canon
 from aqi.body import state as gstate
 from aqi.transport.mud import MudCLI
-LOCK = "/tmp/aqi_body.lock"
+LOCK = os.environ.get("AQI_BODY_LOCK") or "/tmp/aqi_body.lock"
 LOG = "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
 STATE = MUD + "/world.json"

@@ -1,5 +1,6 @@
 """hp 观测预算：TTL 内复用，限速空回显不清空已知水食。"""
-import os, sys, time
+import os, sys, time, tempfile
+os.environ.setdefault("AQI_BODY_LOCK", tempfile.mktemp(prefix="aqi-test-body-"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.body.body import Body
 
