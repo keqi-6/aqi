@@ -225,6 +225,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         _tr = world.pop("turn_results", None)
         if _tr is not None:
+            world["last_command_results"] = _tr[-8:]
             ok = bool(_tr) and all(r.get("ok") for r in _tr)
         else:
             _res = judge(cmds[0] if cmds else what, st, before, allout)
