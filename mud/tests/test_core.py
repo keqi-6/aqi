@@ -647,6 +647,18 @@ def test_belief():
     finally:
         runtime.load, runtime.save = _l, _s
 
+def test_no_qq_preempt():
+    import inspect
+    import brain
+    src = inspect.getsource(brain._decide)
+    assert "注意力在群里" not in src
+
+def test_workspace_no_qq():
+    from aqi.mind import workspace
+    import inspect
+    src = inspect.getsource(workspace.tick)
+    assert "qq=None" in src
+
 def test_workspace():
     from aqi.mind import workspace as W
     from aqi.core import runtime

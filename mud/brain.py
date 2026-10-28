@@ -369,18 +369,9 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
     try:
         from aqi.mind import workspace as _ws
-        world["workspace"] = _ws.tick(st, world)
+        world["workspace"] = _ws.tick(st, world, qq=[])
     except Exception:
         world["workspace"] = {}
-    try:
-        from aqi.mind import workspace as _ws0, plan as _pl0
-        _f0 = _ws0.focus()
-        _hp0 = st.get("hp_num") or {}
-        if (_f0.get("kind") == "qq" and float(_f0.get("score") or 0) >= 0.9
-                and not _pl0.active(world) and (min((_hp0.get("water") or 999), (_hp0.get("food") or 999)) > 60)):
-            return False, "注意力在群里，先回人", st, [], ""
-    except Exception:
-        pass
     # 持续动作：跟随中
     try:
         from aqi.mind import follow as _fw
@@ -430,7 +421,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     except Exception:
         pathmem = ""
     try:
-        cands = attention.candidates(st, world, bus.unread_qq(600), None,
+        cands = attention.candidates(st, world, [], None,
                                      objectives=objectives.pending(), hp_status=st.get("status_words"))
         world["attention"] = [{"想": n, "权重": round(sc, 2)} for n, sc, _ in cands[:4]]
     except Exception:

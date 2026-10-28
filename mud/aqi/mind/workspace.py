@@ -35,16 +35,17 @@ def offer(kind, text, score=0.5, source="", ttl=TTL):
         save(d)
     return d["focus"]
 
-def tick(state, world):
+def tick(state, world, qq=None):
     """每个决策周期调用：汇总候选，选出唯一焦点。"""
     from aqi.mind import attention, intentions, plan, info
     now = time.time()
     cands = []
-    try:
-        import bus
-        qq = bus.unread_qq(600)
-    except Exception:
-        qq = []
+    if qq is None:
+        try:
+            import bus
+            qq = bus.unread_qq(600)
+        except Exception:
+            qq = []
     try:
         cands += [{"kind": "attention", "text": n, "score": s, "why": w}
                   for n, s, w in attention.candidates(state, world, qq,
