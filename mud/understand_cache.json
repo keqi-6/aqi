@@ -571,5 +571,45 @@
    "concrete": false
   },
   "ts": 1793168199.7020378
+ },
+ "9d4772d5b465a8c1": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己先前找过山庄和园中井的位置，属于自身经历陈述，未要求他人行动"
+  },
+  "ts": 1793168230.6402223
+ },
+ "7dcff8ba82947e95": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793168231.9632387
+ },
+ "a4c81e24cd6552db": {
+  "out": {
+   "world": "mud",
+   "speech_act": "statement",
+   "needs_game_action": false,
+   "target": "self",
+   "reason": "叙述自己在园子里转着看路，未要求或询问他人做游戏动作"
+  },
+  "ts": 1793168276.3501506
+ },
+ "0973c1a70fb9f091": {
+  "out": {
+   "has": false,
+   "what": "",
+   "to": "",
+   "when": "",
+   "concrete": false
+  },
+  "ts": 1793168277.6939547
  }
 }

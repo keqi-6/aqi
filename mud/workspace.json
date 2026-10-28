@@ -18,9 +18,31 @@
      "ttl": 120,
      "why": "",
      "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "不能回到之前的山庄里去补吗",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793168226.0168474,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
+    },
+    {
+     "channel": "qq",
+     "kind": "qq",
+     "text": "没有记住园子里的水井的位置吗？还是说只是听说有水井？",
+     "score": 1.0,
+     "source": "qq",
+     "since": 1793168272.1400983,
+     "ttl": 120,
+     "why": "",
+     "repeat": 0
     }
    ],
-   "updated": 1793168193.8287587
+   "updated": 1793168272.1400983
   }
  },
  "broadcast": [],

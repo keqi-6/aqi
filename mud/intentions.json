@@ -1,17 +1,17 @@
 [
  {
-  "id": "01e811c9",
-  "goal": "去票号办事",
+  "id": "87d594ed",
+  "goal": "在园子里转着看，摸清路",
   "why": "我在群里说过",
   "next": "",
   "progress": 0.0,
   "status": "active",
-  "created": 1793168200.797055,
-  "last": 1793168200.7970552,
-  "last_progress_at": 1793168200.7970555,
+  "created": 1793168277.665167,
+  "last": 1793168277.665167,
+  "last_progress_at": 1793168277.6651673,
   "ttl": 259200,
   "source": "chat",
-  "kind": "quest",
+  "kind": "explore",
   "notes": []
  },
  {
