@@ -1944,6 +1944,23 @@ host 漂移/线上插件仍待白天同步；QQ 未碰真机。
 
 ---
 
+## 89. P2 部分：QQ 尾部延迟预算（2026-10-29，虚拟隔离）
+
+真实现场：
+- `qq_latency.jsonl` n=52：p50 **3.84s**、p95 **10.52s**、max **13.8s**；
+- `fix_period` 在函数开头记 `_lat`（主 LLM 结束），之后还会跑 `worldguard`（timeout 4s）+ `humanize`（timeout 4s）两趟可选 LLM，**这两段时间没进日志**；
+- p95 已超 10s 目标；2 气泡/100 人群仍未验证。
+
+修复（commit `4efb4a0`）：
+- 新增 `aqi/social/latency.py`：`should_rewrite(latency,score,budget=6s,min_score=2)`；
+- `fix_period` 记录 `_latency_s`；humanize 只在预算内执行，慢轮跳过；主回复不变；
+- `worldguard` 保留；不改分段/不发消息。
+
+验证：`177/177` + aqi2 **72 套**。
+p95 未重新实测（需真机，白天）；2 气泡/100 人群仍待办；P2 不标 complete。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
