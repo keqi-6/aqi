@@ -2014,6 +2014,24 @@ P2 仍不 complete（p95/2 气泡/100 人群待真机）；下一步 P4/P5 或 P
 
 ---
 
+## 93. P5 接线：每日快照 + eval 单身体（2026-10-29）
+
+真实现场：
+- `daemon.sh` 每日只导出 `store-*.jsonl`；`snapshot.py` 未接；
+- `eval.py` 直跑 `brain.py`，会自建 `MudCLI`（第二身体）；
+- `test_cadence` 只钉 daemon/plugin，不检查 eval。
+
+修复（commit `8640d89`）：
+- daemon 每日保留 store JSONL（smoke 依赖）+ 追加 `snapshot.py`；
+- `eval.py` 改 `aqi2/cli_brain.py --steps`，走单身体；
+- cadence 测试钉住两处；
+- **未重启 daemon**（26772 仍跑旧脚本），旧 `session.py` 退役分步做。
+
+验证：`177/177` + aqi2 **74 套**；shell syntax。
+P5 不标 complete（旧 loop 退役/线上接线未完成）。
+
+---
+
 ## 附录：统计与阶段
 
 - 真人消息 357 条；含自动注入共 1249 条（time-context/goal/tool-jobs 等不计入需求）。
