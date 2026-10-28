@@ -211,7 +211,7 @@ def test_stock_quest():
     R = load("r", MUD + "/plugins/stage_retrieve/main.py")
     st = {"location": "未明谷", "exits": ["west"], "inventory": ["Hulu", "Sword"],
           "hp_num": {"food": 50, "water": 30}, "npcs": []}
-    w = {"broke": True, "drives": {"困": 0.2}, "shop": [], "means": []}
+    w = {"broke": True, "drives": {"困": 0.2}, "shop": [], "means": [], "water_here": "未明谷"}
     R.stage_retrieve({}, st, w)
     cmds = [c["cmd"] for c in w["candidates_raw"]]
     assert any(c.startswith("fill") for c in cmds)
