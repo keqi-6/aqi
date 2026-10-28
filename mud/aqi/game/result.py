@@ -34,7 +34,7 @@ def judge(cmd, before, after, raw):
     changed = {}
     if b.get("location") != a.get("location"):
         changed["location"] = (b.get("location"), a.get("location"))
-    for k in ("water", "food"):
+    for k in ("water", "food", "qi", "jing", "jingli", "neili", "eff_qi", "eff_jing"):
         if bhp.get(k) != ahp.get(k):
             changed[k] = (bhp.get(k), ahp.get(k))
     bi = [str(x).lower() for x in (b.get("inventory") or [])]

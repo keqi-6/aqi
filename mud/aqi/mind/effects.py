@@ -39,3 +39,21 @@ def explain(cmd):
     e = expected(cmd)
     if not e: return ""
     return "学到的效果：" + "，".join(f"{k}{v:+.0f}" for k, v in e.items())
+
+def observe_delta(cmd, changes):
+    """从逐命令 before/after 变化学习；changes 形如 {'water': (0,30)}。"""
+    cmd = str(cmd or "").strip().lower()
+    if not cmd or not changes:
+        return
+    d = runtime.load(KEY, {})
+    e = d.setdefault(cmd[:40], {"n": 0, "water": 0.0, "food": 0.0})
+    e["n"] = int(e.get("n", 0)) + 1
+    for k in ("water", "food"):
+        if k in changes:
+            try:
+                b, a = changes[k]
+                e[k] = float(e.get(k, 0.0)) + (float(a) - float(b))
+            except Exception:
+                pass
+    d = dict(list(d.items())[-200:])
+    runtime.save(KEY, d)

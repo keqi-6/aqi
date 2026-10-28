@@ -151,7 +151,8 @@ def learn_action_effects(world, st, before, ok, cmds, allout):
     except Exception:
         pass
     try:
-        if len(cmds or []) == 1:
+        # 逐命令效果由 _record 的 turn_results 学习；这里只在没有逐命令结果时兜底
+        if len(cmds or []) == 1 and not world.get("last_command_results"):
             from aqi.mind import effects
             effects.observe(cmds[0], st, before)
     except Exception:

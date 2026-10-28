@@ -23,7 +23,7 @@ def sanitize(raw_commands, state, world):
         if c.lower() == "sleep":
             try:
                 from aqi.mind import info as _info
-                if not _info.bed_here(state):
+                if world.get("sleep_here") != (state.get("location") or "") and not _info.bed_here(state):
                     continue
             except Exception:
                 pass

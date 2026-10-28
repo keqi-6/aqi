@@ -226,6 +226,19 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         _tr = world.pop("turn_results", None)
         if _tr is not None:
             world["last_command_results"] = _tr[-8:]
+            try:
+                from aqi.game.feedback_learning import learn_results
+                world["feedback_learned"] = learn_results(world, _tr,
+                    (before or {}).get("location") or (st or {}).get("location") or "")
+            except Exception:
+                pass
+            try:
+                from aqi.mind import effects
+                for _r in _tr:
+                    if _r.get("changes"):
+                        effects.observe_delta(_r.get("cmd"), _r["changes"])
+            except Exception:
+                pass
             ok = bool(_tr) and all(r.get("ok") for r in _tr)
         else:
             _res = judge(cmds[0] if cmds else what, st, before, allout)

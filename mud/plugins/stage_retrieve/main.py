@@ -128,7 +128,7 @@ def stage_retrieve(ctx, state, world):
     drv = world.get("drives") or {}
     if (drv.get("困") or 0) > 0.85 or (drv.get("疲惫") or 0) > 0.8:
         from aqi.mind import info as _info
-        if _info.bed_here(state):
+        if world.get("sleep_here") == (state.get("location") or "") or _info.bed_here(state):
             cands.append({"kind": "sleep", "cmd": "sleep", "why": "困了，这有床", "need": "sleep"})
         elif not _info.known_bed():
             for _c in _info.choose("bed_location", state, world, npcs, topics=("睡觉", "客栈", "床"),
@@ -141,7 +141,7 @@ def stage_retrieve(ctx, state, world):
             for cmd in re.findall(r"\b(climb up|climb down|fill \w+|get \w+|sleep|swim|enter|out)\b", h["text"], re.I):
                 if cmd.lower() == "sleep":
                     from aqi.mind import info as _info_k
-                    if not _info_k.bed_here(state): continue
+                    if world.get("sleep_here") != (state.get("location") or "") and not _info_k.bed_here(state): continue
                 cands.append({"kind": "know", "cmd": cmd.lower(), "why": "记得这儿能这么走", "need": "goal"})
     except Exception:
         pass

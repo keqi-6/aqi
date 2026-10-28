@@ -735,6 +735,35 @@ def test_multi_command_no_effect():
     finally:
         effects.runtime.load, effects.runtime.save = old_load, old_save
 
+def test_feedback_learning():
+    from aqi.game.feedback_learning import learn_results
+    from aqi.world import places
+    old = (places.runtime.load, places.runtime.save)
+    mem = {}
+    places.runtime.load = lambda k, d=None: mem.get(k, d)
+    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        w = {}
+        out = learn_results(w, [{"cmd": "fill hulu", "raw": "这里没有地方可以装水。"}], "厅")
+        assert out["fill"] == "not_water" and w["water_here"] is None
+        out = learn_results(w, [{"cmd": "sleep", "raw": "你一觉醒来，精神抖擞。"}], "厅")
+        assert out["sleep"] == "ok" and "厅" in places.known("sleep", last=False)
+    finally:
+        places.runtime.load, places.runtime.save = old
+
+def test_effects_delta():
+    from aqi.mind import effects
+    old = (effects.runtime.load, effects.runtime.save)
+    mem = {}
+    effects.runtime.load = lambda k, d=None: mem.get(k, d)
+    effects.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    try:
+        for _ in range(3):
+            effects.observe_delta("drink hulu", {"water": (0, 30)})
+        assert effects.expected("drink hulu")["water"] == 30
+    finally:
+        effects.runtime.load, effects.runtime.save = old
+
 def test_effects_learning():
     from aqi.mind import effects
     old = (effects.runtime.load, effects.runtime.save)

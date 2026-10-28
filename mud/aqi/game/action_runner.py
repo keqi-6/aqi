@@ -14,7 +14,8 @@ def run_commands(cmds, st, world, send, observe):
         except Exception:
             after = prev
         _r = judge(c, prev, after, _o)
-        results.append({"cmd": c, "ok": _r.ok, "error": _r.error, "changes": _r.changes})
+        results.append({"cmd": c, "ok": _r.ok, "error": _r.error,
+                        "changes": _r.changes, "raw": (_o or "")[-500:]})
         prev = after
         try:
             if any(k in _o for k in ("获得", "得到", "奖励", "给你")):
