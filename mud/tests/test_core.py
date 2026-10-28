@@ -1868,10 +1868,18 @@ def test_food_route_not_get():
     _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")
     spec = importlib.util.spec_from_file_location("sr_f", _p)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    w = {"quest": {"has_task": False}, "drives": {"饥饿": 0.5}}
-    st = {"location": "西厢房", "exits": ["east"], "npcs": [], "inventory": ["Hulu"],
-          "hp_num": {"water": 100, "food": 100}, "room_items": []}
-    m.stage_retrieve({}, st, w)
+    # 自带地图 fixture，不依赖生产 map.json（live cadence 会改它）
+    from aqi.mind import navigation as _nav
+    _old_find = _nav.find_item
+    _nav.find_item = lambda item, loc: {"room": "厨房", "first": "east",
+                                        "steps": ["east"], "here": False}
+    try:
+        w = {"quest": {"has_task": False}, "drives": {"饥饿": 0.5}}
+        st = {"location": "西厢房", "exits": ["east"], "npcs": [], "inventory": ["Hulu"],
+              "hp_num": {"water": 100, "food": 100}, "room_items": []}
+        m.stage_retrieve({}, st, w)
+    finally:
+        _nav.find_item = _old_find
     cmds = [c.get("cmd") for c in (w.get("candidates_raw") or [])]
     assert "get ye guo" not in cmds
     assert any(c.get("goal") == "找吃的" for c in (w.get("candidates_raw") or []))
@@ -1899,8 +1907,11 @@ def test_water_route_not_empty_drink():
     old = info.known_water
     info.known_water = lambda: "女浴室"
     from aqi.body import containers as _ct
+    from aqi.mind import route as _route
     _old_load, _old_save = _ct.load, _ct.save
+    _old_steps = _route.steps
     _ct.load = lambda: {}; _ct.save = lambda d: None
+    _route.steps = lambda a, b: [("north", "女浴室")] if b == "女浴室" else []
     try:
         w = {"quest": {"has_task": True, "raw": "去票号", "action": "go 票号"}}
         st = {"location": "岩桂花园", "exits": ["north"], "npcs": [], "inventory": ["Hulu"],
@@ -1912,6 +1923,7 @@ def test_water_route_not_empty_drink():
     finally:
         info.known_water = old
         _ct.load, _ct.save = _old_load, _old_save
+        _route.steps = _old_steps
 
 def test_unknown_destination():
     import importlib.util, os

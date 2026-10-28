@@ -7,8 +7,8 @@ from aqi.core.paths import MUD
 import json, sys
 
 sys.path.insert(0, MUD + "")
-from aqi.body import body as gbody
-B = gbody.Body()
+from aqi2.cli_body import CLIBody
+B = CLIBody()  # 只走 cli_service 的 socket，不自建 MudCLI / 第二身体
 TOOLS = [
     {"name": "mud_perceive", "description": "看她当前的处境（房间/出口/背包/数值/原始屏幕）",
      "inputSchema": {"type": "object", "properties": {"full": {"type": "boolean"}}}},

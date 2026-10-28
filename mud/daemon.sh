@@ -16,7 +16,8 @@ while true; do
     # 高峰单价翻倍：每轮少走一步，省一点
     P=$(python3 -c "import sys;sys.path.insert(0,'${AQI_ROOT:-/opt/qqbot}/mud');import budget;print(1 if budget.is_peak() else 0)" 2>/dev/null || echo 0)
     if [ "$P" = "1" ]; then STEPS=3; else STEPS=4; fi
-    STEPS=$STEPS LLM_BUDGET=40 python3 ${AQI_ROOT:-/opt/qqbot}/mud/brain.py >> /tmp/mud_cycle.log 2>&1
+    # 只走 cli_brain：单身体/lease/service preflight，禁止自建 MudCLI
+    LLM_BUDGET=40 python3 ${AQI_ROOT:-/opt/qqbot}/mud/aqi2/cli_brain.py --steps $STEPS >> /tmp/mud_cycle.log 2>&1
     n=$((n+1))
     # 反思每两轮（约 1 小时）一次
     if [ $((n % 2)) -eq 0 ]; then
