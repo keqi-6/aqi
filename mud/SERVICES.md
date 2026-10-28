@@ -41,6 +41,7 @@ AQI_MUD_CLI=0
 ```bash
 python3 svc.py status
 python3 svc.py restart daemon
+python3 svc.py health
 python3 svc.py stop keepalive
 ```
 
@@ -49,3 +50,15 @@ python3 svc.py stop keepalive
 - 服务只做生命周期管理，不替阿栖决定行为
 - 行为只受需求、习惯、知识、记忆、候选权重影响
 - CLI 模式下不需要 keepalive；重复登录会互踢/触发限流
+
+
+## health
+
+只读检查：
+
+- 服务进程
+- emb `/health`
+- selfstate/world 文件年龄
+- CLI 日志最近活动
+
+不重启、不注入命令。

@@ -52,6 +52,30 @@ def stop(name):
         except OSError: pass
     time.sleep(1)
 
+def health():
+    import json, os, time, urllib.request
+    now = time.time()
+    print("== services ==")
+    status()
+    print("== dependencies ==")
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8765/health", timeout=3) as r:
+            print("emb        ok", r.status)
+    except Exception as e:
+        print("emb        FAIL", type(e).__name__)
+    for name, path in (("selfstate", MUD + "/selfstate.json"), ("world", MUD + "/world.json")):
+        try:
+            age = now - os.path.getmtime(path)
+            d = json.load(open(path, encoding="utf-8"))
+            print(f"{name:10s} age={age:.0f}s keys={len(d)}")
+        except Exception as e:
+            print(f"{name:10s} FAIL {type(e).__name__}")
+    try:
+        st = os.path.getmtime("/tmp/mud_session.log")
+        print(f"mud_log    age={now-st:.0f}s")
+    except Exception:
+        print("mud_log    missing")
+
 def start(name):
     cmd = SERVICES[name]
     subprocess.Popen(cmd, start_new_session=True,
@@ -66,6 +90,7 @@ if __name__ == "__main__":
     if action in ("stop", "start", "restart") and not name:
         print("用法: python3 svc.py {status|stop|start|restart} <名字>"); sys.exit(2)
     if action == "status": status(name)
+    elif action == "health": health()
     elif action == "stop": stop(name)
     elif action == "start": start(name)
     elif action == "restart": stop(name); start(name)
