@@ -758,11 +758,6 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     loc = before.get("location") or before.get("room") or ""
-    try:
-        from aqi.social import commitments as _cmt3
-        _cmt3.match_action(cmds, before.get("location") or st.get("location") or "")
-    except Exception:
-        pass
     world["last_out"] = (allout or "")[-400:]
     try:
         if any(str(c).strip().lower().split()[0:1] == ["localmaps"] for c in (cmds or [])):
@@ -871,65 +866,13 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     except Exception:
         pass
     try:
-        if ok:
-            from aqi.mind import autonomy
-            _w = what or ""
-            for i in autonomy.intents():
-                t = i["text"]
-                if t[:4] and (t[:4] in _w or _w[:4] in t):
-                    autonomy.close_intent(t)
-                    bus.push("mud", "intent_done", t[:40])
-                    break
+        from aqi.game.progress import record_progress
+        world["progress_result"] = record_progress(world, st, before, ok, what, cmds, allout, loc)
     except Exception:
         pass
     try:
-        _q9 = world.get("quest") or {}
-        if ok and _q9.get("has_task") and not _q9.get("action"):
-            world["jq_ts"] = 0  # 描述型任务：动作后强制看下一步
-        if ok and re.search(r"干的不错|奖励|任务完成|完成.*任务", allout or ""):
-            world["jq_ts"] = 0
-    except Exception:
-        pass
-    try:
-        from aqi.mind import questflow as _qf5
-        _qa5 = (world.get("quest") or {}).get("action") or ""
-        if (ok and _qa5 and any(_qf5.same(c, _qa5) for c in (cmds or []))
-                and not re.search(r"什么？|你不能|没有这样|对不起|不知道", allout or "")):
-            _tops5 = (world.get("quest") or {}).get("topics") or []
-            _done5 = True
-            if _tops5:
-                try:
-                    from aqi.social import npc_ask as _na6
-                    _cmd5 = next((x for x in (cmds or []) if _qf5.same(x, _qa5)), "")
-                    _who = _cmd5[4:].split(" about ")[0].strip() if _cmd5.lower().startswith("ask ") else ""
-                    # 只有"答出了实质内容"才算问到，问过不算
-                    _tr = set(_na6.topics(_who) or [])
-                    _done5 = all(t in _tr for t in _tops5)
-                except Exception:
-                    _done5 = True
-            if _done5:
-                if str(_qa5).lower().startswith("follow "):
-                    from aqi.mind import follow as _fw2
-                    _fw2.start(world, _qa5[7:].strip())
-                else:
-                    _qf5.note_action(world, _qa5)
-                    try:
-                        bus.push("mud", "quest", "任务推进：" + str(world.get("jq_hint") or _qa5)[:60], loc, type="task", salience=0.8)
-                    except Exception:
-                        pass
-                    world.setdefault("notices", []).append("这一步做完了，回 jq 看看下一步/复命")
-    except Exception:
-        pass
-    bus.push("mud", "act", f"{what} -> {'ok' if ok else 'idle'}", loc, type="action", salience=0.4)
-    try:
-        from aqi.mind import workspace as _ws2
-        _ws2.offer("mud", what or "在江湖里", 0.5, "mud")
-    except Exception:
-        pass
-    try:
-        if ok and what:
-            _imp = float((__import__("aqi.core.runtime", fromlist=["load"]).load("last_appraisal", {}) or {}).get("importance") or 0.4)
-            memories.remember(f"在{loc}：{what}", min(1.0, _imp))
+        from aqi.game.events import publish_action
+        publish_action(world, ok, what, cmds, loc, allout)
     except Exception:
         pass
     if before.get("status_text"):
