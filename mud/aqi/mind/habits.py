@@ -93,7 +93,13 @@ def best(state, world):
         from aqi.body import containers as _ct
         _c = _ct.peek("hulu") or {}
         _lv = str(_c.get("level") or "")
-        if containers_count(state) and _lv not in ("满",) and (hp.get("water") or 0) < 290:
+        try:
+            from aqi.core import runtime as _rt
+            _bad = (_rt.load("fill_bad", {}) or {})
+        except Exception:
+            _bad = {}
+        if (containers_count(state) and _lv not in ("满",) and (hp.get("water") or 0) < 290
+                and loc not in _bad):
             cands.append(("fill hulu", "at:water"))
         if containers_count(state) and _lv not in ("空",):
             cands.append(("drink hulu", "at:water"))
@@ -137,6 +143,16 @@ def note_result(cmd, before, after):
     changed = _sig(before) != _sig(after)
     d[str(cmd)] = {"ts": time.time(), "sig": _sig(after)}
     runtime.save(LKEY, d)
+    try:
+        if str(cmd).strip().lower().startswith("fill"):
+            fb = runtime.load("fill_bad", {}) or {}
+            _loc = str((after or {}).get("location") or (before or {}).get("location") or "")
+            if _loc:
+                if changed: fb.pop(_loc, None)
+                else: fb[_loc] = time.time()
+                runtime.save("fill_bad", fb)
+    except Exception:
+        pass
     if not changed:
         hs = runtime.load(HKEY, {})
         for k in list(hs.keys()):
