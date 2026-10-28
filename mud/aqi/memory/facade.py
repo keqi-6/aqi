@@ -92,14 +92,40 @@ def recall(query, world=None, k=5, ns=("facts", "events", "self"), budget_chars=
         text = str(g.get("text") or r.get("text") or "")
         if used + len(text) > budget_chars:
             text = text[:max(0, budget_chars - used)]
+        meta = g.get("meta") or {}
+        try:
+            observed = float(meta.get("observed_at") or 0)
+            age_days = round(max(0.0, (time.time() - observed) / 86400.0), 2) if observed else None
+        except Exception:
+            age_days = None
         out.append({"id": r.get("id"), "ns": g.get("ns"), "text": text,
                     "world": g.get("world") or "", "source": g.get("source") or "",
                     "conf": g.get("conf"), "score": r.get("score"),
-                    "meta": g.get("meta") or {}})
+                    "age_days": age_days,
+                    "why": f"{g.get('ns') or '?'}/{g.get('source') or '-'}/conf={g.get('conf')}",
+                    "meta": meta})
         used += len(text)
         if used >= budget_chars:
             break
     return out
+
+
+def context_pack(query, world=None, k=8, budget_chars=1200,
+                 ns=("facts", "events", "self")):
+    """给一次判断的 ContextPack：跨源召回、预算内、带 provenance。"""
+    items = recall(query, world=world, k=k, ns=ns, budget_chars=max(1, int(budget_chars)))
+    out, used, sources = [], 0, {}
+    for it in items:
+        text = str(it.get("text") or "")
+        if not text:
+            continue
+        if used + len(text) > budget_chars:
+            continue
+        out.append(it); used += len(text)
+        key = it.get("ns") or "?"
+        sources[key] = sources.get(key, 0) + 1
+    return {"query": query, "items": out, "chars": used,
+            "budget": int(budget_chars), "sources": sources}
 
 
 def forget(i, reason=""):

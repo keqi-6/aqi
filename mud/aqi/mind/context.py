@@ -172,6 +172,23 @@ def _b_exp(state, world):
     except Exception:
         return "", 0.0
 
+def _b_memory(state, world):
+    try:
+        from aqi.memory import facade as _mf
+        aims = world.get("aims") or []
+        q = " ".join([str(state.get("location") or ""),
+                      str((aims[0] or {}).get("aim") if aims else ""),
+                      str(world.get("jq_hint") or "")])
+        pack = _mf.context_pack(q, world="mud", k=3, budget_chars=220)
+        items = pack.get("items") or []
+        if not items:
+            return "", 0.0
+        return "；".join(f"{it['text'][:60]}（{it.get('why', '')}）"
+                         for it in items), 0.6
+    except Exception:
+        return "", 0.0
+
+
 BLOCKS = {
     "情绪": (40, _b_affect),
     "对自己的了解": (180, _b_self),
@@ -179,6 +196,7 @@ BLOCKS = {
     "学会的做法": (60, _b_skills),
     "记下的零碎": (60, _b_notes),
     "记忆索引": (140, _b_index),
+    "相关记忆": (120, _b_memory),
     "会做的配方": (90, _b_recipes),
     "通知": (60, _b_notices),
     "储备": (50, _b_stock),

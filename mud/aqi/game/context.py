@@ -29,7 +29,7 @@ def build(st, world):
         world["kb_hints"] = []
     try:
         from aqi.mind import wm
-        from aqi.memory import memories
+        from aqi.memory import facade as _mf
         from aqi.social import affect
         cands = []
         aims = world.get("aims") or []
@@ -43,9 +43,13 @@ def build(st, world):
         for k in (world.get("kb_hints") or [])[:3]:
             cands.append({"kind": "knowledge", "text": str(k)[:80], "rel": 0.7})
         try:
-            qtext = " ".join([st.get("location") or "", (aims[0]["aim"] if aims else "")])
-            for m in memories.recall(qtext, k=3):
-                cands.append({"kind": "memory", "text": m["text"][:60], "ts": m.get("ts")})
+            qtext = " ".join([st.get("location") or "",
+                              (aims[0]["aim"] if aims else ""),
+                              str(world.get("jq_hint") or "")])
+            _pack = _mf.context_pack(qtext, world="mud", k=5, budget_chars=300)
+            for m in _pack.get("items") or []:
+                cands.append({"kind": "memory", "text": m["text"][:60],
+                              "ts": time.time(), "why": m.get("why", "")})
         except Exception:
             pass
         world["wm"] = wm.assemble(cands)
