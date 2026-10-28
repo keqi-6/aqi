@@ -223,6 +223,7 @@ def _decide(st, world, skills, drv, pending, hint, heard):
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
     _tr = None
+    _judged = None
     try:
         _tr = world.pop("turn_results", None)
         if _tr is not None:
@@ -251,6 +252,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
             ok = _stt["turn_ok"]
         else:
             _res = judge(cmds[0] if cmds else what, st, before, allout)
+            _judged = _res
             ok = _res.ok
             # 没有逐命令结果时也要写本轮状态，不能沿用上一轮 True
             world["turn_ok"] = bool(ok)
@@ -269,7 +271,14 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         from aqi.game.events import remember_results
         _loc = (before or {}).get("location") or (st or {}).get("location") or ""
-        remember_results(world, _tr or [], _loc)
+        _actions = _tr
+        if not _actions and _judged:
+            _actions = [{"cmd": cmds[0] if cmds else what,
+                         "ok": bool(getattr(_judged, "ok", False)),
+                         "known": bool(getattr(_judged, "known", False)),
+                         "changes": getattr(_judged, "changes", {}) or {},
+                         "raw": allout or ""}]
+        remember_results(world, _actions or [], _loc)
     except Exception:
         pass
     try:
