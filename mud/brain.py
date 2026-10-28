@@ -372,6 +372,10 @@ def _decide(st, world, skills, drv, pending, hint, heard):
         world["workspace"] = _ws.tick(st, world, qq=[])
     except Exception:
         world["workspace"] = {}
+    # 死亡：不抢操作，只观察等复活
+    if world.get("dead"):
+        _b, _ = observe(full=True)
+        return True, "已死亡，等复活", _b, [], ""
     # 持续动作：跟随中
     try:
         from aqi.mind import follow as _fw
@@ -823,6 +827,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     world["last_out"] = (allout or "")[-400:]
     world["last_action_ts"] = time.time()
+    try:
+        from aqi.mind import growth as _gr
+        _gr.note(allout, st, world)
+    except Exception:
+        pass
     try:
         _c0l = [str(x).lower() for x in (cmds or [])]
         if any(x.startswith("wear") for x in _c0l) and ok: world["dressed"] = True

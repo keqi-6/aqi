@@ -138,6 +138,13 @@ class PersonaLive(Star):
                 parts = ["【你在哪】你只有一个自己：身体在江湖，朋友在 QQ。人过不去，路不能互用；但记忆和心情是同一个你的。"]
             except Exception:
                 parts = []
+            try:
+                from aqi.social import safety as _sf
+                _flags = _sf.inspect(event.message_str or "")
+                _g = _sf.guard(_flags)
+                if _g: parts.append(_g)
+            except Exception:
+                pass
             if live_s: parts.append("【此刻的你】" + live_s)
             parts += pick_sections(event.message_str or "", d, "", rel_s)
             try:
@@ -421,6 +428,11 @@ class PersonaLive(Star):
             except Exception:
                 pass
             t = getattr(resp, "completion_text", "") or ""
+            try:
+                from aqi.social import safety as _sf2
+                t = _sf2.redact(t)
+            except Exception:
+                pass
             try:
                 from aqi.social import humanize as _hz
                 _sc = _hz.score(t)
