@@ -4538,3 +4538,29 @@ persona_live 内联 `chat_summary.add → get → people.facts_for → people.ge
 - persona_live 仍内联 `selfstate.recent_game/card/style/surface/memories.latest` 等；
 - route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机、§143 同日旧消息回归；
 - map `未明谷/缓坡` 坏边。
+
+---
+
+## 202. P5c：QQ delivery 单入口（2026-10-29 20:42–20:43）
+
+### 来源
+大 M0 v3 P5c；用户 00:07 同一心智/标签、10-28 13:56 私聊不受群聊限制。
+
+### 现场
+persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；route 失败也先记了回复。
+
+### 实现（commit cf2a8e7）
+- 新增 `aqi.social.qq_delivery.prepare`：policy 允许 → Envelope route → 成功才 `mark_reply`；
+- persona_live 改调，删除内联 route/policy；
+- §143 等待仍在发送层，未动。
+
+### 验证
+- core 178/178；aqi2 155 套 0 失败；
+- host md5 `7e854a07…`；AstrBot 20:43:12 重载成功；
+- tests：private 成功/限流 drop/route 结构/persona 静态接 delivery。
+
+### 未完成（P5c/P5）
+- reconcile（0.8s 等待后的重写）仍内联 persona_live；
+- persona 仍内联 selfstate.recent_game/card/style/surface/memories.latest；
+- 私聊/群聊可见性真机、§143 同日旧消息回归；
+- map 坏边。
