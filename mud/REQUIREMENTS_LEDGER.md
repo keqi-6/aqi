@@ -4143,3 +4143,34 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 ### 未决
 - world 里旧的 `last_proactive_ts` 仅历史残留，不再更新；下次清理运行态时再删。
 - `persist.record` 仍可被库调用；P1 只保证 live 无调用者。
+
+---
+
+## 188. P2：候选只枚举原始可得（2026-10-29 19:51–19:56）
+
+### 来源
+大 M0 v3 P2/ADR-A；用户 10-29 15:10/15:16（水源/二值判断不该由程序）、
+10-28 16:39（别替她理解世界）、20:42（避免机械硬编码）。
+
+### 现场
+- `stage_retrieve` 464 行：`CONTAINERS/FOODS`、`water<150/<60`、`food<200`、地点名含“铺/店/行”、jq 等；
+- `stage_select`：`utility.rank(k=6)` + 前 3 软随机；
+- `mind` 还注入 `任务目标/任务路线/路线/opportunities/wm/attention/means/try_cmd/candidates`。
+
+### 实现（commit ec0ab8c）
+- `stage_retrieve` 只写 `affordances={exits,items,inventory,npcs}`，`candidates_raw=[]`；
+- `stage_select` 删除 utility/top-k/软随机，只清空旧程序候选；
+- `mind` prompt 删除上述程序建议键；保留 raw 事实、需求、记忆；
+- `brain` 删除 `actions.suggest` 的 `try_cmd`；
+- 候选/路线旧测试改为 P2 契约；已知地点路线留到 P3。
+
+### 验证
+- core 178/178；aqi2 149 套 0 失败。
+- live 1：水 0、葫芦空、candidates=[]；她自行 `drink hulu`（空）→ 走到酒铺 → `list`。
+- live 2：`buy shaodaozi` → `drink shaodaozi`，water 0→30；candidates 仍为空，affordances 只有出口/实体。
+
+### 未决
+- 10 轮无固定找水/找食循环尚未跑满，P2 不标完成。
+- 已知地点路线候选被移除，P3 改为“心智选目的地→执行器算路线”。
+- `refresh` 仍计算 opportunities/wm/route/attention（prompt 已不用）；P3/P4 清理。
+- 现场发现 `water_left="hulu（满）"` 与“葫芦空了”矛盾（容器观测旧值），不属 P2，记入 P3/P4 风险。
