@@ -592,8 +592,7 @@ class PersonaLive(Star):
             try:
                 if t:
                     import bus as _bus_r
-                    from aqi.social import reconcile as _rec_r
-                    from aqi.core import llmcfg as _lc_r
+                    from aqi.social import qq_delivery as _qd
                     _gid_r = event.get_group_id() or ""
                     try:
                         _priv_r = bool(event.is_private_chat())
@@ -602,40 +601,9 @@ class PersonaLive(Star):
                     _key_r = _bus_r.conversation_key(_gid_r, private=_priv_r,
                                                      peer_id=event.get_sender_id())
                     _trigger_r = event.get_extra("aqi_event_id", "") or ""
-                    _rows_r = _bus_r.recent(600, "qq", n=80)
-                    _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)
-                    if not _pending_r:
-                        # 发送前短暂等待同一会话的新消息；事件驱动，不轮询。
-                        _ev = _inbox_events.setdefault(_key_r, asyncio.Event())
-                        _ev.clear()
-                        try:
-                            await asyncio.wait_for(_ev.wait(), timeout=0.8)
-                        except (asyncio.TimeoutError, asyncio.CancelledError):
-                            # 等待新消息被取消（会话切换/重载）也要安静收尾，不冒 ERRO
-                            pass
-                        _rows_r = _bus_r.recent(600, "qq", n=80)
-                        _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)
-                    if _pending_r:
-                        _lock = _reconcile_locks.setdefault(_key_r, asyncio.Lock())
-                        async with _lock:
-                            _rows_r = _bus_r.recent(600, "qq", n=80)
-                            _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)
-                            if _pending_r:
-                                _recent_r = [r for r in _rows_r
-                                             if r.get("conversation_key") == _key_r
-                                             and r.get("kind") == "in"
-                                             and str(r.get("id") or "") != str(_trigger_r)]
-                                _prompt_r = _rec_r.build_prompt(t, _pending_r, _recent_r)
-                                _out_r = await asyncio.wait_for(
-                                    asyncio.to_thread(
-                                        _lc_r.ask_system,
-                                        "你是阿栖。只输出最终要发的中文；不要解释。",
-                                        _prompt_r, temp=0.5, max_tokens=180,
-                                        module="reconcile", timeout=20),
-                                    timeout=20)
-                                _final_r = _rec_r.choose_final(_out_r)
-                                t = _final_r
-                                logger.info(f"[reconcile] key={_key_r} pending={len(_pending_r)} final={bool(t)}")
+                    _ev = _inbox_events.setdefault(_key_r, asyncio.Event())
+                    _lock = _reconcile_locks.setdefault(_key_r, asyncio.Lock())
+                    t = await _qd.reconcile(t, _key_r, _trigger_r, _ev, _lock)
             except Exception as e:
                 logger.debug(f"[reconcile] skipped: {e}")
             # 源头收口：单一输出契约（群 ≤2 段/私聊不限/去空行/单句句号）

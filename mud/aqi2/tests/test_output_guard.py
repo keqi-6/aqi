@@ -38,10 +38,13 @@ def test_only_worldguard_triggers_rewrite():
 
 
 def test_wait_catches_cancelled():
-    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
-                     "astrbot_plugin_persona_live", "main.py")
-    src = open(p, encoding="utf-8").read()
+    # §143 的等待搬进 qq_delivery.reconcile；persona 必须调用它
+    base = os.path.join(os.path.dirname(__file__), "..", "..")
+    src = open(os.path.join(base, "aqi", "social", "qq_delivery.py"), encoding="utf-8").read()
     assert "except (asyncio.TimeoutError, asyncio.CancelledError):" in src
+    persona = open(os.path.join(base, "..", "plugins", "astrbot_plugin_persona_live", "main.py"),
+                   encoding="utf-8").read()
+    assert "_qd.reconcile(" in persona
 
 
 def test_plugin_validates_rewrite():

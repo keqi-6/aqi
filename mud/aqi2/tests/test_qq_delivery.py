@@ -37,9 +37,24 @@ def test_persona_uses_delivery():
     assert "qq_delivery" in src and "prepare(" in src, "persona 未接 delivery"
 
 
+def test_reconcile_no_pending_returns_original():
+    import asyncio
+    r = asyncio.run(qq_delivery.reconcile("原文", "qq:group:g1", "no-such-trigger"))
+    assert r == "原文", r
+
+
+def test_persona_uses_delivery_reconcile():
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
+                     "astrbot_plugin_persona_live", "main.py")
+    src = open(p, encoding="utf-8").read()
+    assert "_qd.reconcile(" in src, "persona 未接 delivery.reconcile"
+
+
 if __name__ == "__main__":
     test_private_reply_ok_and_marks()
     test_policy_block_drops()
     test_route_mismatch_drops()
     test_persona_uses_delivery()
+    test_reconcile_no_pending_returns_original()
+    test_persona_uses_delivery_reconcile()
     print("qq delivery tests ok")
