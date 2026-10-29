@@ -67,6 +67,15 @@ def _effective_persist(req):
     return _persist_requested(req) and _parse_requested(req)
 
 
+_WAKE_PAT = ("告诉你", "攻击你", "打中", "向你发难", "对你喝道", "对你说道")
+
+
+def _should_wake(raw):
+    """传输层事件：有人对她说话/动手 → 请求提前醒一轮（只认格式，不判语义）。"""
+    t = str(raw or "")
+    return any(p in t for p in _WAKE_PAT)
+
+
 def _disconnect_response(cli, cmd, err):
     """断线是显式状态，不是空 raw；写命令结果未知，不重放。"""
     return {"error": "body_disconnected", "detail": str(err)[:200],
@@ -149,6 +158,12 @@ def serve(sock_path=SOCK):
                     print(f"body_disconnected cmd={cmd!r}: {be}", file=sys.stderr, flush=True)
                     conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
                     continue
+                try:
+                    if _should_wake(raw):
+                        import wake as _wk
+                        _wk.request("mud")
+                except Exception:
+                    pass
                 if do_parse:
                     obs = parse(cmd, raw)
                     resp = {"cmd": cmd, "raw": raw, "parsed": obs.parsed, "error": obs.error}

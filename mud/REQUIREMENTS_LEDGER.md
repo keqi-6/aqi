@@ -3858,3 +3858,22 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 - `wake.py --request` → `--consume --last 0` 返回 0（消费）；`--last now` 返回 1（节流保留）。
 - 真机“被事件唤醒”需等下一轮结束后写 flag + 20 秒内观察（节流窗口 300 秒，不伪造）。
 - 事件源接线（QQ 消息 / MUD tell 写 flag）尚未接——下一步。
+
+---
+
+## 176. ④ 事件源 1：MUD tell/被攻击唤醒（2026-10-29 16:42）
+
+### 架构归属
+- 层：传输层（`aqi2/cli_service` 收到 raw 后的事件检测）→ 宿主调度（wake flag）。
+- 判定：只认 MUD 输出格式（告诉你/攻击你/打中…），不做语义理解；不是第二套解析。
+- 复用：`wake.request`；不新增进程/服务。
+
+### 实现
+- `cli_service._should_wake(raw)`：命中 tell/被攻击格式 → `wake.request("mud")`。
+- 测试 `test_cli_wake` 3 条（tell/attack 唤醒、look 不唤醒）。
+- cli_service 重启（pid 19565，room 青石桥头；8 秒启动窗口后 alive）。
+
+### 验证
+- 单测过；全量待确认。
+- 真机唤醒仍待：daemon 节流窗口（距上轮 300 秒）内会保留 flag，等下一轮结束后手动 request 观察
+  「被事件唤醒」。
