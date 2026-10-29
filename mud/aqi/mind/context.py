@@ -42,8 +42,8 @@ def _b_people(state, world):
 def _b_skills(state, world):
     drv = world.get("drives") or {}
     score = 0.0
-    if world.get("route") or world.get("aims"): score = 0.5
-    if (drv.get("好奇") or 0) > 0.6 and not world.get("route"): score = max(score, 0.5)
+    if world.get("aims"): score = 0.5
+    if (drv.get("好奇") or 0) > 0.6: score = max(score, 0.5)
     if score < 0.35: return [], 0.0
     try:
         from aqi.memory import skills

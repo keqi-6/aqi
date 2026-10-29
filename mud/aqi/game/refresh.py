@@ -2,28 +2,6 @@
 import time
 from aqi.core.num import num
 
-def _route_for_need(st, world):
-    """目标必须来自已知地点/地图 guidance；不知道就空，不猜。"""
-    try:
-        aims = world.get("aims") or []
-        kind = (aims[0] or {}).get("id", "") if aims else ""
-        if kind not in ("water", "food", "sleep", "shop"):
-            return ""
-        loc = st.get("location") or ""
-        from aqi.world import places
-        target = places.known(kind)
-        if not target:
-            from aqi.mind import navigation
-            opts = navigation.places(kind, loc)
-            target = (opts[0] or {}).get("room") if opts else ""
-        if not target:
-            return ""
-        from aqi.mind import route
-        return route.describe_steps(loc, target)
-    except Exception:
-        return ""
-
-
 def context(st, world):
     try:
         from aqi.mind import needs, habits
@@ -49,11 +27,6 @@ def context(st, world):
         world["shop"] = world.get("shop") or []
         world["weather"] = world.get("weather") or ""
     try:
-        world["route"] = _route_for_need(st, world)
-    except Exception:
-        world["route"] = ""
-    try:
-        world["route_steps"] = []
         npcs = st.get("npcs") or []
         if npcs:
             seen = world.setdefault("npc_seen", {})
@@ -61,18 +34,13 @@ def context(st, world):
             for n in npcs:
                 seen[str(n).lower()] = {"room": st.get("location") or "", "ts": now,
                                         "source": "observed"}
-        q = world.get("quest") or {}
-        act = str(q.get("action") or "")
-        if act.lower().startswith("ask ") and " about " in act:
-            tgt = act[4:].split(" about ", 1)[0].strip()
-            from aqi.mind import navigation
-            found = navigation.find_npc(tgt, st.get("location") or "", world=world, fresh_only=True)
-            if found:
-                world["route"] = found.get("route") or world.get("route")
-                world["route_steps"] = found.get("steps") or []
-                world["route_target"] = found.get("room") or ""
     except Exception:
-        world["route_steps"] = []
+        pass
+    try:
+        from aqi.mind import worldmap
+        world["destinations"] = list((worldmap.load().get("rooms") or {}).keys())[:40]
+    except Exception:
+        world["destinations"] = []
     try:
         from aqi.mind import place_sense
         world["place_sense"] = place_sense.sense(
@@ -236,16 +204,6 @@ def quest(st, world, read_jq):
             import bus
             bus.push("mud", "quest_done", q.get("name", ""), type="task", salience=0.8)
         world["quest"] = q
-        try:
-            _qr = quest_route(st.get("location") or "", q)
-            world["quest_route"] = _qr
-            if _qr.get("steps") and not world.get("plan") and not world.get("route_steps"):
-                # 只是候选路线；LLM 自己选第一步后 turn.take 才建 plan
-                world["route_steps"] = _qr["steps"]
-                world["route_target"] = _qr["target"]
-                world["route"] = "quest:" + _qr["target"]
-        except Exception:
-            world["quest_route"] = {}
         act = str(q.get("action") or "")
         if act.lower().startswith("ask ") and " about " in act:
             tgt = act[4:].split(" about ", 1)[0].strip()

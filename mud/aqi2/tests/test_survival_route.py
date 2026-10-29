@@ -8,17 +8,9 @@ from aqi.mind import route, navigation, intentions
 from aqi.world import places
 
 
-def test_route_for_need_known_or_unknown():
-    old_p, old_d, old_n = places.known, route.describe_steps, navigation.places
-    try:
-        places.known = lambda kind: "已知水源"
-        route.describe_steps = lambda a, b: "往南到" + b
-        assert refresh._route_for_need({"location": "A"}, {"aims": [{"id": "water"}]}) == "往南到已知水源"
-        places.known = lambda kind: ""
-        navigation.places = lambda kind, start: []
-        assert refresh._route_for_need({"location": "A"}, {"aims": [{"id": "water"}]}) == ""
-    finally:
-        places.known, route.describe_steps, navigation.places = old_p, old_d, old_n
+def test_no_program_route_for_need():
+    # P3：路线不再由 needs 自动生成；心智选 dest 后由 turn 算。
+    assert not hasattr(refresh, "_route_for_need")
 
 
 def test_context_does_not_auto_intend():
@@ -42,5 +34,5 @@ def test_context_does_not_auto_intend():
 
 
 if __name__ == "__main__":
-    test_route_for_need_known_or_unknown(); test_context_does_not_auto_intend()
+    test_no_program_route_for_need(); test_context_does_not_auto_intend()
     print("survival route tests ok")

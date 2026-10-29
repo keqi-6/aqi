@@ -31,6 +31,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 {"think":"一句话，你此刻的念头",
  "action":"mud" | "say" | "idle",
  "plan":["命令1","命令2"],   // 动作可以连着做，最多 3 条，比如先装水再喝
+ "dest":"想去的房间名（可选；只能填「记得的地方」里的名字，执行器会算路线）",
  "text":"当 action=say 时要说的话"}
 规则：
 - 内在需要和身体需要一样真：自主=自己拿主意，胜任=把一件事做成，关系=跟人打交道
@@ -48,6 +49,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 困了就睡觉：`sleep` 只能在有床的地方用（客栈、厢房这类），野地里睡不了；睡一觉精力才会回来
 - `jq` 是游戏给的任务提示：不知道下一步该干什么时，先打 jq 看看它让你做什么
 - 只能走"出口"里列出的方向；出口可能写 northwest、southeast 这类斜向，以出口列表为准，别自己拆成两个方向
+- 如果记得的地方里有想去的地方，填 dest；不要自己拼长路线，执行器会按她走过的路算
 - 想换个地方就直接走那个方向，不用先 look；只有没去过、不确定时看一眼才划算
 - 一次可以连着给 2-3 条命令（比如 fill hulu 之后 drink hulu），别把一步能做完的事拆成三步
 - 有人在场可以打听：ask <人物英文名> about <事情>；人物英文名在"周围的人"里
@@ -185,6 +187,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "需求层级": world.get("needs", {}),
            "水壶": world.get("water_left") or "未知",
            "任务": world.get("jq_hint") or "",
+           "记得的地方（只是地名，不是命令）": world.get("destinations", []),
            "钱": world.get("money") or state.get("money") or "未知",
            "最近交易": world.get("last_trade") or "",
            "店里的东西": world.get("shop") or state.get("shop") or [],

@@ -25,6 +25,9 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     import bus
 
     planned = False
+    if (world.get("plan") or {}).get("source") != "mind":
+        # 旧程序 plan / 无来源 plan 不再执行；只有心智承诺的 plan 可以跳过 LLM
+        plan_mod.clear(world)
     if plan_mod.active(world) and not plan_mod.valid(world, st.get("location") or ""):
         plan_mod.clear(world)
     if plan_mod.active(world):
@@ -77,6 +80,20 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
         send("say " + _txt)
         world["last_talk_ts"] = time.time()
         return True, what, st, [], ""
+    _dest = str(d.get("dest") or "").strip()
+    _dest_steps = []
+    if act == "mud" and _dest and not (d.get("plan") or d.get("cmd")):
+        try:
+            from aqi.mind import route as _rt
+            _seq = _rt.steps(st.get("location") or "", _dest)
+            _dest_steps = [x[0] for x in _seq]
+            if _dest_steps:
+                d["plan"] = [_dest_steps[0]]
+            else:
+                world.setdefault("notices", []).append("不知道怎么去" + _dest)
+        except Exception:
+            _dest_steps = []
+
     if act != "mud" or not (d.get("plan") or d.get("cmd")):
         bus.push("mud", "idle", d.get("think", "")[:60])
         return False, what, st, [], ""
@@ -89,22 +106,14 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     world["cand_used"] = [c for c in cmds if c in [x["cmd"] for x in cands]]
     if not cmds:
         return False, what, st, [], ""
-    try:
-        sel = next((c for c in cands if c.get("cmd") == cmds[0]), None)
-        if sel and len(sel.get("plan_steps") or []) > 1:
-            plan_mod.set(world, sel["plan_steps"][1:], goal=sel.get("goal") or sel.get("why", ""),
-                         need=sel.get("need", ""), origin=st.get("location") or "",
-                         target=sel.get("target") or "")
-        else:
-            _rs = world.get("route_steps") or []
-            if len(_rs) > 1 and cmds and cmds[0] == _rs[0]:
-                # 只有模型自己选了路线第一步，才承诺后续；不自动建立
-                plan_mod.set(world, _rs[1:], goal=(world.get("quest") or {}).get("goal", ""),
-                             need="quest", origin=st.get("location") or "",
-                             target=(world.get("quest") or {}).get("target") or "")
-    except Exception:
-        pass
+    # P3：不再从候选 plan_steps / route_steps 自动建 plan；只有 mind 的 dest 承诺
     before, allout, results = run_commands(cmds, st, world, send, observe)
+    if _dest_steps:
+        if len(_dest_steps) > 1 and results and results[0].get("ok"):
+            plan_mod.set(world, _dest_steps[1:], goal=_dest, need="dest",
+                         origin=st.get("location") or "", target=_dest, source="mind")
+        else:
+            plan_mod.clear(world)
     stt = turn_status(results)
     ok = stt["turn_ok"]
     if planned:

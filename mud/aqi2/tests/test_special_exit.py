@@ -40,7 +40,7 @@ def test_reflex_plan_accepts_special_edge():
     sent = []
     try:
         world = {"plan": {"steps": ["climb path"], "i": 0,
-                          "goal": "去镇上", "ts": time.time()}}
+                          "goal": "去镇上", "ts": time.time(), "source": "mind"}}
         st = {"location": "A", "exits": ["east"], "hp_num": {"water": 100, "food": 100}}
         r = reflexes.plan(st, world, lambda c: sent.append(c) or "你轻轻松松地爬了上来。\n> ",
                           lambda full=True: ({"location": "B", "exits": []}, ""))

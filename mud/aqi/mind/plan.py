@@ -16,12 +16,13 @@ def _route_version():
     except Exception:
         return ""
 
-def set(world, steps, goal="", need="", target="", origin="", route_version=None):
+def set(world, steps, goal="", need="", target="", origin="", route_version=None, source="mind"):
     steps = [str(s) for s in (steps or []) if str(s).strip()]
     if not steps:
         clear(world); return None
     world["plan"] = {"steps": steps, "i": 0, "goal": str(goal)[:40], "need": need,
                      "target": target, "origin": str(origin or ""),
+                     "source": str(source or "mind"),
                      "route_version": (route_version if route_version is not None
                                        else _route_version()),
                      "created_at": time.time(), "ts": time.time()}
@@ -60,4 +61,5 @@ def advance(world):
         clear(world)
 
 def clear(world):
-    world.pop("plan", None)
+    # 留空墓碑：world 合并是 dict.update，pop 会被旧值复活
+    world["plan"] = None

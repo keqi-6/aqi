@@ -5,7 +5,7 @@ os.environ.setdefault("AQI_DATA", tempfile.mkdtemp(prefix="aqi-p3cd-"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.world import map as wm
 from aqi.game import refresh, turn
-from aqi.mind import mind
+from aqi.mind import mind, route
 
 
 def test_quest_route_is_candidate_only():
@@ -26,18 +26,20 @@ def test_non_go_quest_has_no_route():
 
 
 def test_turn_creates_plan_only_after_choice():
-    old = mind.decide
-    mind.decide = lambda *a, **k: {"think": "去镇上", "action": "mud", "cmd": "north"}
+    old, old_steps = mind.decide, route.steps
+    mind.decide = lambda *a, **k: {"think": "去C", "action": "mud", "dest": "C"}
+    route.steps = lambda frm, to: [("north", "B"), ("east", "C")]
     try:
-        world = {"route_steps": ["north", "east"]}
+        world = {"destinations": ["C"]}
         st = {"location": "A", "exits": ["north"], "hp_num": {"water": 100, "food": 100}}
         turn.take(st, world, {}, [], "", "", "",
                   lambda c: "B\n> ",
                   lambda full=True: ({"location": "B", "exits": ["east"],
                                       "hp_num": {"water": 100, "food": 100}}, ""))
         assert (world.get("plan") or {}).get("steps") == ["east"], world.get("plan")
+        assert (world.get("plan") or {}).get("source") == "mind", world.get("plan")
     finally:
-        mind.decide = old
+        mind.decide, route.steps = old, old_steps
 
 
 if __name__ == "__main__":

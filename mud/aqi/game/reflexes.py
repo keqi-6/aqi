@@ -49,6 +49,10 @@ def plan(st, world, send, observe):
         from aqi.mind import plan as _p
         if not _p.active(world):
             return None
+        if (world.get("plan") or {}).get("source") != "mind":
+            # 旧程序 plan 不再执行；只执行心智承诺的计划
+            _p.clear(world)
+            return None
         if not _p.valid(world, st.get("location") or ""):
             _p.clear(world)
             return None
