@@ -161,6 +161,27 @@ class MudCLI:
         if not self.logged_in:
             raise RuntimeError("MUD 登录未完成")
 
+    def _settle_climb(self, seconds=12):
+        """特殊移动会先回提示符、约 10s 后才发到达消息；有界读后续，不 sleep。"""
+        end = time.time() + float(seconds)
+        quiet = 0.0
+        while time.time() < end:
+            r, _, _ = select.select([self.sock], [], [], 0.5)
+            if not r:
+                quiet += 0.5
+                if quiet >= 3.0:
+                    break
+                continue
+            quiet = 0.0
+            self._recv(0.2)
+            if any(k in self.buf for k in ("爬了上来", "爬上来了", "爬到谷底", "爬到了谷底")):
+                # 已读到房间行/到达语，再给半秒收尾
+                r2, _, _ = select.select([self.sock], [], [], 0.5)
+                if r2:
+                    self._recv(0.2)
+                break
+        return self.buf
+
     def send(self, cmd, timeout=12):
         try:
             if not self.connected:
@@ -169,6 +190,8 @@ class MudCLI:
                 self.login()
             self._send_raw(str(cmd))
             raw = self.read_prompt(timeout)
+            if str(cmd).strip().lower().startswith("climb"):
+                raw = self._settle_climb(12)
         except BodyDisconnected:
             raise
         except (BrokenPipeError, ConnectionResetError, OSError) as e:

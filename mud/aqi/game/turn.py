@@ -115,7 +115,8 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
             _loc_after = _ch[1] or _loc_after
             break
     if _dest_steps:
-        if len(_dest_steps) > 1 and results and results[0].get("ok"):
+        _moved = bool(_loc_after) and _loc_after != (st.get("location") or "")
+        if len(_dest_steps) > 1 and results and (results[0].get("ok") or _moved):
             plan_mod.set(world, _dest_steps[1:], goal=_dest, need="dest",
                          origin=_loc_after, target=_dest, source="mind")
         else:

@@ -53,6 +53,20 @@ def test_plan_continues_across_rooms():
         mind.decide = old
 
 
+def test_dest_plan_survives_unknown_result_if_moved():
+    old_decide, old_steps = mind.decide, route.steps
+    mind.decide = lambda *a, **k: {"think": "去C", "action": "mud", "dest": "C"}
+    route.steps = lambda frm, to: [("south", "B"), ("east", "C")]
+    try:
+        w = {}
+        st = {"location": "A", "exits": ["south"]}
+        turn.take(st, w, {}, "memo", "hint", "", "", lambda c: "> ",
+                  lambda full=True: ({"location": "B", "exits": ["east"]}, ""))
+        assert w.get("plan", {}).get("steps") == ["east"], w.get("plan")
+    finally:
+        mind.decide, route.steps = old_decide, old_steps
+
+
 def test_dest_creates_plan_after_choice():
     old_decide, old_steps = mind.decide, route.steps
     mind.decide = lambda *a, **k: {"think": "去C", "action": "mud", "dest": "C"}
