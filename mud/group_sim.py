@@ -3,7 +3,9 @@
 import sys
 sys.path.insert(0, "/opt/qqbot/mud")
 
-def simulate(n=120, interval_s=5, group="987654321"):
+def simulate(n=120, interval_s=5, group=""):
+    if not group:
+        raise ValueError("group is required")
     from aqi.social import qq_policy as P
     from aqi.core import runtime
     old = runtime.load("qq_sent", {})

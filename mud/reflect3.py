@@ -157,8 +157,10 @@ def main():
         try: people.touch(p.get("name", ""), p.get("name", ""), trust=0.02, note=p.get("fact", "")[:60])
         except Exception: pass
     try:
-        from aqi.social import group_memory as _gm
-        _gm.refresh("987654321")
+        from aqi.social import group_memory as _gm, qq_mind as _qm
+        _g = _qm.latest_group()
+        if _g:
+            _gm.refresh(_g)
     except Exception:
         pass
     print("已更新：", state["mood"], "| 新认识：", len(traits))

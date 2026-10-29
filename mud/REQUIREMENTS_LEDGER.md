@@ -2490,3 +2490,36 @@ P1：
 - `water_here=未明谷`、`place_learned.water` 含未明谷、selfstate `此处有水源`。
 - 水 0→60、食物 77；hp 限速总数仍 117（新增 0）。
 - 测试：core `180/180`；aqi2 `93/93`。
+
+---
+
+## 119. P3-A/P3-D/P3-B：决策盘点、群/私聊作用域、habit 去快路径（2026-10-29 11:10）
+
+### P3-A 只读盘点
+- 一个 MUD 写路径：`daemon.sh → cli_brain.py → brain.main → _decide`。
+- `_decide` 旧顺序：reflexes → habits.fast（直接执行）→ context → intentions → habits.slow（直接执行）→ turn.take/LLM。
+- 硬编码群号 `987654321` 出现在 `selfstate.tick` 默认、`group_memory`、`appraisal`、`inner_tick`、`reflect3`、`fetch_history`、`mcp_qq`、`group_sim`。
+- 实际 bus 当前公开群是 `1129808911`；`qq_mind.json` 同时存在 `""`、`987654321`、`1129808911`，旧键混入私聊/旧群。
+
+### P3-D 修复
+- `qq_mind.scope()`：群用 `group_id`，私聊用 `private:<who>`；`summary("")` 返回空。
+- `selfstate.tick(group="")` 不再默认 `987654321`；只有明确公开群才读 QQ，`private:` 不读。
+- `inner_tick` 删除重复 `qq_mind.ingest`（改由 AstrBot 插件单写），用 `qq_mind.latest_group()` 取当前群；`appraisal` 按 group 过滤。
+- `group_memory.recent_lines/refresh`、`appraisal.check_group` 去掉默认群号并按 group_id 过滤。
+- AstrBot 插件 private 入站/出站改用 `private:<sender>`；host 已备份/md5 同步并 reload。
+- `reflect3` 使用 `latest_group()`；`fetch_history` 要求 `AQI_QQ_GROUP`；`mcp_qq` 要求 env；`group_sim` 要求 group。
+- 运行态：备份 `/tmp/aqi_m0/qq_mind-before-P3D-20261029.json`；清理旧键 `""`/`987654321`/测试 `g`；当前 `qq_mind` 只剩 `1129808911`；`selfstate.qq_key=1129808911`，无 group 时为空。
+
+### P3-B 修复
+- `brain._decide` 删除 `habits_runner.fast/slow` 直接执行；只把 `habits.best` 写进 `world["habit"]`。
+- `mind.decide` 上下文新增“习惯倾向（只是倾向，不是命令）”。
+- 新增 `test_no_habit_bypass.py`；`test_scope_privacy.py`。
+- live 3 步：`eat ye guo → eat ye guo → drink hulu` / `get ye guo → eat ye guo → drink` / `fill hulu → south → south`；无 `习惯：` 行；第 3 步 `ok=False` 是移动/出口问题，不是 habit。
+
+### P3-C 发现（未改）
+- 武师任务目标“铁匠铺”在 `map.json` 有房间，但 `未明谷|up` 被 `sync_exits` 以当前 `look` 出口（west/south/east）标 blocked，`route.steps("未明谷","铁匠铺")=[]`。
+- 因此不能强行建 plan；P3-C 之前需要单独的世界/路线真相 M0（地图 blocked/stale 与真实出口/特殊出口）。不把任务硬编码成路线。
+
+### 测试
+- core 180/180；aqi2 95 套全过（新增 scope/no_habit）。
+- health 九项全绿；实际群 `1129808911`；no-group selfstate `qq_key=""`。

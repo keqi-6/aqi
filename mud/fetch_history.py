@@ -1,9 +1,11 @@
 """拉取指定群今天之前的聊天记录（按 message_seq 向前翻页）。"""
-import json, time, urllib.request
+import json, os, sys, time, urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-GID = 987654321
+GID = int(os.environ.get("AQI_QQ_GROUP") or 0)
+if not GID:
+    sys.exit("AQI_QQ_GROUP is required")
 URL = "http://127.0.0.1:3000/get_group_msg_history"
 TZ = ZoneInfo("Asia/Shanghai")
 

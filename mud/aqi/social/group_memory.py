@@ -21,19 +21,24 @@ def save_block(group_id, summary, n=0):
     d[str(group_id)] = {"summary": summary[:300], "n": n, "ts": time.time()}
     runtime.save(KEY, d)
 
-def recent_lines(group_id="987654321", hours=24, limit=40):
+def recent_lines(group_id="", hours=24, limit=40):
+    if not str(group_id or "").strip():
+        return []
     try:
         import bus
         _tech = ("插件", "系统", "程序", "接入", "世界书", "长期记忆", "记忆不保存", "bot", "模型", "代码")
         rows = [m for m in bus.recent(hours * 3600, "qq") if m.get("kind") in ("in", "out")
-                and m.get("visibility") != "private" and str(m.get("text") or "").strip()
+                and m.get("visibility") != "private" and str(m.get("group_id") or "") == str(group_id)
+                and str(m.get("text") or "").strip()
                 and not any(k in str(m.get("text") or "") for k in _tech)]
         return [f"{m.get('who') or '我'}: {str(m.get('text'))[:60]}" for m in rows[-limit:]]
     except Exception:
         return []
 
-def refresh(group_id="987654321"):
+def refresh(group_id=""):
     """用一次便宜调用把最近一天压成几句话（夜间跑）。"""
+    if not str(group_id or "").strip():
+        return None
     old = get(group_id)
     if old and time.time() - old.get("ts", 0) < 6 * 3600:
         return old.get("summary")

@@ -104,7 +104,7 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
     return view
 
 
-def tick(world=None, state=None, group="987654321"):
+def tick(world=None, state=None, group=""):
     world = world or {}; state = state or (world.get("last_state") or {})
     loc = state.get("location") or ""
     hp = state.get("hp_num") or {}
@@ -156,15 +156,20 @@ def tick(world=None, state=None, group="987654321"):
                              else ("刚刚" if _body_age < 1 else f"{_body_age}分钟前"))
     out["mud"]["水食旧"] = bool(state.get("hp_throttled") or state.get("hp_pending")
                                or _body_age is None or _body_age >= 10)
-    # 群聊界面
+    # 群聊界面：只有明确公开群才读；空串/private: 不读，防止私聊进游戏状态
     try:
-        from aqi.social import qq_mind
-        _qsum = qq_mind.summary(group)
-        out["qq"] = _qsum
-        _by = dict((load() or {}).get("qq_by") or {})
-        _by[str(group)] = _qsum
-        out["qq_by"] = dict(list(_by.items())[-12:])
-        out["qq_key"] = str(group)
+        _g = str(group or "")
+        if _g and not _g.startswith("private:"):
+            from aqi.social import qq_mind
+            _qsum = qq_mind.summary(_g)
+            out["qq"] = _qsum
+            _by = dict((load() or {}).get("qq_by") or {})
+            _by[_g] = _qsum
+            out["qq_by"] = dict(list(_by.items())[-12:])
+            out["qq_key"] = _g
+        else:
+            out["qq"] = ""
+            out["qq_key"] = ""
     except Exception:
         out["qq"] = ""
     # 心里

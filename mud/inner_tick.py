@@ -14,8 +14,9 @@ while True:
         w = runtime.load("world", {})
         st = w.get("last_state") or {}
         if st: inner.tick(st, w)
-        selfstate.tick(w, st)
-        appraisal.check_group()
+        _g = qq_mind.latest_group()
+        selfstate.tick(w, st, group=_g)
+        appraisal.check_group(_g)
         try:
             from aqi.social import practices as _pr
             _pr.expire()
@@ -25,21 +26,6 @@ while True:
         try:
             from aqi.social import commitments as _cmt4
             _cmt4.expire_open()
-        except Exception:
-            pass
-        # 顺带持续读群：新消息进群聊心智
-        try:
-            import bus
-            last = runtime.load("qq_mind_seen", 0)
-            rows = [m for m in bus.recent(600, "qq") if m.get("kind") == "in" and m.get("ts", 0) > last]
-            for m in rows:
-                qq_mind.ingest("987654321", m.get("who") or "", m.get("text") or "", m.get("ts"))
-                last = max(last, m.get("ts", 0))
-            for m in bus.recent(600, "qq"):
-                if m.get("kind") == "out" and m.get("ts", 0) > runtime.load("qq_mind_her_seen", 0):
-                    qq_mind.her_said("987654321", m.get("text") or "", m.get("ts"))
-                    runtime.save("qq_mind_her_seen", m.get("ts", 0))
-            runtime.save("qq_mind_seen", last)
         except Exception:
             pass
     except Exception:

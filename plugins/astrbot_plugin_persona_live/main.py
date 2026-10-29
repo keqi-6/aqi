@@ -411,7 +411,8 @@ class PersonaLive(Star):
                 pass
             try:
                 from aqi.social import qq_mind as _qm
-                _qm.ingest(event.get_group_id(), event.get_sender_name() or event.get_sender_id(), event.message_str)
+                _scope = event.get_group_id() or ("private:" + str(event.get_sender_id()))
+                _qm.ingest(_scope, event.get_sender_name() or event.get_sender_id(), event.message_str)
             except Exception:
                 pass
             people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.03)
@@ -572,7 +573,8 @@ class PersonaLive(Star):
                     pass
                 try:
                     from aqi.social import qq_mind as _qm2
-                    _qm2.her_said(event.get_group_id(), text)
+                    _scope2 = event.get_group_id() or ("private:" + str(event.get_sender_id()))
+                    _qm2.her_said(_scope2, text)
                 except Exception:
                     pass
                 _memout.remember_event(

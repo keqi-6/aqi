@@ -45,9 +45,9 @@ def test_mud_surface_does_not_read_qq():
 
 def test_private_surface_can_read_private_bucket():
     old = qq_mind.summary
-    qq_mind.summary = lambda g: "私聊话题" if g == "" else "群话题"
+    qq_mind.summary = lambda g: "私聊话题" if str(g).startswith("private:") else "群话题"
     try:
-        v = _view(surface="qq:private", group="")
+        v = _view(surface="qq:private", group="private:1")
         assert v["social"]["private"] is True
         assert v["social"]["summary"] == "私聊话题"
     finally:

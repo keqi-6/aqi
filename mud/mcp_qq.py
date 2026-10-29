@@ -8,8 +8,8 @@ import json, os, sys, time, urllib.request
 
 sys.path.insert(0, MUD + "")
 ONEBOT = "http://127.0.0.1:3000"
-GROUP = 987654321
-OWNER = 1234567890
+GROUP = int(os.environ.get("AQI_QQ_GROUP") or 0)
+OWNER = int(os.environ.get("AQI_QQ_OWNER") or 0)
 BUS = MUD + "/bus.jsonl"
 _last_send = {"ts": 0}
 
@@ -51,6 +51,8 @@ def _send(text, group_id=None):
     if os.environ.get("AQI_QQ_READONLY") == "1":
         return {"ok": False, "error": "只读模式：试点阶段禁止发送"}
     gid = int(group_id or GROUP)
+    if not GROUP:
+        return {"error": "AQI_QQ_GROUP is required"}
     if gid != GROUP:
         return {"ok": False, "error": "不在白名单群"}
     if not text or len(text) > 200:

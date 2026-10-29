@@ -235,13 +235,12 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             return _ref
     except Exception:
         pass
+    # P3-B：习惯只作为倾向给同一个 mind，不再在 LLM 前直接执行。
     try:
-        from aqi.game.habits_runner import fast as _fast_habit
-        _r = _fast_habit(st, world, send_wait, observe)
-        if _r is not None:
-            return _r
+        from aqi.mind import habits as _hb
+        world["habit"] = _hb.best(st, world)
     except Exception:
-        pass
+        world["habit"] = None
     try:
         from aqi.game.context import build as _build_ctx
         pathmem = _build_ctx(st, world)
@@ -255,10 +254,6 @@ def _decide(st, world, skills, drv, pending, hint, heard):
             if _ch: _I3.touch(_cur["id"], next_step=_ch[0])
     except Exception:
         pass
-    from aqi.game.habits_runner import slow as _slow_habit
-    _r = _slow_habit(st, world, send_wait, observe)
-    if _r is not None:
-        return _r
     from aqi.game.turn import take as _take_turn
     return _take_turn(st, world, drv, pending, hint, heard, pathmem, send_wait, observe)
 

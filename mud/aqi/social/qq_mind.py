@@ -18,6 +18,28 @@ def _load():
 def _save(d):
     runtime.save(KEY, d)
 
+
+def scope(group_id="", private=False, who=""):
+    """QQ 事件的唯一桶键：群用 group_id，私聊用 private:<who>。
+
+    不再用空串表示私聊，也不允许默认群号。
+    """
+    if private:
+        return "private:" + str(who or "unknown")
+    return str(group_id or "")
+
+
+def latest_group(seconds=86400):
+    """最近一个公开群号；只从 bus 的显式 group_id/visibility 取，不猜。"""
+    try:
+        import bus
+        for m in reversed(bus.recent(seconds, "qq")):
+            if m.get("visibility") != "private" and m.get("group_id"):
+                return str(m["group_id"])
+    except Exception:
+        pass
+    return ""
+
 def _topic(text):
     t = re.sub(r"\[[^\]]+\]|@\S+|\(.*?\)|（.*?）", "", str(text or ""))
     words = re.findall(r"[\u4e00-\u9fa5A-Za-z]{2,8}", t)
@@ -76,6 +98,8 @@ def _age(ts):
         return ""
 
 def summary(group_id):
+    if not str(group_id or "").strip():
+        return ""
     d = _load(); g = expire(group_id) or {}
     if not g: return ""
     parts = []

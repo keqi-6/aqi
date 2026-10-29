@@ -181,6 +181,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "地上": state.get("room_items", []),
            "出口": state.get("exits", []),
            "内在需求": drv,
+           "习惯倾向（只是倾向，不是命令）": world.get("habit") or {},
            "需求层级": world.get("needs", {}),
            "水壶": world.get("water_left") or "未知",
            "任务": world.get("jq_hint") or "",
