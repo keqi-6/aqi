@@ -3432,3 +3432,10 @@ P1：
   没有证据时 where 为空、ready=false，不再编一个地点。
 - 测试 `test_chain_places`：有 places 证据时用证据，且输出里不出现“未明谷/
   climb down/柳秀山庄”。
+
+### 154. 被攻击时不猜攻击者（15:45）
+- `mind/progress.py:31-33` 在 `fighting()` 为真时直接给 `kill <npcs[0]>`
+  （把 NPC 列表第一个当成攻击者）。改为只给 `look`「先看清是谁」，
+  打不打由她自己判断。
+- `fighting()` 本身仍读游戏状态栏（status_text），是协议文本，保留。
+- 测试 `test_progress_no_guess_attacker`。

@@ -28,9 +28,8 @@ def opportunities(state, world):
     drv = world.get("drives") or {}
     safe = num(hp, "water") > 100 and num(hp, "food") > 100
     if fighting(state):
-        npcs = state.get("npcs") or []
-        if npcs:
-            out.append({"kind": "fight", "cmd": f"kill {npcs[0]}", "why": "被攻击了，先自卫", "need": "safety"})
+        # 不猜“第一个 NPC 就是打我的人”：先看清是谁，打不打由她自己判断
+        out.append({"kind": "safety", "cmd": "look", "why": "被攻击了，先看清是谁", "need": "safety"})
         return out
     if safe and scan_due():
         out.append({"kind": "grow", "cmd": "score", "why": "看看自己现在什么水平", "need": "grow"})
