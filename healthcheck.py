@@ -136,7 +136,7 @@ errors = {k: v for k, v in {
 
 ok = all(checks.values()) or (cli_starting and all(
     v for k, v in checks.items() if k != "CLI身体"))
-status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks,
+status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "time_epoch": time.time(), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
           "cli_pids": cli_pids, "cli_probe": cli_probe, "cli_error": cli_err,
           "cli_starting": bool(cli_starting),

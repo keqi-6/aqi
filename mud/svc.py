@@ -22,6 +22,7 @@ SERVICES = {
     "pilot":     ["bash", MUD + "/pilot_loop.sh"],
     "inner":     ["python3", MUD + "/inner_tick.py"],
     "cli":       ["python3", MUD + "/aqi2/cli_service.py"],
+    "watchdog":  ["bash", ROOT + "/watchdog.sh"],
 }
 
 def procs():
@@ -133,6 +134,11 @@ def last_error(path, n=400):
 
 
 def start(name):
+    if name == "cli":
+        hits = find("cli")
+        if hits:
+            print("already running:", name, hits)
+            return
     cmd = SERVICES[name]
     lp = log_path(name)
     with open(lp, "a", encoding="utf-8") as f:
