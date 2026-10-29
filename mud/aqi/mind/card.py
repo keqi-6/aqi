@@ -106,7 +106,7 @@ def _sync_kind(kind, arr):
     c = S._conn()
     for i, t, _m in _rows("card_" + kind):
         if t not in keep:
-            c.execute("UPDATE docs SET status='invalid' WHERE id=?", (i,))
+            facade.invalidate(i, "card sync", conn=c)
     c.commit()
     c.close()
     for x in arr:

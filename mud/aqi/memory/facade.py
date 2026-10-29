@@ -25,6 +25,32 @@ def _put(ns, text, **kw):
     return S.put(ns, text, **kw)
 
 
+def invalidate_where(where, args=(), conn=None):
+    """批量作废的唯一入口；where 由调用方给，但 SQL 留在 facade。"""
+    own = conn is None
+    c = conn or S._conn()
+    q = "UPDATE docs SET status='invalid', updated=?"
+    if where:
+        q += " WHERE " + where
+    cur = c.execute(q, (time.time(),) + tuple(args))
+    if own:
+        c.commit(); c.close()
+    return max(0, cur.rowcount)
+
+
+def invalidate(i, reason="", supersedes=None, conn=None):
+    """删除/作废记忆的唯一入口；支持调用方已有事务连接。"""
+    if conn is not None:
+        conn.execute("UPDATE docs SET status='invalid', updated=? WHERE id=?", (time.time(), int(i)))
+        if supersedes is not None:
+            conn.execute("UPDATE docs SET supersedes=? WHERE id=?", (int(supersedes), int(i)))
+        return True
+    S.mark_status(int(i), "invalid", reason)
+    if supersedes is not None:
+        update(i, supersedes=int(supersedes))
+    return True
+
+
 def put(ns, text, **kw):
     """兼容旧适配器的统一写入口；P4b 加 ns/visibility 校验。"""
     return _put(ns, text, **kw)

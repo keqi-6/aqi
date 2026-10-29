@@ -6,6 +6,7 @@
 import sys, re, time, sqlite3
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.memory import facade
 
 DEDUPE_NS = ("events", "facts", "notes", "plans")
 DECAY = {
@@ -41,9 +42,9 @@ def semantic(dry_run=False, threshold=0.95, ns_list=("facts", "notes")):
                     dup = (j, jimp, jc); break
             if dup:
                 if (float(imp or 0), float(created or 0)) > (dup[1] or 0, dup[2] or 0):
-                    if not dry_run: c.execute("UPDATE docs SET status='invalid', supersedes=? WHERE id=?", (i, dup[0]))
+                    if not dry_run: facade.invalidate(i, "semantic dup", supersedes=dup[0], conn=c)
                 else:
-                    if not dry_run: c.execute("UPDATE docs SET status='invalid', supersedes=? WHERE id=?", (dup[0], i))
+                    if not dry_run: facade.invalidate(dup[0], "semantic dup", supersedes=i, conn=c)
                 stats["semantic"] += 1
             else:
                 kept.append((i, v, float(imp or 0), float(created or 0)))
@@ -63,7 +64,7 @@ def clean_provenance(dry_run=False):
         if dry_run:
             n += c.execute("SELECT count(*) FROM docs WHERE ns IN ('facts','self') AND status='active' AND " + cond).fetchone()[0]
         else:
-            n += c.execute("UPDATE docs SET status='invalid' WHERE ns IN ('facts','self') AND status='active' AND " + cond).rowcount
+            n += facade.invalidate_where("ns IN ('facts','self') AND status='active' AND " + cond)
     if not dry_run: c.commit()
     c.close(); return {"provenance": n}
 
@@ -82,10 +83,10 @@ def run(dry_run=False):
                 keep = seen[k]
                 # 保留更重要/更新的一条，其余作废
                 if (float(imp or 0), float(created or 0)) > keep[0]:
-                    if not dry_run: c.execute("UPDATE docs SET status='invalid', supersedes=? WHERE id=?", (i, keep[1]))
+                    if not dry_run: facade.invalidate(i, "dedupe", supersedes=keep[1], conn=c)
                     seen[k] = ((float(imp or 0), float(created or 0)), i)
                 else:
-                    if not dry_run: c.execute("UPDATE docs SET status='invalid', supersedes=? WHERE id=?", (keep[1], i))
+                    if not dry_run: facade.invalidate(keep[1], "dedupe", supersedes=i, conn=c)
                 stats["dedupe"] += 1
             else:
                 seen[k] = ((float(imp or 0), float(created or 0)), i)
@@ -94,16 +95,15 @@ def run(dry_run=False):
         cutoff = now - rule["days"] * 86400
         # access 是 JSON 列表文本；旧 SQL 直接和数字比较，导致衰减从未生效。
         # 另外 LLM 判断过的记忆不由程序阈值删（与 consolidate 一致）。
-        q = ("UPDATE docs SET status='invalid' WHERE ns=? AND status='active' "
-             "AND created < ? AND importance < ? "
-             "AND COALESCE(json_array_length(access),0) < ? "
-             "AND COALESCE(source,'') NOT LIKE 'llm.%' "
-             "AND COALESCE(source,'') <> 'reflect3'")
+        where = ("ns=? AND status='active' "
+                 "AND created < ? AND importance < ? "
+                 "AND COALESCE(json_array_length(access),0) < ? "
+                 "AND COALESCE(source,'') NOT LIKE 'llm.%' "
+                 "AND COALESCE(source,'') <> 'reflect3'")
         if not dry_run:
-            cur = c.execute(q, (ns, cutoff, rule["imp"], rule["access"]))
-            stats["decay"] += max(0, cur.rowcount)
+            stats["decay"] += facade.invalidate_where(where, (ns, cutoff, rule["imp"], rule["access"]), conn=c)
         else:
-            _dq = q.replace("UPDATE docs SET status='invalid'", "SELECT count(*) FROM docs")
+            _dq = "SELECT count(*) FROM docs WHERE " + where
             stats["decay"] += c.execute(_dq, (ns, cutoff, rule["imp"], rule["access"])).fetchone()[0]
     # 时间戳缺失的旧记录补上时间，避免永远不衰减
     if not dry_run:

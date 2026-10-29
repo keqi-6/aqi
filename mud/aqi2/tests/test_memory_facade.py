@@ -67,14 +67,6 @@ def test_forget_invalidates():
     _with_db(go)
 
 
-if __name__ == "__main__":
-    test_event_and_fact_provenance()
-    test_recall_filters_world()
-    test_conflict_marks_old_suspect()
-    test_forget_invalidates()
-    print("memory facade tests ok")
-
-
 def test_recent_mixed_timestamp_types():
     """老库 updated 是字符串、新写入是 float；新事件不能被文字时间藏住。"""
     def go():
@@ -152,10 +144,21 @@ def test_knowledge_conflict_has_provenance():
     _with_db(go)
 
 
+def test_facade_invalidate_is_the_delete_path():
+    from aqi.memory import facade as M
+    from aqi.core import store as S
+    def go():
+        i = M.remember_event("旧事", world="mud")
+        assert M.invalidate(i, "测试") is True
+        assert S.get(i)["status"] == "invalid"
+    _with_db(go)
+
+
 if __name__ == "__main__":
     test_no_direct_put_outside_store_or_facade()
     test_facade_has_generic_put()
     test_scope_private_cannot_enter_mud()
     test_unknown_ns_rejected()
     test_knowledge_conflict_has_provenance()
-    print("p4b facade policy tests ok")
+    test_facade_invalidate_is_the_delete_path()
+    print("p4c facade delete tests ok")

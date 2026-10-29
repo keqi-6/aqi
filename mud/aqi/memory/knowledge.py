@@ -6,10 +6,8 @@ from aqi.memory import facade
 def _supersede(topic, text):
     """同一话题的新事实，旧的就失效（Mem0 式覆盖）。"""
     try:
-        c = S._conn()
-        c.execute("UPDATE docs SET status='invalid', updated=? WHERE ns='facts' AND kind=? AND text<>? AND status='active'",
-                  (time.time(), topic, text))
-        c.commit(); c.close()
+        facade.invalidate_where("ns='facts' AND kind=? AND text<>? AND status='active'",
+                                (topic, text))
     except Exception:
         pass
 
