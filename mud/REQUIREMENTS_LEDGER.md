@@ -2278,3 +2278,24 @@ P3-F 仍需新的 24h 连续窗口；P2 等白天。
 - 解出 `data/store.db` 2.67MB、`mud/card.json`、`state.json`、`self.md`；
 - 恢复库 `docs=1887` 行。
 - 无 live/QQ；P5 备份/恢复链路真实可用。
+
+---
+
+## 111. 大 M0 后 P0：空 exits 不得封路（2026-10-29）
+
+真实现场：
+- 08:14/08:24 daemon 在青石桥头水 26~84，反复 `fill hulu → drink hulu`、`south/west`；`青石桥头|north` 被 blocked，`route=[]`；
+- 根因之一：`sync_exits(room, [])` 把“look 没解析出 exits”当成“所有出口消失”，封掉已记录边；
+- 手动 north 实际到未明谷，`fill/drink` 水 124；复测 84，hulu 满。
+
+修复（commit `7c3e693`）：
+- `sync_exits` 空 exits 直接返回，不封边；非空 exits 仍 block 缺失方向；
+- 清掉青石桥头 stale blocked/stale meta，`route.steps(青石桥头,未明谷)=[('north','未明谷')]`；
+- 测试：空 exits 不 block；见到的 exits 仍 block 缺失；`177+80`。
+
+Host/QQ：
+- host 插件已同步 `39947e20`，AstrBot **15023** 已 reload；FEAT-INV issues=[]；
+- 新入站 3 条群消息已带 `channel=qq:group/visibility=public/group_id/id`；
+- 还没有 addressed/private 入站→出站，所以 `qq_latency` 无新样本，p95 仍旧 n=52。
+
+P0 仍需下一轮 daemon 验证不再误封；P3-F 未满 24h。
