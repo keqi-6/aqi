@@ -3439,3 +3439,34 @@ P1：
   打不打由她自己判断。
 - `fighting()` 本身仍读游戏状态栏（status_text），是协议文本，保留。
 - 测试 `test_progress_no_guess_attacker`。
+
+---
+
+## 155. 地点经验并入记忆层（2026-10-29 15:52）
+
+### 来源
+用户 15:51：「这里不应该是做到记忆层里吗，根据过往经验知道哪里有水…而不是单独打补丁」。
+
+### 研究（只读，先于方案）
+- 15:27 真实候选里只有 `southeast→酒铺`，没有未明谷；`nav.options` 只进 `world.opportunities`，
+  而 `stage_propose` 用 `world.candidates_raw`。
+- `stage_retrieve:85-105` 渴时只取 `info.known_water()` **一个**值；places 是独立
+  `place_learned.json/place_meta.json`，与 store 记忆两套账。
+- 对照实验：构造 water=5、在集镇小道，候选只有酒铺。
+
+### 方案（M0 见对话）
+地点 = store 的一条记忆（facts，kind=place:<need>，meta 带 room/how/what/needs_money/
+evidence/denied），`places` 只做门面；候选生成用“全部有证据的补水点”，不预选单一答案。
+
+### 实现
+- `aqi/world/places.py` 重写为 store 门面：`learn/known/info/forget/denied/mark_denied/
+  set_here/here`，不再维护独立 JSON；文本形如「未明谷：能装水（溪水）」。
+- 迁移运行态（备份 `/tmp/aqi_m0/place_*`）：16 条 → `facts`，water 5/food 2/shop 3/npc 6。
+- `plugins/stage_retrieve/main.py:85-120`：渴时取 `places.known("water", last=False)` 全部，
+  按「免费优先、步数少优先」排序，最多 3 个候选，带 how 标签。
+- 测试：新增 `test_places_store`（3 条）；更新 5 个 core 测试为独立 store 隔离。
+
+### 验证
+- 构造 water=5、集镇小道：候选含 `south→去未明谷（steps south,climb path）` 与
+  `southeast→去酒铺（买喝的）`。
+- core 180/180；aqi2 全量待确认。

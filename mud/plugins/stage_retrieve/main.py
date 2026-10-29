@@ -86,21 +86,32 @@ def stage_retrieve(ctx, state, world):
     npcs = state.get("npcs") or []
     if num(hp, "water") < 150:
         from aqi.mind import info as _info_w
-        _kw = _info_w.known_water()
-        if not _kw:
+        from aqi.world import places as _pl
+        # 地点经验在记忆层：把所有有证据的补水点都作为候选，不预选唯一答案
+        _rooms = [r for r in (_pl.known("water", last=False) or []) if r != loc]
+        if not _rooms:
             _info_w.want("water_location", "找到水源", "哪里有水/井/河")
             for _c in _info_w.choose("water_location", state, world, npcs,
                                      topics=("水", "水源", "井", "河"), need="water", why_ask="哪有水"):
                 cands.append(_c)
-        elif _kw != loc:
+        else:
             try:
                 from aqi.mind import route as _rt_w
-                _seq = _rt_w.steps(loc, _kw)
-                if _seq:
-                    cands.append({"kind": "move", "cmd": _seq[0][0], "why": f"去已知道的水源：{_kw}",
-                                  "need": "water", "goal": "补水", "plan_steps": [x[0] if isinstance(x, (list, tuple)) else x for x in _seq]})
-                else:
-                    _info_w.want("water_location", "找到水源", "哪里有水/井/河")
+                _pairs = []
+                for _r in _rooms:
+                    _seq = _rt_w.steps(loc, _r)
+                    if _seq:
+                        _m = _pl.info("water", _r) or {}
+                        _pairs.append((_r, _seq, _m))
+                # 免费优先、近优先；不预选单一答案
+                _pairs.sort(key=lambda x: (bool(x[2].get("needs_money")), len(x[1])))
+                for _r, _seq, _m in _pairs[:3]:
+                    _how = str(_m.get("how") or "")
+                    _tag = {"fill": "能装水", "buy_drink": "买喝的", "drink": "能喝"}.get(_how, "")
+                    _why = f"去{_r}" + (f"（{_tag}）" if _tag else "")
+                    cands.append({"kind": "move", "cmd": _seq[0][0], "why": _why,
+                                  "need": "water", "goal": "补水",
+                                  "plan_steps": [x[0] if isinstance(x, (list, tuple)) else x for x in _seq]})
             except Exception:
                 pass
     if num(hp, "water") < 60 and npcs:

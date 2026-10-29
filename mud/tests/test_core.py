@@ -799,10 +799,9 @@ def test_multi_command_no_effect():
 def test_feedback_learning():
     from aqi.game.feedback_learning import learn_results
     from aqi.world import places
-    old = (places.runtime.load, places.runtime.save)
-    mem = {}
-    places.runtime.load = lambda k, d=None: mem.get(k, d)
-    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    from aqi.core import store as _S
+    old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
     try:
         w = {}
         out = learn_results(w, [{"cmd": "fill hulu", "raw": "这里没有地方可以装水。"}], "厅")
@@ -810,7 +809,7 @@ def test_feedback_learning():
         out = learn_results(w, [{"cmd": "sleep", "raw": "你一觉醒来，精神抖擞。"}], "厅")
         assert out["sleep"] == "ok" and "厅" in places.known("sleep", last=False)
     finally:
-        places.runtime.load, places.runtime.save = old
+        _S.DB = old
 
 def test_effects_delta():
     from aqi.mind import effects
@@ -1774,23 +1773,21 @@ def test_execution():
 
 def test_places_source():
     from aqi.world import places
-    old = (places.runtime.load, places.runtime.save)
-    mem = {}
-    places.runtime.load = lambda k, d=None: mem.get(k, d)
-    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    from aqi.core import store as _S
+    old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
     try:
         places.learn("water", "井", source="npc", conf=0.6)
         assert places.info("water", "井")["source"] == "npc"
         assert places.info("water", "井")["conf"] == 0.6
     finally:
-        places.runtime.load, places.runtime.save = old
+        _S.DB = old
 
 def test_places_model():
     from aqi.world import places
-    old_load, old_save = places.runtime.load, places.runtime.save
-    mem = {}
-    places.runtime.load = lambda k, d=None: mem.get(k, d)
-    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
+    from aqi.core import store as _S
+    old_load = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
     try:
         assert places.learn("water", "井")
         assert places.learn("water", "溪")
@@ -1802,17 +1799,16 @@ def test_places_model():
         assert places.forget("water", "井")
         assert "井" not in places.load()["water"]
     finally:
-        places.runtime.load, places.runtime.save = old_load, old_save
+        _S.DB = old_load
 
 def test_learn_supply():
     from aqi.game.learning import learn_supply
     from aqi.world import places
     from aqi.mind import info
-    old_load, old_save = places.runtime.load, places.runtime.save
+    from aqi.core import store as _S
+    old_load = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
     old_close = info.close
-    mem = {}
-    places.runtime.load = lambda k, d=None: mem.get(k, d)
-    places.runtime.save = lambda k, v: mem.__setitem__(k, v)
     info.close = lambda *a, **k: None
     try:
         w = {}
@@ -1821,7 +1817,7 @@ def test_learn_supply():
         r = learn_supply(w, st, bef, ["fill hulu"], "你将葫芦装满清水。")
         assert r["filled"] and w["water_here"] == "测试井"
     finally:
-        places.runtime.load, places.runtime.save = old_load, old_save
+        _S.DB = old_load
         info.close = old_close
 
 def test_action_result():
@@ -1966,8 +1962,9 @@ def test_water_route_not_empty_drink():
     _p = os.path.join(os.path.dirname(__file__), "..", "plugins", "stage_retrieve", "main.py")
     spec = importlib.util.spec_from_file_location("sr_w", _p)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    old = info.known_water
-    info.known_water = lambda: "女浴室"
+    from aqi.world import places as _pl_w
+    old = _pl_w.known
+    _pl_w.known = lambda kind, last=True: (["女浴室"] if kind == "water" else [])
     from aqi.body import containers as _ct
     from aqi.mind import route as _route
     _old_load, _old_save = _ct.load, _ct.save
@@ -1983,7 +1980,7 @@ def test_water_route_not_empty_drink():
         assert "drink Hulu" not in cmds
         assert any(c.get("goal") == "补水" for c in (w.get("candidates_raw") or []))
     finally:
-        info.known_water = old
+        _pl_w.known = old
         _ct.load, _ct.save = _old_load, _old_save
         _route.steps = _old_steps
 
