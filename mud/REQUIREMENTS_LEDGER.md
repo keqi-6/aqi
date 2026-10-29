@@ -4091,3 +4091,28 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 - 已知窗口：重启后约 20–30 秒登录期，healthcheck 若正好跑到会短暂报红并告警一次
   （18:48:18 实际发生）；可后续加“启动宽限”或让 start 等就绪。
 - daemon 的自动重启分支尚未用真实 kill 演练；代码路径 + 语法已验证，冷却 1800s。
+
+---
+
+## 186. 运维：CLI 启动宽限（不再误报告警）（2026-10-29 18:50–18:52）
+
+### 来源
+§185 记录的已知窗口：重启后登录期 healthcheck 会短暂报红并告警（18:48:18 实际发生）。
+用户 10-28 16:31「不许静默丢」；但也不该把“正在登录”报成故障。
+
+### 实现（commit 7b9c906）
+- `svc.start_age()`：从 `/tmp/aqi_svc_<name>.log` 的启动行算年龄；
+- `healthcheck`：CLI 未就绪但进程在、且启动 ≤120s → `cli_starting=True`；
+  `ok` 不因 CLI 翻红、不告警；表格显示 ⏳；status 写 `cli_starting/cli_start_age_s`；
+- 修 `healthcheck` 缺 `sys` 导入（此前 `svc_last_error/start_age` 静默返回空）。
+
+### 验证
+- core 178/178；aqi2 147 套 0 失败；`py_compile`。
+- live drill（18:51:25 重启）：18:51:28 health `ok=True, cli_starting=True, age=2.3s`，
+  **没有“已告警到 QQ”**；18:52:17 九项全绿，`cli_error=""`；日志启动行 18:51:25（CST）。
+- 另一次 drill（18:50:30）出现 `initial body connect failed: MUD 登录未完成`，但服务保持、
+  下一次 look 成功（缓坡）；说明“登录瞬时失败”不再让 socket 消失，但 120s 后仍失败会报红。
+
+### 未决
+- daemon 的 `rc=4` 自动重启仍未用真实 kill + 等待周期演练；目前只验证了手动 `svc start`。
+- 120s 宽限是经验值；若 MUD 登录长期 >120s，会报红（这是有意的）。
