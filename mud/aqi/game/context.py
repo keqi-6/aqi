@@ -46,8 +46,22 @@ def build(st, world):
             qtext = " ".join([st.get("location") or "",
                               (aims[0]["aim"] if aims else ""),
                               str(world.get("jq_hint") or "")])
-            _pack = _mf.context_pack(qtext, world="mud", k=5, budget_chars=300)
-            for m in _pack.get("items") or []:
+            _pack = _mf.context_pack(qtext, world="mud", k=10, budget_chars=800)
+            _items = _pack.get("items") or []
+            # 由 LLM 按处境选该想起哪几条；同处境 10 分钟内不重复调用
+            _sig = f"{st.get('location')}|{qtext[:120]}"
+            _now = time.time()
+            _same = (world.get("recall_llm_sig") == _sig
+                     and _now - float(world.get("recall_llm_at") or 0) < 600)
+            if _same:
+                _chosen = [{"text": t, "why": ""} for t in (world.get("recall_llm_items") or [])]
+            else:
+                from aqi.memory import recall_llm as _rl
+                _chosen = _rl.select(qtext, _rl._situation(world, st), _items, k=4)
+                world["recall_llm_sig"] = _sig
+                world["recall_llm_at"] = _now
+                world["recall_llm_items"] = [str(m.get("text") or "")[:80] for m in _chosen]
+            for m in _chosen:
                 cands.append({"kind": "memory", "text": m["text"][:60],
                               "ts": time.time(), "why": m.get("why", "")})
         except Exception:

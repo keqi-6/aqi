@@ -3346,3 +3346,13 @@ P1：
 - `reflect3` 的材料筛选与 importance 常量、`persona_live` 的 0.35 固定重要性
   仍待迁移到 LLM 判断。
 - 有效行为学习（skills/actions）仍是程序计数，需 LLM 从 raw 判断“这招有效吗”。
+
+### 148.1 召回也交给 LLM（15:38）
+- 新增 `aqi/memory/recall_llm.py`：程序宽召回（context_pack k=10）→ LLM 按
+  「地点/水食/惦记/任务/刚做」挑 0~4 条，输出 `use:[编号]`；格式坏/空则回退
+  程序排序，不丢能力。
+- 接入 `game/context.py::build`；同处境 10 分钟内不重复调用（签名缓存）。
+- live（15:39，`--steps 1`）：选出 3 条
+  「酒铺不是水源…看看店里卖不卖酒水解渴」「酒铺/茶馆/客栈常卖酒水…list/buy」
+  「在酒铺问老汉水在哪」；该步 `drink shaodaozi → northwest`。
+- 测试 `test_recall_llm` 4 条。
