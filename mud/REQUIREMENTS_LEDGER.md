@@ -3579,3 +3579,27 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - core 180/180；aqi2 全量待确认；live 看 utility/persona 读到的人格不变。
+
+---
+
+## 162. 架构收敛 ③：QQ 普通记忆单写者（2026-10-29 16:13）
+
+### 架构归属
+- 层：记忆层（`docs events world=qq`）。
+- 写者收敛：`record_msg`（入站每条，importance 0.35 写死）与 `capture_intent`（出站每条，
+  0.3 写死）两处机械写入删除；普通对话记忆唯一写者 = `reflect_chat`（LLM 判断）。
+- `bus` 仍是原始对话证据流；`commitments.extract`（承诺）保留，属于结构化社交事实，
+  不是普通对话记忆。
+- 不新增模块/表。
+
+### 实现
+- `persona_live/main.py` 删除两处 `remember_event`（入站/出站）；插件 md5 同步 host
+  `b0f8644c…`；AstrBot 重启（WebUI ready 16:13:15），healthcheck 九项全绿。
+- 静态测试 `test_qq_memory_single_writer`：插件源码不得再出现 `remember_event`，
+  且必须有 `reflect_chat`。
+
+### 代价（明写）
+- 她没回复的对话不会被记住（没有 capture_intent 就没有 reflect_chat）。原始对话仍在 bus。
+
+### 未验
+- 真实回复触发 `reflect_chat` 的写入，等自然消息；不伪造。

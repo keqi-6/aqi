@@ -511,19 +511,6 @@ class PersonaLive(Star):
             except Exception:
                 pass
             people.touch(event.get_sender_id(), event.get_sender_name() or "", warmth=0.03)
-            try:
-                from aqi.memory import facade as _mem
-                if (event.message_str or "").strip():
-                    _mem.remember_event(
-                        f"{event.get_sender_name() or event.get_sender_id()}说：{event.message_str}",
-                        world="qq", source="qq:in",
-                        refs=[(_in_rec or {}).get("id")] if (_in_rec or {}).get("id") else None,
-                        importance=0.35, kind="chat",
-                        meta={"group_id": _gid or None,
-                              "visibility": "private" if _priv else "public",
-                              "who": event.get_sender_name() or event.get_sender_id() or ""})
-            except Exception:
-                pass
         except Exception:
             pass
 
@@ -696,7 +683,6 @@ class PersonaLive(Star):
                 return
             try:
                 import bus as _bus
-                from aqi.memory import facade as _memout
                 _gid_out = event.get_group_id() or ""
                 try:
                     _priv_out = bool(event.is_private_chat())
@@ -740,11 +726,6 @@ class PersonaLive(Star):
                     _qm2.her_said(_scope2, text)
                 except Exception:
                     pass
-                _memout.remember_event(
-                    ("我在私聊说：" if _priv_out else "我在群里说：") + text,
-                    world="qq", source="qq:out", importance=0.3, kind="chat",
-                    meta={"group_id": _gid_out or None,
-                          "visibility": "private" if _priv_out else "public"})
                 try:
                     import threading as _th
                     from aqi.social import commitments as _cmt2
