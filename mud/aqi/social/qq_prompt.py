@@ -18,4 +18,5 @@ def screen_block(snapshot: Optional[dict], target: str = "",
         who = "我" if bool(getattr(m, "from_me", False)) else str(getattr(m, "who", "") or "?")
         lines.append(f"{who}: {text}")
     lines.append("【现在这条】" + str(target or "").strip())
+    lines.append("想接就写 0-3 条短句；不想接就只输出 [SKIP]，不要解释。")
     return "\n".join(lines)

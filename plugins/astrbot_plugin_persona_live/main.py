@@ -637,6 +637,21 @@ class PersonaLive(Star):
             except Exception:
                 pass
             t = str(t or "").strip()
+            # P3b：只对屏幕 prompt canary 群允许她选择沉默。
+            try:
+                _p3b_on = str(os.environ.get("AQI_P3_SCREEN", "0")).strip().lower() in (
+                    "1", "true", "yes", "on")
+                _p3b_allow = [x.strip() for x in
+                              str(os.environ.get("AQI_P3_SCREEN_GROUPS", "")).split(",") if x.strip()]
+                _p3b_gid = str(event.get_group_id() or "")
+                if _p3b_on and _p3b_gid and (not _p3b_allow or _p3b_gid in _p3b_allow):
+                    from aqi.social import qq_decide as _dec
+                    if _dec.should_skip(t):
+                        logger.info("[p3b] skip by marker")
+                        resp.completion_text = ""
+                        return
+            except Exception:
+                pass
             # P6：旧回复只是 draft；同会话新消息到达时，发送前重新思考。
             try:
                 if t:
