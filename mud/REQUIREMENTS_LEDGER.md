@@ -4239,3 +4239,31 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 - 直接 `_conn()` SQL 更新仍在：knowledge._supersede、actions/skills 计数、card/belief/narrative 读取/写入；
 - typed API、scope/visibility 强制、LLM judge 走 facade 尚未完成；
 - 冲突实验的根因（provenance 缺失）仍未修，P4b 处理。
+
+---
+
+## 191. P4b：facade scope + facts provenance（2026-10-29 20:11–20:13）
+
+### 来源
+大 M0 v3 P4/ADR-D；用户 10-29 15:26（LLM 判断/别替她记）、10-28 16:31（不许静默丢）；P4a 实验（两个矛盾 facts 都 active）。
+
+### 现场
+- `knowledge.add` 只写 `kind=topic`，无 `meta.subject/predicate`；`facade._conflicts` 看不到；
+- private 事件无 scope 校验，可写进 `world="mud"`；
+- `places.learn` 旧条目直接 SQL `UPDATE`。
+
+### 实现（commit 7b198e6）
+- `facade.ALLOWED_NS` + `_put`：未知 ns 拒绝；`visibility=private` 只允许 `world` 以 `qq` 开头；
+- `facade.update()` 统一字段更新（text/meta/conf/source/importance/status/world）；
+- `knowledge.add` → `remember_fact(subject=topic, predicate=topic, kind=topic)`；
+- `places.learn` → `remember_fact(subject=room, predicate=kind)`，旧条走 `facade.update`；
+- 测试：private→mud 拒绝、未知 ns 拒绝、矛盾 water facts 只新条 active 且带 subject/predicate。
+
+### 验证
+- core 178/178；aqi2 150 套 0 失败。
+- 实验复跑：`井里有水`/`井里没水` 只后者 active，meta 有 `subject=水井,predicate=topic`。
+
+### 未决（P4c）
+- 直接 SQL 状态/元数据更新仍在：knowledge._supersede/confirm/contradict、actions/skills 计数、recipes、consolidate、hygiene、card；
+- `consolidate.py` 仍按 importance/48h 程序删事件，和“LLM 判断”冲突；P4c 处理；
+- typed API、全 ns scope、QQ/MUD 可见性真机验证。
