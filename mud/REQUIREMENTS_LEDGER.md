@@ -3838,3 +3838,23 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 - 单测唤醒 flag/节流逻辑（抽成 python helper）；
 - 真机：发一条 QQ 消息 → 1 分钟内出现一轮 cycle；预算不超；
 - 对照：无事件时仍按 10/20 分钟轮。
+
+---
+
+## 175. ④ 实施：daemon 等待段支持事件唤醒（2026-10-29 16:41）
+
+### 架构归属
+- 层：宿主调度（`mud/daemon.sh` 单循环）；新增 `mud/wake.py` 只是循环内的判定器，
+  不是第二个循环/服务。
+- 复用：原 `next_sleep`/心跳/预算闸门不变。
+
+### 实现
+- `wake.py`：`request/peek/consume`；节流 300 秒（距上一轮太近则保留 flag 不消费）。
+- `daemon.sh` 的 `sleep $(next_sleep)` 改为：最多等到原间隔，每 20 秒检查一次
+  `wake.py --consume --last <heartbeat>`，命中则记「被事件唤醒」并提前进入下一轮。
+- 备份：`/tmp/aqi_m0/daemon.sh.bak-*`；`bash -n` 通过；daemon 重启 pid 18948。
+
+### 验证
+- `wake.py --request` → `--consume --last 0` 返回 0（消费）；`--last now` 返回 1（节流保留）。
+- 真机“被事件唤醒”需等下一轮结束后写 flag + 20 秒内观察（节流窗口 300 秒，不伪造）。
+- 事件源接线（QQ 消息 / MUD tell 写 flag）尚未接——下一步。

@@ -51,5 +51,14 @@ while true; do
   python3 ${AQI_ROOT:-/opt/qqbot}/mud/smoke.py >> /tmp/smoke.log 2>&1 || echo "[$(date +%H:%M)] 冒烟有红灯" >> /tmp/mud_cycle.log
   echo "[$(date +%H:%M)] cycle done" >> /tmp/mud_cycle.log
   date +%s > "$HEARTBEAT"
-  sleep $(next_sleep)
+  # 事件唤醒：最多等 next_sleep，但外界事件（QQ 消息 / 游戏内 tell）可提前叫醒
+  LAST=$(cat "$HEARTBEAT" 2>/dev/null || echo 0)
+  END=$(( $(date +%s) + $(next_sleep) ))
+  while [ "$(date +%s)" -lt "$END" ]; do
+    if python3 ${AQI_ROOT:-/opt/qqbot}/mud/wake.py --consume --last "$LAST"; then
+      echo "[$(date +%H:%M)] 被事件唤醒" >> /tmp/mud_cycle.log
+      break
+    fi
+    sleep 20
+  done
 done
