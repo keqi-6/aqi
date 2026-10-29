@@ -2316,3 +2316,18 @@ P0 仍需下一轮 daemon 验证不再误封；P3-F 未满 24h。
 - AstrBot reload 23027；新 private in→out，latency **3.59s**，无 drop。
 
 验证：`177/177` + aqi2 **81 套**；p95 旧值仍 10.52（n=57），需更多新样本。
+
+---
+
+## 113. P0/P1 真机复验（2026-10-29 08:35）
+
+P0：
+- 08:35 cycle `north → look ok=True`；从青石桥头进未明谷，**不再 fill/drink 空循环**；
+- `fill hulu` 后 hulu 满；hp 水 138/食物 123，健康；
+- `sync_exits` 空 exits 修复（7c3e693）在真实 cycle 生效。
+
+P1：
+- 私聊限流修复（2a76e5a）后 AstrBot reload **23027**；
+- 新 private in→out 5 条，lat **2.74/3.19/3.59/4.56/4.79s**，无 `qq_policy drop`；
+- `qq_latency` n=**59**，p50 3.91，p95 仍 **10.52**（旧 4 条 >10 还在尾部；需更多新样本）；
+- 2 气泡/100 人群仍未真机验证。
