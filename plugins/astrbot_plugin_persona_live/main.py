@@ -532,7 +532,7 @@ class PersonaLive(Star):
             pass
 
     async def _send_group_segments(self, event: AstrMessageEvent, segments):
-        """P2c：群多段时由本插件发送所有段，避免 host 再拆/再发。"""
+        """P2c：只主动发送前 N-1 段，末段交回 AstrBot 正常发送并清标志。"""
         try:
             from astrbot.api.event import MessageChain
             from astrbot.api.message_components import Plain
@@ -559,7 +559,7 @@ class PersonaLive(Star):
             sent.append(text)
 
         try:
-            await _outbox.deliver(segments, _send_seg)
+            await _outbox.deliver(segments[:-1], _send_seg)
             return len(sent)
         except Exception as e:
             logger.warning(f"[split_owner] send failed after {len(sent)}: {e}")
@@ -732,8 +732,8 @@ class PersonaLive(Star):
                     if len(_segs) > 1:
                         _n = await self._send_group_segments(event, _segs)
                         if _n > 0:
-                            logger.info(f"[split_owner] 群分段发送 {_n}/{len(_segs)}")
-                            resp.completion_text = ""
+                            logger.info(f"[split_owner] 群前段发送 {_n}/{len(_segs)-1}，末段走正常流程")
+                            resp.completion_text = _segs[-1]
                             return
             except Exception as e:
                 logger.warning(f"[split_owner] fallback: {e}")
