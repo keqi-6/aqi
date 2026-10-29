@@ -249,7 +249,9 @@ def tick(world=None, state=None, group=""):
         focus = "群里：" + out["qq"][:40]
     out["焦点"] = focus
     try:
-        out["view"] = build_view(world, state, group=group, surface="qq",
+        _surface = ("qq:private" if str(group or "").startswith("private:")
+                    else "qq:group")
+        out["view"] = build_view(world, state, group=group, surface=_surface,
                                  now=out.get("updated"))
     except Exception:
         out["view"] = {}

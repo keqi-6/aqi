@@ -43,6 +43,35 @@ def test_mud_surface_does_not_read_qq():
         qq_mind.summary = old
 
 
+def test_group_profile_keeps_group_summary():
+    old = qq_mind.summary
+    qq_mind.summary = lambda g: "群话题" if g == "G" else "错桶"
+    try:
+        v = _view(surface="qq:group", group="G")
+        assert v["social"]["private"] is False
+        assert v["social"]["group"] == "G"
+        assert v["social"]["summary"] == "群话题"
+    finally:
+        qq_mind.summary = old
+
+
+def test_tick_uses_group_and_private_profiles():
+    now = time.time()
+    st = {"location": "正厅", "hp_num": {"water": 1, "food": 2}, "hp_at": now, "look_at": now}
+    world = {"last_state": st}
+    old = qq_mind.summary
+    qq_mind.summary = lambda g: "私聊话题" if str(g).startswith("private:") else "群话题"
+    try:
+        g = selfstate.tick(world, st, group="G")
+        p = selfstate.tick(world, st, group="private:1")
+        assert g["view"]["surface"] == "qq:group", g["view"].get("surface")
+        assert p["view"]["surface"] == "qq:private", p["view"].get("surface")
+        assert p["view"]["social"]["private"] is True
+        assert p["view"]["social"]["summary"] == "私聊话题"
+    finally:
+        qq_mind.summary = old
+
+
 def test_private_surface_can_read_private_bucket():
     old = qq_mind.summary
     qq_mind.summary = lambda g: "私聊话题" if str(g).startswith("private:") else "群话题"
@@ -58,5 +87,7 @@ if __name__ == "__main__":
     test_body_age_and_stale()
     test_commitment_has_age()
     test_mud_surface_does_not_read_qq()
+    test_group_profile_keeps_group_summary()
+    test_tick_uses_group_and_private_profiles()
     test_private_surface_can_read_private_bucket()
     print("selfview tests ok")
