@@ -3306,3 +3306,43 @@ P1：
   ≥2 才轻松、≤-2 才低落，否则不给气氛行（commit a6fca5a + test_qq_mind_mood）。
 - 导航文案：food/sleep/shop 也带“买X（要花钱）/能捡/有床（要花钱）”
   （commit d86e34b）。
+
+---
+
+## 148. 记忆层：谁在决定记什么、忘什么（2026-10-29 15:29–15:35）
+
+### 用户质疑
+「llm的记忆层呢…有没有llm参与判断，不会又是程序“替”llm记忆吧？llm没有自主学习
+有效行为和信息的能力吗？」——审计后该质疑成立。
+
+### 审计（file:line）
+- 存储：`core/store.py:32-39` docs 表（events/facts/self/notes/skills/actions/
+  lessons/recipes/plans）。
+- 写入：`game/events.py:14-30` → `facade.remember_action` 每条命令写一条
+  importance=0.5；`persona_live:513-522` 每条 QQ 入站 importance=0.35；
+  `actions.note`/`skills.record` 按成败计数；`lessons.record` 用拒绝词表；
+  `recipes.compile_from_plans` 从成功序列编译。
+- 召回：`store.query:143` 固定权重 rel*0.35+vec*0.35+act*0.15+imp*0.15；
+  `memory_os.working:27-40` heat=log(1+access)+2*imp-0.15*age。无 LLM。
+- 遗忘：`consolidate.py:35-37` >48h 且 imp<=0.4 直接 invalid；
+  `hygiene.py:92-101` 固定天数/重要性/访问阈值；`storage` 无 LLM。
+- LLM 只参与：`memory_os.summarize_day/promote`（材料已由程序筛）、
+  `reflect3`（材料程序筛、importance 常量）、`understand`（解析）。
+- 结论：LLM 不参与“记不记/记什么/多重要/何时忘/想起谁”；有效行为由
+  delta/成败计数判，LLM 只在决策时读。
+
+### 第一批改动
+- 新增 `aqi/memory/judge.py`：每轮结束后 LLM 判断值得记什么（最多 3 条，
+  含 importance/kind/why）；程序只校验格式、去重、落库（source=llm.judge）。
+  接入 `brain.main`（每轮一次，不逐命令写日记）。测试 `test_memory_judge` 4 条。
+- `consolidate.py`：程序阈值不再删除 `source=llm.*`/`reflect3` 的记忆，
+  只清程序流水。测试 `test_consolidate_keeps_llm_memory`。
+- live（15:31，`cli_brain --steps 2`）：写入
+  「酒铺里有个老汉，我向他打听水井，他说不清楚，让我问别人。」kind=person,
+  importance=0.4, source=llm.judge；原始 `action` 流水仍在（证据）。
+
+### 未完成
+- 召回仍由固定权重决定；下一步让 LLM 从候选里选“现在该想起什么”。
+- `reflect3` 的材料筛选与 importance 常量、`persona_live` 的 0.35 固定重要性
+  仍待迁移到 LLM 判断。
+- 有效行为学习（skills/actions）仍是程序计数，需 LLM 从 raw 判断“这招有效吗”。

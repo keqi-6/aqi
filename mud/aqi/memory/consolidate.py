@@ -32,8 +32,12 @@ def main(keep=1):
     import sqlite3, time
     now = time.time()
     expired = 0
-    for i, imp, created in c.execute("SELECT id,importance,created FROM docs WHERE ns='events' AND status='active'"):
+    for i, imp, created, source in c.execute(
+            "SELECT id,importance,created,source FROM docs WHERE ns='events' AND status='active'"):
         if (imp or 0) <= 0.4 and created and now - created > 48 * 3600:
+            # LLM 判断过的记忆由它自己（或后续反思）决定去留，不由程序阈值删
+            if str(source or "").startswith("llm.") or str(source or "") == "reflect3":
+                continue
             c.execute("UPDATE docs SET status='invalid' WHERE id=?", (i,)); expired += 1
     c.commit(); c.close()
     print(f"事件巩固：保留 {len(seen)} 条，合并 {removed} 条，过期 {expired} 条")
