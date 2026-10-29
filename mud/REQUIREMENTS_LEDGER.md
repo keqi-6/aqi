@@ -3214,3 +3214,19 @@ P1：
 - 铁匠铺、青石桥头是否真水源未验；`known_water()` 仍返回列表最后一项（现为铁匠铺）。
 - `铁匠铺|east -> 集镇小道` 与实测 `集镇小道 west -> 杏子林` 冲突，未单独实验前不动。
 - 真实 daemon 回合尚未在新代码下跑过（下一轮 15:06）。
+
+### 145.1 15:06 真机：NPC “没印象”被当成水源（P0-1b）
+- 15:06 轮：她在药铺 `ask Yaopu huoji about 水`，伙计 raw：
+  「药铺伙计想了一会儿，说道：对不起，你问的事我实在没有印象。」
+- 但同一轮 `place_learned.water` 又出现 `药铺`，`world.water_here=药铺`，
+  `navigation.advise` 于是给出「就在这儿喝」；实际 `药铺 fill hulu` 是
+  「这里没有地方可以装水。」（15:02 实测）。
+- 根因：`action_runner.py` 的 ask 分支只要 LLM 感知层给出 `is_water=真` 就
+  `navigation.learn("water", place)`；回答“没有印象”时 is_water 仍被误判。
+- 修复：`_record_npc_hint` 只写 `world.npc_water_hint`（听说），不写 places；
+  水源只由 fill 成功（`liquid.c` 的 resource/water）学习。新增
+  `aqi2/tests/test_npc_water_hint.py`。
+- 运行态：再次 `forget(water, 药铺)`（备份 `/tmp/aqi_m0/place_learned-before-npc-clean-*.json`）；
+  `world.water_here=None`（证据字段 `water_here_evidence`）。
+- 结果：`known_water()=铁匠铺`；`navigation.advise(药铺,水0)` 首选未明谷
+  （southwest→集镇小道→south→缓坡→climb path→未明谷）。

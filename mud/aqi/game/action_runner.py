@@ -5,6 +5,18 @@ import re
 _FULL_VERBS = ("get", "eat", "drink", "fill")
 
 
+def _record_npc_hint(world, nu, place):
+    """NPC 的回答是“听说”，不是地图事实；只记候选，不写 places。
+
+    一手：pkuxkx feature/liquid.c:86-100 —— 能否装水只取决于房间 resource/water。
+    """
+    if world is None or not nu or not place or not nu.get("is_water"):
+        return None
+    hint = {"place": str(place), "note": str(nu.get("note") or "")[:80]}
+    world["npc_water_hint"] = hint
+    return hint
+
+
 def _needs_full(cmd):
     return str(cmd or "").strip().split()[0].lower() in _FULL_VERBS
 
@@ -98,9 +110,9 @@ def run_commands(cmds, st, world, send, observe):
                             except Exception:
                                 pass
                             if _nu.get("is_water"):
-                                navigation.learn("water", _pl)
-                                from aqi.mind import info as _info_w
-                                _info_w.learn_place("water_location", "water", _pl)
+                                # 15:06 真现场：伙计回“没有印象”，is_water 仍为真；
+                                # 旧代码把药铺写成水源。这里只记“听说”。
+                                _record_npc_hint(world, _nu, _pl)
                             if _nu.get("is_shop"):
                                 navigation.learn("shop", _pl)
                             if _nu.get("is_bed"):
