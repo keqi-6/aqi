@@ -102,11 +102,44 @@ def learn_trade(world, before, after, cmd):
         return None
 
 
+MOVE_PENDING = "pending_move"
+MOVE_PENDING_TTL = 90.0
+
+
+def _consume_pending_move(world, loc, now):
+    """上一轮没等到落地的特殊移动（climb 有 busy 延迟），这一轮观测到换房才落边。
+
+    一手：pkuxkx d/newbie_lxsz/huanpo.c:35-75 —— climb down|path 后 start_busy(6)，
+    call_out(climb_finish,8) 才 move 到未明谷；本回合 look 仍在原房间，
+    旧逻辑永远记不上这条边。
+    """
+    pend = (world or {}).get(MOVE_PENDING) or {}
+    if not pend:
+        return
+    try:
+        fresh = now - float(pend.get("ts") or 0) <= MOVE_PENDING_TTL
+    except Exception:
+        fresh = False
+    if not fresh:
+        world.pop(MOVE_PENDING, None)
+        return
+    frm = str(pend.get("from") or "")
+    cmd = str(pend.get("cmd") or "")
+    if loc and frm and loc != frm and cmd:
+        from aqi.mind import worldmap
+        m = worldmap.load()
+        worldmap.record_move(m, frm, cmd, loc, True)
+        worldmap.save(m)
+        world.pop(MOVE_PENDING, None)
+
+
 def learn_move(world, st, before, cmds):
     """从一次真实移动学习房间/方向/地图边。"""
     from aqi.body import canon
     from aqi.mind import worldmap
+    now = time.time()
     loc = before.get("location") or before.get("room") or ""
+    _consume_pending_move(world, loc, now)
     if loc and loc != "未知":
         try:
             if loc not in worldmap.load().get("rooms", {}):
@@ -126,6 +159,9 @@ def learn_move(world, st, before, cmds):
         m = worldmap.load()
         worldmap.record_move(m, prev, dirs[0], loc, True)
         worldmap.save(m)
+    elif len(dirs) == 1 and str(dirs[0]).startswith("climb"):
+        # 延迟动作：本回合还看不到新房间，先记下起点/命令，下一轮消费
+        world[MOVE_PENDING] = {"from": loc or prev, "cmd": dirs[0], "ts": now}
     world["last_dir"] = dirs[0] if dirs else ""
     return {"from": prev, "to": loc, "dir": world["last_dir"]}
 
