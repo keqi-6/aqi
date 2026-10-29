@@ -51,11 +51,8 @@ def save(name, purpose, steps, background=False, source="learn", pre=None, abs_s
             "abs": abs_steps or (old or {}).get("abs") or []}
     if old:
         # 同名配方要真的更新步骤，不能只更新时间
-        import sqlite3, json
-        c = sqlite3.connect(S.DB, timeout=30)
-        c.execute("UPDATE docs SET meta=?, importance=MAX(importance,0.7), status='active' WHERE id=?",
-                  (json.dumps(meta, ensure_ascii=False), old["id"]))
-        c.commit(); c.close(); return old["id"]
+        facade.update(old["id"], meta=meta, status="active")
+        return old["id"]
     return facade.put(NS, name, kind="recipe", meta=meta, importance=0.7, world="mud")
 
 def all():
@@ -162,6 +159,5 @@ def note_result(name, ok):
         try: m = json.loads(meta or "{}")
         except Exception: m = {}
         m["ok" if ok else "fail"] = m.get("ok" if ok else "fail", 0) + 1
-        c.execute("UPDATE docs SET meta=? WHERE id=?", (json.dumps(m, ensure_ascii=False), i))
-        c.commit()
+        c.close(); facade.update(i, meta=m); return
     c.close()

@@ -58,7 +58,7 @@ def cold_out(days=DECAY_DAYS, ns="events", dry=True):
                 # LLM 判断过的记忆由它自己决定去留，不由程序降冷
                 if _s0.startswith("llm.") or _s0 == "reflect3":
                     continue
-                c.execute("UPDATE docs SET importance=0.1 WHERE id=?", (r[0],))
+                facade.update(r[0], importance=0.1)
     c.commit(); c.close()
     return n
 

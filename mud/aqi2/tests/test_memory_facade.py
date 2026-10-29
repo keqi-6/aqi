@@ -154,6 +154,18 @@ def test_facade_invalidate_is_the_delete_path():
     _with_db(go)
 
 
+def test_adjust_conf_and_touch():
+    from aqi.memory import facade as M
+    from aqi.core import store as S
+    def go():
+        i = M.remember_fact("药铺四十文", world="mud", subject="药铺", predicate="price")
+        M.adjust_conf(i, -0.25, status_below=0.3)
+        g = S.get(i)
+        assert abs(float(g["conf"]) - 0.45) < 1e-6, g["conf"]
+        assert g["status"] == "active"
+    _with_db(go)
+
+
 if __name__ == "__main__":
     test_no_direct_put_outside_store_or_facade()
     test_facade_has_generic_put()
@@ -161,4 +173,5 @@ if __name__ == "__main__":
     test_unknown_ns_rejected()
     test_knowledge_conflict_has_provenance()
     test_facade_invalidate_is_the_delete_path()
-    print("p4c facade delete tests ok")
+    test_adjust_conf_and_touch()
+    print("p4d facade update tests ok")

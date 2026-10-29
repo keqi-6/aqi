@@ -38,8 +38,8 @@ def note(cmd, ok, output="", diff=None, kind="tried"):
         m["out"] = meta["out"]
         if diff: m["last_diff"] = diff
         conf = min(1.0, 0.5 + 0.1 * (m["ok"] - m["fail"]))
-        c.execute("UPDATE docs SET meta=?, conf=?, updated=? WHERE id=?", (json.dumps(m, ensure_ascii=False), conf, __import__("time").time(), owner["id"]))
-        c.commit(); c.close()
+        facade.update(owner["id"], meta=m, conf=conf)
+        c.close()
         return owner["id"]
     return facade.put(NS, f"{cmd}（试过）", kind=kind, meta=meta, world="mud",
                  conf=0.6 if ok else 0.35, importance=0.6)

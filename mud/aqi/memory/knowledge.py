@@ -36,25 +36,27 @@ def _save(items):
 def confirm(keyword):
     import sqlite3
     c = sqlite3.connect(S.DB); n = 0
-    for (i,) in c.execute("SELECT id FROM docs WHERE ns='facts' AND text LIKE ?", (f"%{keyword}%",)):
-        c.execute("UPDATE docs SET conf=min(1.0,conf+0.1), updated=? WHERE id=?", (time.time(), i)); n += 1
-    c.commit(); c.close(); return n
+    ids = [i for (i,) in c.execute("SELECT id FROM docs WHERE ns='facts' AND text LIKE ?", (f"%{keyword}%",))]
+    c.close()
+    for i in ids:
+        facade.adjust_conf(i, 0.1); n += 1
+    return n
 
 def contradict(keyword, evidence=""):
     import sqlite3
     c = sqlite3.connect(S.DB); n = 0
-    for (i,) in c.execute("SELECT id FROM docs WHERE ns='facts' AND status='active' AND text LIKE ?", (f"%{keyword}%",)):
-        c.execute("UPDATE docs SET conf=max(0.0,conf-0.25), status=CASE WHEN conf-0.25<0.3 THEN 'suspect' ELSE status END WHERE id=?", (i,))
-        n += 1
-    c.commit(); c.close(); return n
+    ids = [i for (i,) in c.execute("SELECT id FROM docs WHERE ns='facts' AND status='active' AND text LIKE ?", (f"%{keyword}%",))]
+    c.close()
+    for i in ids:
+        facade.adjust_conf(i, -0.25, status_below=0.3); n += 1
+    return n
 
 def invalidate(fact_id, reason="", new_text=None, source="实测"):
-    S.invalidate(int(fact_id), reason)
+    facade.invalidate(int(fact_id), reason)
     if new_text:
         i = facade.put("facts", new_text, kind="修正", source=source, conf=0.85)
         if i:
-            import sqlite3
-            c = sqlite3.connect(S.DB); c.execute("UPDATE docs SET supersedes=? WHERE id=?", (int(fact_id), i)); c.commit(); c.close()
+            facade.update(i, supersedes=int(fact_id))
         return i
     return True
 

@@ -25,6 +25,26 @@ def _put(ns, text, **kw):
     return S.put(ns, text, **kw)
 
 
+def adjust_conf(i, delta, status_below=None):
+    g = S.get(i)
+    if not g:
+        return False
+    conf = max(0.0, min(1.0, float(g.get("conf") or 0.6) + float(delta)))
+    fields = {"conf": conf}
+    if status_below is not None and conf < float(status_below):
+        fields["status"] = "suspect"
+    return update(i, **fields)
+
+
+def touch_where(where, args=(), conn=None):
+    own = conn is None
+    c = conn or S._conn()
+    c.execute("UPDATE docs SET created=updated WHERE " + where, tuple(args))
+    if own:
+        c.commit(); c.close()
+    return True
+
+
 def invalidate_where(where, args=(), conn=None):
     """批量作废的唯一入口；where 由调用方给，但 SQL 留在 facade。"""
     own = conn is None

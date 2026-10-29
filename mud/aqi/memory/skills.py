@@ -36,10 +36,8 @@ def record(action, effect, ok):
         except Exception: m = {}
         m["ok" if ok else "fail"] = int(m.get("ok" if ok else "fail", 0)) + 1
         if effect: m["effect"] = effect
-        c.execute("UPDATE docs SET meta=?, kind=?, conf=?, updated=? WHERE id=?",
-                  (json.dumps(m, ensure_ascii=False), effect or kind,
-                   max(0.1, min(1.0, 0.5 + 0.1 * (m.get("ok", 0) - m.get("fail", 0)))), time.time(), i))
-        c.commit(); c.close(); return i
+        conf = max(0.1, min(1.0, 0.5 + 0.1 * (m.get("ok", 0) - m.get("fail", 0))))
+        c.close(); facade.update(i, meta=m, kind=effect or kind, conf=conf); return i
     i = facade.put(NS, action, kind=effect or "", world="mud",
               meta={"ok": 1 if ok else 0, "fail": 0 if ok else 1, "effect": effect or ""},
               conf=0.6 if ok else 0.4, importance=0.6)

@@ -107,7 +107,7 @@ def run(dry_run=False):
             stats["decay"] += c.execute(_dq, (ns, cutoff, rule["imp"], rule["access"])).fetchone()[0]
     # 时间戳缺失的旧记录补上时间，避免永远不衰减
     if not dry_run:
-        c.execute("UPDATE docs SET created=updated WHERE status='active' AND (created IS NULL OR created=0) AND updated>0")
+        facade.touch_where("status='active' AND (created IS NULL OR created=0) AND updated>0", conn=c)
     if not dry_run: c.commit()
     c.close()
     # 不同阶段各自开连接，避免自己锁自己
