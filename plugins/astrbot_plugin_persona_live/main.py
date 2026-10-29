@@ -496,6 +496,40 @@ class PersonaLive(Star):
         except Exception:
             pass
 
+    async def _send_group_segments(self, event: AstrMessageEvent, segments):
+        """P2c：群多段时由本插件发送所有段，避免 host 再拆/再发。"""
+        try:
+            from astrbot.api.event import MessageChain
+            from astrbot.api.message_components import Plain
+            import bus as _bus
+            from aqi.social import qq_outbox as _outbox
+            from aqi.social import qq_surface_shadow as _surface
+        except Exception as e:
+            logger.warning(f"[split_owner] import failed: {e}")
+            return 0
+        gid = event.get_group_id() or ""
+        peer = event.get_sender_id()
+        sent: list[str] = []
+
+        async def _send_seg(text: str):
+            mc = MessageChain()
+            mc.chain = [Plain(text)]
+            await self.context.send_message(event.unified_msg_origin, mc)
+            rec = _bus.push("qq", "out", text,
+                            **_bus.qq_out_tags(gid, False, peer_id=peer))
+            try:
+                _surface.observe_record(rec)
+            except Exception:
+                pass
+            sent.append(text)
+
+        try:
+            await _outbox.deliver(segments, _send_seg)
+            return len(sent)
+        except Exception as e:
+            logger.warning(f"[split_owner] send failed after {len(sent)}: {e}")
+            return len(sent)
+
     @filter.on_llm_response()
     async def fix_period(self, event: AstrMessageEvent, resp):
         """句末去句号；顺手记录端到端延迟。"""
@@ -635,6 +669,24 @@ class PersonaLive(Star):
                 t = _dr.get("text") or t
             except Exception:
                 pass
+            # P2c：群多段由本插件做唯一 owner；默认关闭。
+            try:
+                _owner = str(os.environ.get("AQI_SPLIT_OWNER", "0")).strip().lower() in (
+                    "1", "true", "yes", "on")
+                _allow = [x.strip() for x in
+                          str(os.environ.get("AQI_SPLIT_OWNER_GROUPS", "")).split(",") if x.strip()]
+                _gid_now = str(event.get_group_id() or "")
+                if _owner and _gid_now and (not _allow or _gid_now in _allow) and t:
+                    from aqi.social import qq_split as _qsp
+                    _segs = _qsp.split(t, group=True)
+                    if len(_segs) > 1:
+                        _n = await self._send_group_segments(event, _segs)
+                        if _n > 0:
+                            logger.info(f"[split_owner] 群分段发送 {_n}/{len(_segs)}")
+                            resp.completion_text = ""
+                            return
+            except Exception as e:
+                logger.warning(f"[split_owner] fallback: {e}")
             resp.completion_text = t
         except Exception:
             pass
