@@ -1808,7 +1808,7 @@ def test_learn_supply():
         w = {}
         st = {"hp_num": {"water": 10}, "inventory": ["Hulu"]}
         bef = {"location": "测试井", "hp_num": {"water": 0}, "inventory": ["Hulu"]}
-        r = learn_supply(w, st, bef, ["fill hulu"], "你灌满了水。")
+        r = learn_supply(w, st, bef, ["fill hulu"], "你将葫芦装满清水。")
         assert r["filled"] and w["water_here"] == "测试井"
     finally:
         places.runtime.load, places.runtime.save = old_load, old_save

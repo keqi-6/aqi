@@ -2,26 +2,53 @@
 import re
 import time
 
+FILL_OK = "装满清水"
+FILL_NO_WATER = ("没有地方可以装水", "这地方可没水")
+DRINK_EMPTY = ("一滴也不剩", "是空的", "已经空")
+
+
+def supply_evidence(cmds, allout):
+    """按游戏显式文本给 fill/drink 三态：ok / not_water / unknown / none。
+
+    一手：pkuxkx feature/liquid.c:86-100
+      - 成功固定 "将...装满清水。"
+      - 无水固定 "这里没有地方可以装水。"
+      - 其它（busy/没带容器/输出截断）都是 unknown，不得据此改水源。
+    """
+    text = str(allout or "")
+    cmds_l = [str(c).lower() for c in (cmds or [])]
+    fill = "none"
+    if any(c.startswith("fill") for c in cmds_l):
+        if FILL_OK in text:
+            fill = "ok"
+        elif any(x in text for x in FILL_NO_WATER):
+            fill = "not_water"
+        else:
+            fill = "unknown"
+    drink = "none"
+    if any(c.startswith("drink") for c in cmds_l):
+        drink = "empty" if any(x in text for x in DRINK_EMPTY) else "unknown"
+    return {"fill": fill, "drink": drink}
+
+
 def learn_supply(world, st, before, cmds, allout):
-    """从 fill/drink/get 的真实结果学习水源、食物点。"""
+    """从 fill/drink/get 的真实结果学习水源、食物点；unknown 不改事实。"""
     pre, post = st.get("hp_num") or {}, before.get("hp_num") or {}
     pre_inv = [str(x).lower() for x in (st.get("inventory") or [])]
     post_inv = [str(x).lower() for x in (before.get("inventory") or [])]
-    filled = any(str(c).lower().startswith("fill") for c in (cmds or [])) and bool(
-        re.search(r"灌满|装满了|满了", allout or ""))
+    ev = supply_evidence(cmds, allout)
+    filled = ev["fill"] == "ok"
     got_food = any(str(c).lower().startswith("get") for c in (cmds or [])) and len(post_inv) > len(pre_inv)
     loc = before.get("location") or st.get("location")
-    w0, w1 = (pre.get("water") or 0), (post.get("water") or 0)
-    cmds_l = [str(c).lower() for c in (cmds or [])]
-    if any(c.startswith("fill") for c in cmds_l) and w1 > w0:
-        filled = True
-    if any(c.startswith("drink") for c in cmds_l) and w1 <= w0:
+
+    if ev["drink"] == "empty":
         try:
             from aqi.body import containers as _ct0
             _ct0.mark_empty("hulu")
         except Exception:
             pass
-    if any(c.startswith("fill") for c in cmds_l) and not filled:
+
+    if ev["fill"] == "not_water":
         from aqi.world import places
         places.clear_here(world, "water")
         world["supply_cooldown"] = time.time()
@@ -35,7 +62,7 @@ def learn_supply(world, st, before, cmds, allout):
         except Exception:
             pass
         world.setdefault("notices", []).append("这里灌不上水，可能不是水源，先换个地方")
-    if filled:
+    elif filled:
         from aqi.world import places
         places.set_here(world, "water", loc)
         try:
@@ -44,6 +71,8 @@ def learn_supply(world, st, before, cmds, allout):
             _info.learn_place("water_location", "water", loc)
         except Exception:
             pass
+    # fill == unknown/none：保持 water_here / place_learned 不变
+
     if got_food:
         from aqi.world import places
         places.set_here(world, "food", loc)
@@ -51,7 +80,9 @@ def learn_supply(world, st, before, cmds, allout):
             places.learn("food", loc, source="observed")
         except Exception:
             pass
-    return {"filled": filled, "got_food": got_food, "water_here": world.get("water_here")}
+    return {"filled": filled, "got_food": got_food,
+            "water_here": world.get("water_here"),
+            "fill_evidence": ev["fill"], "drink_evidence": ev["drink"]}
 
 def learn_trade(world, before, after, cmd):
     """只记录可观察的现金前后差；没有变化/不可解析就不写。"""

@@ -2462,3 +2462,29 @@ P1：
 - **T6b cycle_state**：提取 `presence.cycle_state`，覆盖 no_state/bad_state/ok=false/stale/ok=true 五分支；healthcheck 改用它。
 - **提交**：`e714276`，105 files changed（含 54 个运行态删除、10 个新测试）；工作区干净；tracked 运行态仅剩 archive/plugins 配置。
 - 测试：core `180/180`；aqi2 `92/92`；health 九项全绿；游戏预算 `0.214/0.95`。
+
+---
+
+## 118. P2-A 水源知识真相（2026-10-29 10:40–10:43）
+
+### 证据链
+- 真机 `fill hulu` 成功 raw 是 `你将葫芦装满清水。`；旧 `learning.py` 正则只认 `灌满|装满了|满了`，判 `filled=False`。
+- `fill` 只改容器、不改 `hp.water`，所以 `w1>w0` 兜底也不成立。
+- 误判后 `places.forget("water", 未明谷)`、`clear_here`、`info.reset` → selfstate “此处无水源；记得：尚武堂”。
+- 回归来源：`a911491` 原始 `feedback_learning.py` 正确匹配 `装满清水`；`bf5086d` 重构时丢失。
+
+### 参考
+- `pkuxkx` 本地源码 `469d8bf` `feature/liquid.c:86-100`：成功固定 `装满清水`；无水固定 `这里没有地方可以装水`。
+- `zixijian/tt@8d52a7b` `newbie.tin:12-21`：盲目 `fill hulu; #15 drink hulu; hp`；反面教材，不验证成功会循环。
+
+### 修复
+- `supply_evidence` 三态：`ok`（装满清水）/`not_water`（没有地方可以装水、这地方可没水）/`unknown`。
+- 只有 `not_water` 才 clear/forget/通知；`unknown` 不改 `water_here`/`place_learned`。
+- `drink` 只有显式“一滴也不剩/是空的/已经空”才标空；不再用 `water` 未涨来推断空。
+- 新增 `test_supply_learning.py` 六条：真实成功、明确无水、未知、没带容器、drink 未知、drink 明确空。
+
+### live 验收
+- `cli_brain --steps 1`：`fill hulu → drink hulu → drink hulu`。
+- `water_here=未明谷`、`place_learned.water` 含未明谷、selfstate `此处有水源`。
+- 水 0→60、食物 77；hp 限速总数仍 117（新增 0）。
+- 测试：core `180/180`；aqi2 `93/93`。
