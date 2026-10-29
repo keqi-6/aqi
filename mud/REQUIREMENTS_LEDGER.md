@@ -2719,3 +2719,29 @@ P1：
 - 旧 `people.summary` 仍在文件中，但插件不再通过 `chat_summary.get` 注入；C3 迁移/隔离。
 - 旧 `chat_buffer` 的 uid 键保留，不自动改成 key；C5 清理/隔离。
 - 回滚：revert `chat_summary.py` + 插件 key 两行 + 测试；旧 people 不动。
+
+---
+
+## 128. P4-C3：people 人卡全局 + facts 按 key（2026-10-29 13:04）
+
+### 来源
+- P4-C2 已停止 `chat_summary` 写全局 people；S1 2026-10-28 13:56 私聊不串群。
+- BEA `PersonCard.facts` 全局（`store.py:309`）是它未解决的隐私缺口；阿栖不能照抄。
+- 实际 `people.json` owner summary 96 字含私聊，旧路径仍可读。
+
+### 实现
+- `people.add_fact(uid,text,key="",visibility="public",source="",refs=[])`：人卡全局，fact 带 key/visibility/refs，保留 30 条。
+- `people.facts_for(uid,key)`：同 key；private key 可读 public；**group key 不读 private**。
+- `chat_summary._update` 写 `people.add_fact(scope)`，private 标 private；不再 set_summary。
+- `set_summary/summary` 旧接口保留兼容；不再作为群注入来源。
+
+### 测试
+- `test_people_facts_scope.py`：同 uid 群/私聊 fact 分开；private 不进 group；旧 set_summary 仍可读。
+- `test_chat_summary_scope.py` / core 兼容通过。
+- core 180/180；aqi2 104/104。
+- 未测：`_update` 满 10 条后的真实 LLM 摘要→fact（未 mock 模型）；C4/G 再验。
+
+### 边界
+- 旧 `facts` 不存在；旧 `summary` 仍全局，C5 隔离/迁移。
+- `people.get` 仍返回旧 summary 字段；C4 只读 facts_for，不读 summary。
+- 回滚：revert `people.py` + `chat_summary.py` 的 add_fact 两行 + 测试；旧数据不动。

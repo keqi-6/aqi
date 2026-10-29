@@ -59,6 +59,13 @@ def _update(scope, uid, name):
     st[scope] = {"uid": uid, "key": scope, "name": name, "summary": summary,
                  "updated": time.time()}
     runtime.save(STORE, st)
+    try:
+        from aqi.social import people
+        vis = "private" if str(scope).startswith("qq:private:") else "public"
+        people.add_fact(uid, summary, key=scope, visibility=vis,
+                        source="chat_summary", refs=[scope])
+    except Exception:
+        pass
 
 
 def refresh_all():

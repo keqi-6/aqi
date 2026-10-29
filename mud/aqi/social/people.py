@@ -27,6 +27,48 @@ def get(uid):
     p["at"] = time.time()
     return p
 
+
+
+def add_fact(uid, text, key="", visibility="public", source="", refs=None):
+    """给人卡加一条带作用域的事实；人卡全局，fact 不全局。"""
+    text = str(text or "").strip()[:200]
+    if not text:
+        return None
+    d = _load(); pid = str(uid)
+    p = d.setdefault(pid, {"name": "", "warmth": 0.0, "trust": 0.3, "familiarity": 0.0,
+                           "weight": 0.2, "notes": [], "count": 0, "at": time.time()})
+    facts = p.setdefault("facts", [])
+    clean_key = str(key or "")
+    vis = "private" if str(visibility or "") == "private" else "public"
+    if any(f.get("text") == text and f.get("key") == clean_key for f in facts):
+        return p
+    facts.append({"text": text, "key": clean_key, "visibility": vis,
+                  "source": str(source or ""), "refs": list(refs or []),
+                  "ts": time.time()})
+    p["facts"] = facts[-30:]
+    _save(d); return p
+
+
+def facts_for(uid, key="", include_public=True):
+    """按当前会话取 fact：同 key；可选 public；private 永不进 group。"""
+    p = get(uid) or {}
+    cur = str(key or "")
+    out = []
+    for f in (p.get("facts") or []):
+        fk = str(f.get("key") or "")
+        vis = str(f.get("visibility") or "public")
+        if fk == cur:
+            out.append(str(f.get("text") or ""))
+        elif include_public and vis == "public" and not str(cur).startswith("qq:group:"):
+            out.append(str(f.get("text") or ""))
+    # 去重保序
+    seen, uniq = set(), []
+    for x in out:
+        if x and x not in seen:
+            seen.add(x); uniq.append(x)
+    return uniq
+
+
 def set_summary(uid, summary):
     d = _load(); key = str(uid)
     p = d.setdefault(key, {"name": "", "warmth": 0.0, "trust": 0.3, "familiarity": 0.0,
