@@ -54,6 +54,7 @@ def learn_supply(world, st, before, cmds, allout):
         world["supply_cooldown"] = time.time()
         try:
             places.forget("water", loc)
+            places.mark_denied("water", loc, why="fill: 这里没有地方可以装水")
         except Exception:
             pass
         try:
@@ -66,7 +67,7 @@ def learn_supply(world, st, before, cmds, allout):
         from aqi.world import places
         places.set_here(world, "water", loc)
         try:
-            places.learn("water", loc)
+            places.learn("water", loc, source="confirmed", conf=1.0)
             from aqi.mind import info as _info
             _info.learn_place("water_location", "water", loc)
         except Exception:

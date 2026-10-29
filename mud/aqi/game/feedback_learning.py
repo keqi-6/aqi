@@ -13,11 +13,12 @@ def learn_results(world, results, loc):
             if "没有地方可以装水" in raw:
                 places.clear_here(world, "water")
                 places.forget("water", loc)
+                places.mark_denied("water", loc, why="fill: 这里没有地方可以装水")
                 world["supply_cooldown"] = time.time()
                 out["fill"] = "not_water"
             elif "装满清水" in raw or "灌满" in raw:
                 places.set_here(world, "water", loc)
-                places.learn("water", loc, source="observed")
+                places.learn("water", loc, source="confirmed", conf=1.0)
                 out["fill"] = "water"
         if cmd.startswith("sleep"):
             if "一觉醒来" in raw:

@@ -64,6 +64,20 @@ SPECS = {
         "effect": "str，执行后会发生什么",
         "risk": "str，风险/限制，没有就空",
     },
+    "place": {
+        "water": {"known": "bool，这里是否有任何能补水的方式：可装水的溪/河/湖/井/泉/水缸/水桶，或可买/可喝的酒、茶、汤；卖酒/喝酒也算（how=buy_drink 或 drink）",
+                  "how": "str，fill（能装水）/buy_drink（要买了喝）/drink（免费喝）/none",
+                  "what": "str，具体是什么（溪水/酒/茶/井水）",
+                  "needs_money": "bool，是否需要花钱",
+                  "confidence": "float 0~1",
+                  "evidence": "str，必须逐字引用回显中说明这件事的那一小段；没有就空"},
+        "food": {"known": "bool，只有在描述明确出现吃的（野果/饭菜/干粮/可捡可买）时才为 true",
+                 "confidence": "float 0~1", "evidence": "str，必须逐字引用原文"},
+        "sleep": {"known": "bool，只有在描述明确出现床/客栈/厢房时才为 true",
+                  "confidence": "float 0~1", "evidence": "str，必须逐字引用原文"},
+        "shop": {"known": "bool，只有在描述明确出现货架/买卖/老板并可以 list/buy 时才为 true",
+                 "confidence": "float 0~1", "evidence": "str，必须逐字引用原文"},
+    },
     "npc": {
         "about": "str，对方在说什么事",
         "place": "str，提到的地点，必须是上下文中已知房间名之一，否则空",
@@ -143,6 +157,17 @@ def _norm(kind, out):
                 "intent": str(out.get("intent") or "闲聊"), "about": str(out.get("about") or ""),
                 "knows": [str(x)[:40] for x in (out.get("knows") or [])][:6],
                 "note": str(out.get("note") or "")}
+    if kind == "place":
+        res = {}
+        for _k in ("water", "food", "sleep", "shop"):
+            _v = out.get(_k) or {}
+            res[_k] = {"known": _bool(_v.get("known", False)),
+                       "confidence": max(0.0, min(1.0, float(_v.get("confidence") or 0))),
+                       "evidence": str(_v.get("evidence") or "")[:120],
+                       "how": str(_v.get("how") or ""),
+                       "what": str(_v.get("what") or "")[:40],
+                       "needs_money": _bool(_v.get("needs_money", False))}
+        return res
     if kind == "npc":
         return {"about": str(out.get("about") or ""), "place": str(out.get("place") or ""),
                 "direction": str(out.get("direction") or ""), "is_bed": _bool(out.get("is_bed", False)),
@@ -168,7 +193,7 @@ def _cache_get(kind, raw):
     try:
         from aqi.core import runtime
         import hashlib
-        h = hashlib.md5(("v4|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v6|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         return d.get(h)
     except Exception:
@@ -178,7 +203,7 @@ def _cache_put(kind, raw, out):
     try:
         from aqi.core import runtime
         import hashlib, time
-        h = hashlib.md5(("v4|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v6|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         d[h] = {"out": out, "ts": time.time()}
         d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < 86400}

@@ -74,6 +74,12 @@ def context(st, world):
     except Exception:
         world["route_steps"] = []
     try:
+        from aqi.mind import place_sense
+        world["place_sense"] = place_sense.sense(
+            world, st, st.get("raw") or st.get("screen") or "")
+    except Exception:
+        world["place_sense"] = None
+    try:
         from aqi.mind import worldmap
         m = worldmap.load()
         m = worldmap.see_room(m, st.get("location"), "", st.get("exits"), st.get("room_items"), st.get("npcs"))

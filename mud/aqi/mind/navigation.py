@@ -8,14 +8,6 @@ from aqi.core import runtime
 from aqi.core.paths import MUD
 from aqi.world import map as worldmap
 
-TAGS = {
-    "sleep": ("客栈", "厢房", "客房", "旅店"),
-    "shop": ("铺", "店", "行", "楼"),
-    "water": ("溪", "河", "湖", "桥", "井", "泉", "谷"),
-    "food": ("林", "树", "果", "山", "谷"),
-    "shop": ("铺", "店", "行", "楼", "馆"),
-    "quest": ("门派", "掌门", "武馆", "告示", "招募"),
-}
 
 def learned():
     from aqi.world import places
@@ -87,26 +79,34 @@ def find_npc(npc, start, map_data=None, world=None, fresh_only=False):
 
 
 def places(kind, start, map_data=None):
+    """只认有证据的地点（fill 验证 / LLM 感知），不按房间名字猜。"""
     from aqi.mind import route
     if map_data is None:
-        import json, os
         map_data = worldmap.load()
     rooms = map_data.get("rooms") or {}
-    want = TAGS.get(kind, ())
+    evidenced = set(learned().get(kind) or [])
     found = []
     for name in rooms:
-        if name == start: continue
-        if any(w in name for w in want) or name in learned().get(kind, []):
-            seq = route.steps(start, name)
-            if seq:
-                _cf = 1.0
-                try:
-                    from aqi.mind import belief as _b
-                    _cf = _b.info("room", name)["conf"] or 0.3
-                except Exception:
-                    pass
-                found.append({"room": name, "conf": _cf, "route": route.describe_steps(start, name),
-                              "first": seq[0][0], "steps": [d for d, _ in seq]})
+        if name == start or name not in evidenced:
+            continue
+        seq = route.steps(start, name)
+        if seq:
+            _cf = 1.0
+            try:
+                from aqi.mind import belief as _b
+                _cf = _b.info("room", name)["conf"] or 0.3
+            except Exception:
+                pass
+            _m = {}
+            try:
+                from aqi.world import places as _pl
+                _m = _pl.info(kind, name) or {}
+            except Exception:
+                _m = {}
+            found.append({"room": name, "conf": _cf, "route": route.describe_steps(start, name),
+                          "first": seq[0][0], "steps": [d for d, _ in seq],
+                          "how": _m.get("how") or "", "what": _m.get("what") or "",
+                          "needs_money": bool(_m.get("needs_money"))})
     return found[:3]
 
 def advise(state, world):
@@ -118,17 +118,44 @@ def advise(state, world):
         try:
             from aqi.mind import info as _info
             if here and _info.known_water() == here:
+                from aqi.world import places as _pl
+                _m = _pl.info("water", here) or {}
                 return {"need": "water", "here": here, "unknown": False,
-                        "options": [{"room": here, "here": True, "first": "drink",
-                                     "steps": [], "route": "就在这儿喝"}]}
+                        "options": [{"room": here, "here": True,
+                                     "first": "drink", "steps": [],
+                                     "route": "就在这儿喝",
+                                     "how": _m.get("how") or "drink",
+                                     "what": _m.get("what") or "",
+                                     "needs_money": bool(_m.get("needs_money"))}]}
         except Exception:
             pass
     opts = places(need, here)
-    return {"need": need, "here": here, "options": opts, "unknown": not opts}
+    try:
+        # 先近后远；要花钱的排后面（她渴的时候先找免费水）
+        opts.sort(key=lambda o: (bool(o.get("needs_money")),
+                                 len(o.get("steps") or []),
+                                 -(float(o.get("conf") or 0))))
+    except Exception:
+        pass
+    return {"need": need, "here": here, "options": opts[:3], "unknown": not opts}
+
+def _opt_text(o):
+    s = f"{o['room']}（{o['route']}）"
+    how = o.get("how") or ""
+    if how == "fill":
+        s += "，能装水"
+    elif how in ("buy_drink", "buy"):
+        s += "，买" + (o.get("what") or "喝的") + "喝"
+        if o.get("needs_money"):
+            s += "（要花钱）"
+    elif how == "drink":
+        s += "，能直接喝"
+    return s
+
 
 def describe(adv):
     if not adv: return ""
     name = {"sleep": "想睡", "water": "水不够", "food": "吃的不够", "shop": "想找活/买东西"}[adv["need"]]
-    if adv["unknown"]:
+    if adv.get("unknown"):
         return f"{name}；地图上没有已知的地方，得问人或往没走过的地方走"
-    return f"{name}；" + "；".join(f"{o['room']}（{o['route']}）" for o in adv["options"][:2])
+    return f"{name}；" + "；".join(_opt_text(o) for o in adv["options"][:3])
