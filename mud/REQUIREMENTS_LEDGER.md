@@ -4379,3 +4379,33 @@ dest 建立 plan 时 origin=出发房间；走完第一步后 origin 仍旧，`p
 - P3 真机多步 dest 仍被地图坏边挡住；需修地图/实验，不改 plan 逻辑；
 - P5 整体未完成：`persona_live` 的 QQ context 仍是第二套；route/qq_policy/reconcile 未收；
 - 私聊/群聊可见性真机、§143 同日旧消息回归未做。
+
+---
+
+## 196. P6a：watchdog + 有界 CLI 恢复（2026-10-29 20:25–20:29）
+
+### 来源
+大 M0 v3 P6；用户 10-29 18:56（后台被清理）、10-28 15:46（不强制）；旧教训：三层同时 boot
+会在 brain 跑动时重启会话、把命令灌进登录流程。
+
+### 现场
+- `watchdog.sh` 存在但未运行；没有周期体检；
+- `daemon.sh` 只在 `rc=4` 每 30min 试 `svc start cli`，处理不了“进程在、登录已断”；
+- 20:26 真实出现两个 `cli_service`（22265/32309），第二个因锁自行退出。
+
+### 实现（commit f15a290）
+- `aqi.core.watchdog.decide`：连续 2 次失败、无 `cli_brain`、冷却 900s、每小时≤3；
+  0 pid→start，1 pid→restart，>1→不动；
+- `watchdog.sh` 每 300s 体检 + 决策；状态 `/tmp/aqi_watchdog.json`，日志 `/tmp/watchdog.log`；
+- `svc.py` 增加 watchdog 服务；`start cli` 先查已有实例；
+- `healthcheck.status` 加 `time_epoch`。
+
+### 验证
+- core 178/178；aqi2 153 套 0 失败；
+- watchdog PID 32319 运行；health 九项绿；`fails` 从 1 复位 0；
+- `svc.py start cli` 实测输出 `already running: cli [22265]`，避免双身体。
+
+### 未决
+- 真实 kill CLI 的恢复演练未做（需确保无 brain、留观察窗口）；
+- P3 真机多步 dest、P5c persona context 仍未收；
+- watchdog 只恢复 CLI，不自动处理 QQ/AstrBot 登录态（仍告警）。
