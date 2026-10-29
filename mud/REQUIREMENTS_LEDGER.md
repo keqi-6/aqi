@@ -3267,3 +3267,33 @@ P1：
 ### 未完成
 - food/sleep/shop 的「方式/代价」prompt 尚未逐项收紧；`info.BED_WORDS`、
   `recipes` 的字面地点判定、`appraisal` 的「任意 in 算被接住」仍待清理。
+
+## 147. P0-2b：其余「名字/词表二值判断」清理（2026-10-29 15:22）
+
+### 清理（commit 6b8d1f6）
+- `info.bed_here/known_bed`：删除 `BED_WORDS`（名字/描述含“床/客栈”就判能睡），
+  改为只认 `places.sleep`（感知/经历）与 `sleep_here` 标记。
+- `recipes._pre_ok`：删除 loc_kind 按字面判 water/food/shop/inn，改为
+  `places.known()` 证据或 `*_here` 标记。
+- `persona_live`：情绪只对「对她说的话」（@/阿栖/小栖）起反应；群里别人夸游戏、
+  互骂不再改变她的心情。`mindreading` 对 addressed 消息允许走 LLM（原来恒 False）。
+- `appraisal.check_group`：只有「有人接她的话（提到她）」才算被接住，不再是
+  「后面有任何 in 消息」。
+- `test_recipe_pre` 改用 places 夹具，不读生产 place_learned。
+
+### 保留（合理）
+- 协议固定回显：fill/drink 三态、错误短语（`什么？/你不能`）、死亡/复活词表。
+- 安全/边界：注入与密钥检测、问路改写的 surface 正则。
+- 格式/生命周期：限流、空回复、去 AI 味打分、提示符解析。
+- 数值模型：需求/情绪/关系衰减、预算与时间窗口。
+
+### 运行态
+- `persona_live/main.py` 同步到 host，md5 两侧一致 `a37eb857…`；
+  AstrBot 重启后 `WebUI is ready`（15:21:56），healthcheck 九项全绿。
+- `inner_tick` 重启（pid 30722），selfstate 15:22:57 更新。
+- 测试：core 180/180；aqi2 全量通过。
+
+### 未完成
+- food/sleep/shop 的 how/what/needs_money 已能输出，但还没有像 water 一样在
+  决策里逐项消费（例如「买饭要钱」）。
+- `qq_mind` 气氛词表、`quest` 正则、`progress` 完成判定仍保留，需单独评估。
