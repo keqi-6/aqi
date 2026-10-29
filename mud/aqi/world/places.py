@@ -96,15 +96,13 @@ def learn(kind, room, source="observed", conf=0.7, evidence="", extra=None):
     text = f"{room}：{_desc(kind, meta)}"
     old = next((r for r in _active(kind) if r["room"] == room), None)
     if old:
-        c = S._conn()
-        c.execute("UPDATE docs SET text=?, meta=?, conf=?, source=?, updated=? WHERE id=?",
-                  (text, json.dumps(meta, ensure_ascii=False),
-                   max(float(old.get("conf") or 0), float(conf or 0.7)),
-                   source or old.get("source") or "observed", time.time(), old["id"]))
-        c.commit(); c.close()
+        facade.update(old["id"], text=text, meta=meta,
+                      conf=max(float(old.get("conf") or 0), float(conf or 0.7)),
+                      source=source or old.get("source") or "observed")
         return True
-    facade.put("facts", text, kind=PREFIX + kind, meta=meta, source=source or "observed",
-          conf=conf or 0.7, importance=0.6, world="mud")
+    facade.remember_fact(text, world="mud", source=source or "observed", subject=room,
+                         predicate=kind, kind=PREFIX + kind, meta=meta,
+                         conf=conf or 0.7, importance=0.6)
     return True
 
 

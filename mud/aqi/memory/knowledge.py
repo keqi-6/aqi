@@ -16,7 +16,9 @@ def _supersede(topic, text):
 def add(topic, text, source="推断", conf=None):
     conf = conf if conf is not None else (0.85 if any(k in str(source) for k in ("源码","实测","pkuxkx","xkx","观察")) else 0.5)
     _supersede(str(topic)[:40], text)
-    i = facade.put("facts", text, kind=str(topic)[:40], source=source, conf=conf, importance=0.6, world="mud")
+    i = facade.remember_fact(text, world="mud", source=source, subject=str(topic)[:40],
+                             predicate="topic", kind=str(topic)[:40],
+                             conf=conf, importance=0.6)
     return {"id": i, "topic": topic, "text": text, "conf": conf} if i else None
 
 def search(query, k=3, min_conf=0.25, world="mud"):

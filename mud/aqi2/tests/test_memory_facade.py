@@ -111,7 +111,51 @@ def test_facade_has_generic_put():
     assert callable(getattr(facade, "put", None))
 
 
+def test_scope_private_cannot_enter_mud():
+    from aqi.memory import facade as M
+    def go():
+        try:
+            M.remember_event("私聊内容", world="mud", meta={"visibility": "private"})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("private 写进 mud 没被拒")
+        e = M.remember_event("私聊内容", world="qq", meta={"visibility": "private"})
+        assert e
+    _with_db(go)
+
+
+def test_unknown_ns_rejected():
+    from aqi.memory import facade as M
+    def go():
+        try:
+            M.put("bogus", "x")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("未知 ns 没被拒")
+    _with_db(go)
+
+
+def test_knowledge_conflict_has_provenance():
+    from aqi.memory import knowledge
+    from aqi.core import store as S
+    def go():
+        knowledge.add("水井", "井里有水", source="test")
+        knowledge.add("水井", "井里没水", source="test")
+        rows = S._conn().execute("select text,status,meta from docs where ns='facts' order by id").fetchall()
+        active = [r[0] for r in rows if r[1] == "active"]
+        assert active == ["井里没水"], rows
+        import json
+        meta = json.loads(rows[-1][2])
+        assert meta.get("subject") == "水井" and meta.get("predicate") == "topic", meta
+    _with_db(go)
+
+
 if __name__ == "__main__":
     test_no_direct_put_outside_store_or_facade()
     test_facade_has_generic_put()
-    print("p4a facade write tests ok")
+    test_scope_private_cannot_enter_mud()
+    test_unknown_ns_rejected()
+    test_knowledge_conflict_has_provenance()
+    print("p4b facade policy tests ok")

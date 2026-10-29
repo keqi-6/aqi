@@ -11,14 +11,48 @@ import time
 from aqi.core import store as S
 
 TYPES = ("events", "facts", "self", "notes", "people", "skills", "recipes")
+ALLOWED_NS = set(TYPES) | {"lessons", "belief", "plans", "actions", "intentions", "world"}
+
+
+def _put(ns, text, **kw):
+    if ns not in ALLOWED_NS:
+        raise ValueError("unknown ns: " + str(ns))
+    meta = kw.get("meta") or {}
+    vis = str(meta.get("visibility") or "")
+    world = str(kw.get("world") or "")
+    if vis == "private" and not world.startswith("qq"):
+        raise ValueError("private memory cannot enter world=" + world)
+    return S.put(ns, text, **kw)
 
 
 def put(ns, text, **kw):
-    """兼容旧适配器的统一写入口。
+    """兼容旧适配器的统一写入口；P4b 加 ns/visibility 校验。"""
+    return _put(ns, text, **kw)
 
-    P4a 先保证“所有写入经过 facade”；typed API/scope/conflict 在 P4b 收口。
-    """
-    return S.put(ns, text, **kw)
+
+def update(i, **fields):
+    """门面内更新单条记忆的字段（text/meta/conf/source/importance/status/world）。"""
+    allowed = {"text", "meta", "conf", "source", "importance", "status", "supersedes", "world"}
+    sets, args = [], []
+    for k, v in fields.items():
+        if k not in allowed:
+            raise ValueError("bad field: " + k)
+        if k == "meta":
+            v = json.dumps(v or {}, ensure_ascii=False)
+        sets.append(k + "=?")
+        args.append(v)
+    if not sets:
+        return False
+    sets.append("updated=?")
+    args.append(time.time())
+    args.append(int(i))
+    c = S._conn()
+    try:
+        c.execute("UPDATE docs SET " + ", ".join(sets) + " WHERE id=?", args)
+        c.commit()
+        return True
+    finally:
+        c.close()
 
 
 def _meta(base=None, **kw):
@@ -32,7 +66,7 @@ def _meta(base=None, **kw):
 def remember_event(text, world="mud", source="", refs=None, importance=0.5,
                    ts=None, kind="event", meta=None):
     m = _meta(meta, refs=list(refs or []) or None, observed_at=float(ts or time.time()))
-    return S.put("events", text, kind=kind, meta=m, source=source,
+    return _put("events", text, kind=kind, meta=m, source=source,
                  importance=importance, ts=ts, world=world)
 
 
@@ -51,19 +85,19 @@ def remember_action(cmd, ok=False, known=True, changes=None, raw="", loc="",
 
 
 def remember_fact(text, world="mud", source="", subject="", predicate="", object="",
-                  conf=0.7, importance=0.6, tags=None, ts=None, meta=None):
+                  conf=0.7, importance=0.6, tags=None, ts=None, meta=None, kind=None):
     # 同一 subject+predicate 的旧事实先标 suspect，再写新事实；不静默覆盖
     for old in _conflicts(world, subject, predicate, text):
         try: S.mark_status(old, "suspect", "contradicted by: " + str(text)[:60])
         except Exception: pass
     m = _meta(meta, subject=subject, predicate=predicate, object=object,
               tags=list(tags or []) or None, observed_at=float(ts or time.time()))
-    return S.put("facts", text, kind=predicate or "fact", meta=m, source=source,
+    return _put("facts", text, kind=kind or predicate or "fact", meta=m, source=source,
                  conf=conf, importance=importance, ts=ts, world=world)
 
 
 def remember_self(text, world="", source="", importance=0.8, meta=None):
-    return S.put("self", text, kind="self", meta=_meta(meta, observed_at=time.time()),
+    return _put("self", text, kind="self", meta=_meta(meta, observed_at=time.time()),
                  source=source, importance=importance, world=world)
 
 
