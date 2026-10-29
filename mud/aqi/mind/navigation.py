@@ -141,15 +141,19 @@ def advise(state, world):
 
 def _opt_text(o):
     s = f"{o['room']}（{o['route']}）"
-    how = o.get("how") or ""
+    how = str(o.get("how") or "")
+    what = o.get("what") or ""
+    money = "（要花钱）" if o.get("needs_money") else ""
     if how == "fill":
         s += "，能装水"
-    elif how in ("buy_drink", "buy"):
-        s += "，买" + (o.get("what") or "喝的") + "喝"
-        if o.get("needs_money"):
-            s += "（要花钱）"
+    elif how in ("buy_drink", "buy_food", "buy", "buy_meal"):
+        s += "，买" + (what or "东西") + money
     elif how == "drink":
         s += "，能直接喝"
+    elif how == "pick":
+        s += "，能捡" + what
+    elif how in ("bed", "inn", "sleep"):
+        s += "，有床可睡" + money
     return s
 
 
