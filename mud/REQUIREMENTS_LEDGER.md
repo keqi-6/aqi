@@ -4006,3 +4006,32 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
   按 unknown 丢弃（18:24 实例：106→102）。宁可不学，不写假成功。
 - `fill` 的 judge 仍把水/食自然下降当成功（18:34 `fill` changes water[66,64] food[304,303] ok=True）；
   `eat` 目标不在背包仍 unknown（「你身上没有ye guo这种食物」）。需各自 M0，不在本次混改。
+
+---
+
+## 183. R1：动作成败要有方向（2026-10-29 18:34–18:39）
+
+### 来源
+台账 §182 的未决项；用户 10-29 15:26（记忆要真）、08:59（不要正则冒充语义）、16:01（先 M0）；
+一手 `pkuxkx-utf8@0eaf237 feature/liquid.c`：`do_drink` 明确 `me->add("water", 30)`，
+`do_fill` 只设置容器 `liquid/remaining`，不改玩家水/食。
+
+### 现场
+- 18:34 `fill hulu` changes `water[66,64] food[304,303]`，旧 judge 判 `ok=True`。
+- 18:16 `drink hulu` 水 18→48（+30），与 `liquid.c` 一致。
+- 18:14 `fill` 无 body delta → unknown（方向规则下仍 unknown）。
+
+### 实现（commit 08c9366）
+- `aqi/game/result.py`：`EFFECT_FIELD={drink,he:water; eat:food}`；drink 需 water 上升，
+  eat 需 food 上升或背包数量确实减少；`fill/zhuang` 不看身体 delta，一律 unknown
+  （容器/水源由 `learning.learn_supply` 的协议三态与 `containers` 学）。
+- 负向 delta 仍 unknown，不记失败、不写假成功；没有恢复成功短语表。
+
+### 验证
+- core 178/178；aqi2 145 套 0 失败。
+- live：18:38 `fill` unknown（不再是 ok）；`drink` pending → 18:39 `confirmed water[134,160] ok=True`。
+
+### 后果 / 未决
+- fill 不再进 `_r.ok`，所以 `action_runner` 的 `habits.learn(fill)` 不再触发；水源/容器仍由
+  `learn_supply`/`containers` 学。是否要改成“容器 level 变化判定 fill 成功”需单独 M0。
+- `sleep` 仍可能被自然衰减/其它字段变化带成 ok；未在本次范围。
