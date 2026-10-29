@@ -555,14 +555,29 @@ class PersonaLive(Star):
                 _bad = bool(_bc.get("violation")) or _sf3.asking_group_for_directions(t, event.message_str or "")
                 if _bad:
                     from aqi.core import llmcfg as _lc3
-                    _fix = await asyncio.wait_for(asyncio.to_thread(
-                        _lc3.ask_system,
-                        "你在 QQ 群里。游戏里的路、水源、任务不能问群友，他们不在你的游戏里。"
-                        "把这句话改写成一句自然的中文：保留情绪和意思，但改成你自己去游戏里找/问 NPC。"
-                        "只输出改写后的一句话，不要解释。",
-                        t, temp=0.5, max_tokens=80, module="world_guard"), timeout=4)
-                    _fix = (_fix or "").strip()
-                    if _fix: t = _fix
+                    from aqi.mind import surface as _sfw
+                    _viol = bool(_bc.get("violation"))
+                    _fixed = None
+                    for _attempt in range(2):
+                        try:
+                            _fix = await asyncio.wait_for(asyncio.to_thread(
+                                _lc3.ask_system,
+                                "把这句话改写成一句自然的中文：保留情绪和意思，"
+                                "但改成你自己去游戏里找或问 NPC。"
+                                "只输出改写后的那句话，不要复述规则，不要解释。",
+                                t, temp=0.5, max_tokens=80, module="world_guard"), timeout=4)
+                        except Exception:
+                            _fix = ""
+                        _fix = str(_fix or "").strip()
+                        # 校验-重试-回落：改写结果不能再是规则文本，也不能仍在向群友问路
+                        if _sfw.rewrite_ok(t, _fix) and not _sfw.asking_group_for_directions(_fix):
+                            _fixed = _fix
+                            break
+                    if _fixed:
+                        t = _fixed
+                    elif _viol:
+                        # 守卫判定仍违规且改写失败：宁可这一轮不发，也不发规则文本
+                        t = ""
             except Exception:
                 pass
             try:
