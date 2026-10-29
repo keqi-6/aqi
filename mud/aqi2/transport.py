@@ -13,10 +13,10 @@ PROMPT = re.compile(r"(?m)^>\s*$")
 # 登录判据：不维护“欢迎语/出口行”短语表，而是问解析层——这段回显里
 # 能不能真的读出一个房间？和 cli.alive 的判活口径一致（拿到房间才算活着）。
 def room_in(text):
-    """这段回显是否已经能解析出一个房间。"""
+    """这段回显是否已经能解析出一个房间（与 live 同一套格式解析）。"""
     try:
-        from aqi2.observe import parse as _p
-        return str((_p("look", str(text or "")).parsed or {}).get("room") or "")
+        from aqi.body import parse as _ap
+        return str((_ap.look(str(text or "")) or {}).get("room") or "")
     except Exception:
         return ""
 

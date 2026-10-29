@@ -3671,3 +3671,20 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 - core 180/180；aqi2 全量 0 失败。
 - live 1 步（16:22）：`fill hulu → drink hulu → eat ye guo` 正常（loc=未明谷）。
   注意 `world.last_state.water` 仍显示 0，疑为 hp 节流后的旧帧，下一轮观察。
+
+---
+
+## 166. 架构收敛 ④-2：登录判据改用 live 同一套解析（2026-10-29 16:24）
+
+### 架构归属
+- 层：传输层（`aqi2/transport.room_in`，登录判据）。
+- 现状：它用 `aqi2.observe.parse("look")`——第二套解析仍留在 live 登录路径上。
+- 改为 `aqi/body/parse.look`（live 决策同一套格式/数值解析）；不新增模块。
+
+### 实现
+- `transport.room_in` 改调 `aqi.body.parse.look`。
+- 测试 `test_transport_room_parse`（2：能解析房间 + 源码不再出现 aqi2.observe）；
+  `test_transport_login` 仍绿。
+
+### 验证
+- core/aqi2 全量待确认。
