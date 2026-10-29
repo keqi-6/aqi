@@ -51,6 +51,27 @@ def clean(text):
     t = re.sub(r"[。]{2,}", "。", t)
     return t.strip("，,；; ").strip()
 
+def shape(text, max_parts=2):
+    """把一段回复收成“最多 2 段、无空行”的聊天形状。
+
+    现场：10-28 14:21 三条挤一个气泡 + 诡异空行；源头不约束时，
+    宿主分段是否生效取决于群聊 smart_wakeup 标记，不能依赖。
+    - 空行/多换行先并成单换行；
+    - 段数超过 max_parts 时，多出的并进最后一段（用“；”连接）；
+    - 首尾空白去掉，不产生空段。
+    """
+    t = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
+    parts = [p.strip() for p in re.split(r"\n+", t) if p.strip()]
+    if not parts:
+        return ""
+    n = max(1, int(max_parts or 1))
+    if len(parts) > n:
+        head = parts[:n - 1]
+        tail = "；".join(parts[n - 1:])
+        parts = head + [tail]
+    return "\n".join(parts).strip()
+
+
 def hint():
     return ("说话像在群里打字：短、省字、可以没头没尾。"
             "别用首先/其次/总之/值得一提的是；别排比；别括号解释；别在句末总结升华；"

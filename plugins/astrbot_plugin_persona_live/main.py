@@ -663,6 +663,12 @@ class PersonaLive(Star):
                                 logger.info(f"[reconcile] key={_key_r} pending={len(_pending_r)} final={bool(t)}")
             except Exception as e:
                 logger.debug(f"[reconcile] skipped: {e}")
+            # 源头收口：最多 2 段、无空行；不依赖群聊 smart_wakeup 是否触发分段
+            try:
+                from aqi.social import humanize as _hz2
+                t = _hz2.shape(t)
+            except Exception:
+                pass
             from aqi.social import reply as _reply
             if not _reply.has_content(t):
                 resp.completion_text = ""
