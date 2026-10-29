@@ -4267,3 +4267,31 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 - 直接 SQL 状态/元数据更新仍在：knowledge._supersede/confirm/contradict、actions/skills 计数、recipes、consolidate、hygiene、card；
 - `consolidate.py` 仍按 importance/48h 程序删事件，和“LLM 判断”冲突；P4c 处理；
 - typed API、全 ns scope、QQ/MUD 可见性真机验证。
+
+---
+
+## 192. P4c：记忆删除路径收进 facade（2026-10-29 20:13–20:15）
+
+### 来源
+大 M0 v3 P4/ADR-D；用户 10-29 15:26（LLM 判断）、10-28 16:31（不许静默丢）。
+
+### 现场
+`consolidate.py:28,41`、`hygiene.py` 多处、`knowledge._supersede`、`card._sync_kind` 直接
+`UPDATE docs SET status='invalid'`；删除不可审计。
+
+### 实现（commit 3e329ce）
+- `facade.invalidate(i, reason, supersedes, conn)`；
+- `facade.invalidate_where(where, args, conn)`（批量，SQL 留在 facade）；
+- consolidate 重复/过期、hygiene 去重/衰减、knowledge 话题覆盖、card 同步全部改走 facade；
+- 现在 `aqi` 内除 facade/store 外无 `UPDATE docs SET status='invalid'`。
+
+### 验证
+- core 178/178；aqi2 150 套 0 失败；
+- `test_consolidate_keeps_llm_memory` / `test_hygiene_keeps_llm_memory` 仍通过：
+  LLM/reflect3 记忆不被阈值删，程序流水可过期。
+
+### 未决（P4d）
+- 非删除的直接 SQL 仍在：actions/skills 计数、recipes meta、knowledge confirm/contradict、
+  hygiene 时间戳、places 已迁；
+- typed API、全 ns scope、QQ/MUD 可见性真机；
+- consolidate 的“程序流水过期”策略本身仍是阈值，是否保留需在 M0 里再判断。
