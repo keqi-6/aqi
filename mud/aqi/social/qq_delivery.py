@@ -65,5 +65,8 @@ def prepare(text, group_id="", peer_id="", private=False, event_id="",
               cur, private_refs=private_refs)
     if not r.get("ok"):
         return {"ok": False, "text": "", "key": key, "reason": "route:" + str(r.get("reason"))}
-    qq_policy.mark_reply(key)
+    # 群聊的 policy mark 由灵犀 on_decorating_result 统一做；这里再 mark
+    # 会让它紧接着的 allow 命中“间隔太短”，并在清标志前 return。
+    if private:
+        qq_policy.mark_reply(key)
     return {"ok": True, "text": str(text or ""), "key": key, "reason": ""}

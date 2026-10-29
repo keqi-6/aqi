@@ -30,6 +30,22 @@ def test_route_mismatch_drops():
     assert "reason" in r and "text" in r
 
 
+def test_group_does_not_mark_here_private_does():
+    old_allow, old_mark = qq_policy.allow, qq_policy.mark_reply
+    calls = []
+    qq_policy.allow = lambda *a, **k: (True, "")
+    qq_policy.mark_reply = lambda k: calls.append(k)
+    try:
+        r = qq_delivery.prepare("好", group_id="g1", peer_id="u1", private=False)
+        assert r["ok"], r
+        assert calls == [], calls
+        r = qq_delivery.prepare("好", private=True, peer_id="u1")
+        assert r["ok"], r
+        assert calls and calls[-1].startswith("private:"), calls
+    finally:
+        qq_policy.allow, qq_policy.mark_reply = old_allow, old_mark
+
+
 def test_persona_uses_delivery():
     p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
                      "astrbot_plugin_persona_live", "main.py")
@@ -54,6 +70,7 @@ if __name__ == "__main__":
     test_private_reply_ok_and_marks()
     test_policy_block_drops()
     test_route_mismatch_drops()
+    test_group_does_not_mark_here_private_does()
     test_persona_uses_delivery()
     test_reconcile_no_pending_returns_original()
     test_persona_uses_delivery_reconcile()
