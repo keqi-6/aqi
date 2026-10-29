@@ -2988,3 +2988,28 @@ P1：
 ### 回滚
 - 配置备份 `/tmp/aqi_p5_config_baks/`；代码可单独 revert `qq_scopes.py`/`qq_policy.py`/插件 ensure + 配置。
 - 注意：`mud/qq_policy.json` 是运行态配置；备份在 `/tmp/aqi_p5_config_baks/qq_policy.json.bak-...`。
+
+---
+
+## 138. P5 真机补充：机器人确实在两个群，但 109 无 live 消息（2026-10-29 13:35）
+
+### 原始数据
+- NapCat `get_group_list`：
+  - `1129808911`「我的大肥鱼不可能那么可爱」94 人
+  - `987654321`「文艺复兴三杰」8 人
+- bus：只有 112 的 live 消息；109 没有新 inbound。
+- 因此之前“只收到一个群”指消息层，不是机器人不在两个群。
+
+### 当前实现
+- `qq_scopes` 会在任意群/私聊第一条消息时 active；当前无 live 消息，所以注册表为空。
+- AstrBot 配置：whitelist off、enabled_groups []、proactive_target_groups 空；109/112 都在 UMO cache，主动调度会覆盖。
+- 模拟任意 ID：group/private ensure active；qq_policy 新群 normal；已清理测试用 synthetic scopes。
+
+### 仍需真机
+- 在 109（或任意第二个群）发一条普通消息：应自动出现 `qq:group:987654321`、bus key、qq_mind 桶；不需要提供群号。
+- 新私聊同理。
+- 未发消息前不能声称 109 已完成 live 接入；只完成代码/配置/两群列表验证。
+
+### 回复策略
+- 群 active 但非每句都回；直接点名可回，未点名由 smart_wakeup 概率/精力/时间去重决定；每群 8s/3min/20h 限速。
+- 私聊直接回，不套群白名单/限速。
