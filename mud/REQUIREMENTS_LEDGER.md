@@ -3719,3 +3719,20 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 仍缺
 - ⑤ 真机问路样本（world.guidance cleared 已见，但“问路后不自动走”需一次真实 ask 回合）。
+
+---
+
+## 169. ⑤ 受控验证：问路只留“听说”，不自动走（2026-10-29 16:27）
+
+### 方法
+用真实 `action_runner.run_commands(["ask Qissestrx about 路"], ...)`，喂真实格式回显：
+「往南走到桥头，再往东走就是药铺。」（send 假传输，observe 返回状态）。
+
+### 结果
+- `world["route_hint"] = {"steps":[south→青石桥头, east→药铺], "target":"药铺",
+  "source":"npc", "confidence":0.9}`（LLM directions 解析）。
+- `guidance.active(world)` 为 **False**，`guidance.steps` 为空——没有自动建立执行指引。
+
+### 说明
+- 这是真实代码路径的受控验证，不等于一次 live 问路回合；live 样本仍等自然 `ask` 轮次。
+- 若她之后自己决定走，应当由 LLM 在 ctx 看到 route_hint 后选择，而不是 reflex 自动执行。
