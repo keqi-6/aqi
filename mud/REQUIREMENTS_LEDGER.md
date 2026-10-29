@@ -3470,3 +3470,24 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 - 构造 water=5、集镇小道：候选含 `south→去未明谷（steps south,climb path）` 与
   `southeast→去酒铺（买喝的）`。
 - core 180/180；aqi2 全量待确认。
+
+---
+
+## 156. 架构收敛 ①：候选并成一个入口（2026-10-29 16:02）
+
+### 来源
+用户：「各个模块之间的联系都不够紧密…从全局从架构从全体代码的角度思考，优先考虑怎样用上已有的代码」；
+目标 `goal-cfa272ae`（架构收敛）。
+
+### 架构归属
+- 层：候选生成层。
+- 复用：`stage_retrieve → world.candidates_raw → stage_propose → stage_select → world.candidates`
+  这条既有链；`opportunities` 仍由 `autonomy.opportunities` 生成、供 `mind.decide` 的 ctx 展示。
+- 改动：删除 `refresh.py` 把 nav 再塞进 `opportunities` 的第二通道（原来 nav 既在 candidates_raw
+  又在 opportunities 各写一份）。
+- 不新增模块/表。
+
+### 验证
+- 构造 water=5、集镇小道：`candidates_raw` 的 water 候选 = 去未明谷（south,climb path）、
+  去酒铺（买喝的）；不再依赖 opportunities 里的 nav。
+- core 180/180；aqi2 全量见本轮结果。

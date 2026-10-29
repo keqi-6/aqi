@@ -167,19 +167,6 @@ def context(st, world):
         world["opportunities"] = autonomy.opportunities(st, world)
     except Exception:
         world["opportunities"] = []
-    try:
-        nav = world.get("nav") or {}
-        opts = nav.get("options") or []
-        if opts:
-            o = opts[0]
-            cand = {"kind": "nav", "text": nav.get("text") or world.get("nav_text") or "身体需要",
-                    "cmd": o.get("first") or "", "why": world.get("nav_text") or "",
-                    "need": nav.get("need") or ""}
-            lst = world.setdefault("opportunities", [])
-            if cand.get("cmd") and not any(x.get("kind") == "nav" for x in lst):
-                lst.insert(0, cand)
-    except Exception:
-        pass
 
 def quest_route(loc, q):
     """把 quest 的 go <target> 变成候选路线；不建 plan，不强制。"""
