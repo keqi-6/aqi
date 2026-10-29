@@ -3175,3 +3175,42 @@ P1：
 ### 未做
 - P6-G 完整 same-key 队列/新消息自己的生成仍未完成；本次靠 pre-send wait + reconcile。
 - 图片 URL/描述没有进入 bus；无法在 reconcile 里重新引用图片。
+
+---
+
+## 145. P0-1 生存路线：延迟 climb 边与错误边（2026-10-29 15:00–15:05）
+
+### 真实现场
+- 接手时身体：水 0、食物 0、极度疲倦；`route.steps("集镇小道","未明谷")==[]`。
+- `place_learned.water` = 药铺、酒铺、尚武堂、未明谷、青石桥头、铁匠铺；`known_water()=铁匠铺`。
+  导航因此把她送去镇内房间，而她真正的溪水在未明谷。
+
+### 受控实验（持 lease，persist=False；不花 LLM）
+- `集镇小道 south` → 缓坡（成功）；缓坡 `exits=['north']`。
+- `缓坡 down` → `什么？`；`缓坡 fill hulu` → `这里没有地方可以装水。`
+- `缓坡 look path` → `(climb down)`；`缓坡 climb path` → 空回显，8 秒后 `look` → **未明谷**。
+- `未明谷 fill hulu` → `你将葫芦装满清水。`；`drink hulu` 水 0→30；`get/eat ye guo` 食物 0→100。
+- `杏子林 fill hulu` / `酒铺 fill hulu` / `药铺 fill hulu` → 均 `这里没有地方可以装水。`
+- `集镇小道 west` 实测 → **杏子林**（map 原记录 `集镇小道|west -> 铁匠铺` 是错的）。
+
+### 一手/参考
+- `pkuxkx-utf8` `d/newbie_lxsz/huanpo.c:35-75`：`climb down|path` 合法，`start_busy(6)`，
+  `call_out(climb_finish,8)` 才 `move(未明谷)`；`/tmp/tt/newbie.tin:374,400` 也是 `climb down`/`climb up`。
+- 结论：不是她不会走，是**延迟移动的边从未被学习**，且地图有错误边。
+
+### 修复
+- commit `ba54760`：`learn_move` 对 `climb*` 本回合看不到换房时记 `pending_move{from,cmd,ts}`，
+  下一轮观测到位置变化再 `record_move`；TTL 90s；不猜反向边。
+- 新增 `aqi2/tests/test_learn_move_pending.py`（4 条）。
+- 运行态（备份 `/tmp/aqi_m0/`）：`record_move(缓坡, climb path, 未明谷)`；
+  `forget(water, 酒铺/药铺)`（均有 not_water raw）；`record_move(集镇小道, west, 杏子林)`。
+
+### 验证
+- `route 集镇小道->未明谷 = [('south','缓坡'),('climb path','未明谷')]`；
+  `route 药铺->未明谷` 同理。
+- core 180/180；aqi2 全量套件通过（新增 4 条）。
+
+### 未完成/风险
+- 铁匠铺、青石桥头是否真水源未验；`known_water()` 仍返回列表最后一项（现为铁匠铺）。
+- `铁匠铺|east -> 集镇小道` 与实测 `集镇小道 west -> 杏子林` 冲突，未单独实验前不动。
+- 真实 daemon 回合尚未在新代码下跑过（下一轮 15:06）。
