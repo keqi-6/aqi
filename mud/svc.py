@@ -3,6 +3,12 @@
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_os.environ.setdefault("TZ", "Asia/Shanghai")
+try:
+    import time as _time0
+    _time0.tzset()
+except Exception:
+    pass
 from aqi.core.paths import ROOT, MUD
 import os, signal, subprocess, sys, time
 
