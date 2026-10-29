@@ -19,7 +19,7 @@ def view():
 
 def test_brief_has_body_mood_plan_social():
     s = qq_context.selfview_brief(view(), {"mud": {"任务": "买剑", "任务提示": "找武师"}})
-    for x in ("【统一此刻】", "集镇小道", "水8", "食12", "平平的", "买剑", "群里在聊 token", "找武师"):
+    for x in ("【统一此刻】", "集镇小道", "水8", "食12", "平平的", "买剑", "群里在聊 token", "找武师", "当前事实以此为准"):
         assert x in s, (x, s)
 
 

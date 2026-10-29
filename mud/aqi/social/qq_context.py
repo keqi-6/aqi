@@ -183,4 +183,5 @@ def selfview_brief(view=None, d=None):
         bits.append("提示" + str(mud.get("任务提示"))[:60])
     if mud.get("刚做"):
         bits.append("刚做" + str(mud.get("刚做"))[:50])
-    return "【统一此刻】" + "；".join([x for x in bits if x])
+    body = "；".join([x for x in bits if x])
+    return ("【统一此刻】" + body + "；当前事实以此为准，旧摘要/旧记忆不能覆盖") if body else ""

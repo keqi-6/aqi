@@ -228,13 +228,14 @@ class PersonaLive(Star):
                 except Exception:
                     pass
                 parts.append("【此刻的你】" + live_s)
-            try:
-                from aqi.social import qq_context as _qcv
-                _rg = _qcv.recent_game_view(3)
-                if _rg:
-                    parts.append("【游戏里刚发生】" + "；".join(f"{x['t']} {x['text']}（{x['age']}）" for x in _rg))
-            except Exception:
-                pass
+            if not _p4_selfview:
+                try:
+                    from aqi.social import qq_context as _qcv
+                    _rg = _qcv.recent_game_view(3)
+                    if _rg:
+                        parts.append("【游戏里刚发生】" + "；".join(f"{x['t']} {x['text']}（{x['age']}）" for x in _rg))
+                except Exception:
+                    pass
             if not _p4_selfview:
                 parts += pick_sections(event.message_str or "", d, "", rel_s)
             try:
@@ -275,12 +276,13 @@ class PersonaLive(Star):
                     parts.append("【这轮的做法】" + _mv["move"] + "：" + _mv["why"])
             except Exception:
                 pass
-            try:
-                from aqi.social import qq_context as _qcv
-                _mud = await asyncio.to_thread(_qcv.memory_latest, "mud", 1)
-                if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:60])
-            except Exception:
-                pass
+            if not _p4_selfview:
+                try:
+                    from aqi.social import qq_context as _qcv
+                    _mud = await asyncio.to_thread(_qcv.memory_latest, "mud", 1)
+                    if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:60])
+                except Exception:
+                    pass
 
             try:
                 _raw = (event.message_str or "").strip()
