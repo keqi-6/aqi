@@ -3385,3 +3385,9 @@ P1：
 - 测试 `test_hygiene_keeps_llm_memory`（LLM 记忆 active、程序流水 invalid）。
 - 注意：旧库 created 有的是文本，`created < cutoff` 对文本不成立，所以历史记录
   不会被批量清；只影响新写入（float ts）。
+
+### 148.5 降冷也豁免 LLM 记忆（15:37）
+- `memory_os.cold_out` 原先把低热度旧事件 importance 降到 0.1，包括 LLM 判断过的。
+  现在跳过 `source=llm.*`/`reflect3`，只降程序流水；顺带把 `created` 文本
+  导致的 TypeError 风险包住。
+- 测试 `test_cold_out_keeps_llm_memory`。

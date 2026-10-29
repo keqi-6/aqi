@@ -45,9 +45,19 @@ def cold_out(days=DECAY_DAYS, ns="events", dry=True):
     c = sqlite3.connect(S.DB)
     for r in _rows(ns):
         h = heat(r, now)
-        if h < 0.6 and (now - (r[3] or now)) > days * 86400:
+        try:
+            age_ok = (now - (r[3] or now)) > days * 86400
+        except Exception:
+            age_ok = False
+        if h < 0.6 and age_ok:
             n += 1
-            if not dry: c.execute("UPDATE docs SET importance=0.1 WHERE id=?", (r[0],))
+            if not dry:
+                _src = c.execute("SELECT source FROM docs WHERE id=?", (r[0],)).fetchone()
+                _s0 = str((_src or [""])[0] or "")
+                # LLM 判断过的记忆由它自己决定去留，不由程序降冷
+                if _s0.startswith("llm.") or _s0 == "reflect3":
+                    continue
+                c.execute("UPDATE docs SET importance=0.1 WHERE id=?", (r[0],))
     c.commit(); c.close()
     return n
 
