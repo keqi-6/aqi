@@ -21,9 +21,15 @@ def _pre(goal, state, world, steps=None):
         pass
     _needs_loc = any(o.get("op") in ("go", "locate", "plan") for o in _ops)
     pre = {}
-    if any(k in g for k in ("水", "渴", "喝")): pre["need"] = "water"
-    elif any(k in g for k in ("吃", "饿", "果", "food")): pre["need"] = "food"
-    elif any(k in g for k in ("睡", "困", "客栈", "厢房")): pre["need"] = "sleep"
+    # need 来自 plan/意图的字段（选择时已定），不从 goal 文本猜
+    try:
+        _p = (world or {}).get("plan") or {}
+        _pg = str(_p.get("goal") or "")
+        if _p.get("need") and (not _pg or _pg == g
+                               or _norm(_pg)[:6] == _norm(g)[:6]):
+            pre["need"] = str(_p["need"])
+    except Exception:
+        pass
     # 只有不需要行路的本地链，才把"当前地点类型"当前置条件
     if not _needs_loc:
         if any(w in loc for w in ("溪", "河", "湖", "井", "泉", "桥")): pre["loc_kind"] = "water"
@@ -66,7 +72,17 @@ def lookup(goal, state=None, world=None):
             abs_steps = ab[0] if ab else []
         if abs_steps:
             from aqi.mind import ops
-            return ops.instantiate(abs_steps, state or {}, world or {}, goal=str(goal))
+            need = ""
+            try:
+                need = str((e or {}).get("pre", {}).get("need") or "")
+                if not need:
+                    _p = (world or {}).get("plan") or {}
+                    if _p.get("need") and str(_p.get("goal") or "")[:6] == str(goal)[:6]:
+                        need = str(_p["need"])
+            except Exception:
+                need = ""
+            return ops.instantiate(abs_steps, state or {}, world or {},
+                                   goal=str(goal), need=need)
         st = _r.match_steps(str(goal), 1, state, world)
         if st: return [str(x) for x in st][:8]
     except Exception:

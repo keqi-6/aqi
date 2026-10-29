@@ -3736,3 +3736,22 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 ### 说明
 - 这是真实代码路径的受控验证，不等于一次 live 问路回合；live 样本仍等自然 `ask` 轮次。
 - 若她之后自己决定走，应当由 LLM 在 ctx 看到 route_hint 后选择，而不是 reflex 自动执行。
+
+---
+
+## 170. 硬需求收敛 ①：need 来自字段，不从文本猜（2026-10-29 16:31）
+
+### 架构归属
+- 层：心智层（配方 `behavior`、落地 `ops`）。
+- 语义来源：`plan.need`（候选选择时已定）或配方记录的前置 `pre.need`；不再用 goal 文本关键词。
+- 复用：已有 `plan.set(need=...)`、配方 `pre`；不新增模块/表。
+
+### 实现
+- `behavior._pre`：need 只从 `world.plan.need`（且 goal 匹配）取；无则空。
+- `behavior.lookup` → `ops.instantiate(need=...)`：优先配方 `pre.need`，其次当前 plan。
+- `ops._resolve(goal, state, world, need="")`：kind 只来自 need；无 need 返回 `{}`（落不了就不硬编）。
+- `ops.instantiate` consume 的 how：item 是 hulu → drink，否则 eat。
+- 测试 `test_need_from_plan` 4 条（文本不猜、字段读、无 need 空、hulu→drink）。
+
+### 验证
+- core/aqi2 全量待确认；live 待看配方命中率不降。

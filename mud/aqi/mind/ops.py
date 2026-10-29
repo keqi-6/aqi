@@ -33,18 +33,17 @@ def abstract(cmds):
         else: out.append({"op": "cmd", "cmd": c})
     return out
 
-def _resolve(goal, state, world):
-    """把意图落到一个具体目标：房间、物品、路线。"""
+def _resolve(goal, state, world, need=""):
+    """把意图落到一个具体目标：房间、物品、路线。kind 只来自 need 字段。"""
     import json
     from aqi.core.paths import MUD
     from aqi.mind import navigation as nav, route
     start = state.get("location") or ""
     try: m = worldmap.load()
     except Exception: m = {}
-    g = str(goal or "")
-    kind = "food" if any(k in g for k in ("吃", "饿", "果")) else \
-           "water" if any(k in g for k in ("水", "渴", "喝")) else \
-           "sleep" if any(k in g for k in ("睡", "困", "客栈", "厢房")) else "food"
+    kind = need if need in ("water", "food", "sleep") else ""
+    if not kind:
+        return {}
     # 食物：按地图物品
     if kind == "food":
         best = None
@@ -66,16 +65,23 @@ def _resolve(goal, state, world):
         pass
     return {}
 
-def instantiate(steps, state, world, goal=""):
+def instantiate(steps, state, world, goal="", need=""):
     """通用步骤 → 当前可执行的具体命令；落不了就不硬编。"""
     out, ctx = [], {}
+    if not need:
+        try:
+            _p = (world or {}).get("plan") or {}
+            if str(_p.get("goal") or "")[:6] == str(goal or "")[:6]:
+                need = str(_p.get("need") or "")
+        except Exception:
+            need = ""
     for s in steps or []:
         op = s.get("op")
         if op == "locate":
-            ctx = _resolve(goal, state, world)
+            ctx = _resolve(goal, state, world, need)
             if not ctx: return out
         elif op == "plan":
-            if not ctx: ctx = _resolve(goal, state, world)
+            if not ctx: ctx = _resolve(goal, state, world, need)
         elif op == "go":
             for x in (ctx.get("steps") or []):
                 out.append(x[0] if isinstance(x, (list, tuple)) else x)
@@ -84,7 +90,7 @@ def instantiate(steps, state, world, goal=""):
             if item: out.append(f"get {item}")
         elif op == "consume":
             item = s.get("item") or ctx.get("item")
-            how = s.get("how") or ("drink" if any(k in str(goal) for k in ("水", "喝")) else "eat")
+            how = s.get("how") or ("drink" if item and "hulu" in str(item).lower() else "eat")
             if item: out.append(f"{how} {item}")
         elif op == "scan": out.append("look")
         elif op == "fill": out.append("fill hulu")

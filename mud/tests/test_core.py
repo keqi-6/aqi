@@ -430,7 +430,8 @@ def test_behavior():
         R.save = lambda *a, **k: None
         try:
             _st = {"location": "集镇小道", "hp_num": {"food": 80}, "inventory": []}
-            _w = {"drives": {"饥饿": 0.8}}
+            # 语义来自 plan.need 字段，不再从 goal 文本猜
+            _w = {"drives": {"饥饿": 0.8}, "plan": {"goal": "找吃的", "need": "food"}}
             B.record("找吃的", ["south", "get guo", "eat guo"], state=_st, world=_w)
             _ch = B.lookup("找吃的", _st, _w)
             assert _ch and _ch[-1].lower().startswith("eat")
