@@ -229,25 +229,18 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.mind import workspace as _ws
-                _ws.offer("qq", event.message_str or "群里有人说话", 1.0 if event.is_at_or_wake_command else 0.45, "qq")
-                parts.append("【此刻注意】" + _ws.brief())
-            except Exception:
-                pass
-            try:
-                from aqi.social import practices as _pr
-                from aqi.mind import selfstate as _ss2
-                _qm = _ss2.load().get("qq", "")
-                from aqi.social import mindreading as _mrd
-                _oth = _mrd.model(event.get_sender_name() or event.get_sender_id() or "")
-                if _oth: parts.append("【他怎么想】" + _mrd.brief(event.get_sender_name() or event.get_sender_id() or ""))
-                _mv = _pr.choose(event.message_str or "", addressed=bool(event.is_at_or_wake_command), other=_oth,
-                                 valence=__import__("aqi.social.affect", fromlist=["x"]).current()["valence"],
-                                 has_question=any(k in (event.message_str or "") for k in ("？", "?", "吗", "怎么", "为什么")),
-                                 group_mood=("轻松" if "轻松" in _qm else ""))
-                if _mv.get("move") != "安静":
+                from aqi.social import qq_context as _qc4
+                _wv = _qc4.workspace_view(event.message_str or "",
+                                          addressed=bool(event.is_at_or_wake_command))
+                if _wv: parts.append("【此刻注意】" + _wv)
+                _ov = _qc4.other_view(event.get_sender_name() or event.get_sender_id() or "")
+                if _ov.get("brief"): parts.append("【他怎么想】" + _ov["brief"])
+                _mv = _qc4.practice_view(event.message_str or "",
+                                         addressed=bool(event.is_at_or_wake_command),
+                                         group_id=event.get_group_id() or "",
+                                         other=_ov.get("model") or {})
+                if _mv.get("move") and _mv["move"] != "安静":
                     parts.append("【这轮的做法】" + _mv["move"] + "：" + _mv["why"])
-                    _pr.note_pending(_mv["move"], event.get_group_id())
             except Exception:
                 pass
             try:

@@ -54,6 +54,50 @@ def person_view(uid, key="", name="", text=""):
     return {"summary": summary, "facts": facts[:3], "familiarity": familiarity}
 
 
+def workspace_view(text="", addressed=False):
+    """QQ 焦点：显式 offer 到 qq 通道，再返回 brief。"""
+    try:
+        from aqi.mind import workspace
+        workspace.offer("qq", text or "群里有人说话",
+                        1.0 if addressed else 0.45, "qq")
+        return workspace.brief() or ""
+    except Exception:
+        return ""
+
+
+def other_view(who=""):
+    """他对你的态度视图（只读 mindreading）。"""
+    try:
+        from aqi.social import mindreading
+        m = mindreading.model(who) or {}
+        return {"model": m, "brief": mindreading.brief(who) or ""}
+    except Exception:
+        return {"model": {}, "brief": ""}
+
+
+def practice_view(message="", addressed=False, group_id="", other=None):
+    """这一轮的做法：choose 读 + 非安静时 note_pending 显式写。"""
+    try:
+        from aqi.social import practices, affect
+        from aqi.mind import selfstate
+        qm = str((selfstate.load() or {}).get("qq") or "")
+        valence = 0.0
+        try:
+            valence = float((affect.current() or {}).get("valence") or 0)
+        except Exception:
+            pass
+        text = str(message or "")
+        mv = practices.choose(text, addressed=bool(addressed), other=other or {},
+                              valence=valence,
+                              has_question=any(k in text for k in ("？", "?", "吗", "怎么", "为什么")),
+                              group_mood=("轻松" if "轻松" in qm else ""))
+        if mv.get("move") and mv["move"] != "安静":
+            practices.note_pending(mv["move"], group_id)
+        return mv
+    except Exception:
+        return {"move": "安静", "why": ""}
+
+
 def group_note(group_id):
     if not group_id:
         return ""

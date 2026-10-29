@@ -38,10 +38,37 @@ def test_person_view_summary_and_facts():
     assert "familiarity" in v
 
 
+def test_workspace_view_offers_and_reads():
+    b = qq_context.workspace_view("柯祁在吗", addressed=True)
+    assert b, b
+
+
+def test_other_view_empty_is_safe():
+    v = qq_context.other_view("不存在的人")
+    assert v["brief"] == ""
+
+
+def test_practice_view_answers_addressed_question():
+    v = qq_context.practice_view("在吗？", addressed=True, group_id="g1")
+    assert v["move"] == "回答", v
+    assert v["why"], v
+
+
+def test_persona_uses_workspace_practice_context():
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
+                     "astrbot_plugin_persona_live", "main.py")
+    src = open(p, encoding="utf-8").read()
+    assert "workspace_view" in src and "practice_view" in src, "persona 未接上下文"
+
+
 if __name__ == "__main__":
     test_anchor_fresh_uses_where()
     test_anchor_stale_is_explicit()
     test_group_note_empty_without_summary()
     test_person_view_summary_and_facts()
+    test_workspace_view_offers_and_reads()
+    test_other_view_empty_is_safe()
+    test_practice_view_answers_addressed_question()
+    test_persona_uses_workspace_practice_context()
     test_persona_uses_context_pack()
     print("qq context tests ok")
