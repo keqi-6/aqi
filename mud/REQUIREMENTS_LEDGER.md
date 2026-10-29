@@ -2597,3 +2597,38 @@ P1：
 - core 180/180；aqi2 98/98；health 九项全绿。
 - 游戏 `0.36/0.95`；聊天不设帽；试点预算停在历史 `0.438`，不再增长；合计 1.15 含历史 chat/pilot，不作为 MUD 闸门。
 - 未做：24h、QQ 延迟/气泡、完整任务交付；这些不属于 P3-F 本次验收。
+
+---
+
+## 124. P4-A：transport 断线状态机与下一次请求重连（2026-10-29 12:50）
+
+### 来源/历史
+- 用户要求 P4 一项项推进、每次改代码前小 M0（S6 2026-10-29 12:42）。
+- S5 2026-10-29 08:44：CLI 身体不可用，不启动 brain；S1 2026-10-28 10:14：观测抓全。
+- 08:51、12:04 两次同类 BrokenPipe；§115 只手动重启，未修 transport。
+
+### 源码根因
+- `aqi2/transport.py:120-132`：`send()` 不捕获 `BrokenPipe/ConnectionReset/OSError`；`connected` 仍 True；`_send_raw` 不 drop。
+- `aqi2/cli_service.py:121`：只回通用 error，不区分断线；启动 `cli.connect()` 失败即退出。
+- `aqi2/cli.py:39-50`：alive 对 `error` 不重试。
+
+### 学习参考（源码）
+- AstrBot `astrbot/core/agent/mcp_client.py:674-725`：显式 reconnect + 单飞锁；失败显式 raise；`727-740` 自动重试——只取“状态/重连”，拒绝写命令重放。
+- ProjectBEA `src/core/memory/db.py:151-163`：异常回滚，不能留下半状态；迁移为“断线必须回到干净 disconnected 边界”。
+
+### 受控实验
+本地 TCP server 发首屏后 RST；旧 `MudCLI(login=False)` 连上后连续 `look`：
+`send 0 ConnectionResetError ... connected True`；`send 1 BrokenPipeError ... connected True`。
+真实现场 12:04 `cli.alive` BrokenPipe；health 红；手动重启恢复。根因证实。
+
+### 实现
+- `transport.py`：`BodyDisconnected`；`state/health`；`_drop()` 清 socket/connected/logged_in/buf；`_recv` EOF/OSError、`_send_raw` 断线均 drop；`send` 断线显式 raise，不重放；下一次 `send` 自动 `connect()`/login。
+- `cli_service.py`：启动 connect 失败仍启动服务；`BodyDisconnected` 回 `body_disconnected` + transport state + action unknown；不持久化；`_disconnect_response`。
+- `cli.py`：alive 对 `body_disconnected` 重试一次（只读 look；第二次触发下一次请求重连）。
+- 测试：`test_transport_reconnect.py`（RST、下一次重连）、`test_cli_service_disconnect.py`（显式响应）、`test_alive_retry.py`（body_disconnected 重试）。
+
+### 验证
+- core 180/180；aqi2 100/100（新增 2 个测试文件 + alive 用例）。
+- 服务重启后 `alive` 铁匠铺；health `CLI身体 ✅`（启动瞬时一次 false 后恢复）。
+- 未做独立 watchdog：service 现在常驻、下一请求重连；进程级 hang 仍需后续观察。
+- 回滚：单独 revert `transport.py`/`cli_service.py`/`cli.py` + 测试；不影响 world/plan 格式。

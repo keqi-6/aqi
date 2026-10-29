@@ -35,6 +35,8 @@ def alive(timeout=3):
             return {"ok": False, "reason": f"{type(e).__name__}: {e}"}
         raw = str(r.get("raw") or "")
         room = (r.get("parsed") or {}).get("room") or ""
+        if r.get("error") == "body_disconnected":
+            return {"ok": False, "reason": "body_disconnected"}
         if r.get("error"):
             return {"ok": False, "reason": "error: " + str(r.get("error"))[:120]}
         if not raw.strip():
@@ -44,8 +46,9 @@ def alive(timeout=3):
         return {"ok": True, "reason": "", "room": room, "raw_len": len(raw)}
 
     out = _probe()
-    if not out.get("ok") and out.get("reason") in ("empty_raw", "no_room"):
+    if not out.get("ok") and out.get("reason") in ("empty_raw", "no_room", "body_disconnected"):
         # 事件驱动：send() 已经等到 prompt；这里立即重试一次，不再 sleep 轮询。
+        # body_disconnected 的第二次 probe 会触发 MudCLI 下一次请求重连（只读 look，不重放写）。
         out = _probe()
     return out
 

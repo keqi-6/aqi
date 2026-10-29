@@ -44,3 +44,22 @@ if __name__ == "__main__":
     test_alive_retries_once_on_empty()
     test_alive_twice_empty_still_fails()
     print("alive retry tests ok")
+
+
+def test_alive_retries_once_on_body_disconnected():
+    calls = []
+    old = cli.send
+
+    def fake(cmd, timeout=0, persist=True):
+        calls.append(cmd)
+        if len(calls) == 1:
+            return {"error": "body_disconnected", "transport": {"state": "disconnected"}}
+        return {"raw": "铁匠铺\n> ", "parsed": {"room": "铁匠铺"}, "error": ""}
+
+    cli.send = fake
+    try:
+        r = cli.alive(timeout=1)
+        assert r["ok"] is True and r["room"] == "铁匠铺", r
+        assert len(calls) == 2, calls
+    finally:
+        cli.send = old

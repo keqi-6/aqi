@@ -1,7 +1,7 @@
 """常驻 CLI 服务：DSH/本地通过 Unix socket 直接发 MUD 命令。"""
 import argparse, fcntl, json, os, socket, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from aqi2.transport import MudCLI
+from aqi2.transport import MudCLI, BodyDisconnected
 from aqi2.observe import parse
 from aqi2 import persist, learn
 from aqi2.result import judge
@@ -58,6 +58,14 @@ def _persist_requested(req):
     return (req or {}).get("persist", True) is not False
 
 
+def _disconnect_response(cli, cmd, err):
+    """断线是显式状态，不是空 raw；写命令结果未知，不重放。"""
+    return {"error": "body_disconnected", "detail": str(err)[:200],
+            "transport": cli.health(), "cmd": cmd, "persisted": False,
+            "action": {"ok": False, "known": False,
+                       "error": "body_disconnected", "changes": {}}}
+
+
 def _driver_reject(req):
     """单驱动 + token：写命令必须由当前 lease 持有者发；读命令放行。
 
@@ -88,7 +96,13 @@ def serve(sock_path=SOCK):
     srv = None
     try:
         cli = MudCLI()
-        cli.connect()
+        try:
+            cli.connect()
+        except Exception as ce:
+            # 启动时身体不可用也要把服务拉起来：下一次请求会再试重连；
+            # 不再因为一次登录失败就让整个 Unix socket 消失。
+            print(f"initial body connect failed: {type(ce).__name__}: {ce}",
+                  file=sys.stderr, flush=True)
         try: os.unlink(sock_path)
         except FileNotFoundError: pass
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -118,7 +132,13 @@ def serve(sock_path=SOCK):
                     continue
                 do_persist = _persist_requested(req)
                 before = persist.current()
-                raw = cli.send(cmd, timeout=float(req.get("timeout") or 15))
+                try:
+                    raw = cli.send(cmd, timeout=float(req.get("timeout") or 15))
+                except BodyDisconnected as be:
+                    resp = _disconnect_response(cli, cmd, be)
+                    print(f"body_disconnected cmd={cmd!r}: {be}", file=sys.stderr, flush=True)
+                    conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
+                    continue
                 obs = parse(cmd, raw)
                 resp = {"cmd": cmd, "raw": raw, "parsed": obs.parsed, "error": obs.error}
                 if do_persist:

@@ -3,6 +3,10 @@ import codecs, json, os, re, select, socket, time
 
 LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
 HOST, PORT = "mud.pkuxkx.net", 8080
+
+
+class BodyDisconnected(RuntimeError):
+    """MUD TCP 身体已断；调用方不得自动重放写命令。"""
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\x1b\][^\x07]*\x07")
 PROMPT = re.compile(r"(?m)^>\s*$")
 
@@ -25,15 +29,48 @@ class MudCLI:
         self.connected = False
         self.logged_in = False
         self.auto_login = login
+        self.last_error = ""
+        self.last_ok_at = 0.0
         self._decoder = codecs.getincrementaldecoder("gbk")("replace")
+
+    @property
+    def state(self):
+        if not self.connected:
+            return "disconnected"
+        if self.auto_login and not self.logged_in:
+            return "connected"
+        return "ready"
+
+    def health(self):
+        return {"state": self.state, "connected": bool(self.connected),
+                "logged_in": bool(self.logged_in), "last_ok_at": self.last_ok_at,
+                "last_error": self.last_error}
+
+    def _drop(self, reason=""):
+        self.last_error = str(reason or self.last_error or "disconnected")[:200]
+        try:
+            if self.sock is not None:
+                self.sock.close()
+        except Exception:
+            pass
+        self.sock = None
+        self.connected = False
+        self.logged_in = False
+        self.buf = ""
 
     def connect(self, timeout=15):
         if self.connected: return
-        self.sock = socket.create_connection((self.host, self.port), timeout=timeout)
-        self.sock.setblocking(False)
-        self.connected = True
-        self.buf = ""
-        if self.auto_login: self.login(timeout)
+        try:
+            self.sock = socket.create_connection((self.host, self.port), timeout=timeout)
+            self.sock.setblocking(False)
+            self.connected = True
+            self.buf = ""
+            if self.auto_login: self.login(timeout)
+            self.last_ok_at = time.time()
+            self.last_error = ""
+        except Exception as e:
+            self._drop(f"connect: {type(e).__name__}: {e}")
+            raise
 
     def _recv(self, seconds=0.3):
         r, _, _ = select.select([self.sock], [], [], seconds)
@@ -42,8 +79,11 @@ class MudCLI:
             data = self.sock.recv(8192)
         except BlockingIOError:
             return ""
+        except OSError as e:
+            self._drop(f"recv: {type(e).__name__}: {e}")
+            raise BodyDisconnected(self.last_error)
         if not data:
-            self.connected = False
+            self._drop("peer closed")
             return ""
         # 首屏 GBK；选 2 后服务器切 UTF-8。增量解码，避免多字节被块边界切坏。
         txt = self._decoder.decode(data)
@@ -68,7 +108,11 @@ class MudCLI:
     def _send_raw(self, line):
         if not self.connected: self.connect()
         self.buf = ""
-        self.sock.sendall((line + "\n").encode("utf-8"))
+        try:
+            self.sock.sendall((line + "\n").encode("utf-8"))
+        except (BrokenPipeError, ConnectionResetError, OSError) as e:
+            self._drop(f"send: {type(e).__name__}: {e}")
+            raise BodyDisconnected(self.last_error)
 
     def login(self, timeout=20):
         """按服务器提示登录；密码只在内存里，不写日志。"""
@@ -118,12 +162,23 @@ class MudCLI:
             raise RuntimeError("MUD 登录未完成")
 
     def send(self, cmd, timeout=12):
+        try:
+            if not self.connected:
+                self.connect()
+            elif self.auto_login and not self.logged_in:
+                self.login()
+            self._send_raw(str(cmd))
+            raw = self.read_prompt(timeout)
+        except BodyDisconnected:
+            raise
+        except (BrokenPipeError, ConnectionResetError, OSError) as e:
+            self._drop(f"send: {type(e).__name__}: {e}")
+            raise BodyDisconnected(self.last_error)
         if not self.connected:
-            self.connect()
-        elif self.auto_login and not self.logged_in:
-            self.login()
-        self._send_raw(str(cmd))
-        raw = self.read_prompt(timeout)
+            # 写命令可能已经到达服务器；结果未知，绝不自动重发。
+            raise BodyDisconnected(self.last_error or "connection lost after command")
+        self.last_ok_at = time.time()
+        self.last_error = ""
         try:
             with open(LOG, "a", encoding="utf-8") as f:
                 f.write("\n>>> " + str(cmd) + "\n" + raw)
@@ -149,6 +204,4 @@ class MudCLI:
         return raw
 
     def close(self):
-        try: self.sock.close()
-        except Exception: pass
-        self.connected = False
+        self._drop("closed")
