@@ -1,0 +1,48 @@
+"""QQ 只读 ContextPack：状态锚点/群前情。
+
+只读 selfstate / group_memory；不写记忆、不改输出。persona_live 不再自己拼这两块。
+"""
+
+def _age_text(age_s):
+    if age_s is None:
+        return "未知"
+    try:
+        a = float(age_s)
+    except Exception:
+        return "未知"
+    if a < 5:
+        return "刚刚"
+    if a < 120:
+        return f"{int(a)}秒前"
+    return f"{max(1, int(a / 60))}分钟前"
+
+
+def game_anchor(live_s="", fresh=True, seen="", age_s=None):
+    """游戏位置/任务提示/刚做；非 fresh 时明确“未知（最后看到）”。"""
+    try:
+        from aqi.mind import selfstate as _ss
+        m = _ss.now() or {}
+    except Exception:
+        m = {}
+    if fresh:
+        # fresh 的观测优先于 selfstate 的旧总结
+        where = str(seen or m.get("where") or "未知")
+    else:
+        where = f"未知（最后看到：{seen or '未知'}，{_age_text(age_s)}）"
+    return ("【状态锚点】游戏位置=" + where +
+            "；任务提示=" + str(m.get("task_hint") or "无") +
+            "；刚做=" + str(m.get("last_action") or "无") +
+            "。只有 fresh 的游戏位置才算现在；旧总结/聊天里的旧话不能覆盖。")
+
+
+def group_note(group_id):
+    if not group_id:
+        return ""
+    try:
+        from aqi.social import group_memory
+        b = group_memory.get(group_id)
+        if b and b.get("summary"):
+            return "【群里的前情】" + str(b["summary"])[:120]
+    except Exception:
+        pass
+    return ""

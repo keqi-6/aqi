@@ -188,21 +188,12 @@ class PersonaLive(Star):
                 pass
             if live_s:
                 try:
-                    from aqi.mind import selfstate as _ssn
-                    _n = _ssn.now(); _m = _n or {}
-                    if _bv is not None and not _bv.get("fresh"):
-                        _seen = _bv.get("location") or "未知"
-                        _age = _bv.get("look_age_s")
-                        _age_s = "刚刚" if _age is not None and _age < 5 else (
-                            f"{_age}秒前" if _age is not None and _age < 120 else
-                            f"{max(1, int((_age or 0) / 60))}分钟前")
-                        _where_line = f"未知（最后看到：{_seen}，{_age_s}）"
-                    else:
-                        _where_line = str(_m.get("where") or "未知")
-                    parts.append("【状态锚点】游戏位置=" + _where_line +
-                                 "；任务提示=" + str(_m.get("task_hint") or "无") +
-                                 "；刚做=" + str(_m.get("last_action") or "无") +
-                                 "。只有 fresh 的游戏位置才算现在；旧总结/聊天里的旧话不能覆盖。")
+                    from aqi.social import qq_context as _qc
+                    _b0 = _bv or {}
+                    parts.append(_qc.game_anchor(live_s,
+                                                 fresh=bool(_b0.get("fresh")),
+                                                 seen=_b0.get("location") or "未知",
+                                                 age_s=_b0.get("look_age_s")))
                 except Exception:
                     pass
                 parts.append("【此刻的你】" + live_s)
@@ -215,9 +206,9 @@ class PersonaLive(Star):
                 pass
             parts += pick_sections(event.message_str or "", d, "", rel_s)
             try:
-                from aqi.social import group_memory as _gm0
-                _blk0 = _gm0.get(event.get_group_id())
-                if _blk0 and _blk0.get("summary"): parts.append("【群里的前情】" + _blk0["summary"][:120])
+                from aqi.social import qq_context as _qc2
+                _gn = _qc2.group_note(event.get_group_id())
+                if _gn: parts.append(_gn)
             except Exception:
                 pass
             try:
