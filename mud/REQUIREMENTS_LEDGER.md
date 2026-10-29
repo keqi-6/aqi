@@ -3688,3 +3688,18 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - core/aqi2 全量待确认。
+
+---
+
+## 167. 架构收敛：身体多写者审计结论（2026-10-29 16:26）
+
+### 审计
+- `runtime.save("world")` 唯一写者是 `brain.py:63`（`save_world`）；live 驱动
+  `persist=False`，`aqi2/persist.record` 不再写 world。
+- `persona_live` 只读 `world.json`（129/148/364/774/843 行），不写。
+- `aqi2/loop.py` 是测试/实验路径，不在 live 决策链。
+- 结论：live 路径上 world 已单写者；无需改动代码。
+
+### 验证
+- core 180/180；aqi2 全量 0 失败。
+- 16:24 受控实验已证 `world.last_state.water=0` 是 hp 节流旧帧（drink 后 hp=30）。
