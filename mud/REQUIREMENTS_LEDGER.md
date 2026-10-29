@@ -2456,3 +2456,9 @@ P1：
 - T5 启动窗口：`cli_brain` 在 acquire lease 前，另一客户端可插入一条命令；需要把 acquire 提前到 import/预算后、preflight 前，或让 cli_service 对写命令做启动 grace。
 - `fill/drink` 仍是主要候选（行为层未调）；P1-R 只保证观测不再假失败，不宣称“像人”。
 - 10 轮样本只覆盖 1 个地点/1 个时段；24h 未验。
+
+### 117.3 T5b/T6b 修复与提交（2026-10-29 10:34）
+- **T5b lease token**：`driver.acquire` 生成一次性 token（0600），`cli_service._driver_reject` 要求写命令携带当前 token；无线程租约/无 token 一律 `no_driver_lease`，读命令放行。实测：无租约 `fill hulu` → `no_driver_lease`；持租约+token → 成功；`cli_brain --steps 1` 正常。
+- **T6b cycle_state**：提取 `presence.cycle_state`，覆盖 no_state/bad_state/ok=false/stale/ok=true 五分支；healthcheck 改用它。
+- **提交**：`e714276`，105 files changed（含 54 个运行态删除、10 个新测试）；工作区干净；tracked 运行态仅剩 archive/plugins 配置。
+- 测试：core `180/180`；aqi2 `92/92`；health 九项全绿；游戏预算 `0.214/0.95`。
