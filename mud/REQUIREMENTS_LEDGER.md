@@ -4588,3 +4588,16 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - persona 仍内联 selfstate.recent_game/card/style/surface/memories.latest；
 - 私聊/群聊可见性真机、§143 同日旧消息回归；
 - map 坏边。
+
+---
+
+## 204. map 特殊出口实验（2026-10-29 20:50）
+
+- 缓坡 `look path`：`(climb down)`；未明谷 `look path`：`(climb up)`。
+- 执行 `climb down`（缓坡）/ `climb up`（未明谷）均未换房间；当前 `困 0.95`、极度疲倦，
+  疑似状态不足，不是命令名错。
+- 未改 map.json：不把未成功样本写成路。
+- 待状态恢复后重试，成功后：
+  - 删 `未明谷|climb path` / `缓坡|climb path` 错误边；
+  - 写 `未明谷|climb up -> 缓坡`、`缓坡|climb down -> 未明谷`；
+  - 再跑 `route.steps` 与 dest 真机。
