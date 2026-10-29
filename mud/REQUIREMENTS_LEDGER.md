@@ -3895,3 +3895,24 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 ### 说明
 - 按用户要求：外部事件源不靠等待验证，保证机制存在、单测/CLI 证据齐全即可。
 - 机制闭环：QQ 消息或 MUD tell → `/tmp/aqi_wake`；daemon 每 20 秒检查，距上轮 ≥300 秒则提前跑一轮。
+
+---
+
+## 178. 收尾：退役 JSON 无写者，测试不再写退役路径（2026-10-29 16:45）
+
+### 发现
+- 16:40/16:44 又出现的 `commitments.json`/`intentions.json` 是 **16:43 重启前的旧进程**
+  （内存里还是旧模块）写出的残留；`intentions.json` 为空数组、`commitments.json` 一条真实承诺。
+- `test_commit_persist`/`test_explore_no_bfs` 仍用 `runtime.save("commitments"/"intentions")`
+  （无 AQI_RUNTIME 时会写生产）。
+
+### 处理
+- 两个测试改为独立 store 隔离（不再碰退役 JSON）。
+- 两个孤儿文件移到 `/tmp/aqi_m0/*.orphan-*`。
+- 全项目 grep：除测试（已改）外，没有 `save("commitments"/"intentions"/"card"/"narrative"/
+  "belief"/"place_learned")` 写者。
+- 数据核对：`commitments.load()` 2 条 open = `intentions(kind=promise)` 2 条 active。
+
+### 验证
+- core 178/178；aqi2 全量 0 失败。
+- AstrBot 重启后（16:43）未再生成退役 JSON。

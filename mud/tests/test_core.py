@@ -490,14 +490,16 @@ def test_commitment_concrete():
 
 def test_commit_persist():
     from aqi.social import commitments as C
-    from aqi.core import runtime
-    old = runtime.load("commitments", [])
-    runtime.save("commitments", [])
-    c = C.add("回头去看看", "柯祁")
-    assert c.get("intent_id")
-    assert any(x.get("intent_id") == c["intent_id"] for x in C.load())
-    C.close(c["id"])
-    runtime.save("commitments", old)
+    from aqi.core import store as _S
+    old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
+    try:
+        c = C.add("回头去看看", "柯祁")
+        assert c.get("intent_id")
+        assert any(x.get("intent_id") == c["intent_id"] for x in C.load())
+        C.close(c["id"])
+    finally:
+        _S.DB = old
 
 def test_commit_semantic():
     from aqi.social import commitments as C
@@ -1010,15 +1012,17 @@ def test_stuck_need_aware():
 
 def test_explore_no_bfs():
     from aqi.mind import utility as U
-    from aqi.core import runtime
-    _old_it = runtime.load("intentions", [])
-    runtime.save("intentions", [])
-    st = {"location": "A", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}
-    w = {"drives": {"好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}}
-    e = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
-    n = U.score({"cmd": "north", "kind": "move"}, st, w)[0]
-    assert e == n  # 没信息时不该偏爱某方向（BFS 已去掉）
-    runtime.save("intentions", _old_it)
+    from aqi.core import store as _S
+    _old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
+    try:
+        st = {"location": "A", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}
+        w = {"drives": {"好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}}
+        e = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
+        n = U.score({"cmd": "north", "kind": "move"}, st, w)[0]
+        assert e == n  # 没信息时不该偏爱某方向（BFS 已去掉）
+    finally:
+        _S.DB = _old
 
 def test_explore():
     from aqi.mind import explore as e, card
