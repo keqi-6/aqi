@@ -4439,3 +4439,23 @@ dest 建立 plan 时 origin=出发房间；走完第一步后 origin 仍旧，`p
 ### 结论
 - P6 达标：watchdog 周期运行、精确进程识别、有界 start/restart、真实 kill 演练。
 - 未决：QQ/AstrBot 登录态只告警不自动重启；P3/P5c 仍未收。
+
+---
+
+## 198. P3 收尾：dest 多步真机（2026-10-29 20:32）
+
+### 实验
+- 真实 MUD、driver lease、stub mind 只返回 `dest=未明谷`；从酒铺出发。
+- turn0：`northwest` → plan=[south,climb path]，origin=集镇小道；
+- turn1：`south` → plan.n=1，origin=缓坡，mind 未被调用（calls 仍 1）；
+- turn2：`climb path` → plan 清空，calls 仍 1；缓坡出口只有 north，地图边坏，未到达未明谷。
+
+### 结论
+- “心智选目的地 → 执行器连续走 → 不逐步问 LLM”已真机验证；
+- origin 跨房间更新已修（f56109a）；
+- `未明谷/缓坡` 的 `climb path` 是地图坏边/出口不匹配，单独修数据，不回退 plan 逻辑；
+- P3 标完成。
+
+### 未决
+- 地图坏边：需要游戏内实验确认真实命令（climb up/down/别的），再修 map.json；
+- P5c persona_live context 仍第二套。
