@@ -3082,3 +3082,42 @@ P1：
 - 109 的纯图片首条（scope only）真机确认；
 - 新私聊真机样本；
 - 群回复策略的空 @/连续消息去抖单测/行为测试。
+
+---
+
+## 142. P6-B/C/D/E/F：视觉模型、图片上下文、draft reconcile（2026-10-29 14:02）
+
+### 配置
+- `cmd_config.provider[id=deepseek]`：
+  - model `deepseek-flash`
+  - modalities `["image"]`
+- 实测 `/chat/completions`：`deepseek-flash` 能读图（纯蓝图返回 Blue）；`deepseek-chat` 别名也走 flash；`deepseek-v4-pro` 不读图。
+- `linxi_config.basic.ignore_media_messages=false`（host + repo + patches）。
+- `persona_live` 删除“看不到图片”，改成“能看图；看不清就说看不清”。
+
+### 图片
+- `record_msg` 空文本但 `Image` 组件：写 bus `kind=image` / `[图片]`，建 `qq_mind`，不写摘要。
+- `persona_live.inject` 不再把图片当裸 @。
+- 图片现在随主模型 image modality 进入 LLM；不再依赖 caption provider。
+
+### draft reconcile
+- 新增 `aqi/social/reconcile.py`：
+  - `pending_after(rows,key,trigger_id)`：同 key、触发后、kind=in；
+  - `build_prompt(draft,pending,recent)`：多话题 + 旧 draft + 新消息 + SILENT；
+  - `choose_final`。
+- `persona_live.fix_period` 在最终发送前：
+  - 读同 key pending；
+  - 有 pending → 调 reconcile LLM；
+  - 模型决定发旧/改写/整合/不回；
+  - 同 key `asyncio.Lock` 基本串行；不同 key 独立。
+- 旧回复只作为 draft；未发送不写“已说”。
+
+### 验证
+- `test_reconcile.py` 通过；core 180/180；aqi2 111/111。
+- AstrBot 重启后 health 全绿；config 读回 `deepseek-flash` + image、ignore_media=false。
+- 未验：真实图片进 LLM、真实 @+文本 reconcile；需要 109 发图/文本。
+- 注意：`_reconcile_locks` 只是基本串行；如果新消息触发自己的生成，仍需 P6-G 的完整 same-key 队列/发送门。
+
+### 回滚
+- 配置备份 `/tmp/aqi_p6_config_baks/`；
+- 代码可单独 revert `reconcile.py`/插件 diff/配置。

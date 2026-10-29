@@ -27,7 +27,7 @@
   "probability_wakeup": true,
   "command_prefix_enabled": true,
   "command_prefix": "/",
-  "ignore_media_messages": true,
+  "ignore_media_messages": false,
   "media_message_patterns": "[图片]|[动画表情]|[表情]|[视频]|[语音]|Sticker:",
   "repeat_suppress_enabled": true,
   "repeat_suppress_factor": 0.1,

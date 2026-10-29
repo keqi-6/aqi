@@ -9,6 +9,19 @@ import sys as _sys
 if "/opt/qqbot/mud" not in _sys.path:
     _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 
+_reconcile_locks = {}
+
+
+def _has_image(event):
+    try:
+        for comp in (getattr(getattr(event, "message_obj", None), "message", None) or []):
+            if type(comp).__name__ == "Image":
+                return True
+    except Exception:
+        pass
+    return False
+
+
 STATE = "/opt/qqbot/mud/state.json"
 JOURNAL = "/opt/qqbot/legacy/journal.jsonl"
 AGENT = "/opt/qqbot/mud/aqi2/cli_brain.py"
@@ -263,7 +276,7 @@ class PersonaLive(Star):
 
             try:
                 _raw = (event.message_str or "").strip()
-                if not _raw:
+                if not _raw and not _has_image(event):
                     parts.append("【只是叫了你一声】对方只@了你，没说什么。接着上一句的真实话题回，或问一句“怎么了”；不要评论对方@了不说话。")
             except Exception:
                 pass
@@ -368,7 +381,7 @@ class PersonaLive(Star):
 - 只有"刚刚"发生的算现在；几十分钟前的话题翻篇了就别提
 - 你不在的时候聊了一大段，别假装全程在场，可以只接最后一条
 【别装】
-- 你看不到图片：别人发图，你只能说你看到一张图，不要编内容
+- 你能看到图片：别人发图时按图中内容回答；看不清就说看不清，不要编
 - 不要复述自己"做了什么操作"，也不要写"消息已发送"这类汇报
 【关于时间】一律以【现在的时间】为准；经历里提到的"深夜/早上"只是当时的情形
 【别重复】不要反复使用"……（顿了顿）"「行吧」「嗯？」这类动作和口头禅，最多偶尔一次
@@ -423,6 +436,20 @@ class PersonaLive(Star):
             except Exception:
                 pass
             if not (event.message_str or "").strip():
+                # 图片也进入会话流；文本为空不写摘要，但保留图片事件。
+                if _has_image(event):
+                    try:
+                        _addressed0 = bool(event.is_at_or_wake_command)
+                        _rec0 = bus.push("qq", "image", "[图片]", event.get_sender_id(),
+                                         **bus.qq_tags(_gid, private=_priv,
+                                                        addressed=_addressed0,
+                                                        peer_id=event.get_sender_id()))
+                        event.set_extra("aqi_event_id", (_rec0 or {}).get("id") or "")
+                        from aqi.social import qq_mind as _qm0
+                        _scope0 = _gid or ("private:" + str(event.get_sender_id()))
+                        _qm0.ingest(_scope0, event.get_sender_name() or event.get_sender_id(), "[图片]")
+                    except Exception:
+                        pass
                 return
             try:
                 from aqi.social import mindreading as _mr0
@@ -556,6 +583,45 @@ class PersonaLive(Star):
             except Exception:
                 pass
             t = str(t or "").strip()
+            # P6：旧回复只是 draft；同会话新消息到达时，发送前重新思考。
+            try:
+                if t:
+                    import bus as _bus_r
+                    from aqi.social import reconcile as _rec_r
+                    from aqi.core import llmcfg as _lc_r
+                    _gid_r = event.get_group_id() or ""
+                    try:
+                        _priv_r = bool(event.is_private_chat())
+                    except Exception:
+                        _priv_r = False
+                    _key_r = _bus_r.conversation_key(_gid_r, private=_priv_r,
+                                                     peer_id=event.get_sender_id())
+                    _trigger_r = event.get_extra("aqi_event_id", "") or ""
+                    _rows_r = _bus_r.recent(600, "qq", n=80)
+                    _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)
+                    if _pending_r:
+                        _lock = _reconcile_locks.setdefault(_key_r, asyncio.Lock())
+                        async with _lock:
+                            _rows_r = _bus_r.recent(600, "qq", n=80)
+                            _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)
+                            if _pending_r:
+                                _recent_r = [r for r in _rows_r
+                                             if r.get("conversation_key") == _key_r
+                                             and r.get("kind") == "in"
+                                             and str(r.get("id") or "") != str(_trigger_r)]
+                                _prompt_r = _rec_r.build_prompt(t, _pending_r, _recent_r)
+                                _out_r = await asyncio.wait_for(
+                                    asyncio.to_thread(
+                                        _lc_r.ask_system,
+                                        "你是阿栖。只输出最终要发的中文；不要解释。",
+                                        _prompt_r, temp=0.5, max_tokens=180,
+                                        module="reconcile", timeout=20),
+                                    timeout=20)
+                                _final_r = _rec_r.choose_final(_out_r)
+                                t = _final_r
+                                logger.info(f"[reconcile] key={_key_r} pending={len(_pending_r)} final={bool(t)}")
+            except Exception as e:
+                logger.debug(f"[reconcile] skipped: {e}")
             from aqi.social import reply as _reply
             if not _reply.has_content(t):
                 resp.completion_text = ""
