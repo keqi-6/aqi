@@ -3416,3 +3416,11 @@ P1：
   `S.put("self", trait, importance=imp)` 不再写死 0.7。
 - 手动跑 reflect3（15:39）：正常输出 mood/traits（8 条），未破坏旧格式。
 - 测试 `test_reflect_self_facts` 2 条。
+
+### 152. 价值观与章节不再由词表判断（15:42）
+- `narrative.update` 的 values 改由 reflect3 的 LLM 输出（SYS 新增 `values`），
+  `_values` 词表只在没给时兜底；删除 `BAD` 技术词过滤（chapter 由 LLM 输出，
+  SYS 已约束技术话题）。
+- 手动跑 reflect3（15:42）：values=['好奇','从容','自立','谨慎']，
+  self_story 由近三章拼成。
+- 测试 `test_narrative_values` 3 条。

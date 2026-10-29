@@ -28,15 +28,16 @@ def _values(chapter, traits, insights):
         if any(w in text for w in words): out.append(k)
     return out[:4]
 
-BAD = ("修好", "程序", "插件", "世界书", "长期记忆", "接入", "系统", "模型", "代码")
-
-def update(chapter="", traits=None, insights=None):
+def update(chapter="", traits=None, insights=None, values=None):
+    """values 由 LLM 给（reflect3）；没给时才退回词表兜底。"""
     d = load(); ch = str(chapter or "").strip()[:30]
-    if any(k in ch for k in BAD): ch = ""
     if ch and (not d["chapters"] or d["chapters"][-1].get("title") != ch):
         d["chapters"].append({"title": ch, "ts": time.time()})
         d["chapters"] = d["chapters"][-12:]
-    vals = _values(ch, traits or [], insights or [])
+    if values is not None:
+        vals = [str(v).strip() for v in (values or []) if str(v).strip()][:4]
+    else:
+        vals = _values(ch, traits or [], insights or [])
     if vals: d["values"] = list(dict.fromkeys((d.get("values") or []) + vals))[-5:]
     chs = [c["title"] for c in d["chapters"][-3:] if c.get("title")]
     if chs: d["self_story"] = " → ".join(chs)

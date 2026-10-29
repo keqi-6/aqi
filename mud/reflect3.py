@@ -27,7 +27,8 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
  "intents":["她接下来自己想做的事，1~2 条，要具体（想去看哪、想问谁、想试什么），没有就空数组"],
  "people":[{"name":"人名","fact":"对他的新认识，一句话"}],
  "card_delta":{"traits":[],"habits":[],"rules":[],"bonds":[],"chapter":""},
- "traits_final":["把「现在的性子」与本次新认识合并：意思相近或一条包含另一条的，只留更具体的一条；最多 6 条"]}
+ "traits_final":["把「现在的性子」与本次新认识合并：意思相近或一条包含另一条的，只留更具体的一条；最多 6 条"],
+ "values":["从这段经历看，她更看重什么（如好奇/谨慎/义气/自立/从容），最多 3 个"]}
 要求：
 - 区分：哪些是你亲身经历的（游戏里走到的、做到的），哪些是群里听来的；听说的事要标"听说"，不能当成自己走过的路
 - 群里聊程序/插件/记忆修复/接入这些技术话题的，不是你的经历，不要写进 self_facts
@@ -178,7 +179,8 @@ def main():
         _card.sync_state()
         try:
             from aqi.mind import narrative as _nar
-            _nar.update(d.get("chapter") or d.get("title") or "", traits, insights)
+            _nar.update(d.get("chapter") or d.get("title") or "", traits, insights,
+                        values=d.get("values"))
         except Exception:
             pass
     except Exception:
