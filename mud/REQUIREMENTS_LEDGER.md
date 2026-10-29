@@ -3975,3 +3975,34 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - 单测过；core 178/178；aqi2 全量 0 失败；真机日志 ERRO 待观察。
+
+---
+
+## 182. R1：身体效果在下一帧新鲜观测确认（2026-10-29 18:30–18:34）
+
+### 来源
+用户 10-29 16:01 / 今天「每次动代码前必须做的 M0」；台账 §167（16:24 已证 hp 节流旧帧）、
+`:1757`（R1 false-negative 待修）；commit `50cf33a`（delta-only，删短语成功）。
+
+### 现场
+- 18:14 `fill→drink→eat ye guo` 全 unknown；world 水 0/食 0；随后真机 hp 水 26。
+- 18:16 `drink→get ye guo→eat ye guo`：drink known +30；eat unknown；world 水 48/食 0；
+  随后真机水 76/食 184。
+- 18:30 `eat ye guo` 当轮无新鲜 hp → pending food=213；18:34 下一轮确认 `[213,304]` ok。
+
+### 路径
+- `aqi/game/action_runner.py`：喝/吃无 delta 且无明确错误 → `queue_confirm`；回合末若最后
+  一帧已新鲜就直接确认，否则补一次真实观测；后一条命令 judge 基线补已确认效果，避免抢 delta。
+- `aqi/game/learning.py`：`pending_confirm`（TTL 1800s）+ `confirm_pending`；只认正向字段 delta，
+  delta<=0/过期仍 unknown；空 tombstone 防 `_merge_world` 复活旧键。
+- `brain._observe_ctx`：下一轮观测入口先 `confirm_pending`，再决策。
+
+### 验证
+- core 178/178；aqi2 144 套 0 失败；health 九项全绿（18:29）。
+- live：18:30 pending → 18:34 confirmed `food [213,304] ok=True`；不重发动作、不 sleep。
+
+### 未决 / 新发现
+- 最后一条命令若 settle 仍被 2 秒窗口挡住，pending 留到下一轮；水自然衰减可能让 delta<=0，
+  按 unknown 丢弃（18:24 实例：106→102）。宁可不学，不写假成功。
+- `fill` 的 judge 仍把水/食自然下降当成功（18:34 `fill` changes water[66,64] food[304,303] ok=True）；
+  `eat` 目标不在背包仍 unknown（「你身上没有ye guo这种食物」）。需各自 M0，不在本次混改。
