@@ -2,6 +2,7 @@
 
 只替换传输，不替换解析/决策/动作；单身体仍是 cli_service。
 """
+import os
 from aqi.body import body as gbody
 from aqi2 import cli
 
@@ -9,9 +10,11 @@ from aqi2 import cli
 class CLIClient:
     def __init__(self, timeout=20):
         self.timeout = timeout
+        self.token = os.environ.get("AQI_DRIVER_TOKEN", "")
 
     def send(self, cmd, timeout=None):
-        r = cli.send(cmd, timeout=timeout or self.timeout, persist=False)
+        r = cli.send(cmd, timeout=timeout or self.timeout, persist=False,
+                     token=self.token)
         if r.get("error"):
             raise RuntimeError(str(r["error"]))
         return str(r.get("raw") or "")

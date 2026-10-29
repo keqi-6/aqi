@@ -14,7 +14,7 @@ from aqi.body import canon
 from aqi.body import state as gstate
 from aqi.transport.mud import MudCLI
 LOCK = os.environ.get("AQI_BODY_LOCK") or "/tmp/aqi_body.lock"
-LOG = "/tmp/mud_session.log"
+LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
 STATE = MUD + "/world.json"
 
@@ -41,28 +41,29 @@ def _wait_prompt(pos, timeout=12):
 
 class Body:
     HP_TTL = 30.0
+    # 北侠服务端 hp.c 的硬规则：`time() - last_hp_time < 2` 直接拒绝。
+    # 源码：ly19811105/pkuxkx-utf8@0eaf237 cmds/usr/hp.c:221-225。
+    # 这是协议层节流，不是游戏语义；不要在 2 秒内重发 hp。
+    HP_MIN_INTERVAL = 2.0
 
     def __init__(self):
         self._n = 0
         self.last = {}
         self._last_hp = {}
         self._hp_at = 0.0
+        self._last_hp_sent = 0.0
+        self._hp_dirty = True
+        self._hp_throttled = False
+        self._hp_next_at = 0.0
         self._cli = MudCLI() if os.environ.get("AQI_MUD_CLI", "1") == "1" else None
 
     # ---------- 动作 ----------
     def act(self, cmd, timeout=12, settle=0.0):
         """唯一收口：归一化 + 身体互斥（同一时刻只有一个驱动者）。"""
         lk = open(LOCK, "w")
-        got = False
-        for _ in range(10):
-            try:
-                fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB); got = True; break
-            except OSError:
-                time.sleep(0.3)
-        if not got:
-            lk.close()
-            return {"cmd": cmd, "raw": "", "ts": time.time(), "busy": True}
         try:
+            # 事件驱动：内核级 flock 阻塞等待，不再 sleep 轮询。
+            fcntl.flock(lk, fcntl.LOCK_EX)
             return self._act_locked(cmd, timeout, settle)
         finally:
             try: fcntl.flock(lk, fcntl.LOCK_UN)
@@ -83,9 +84,10 @@ class Body:
             with open(IN, "a", encoding="utf-8") as f:
                 f.write(cmd + "\n")
             raw = _wait_prompt(pos, timeout)
-        # 效果类动作会让 hp/容器变化；清 hp 缓存，下一次 snapshot 必须真读
+        # 效果类动作会让 hp/容器变化；标脏，由 snapshot 在 2 秒协议窗口后决定是否真读。
+        # 不要在这里把 _hp_at 清零：那会让同一回合的每条命令都强制 hp，触发服务端限速。
         if (cmd.split()[0].lower() if cmd.split() else "") in ("eat", "drink", "fill", "sleep"):
-            self._hp_at = 0.0
+            self._hp_dirty = True
         if settle: time.sleep(settle)
         return {"cmd": cmd, "raw": capture.clean(raw), "ts": time.time()}
 
@@ -96,7 +98,15 @@ class Body:
 
     def hp(self):
         r = self.act("hp")
-        return r["raw"], gparse.hp(r["raw"])
+        raw = r.get("raw") or ""
+        now = time.time()
+        self._last_hp_sent = now
+        if "太频繁" in raw:
+            self._hp_throttled = True
+            self._hp_next_at = max(self._hp_next_at, now + self.HP_MIN_INTERVAL)
+            return raw, {}
+        self._hp_throttled = False
+        return raw, gparse.hp(raw)
 
     def inventory(self):
         r = self.act("i")
@@ -110,12 +120,22 @@ class Body:
         look_raw, look_p = self.look()
         now = time.time()
         hp_raw, hp_p = ("", {})
-        if not self._last_hp or now - self._hp_at >= self.HP_TTL:
+        hp_fresh = False
+        # 协议窗口优先于 TTL：即使 TTL 到期，也不在 2 秒内重发。
+        not_before = max(self._hp_next_at, self._last_hp_sent + self.HP_MIN_INTERVAL)
+        due = now >= not_before and (
+            (not self._last_hp) or (now - self._hp_at >= self.HP_TTL) or self._hp_dirty
+        )
+        if due:
             hp_raw, hp_p = self.hp()
             if hp_p:
                 self._last_hp = dict(hp_p)
                 self._hp_at = now
+                self._hp_dirty = False
+                hp_fresh = True
             else:
+                self._hp_next_at = max(self._hp_next_at,
+                                       time.time() + self.HP_MIN_INTERVAL)
                 hp_p = dict(self._last_hp)
         else:
             hp_p = dict(self._last_hp)
@@ -132,6 +152,11 @@ class Body:
         st.update(hp_p)
         st["hp_at"] = self._hp_at
         st["hp_stale"] = round(max(0.0, now - self._hp_at), 1) if (self._hp_at or self._last_hp) else None
+        st["hp_fresh"] = bool(hp_fresh)
+        st["body_fresh"] = bool(hp_fresh)
+        st["hp_throttled"] = bool(self._hp_throttled)
+        st["hp_pending"] = bool(self._hp_dirty)
+        st["hp_next_at"] = self._hp_next_at
         if inv_p: st["inventory"] = inv_p
         if inv_raw:
             try:
@@ -154,7 +179,7 @@ class Body:
             st, now,
             look_ok=bool(look_p.get("room")),
             body_at=self._hp_at or prev.get("body_at"),
-            body_fresh=bool(hp_raw and hp_p),
+            body_fresh=bool(hp_fresh),
             inv_ok=bool(inv_p),
         )
         st = gstate.validate(st)

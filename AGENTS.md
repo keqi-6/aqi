@@ -41,6 +41,7 @@
 ## 改代码时
 
 - 测试不得写真实 store/runtime 数据；用内存替身或临时库
+- 禁止用 sleep 轮询获取测试/验证信息；用事件、回调、条件变量或假时钟
 - 新机制至少有一个单测
 - 改完跑 `python3 tests/test_core.py`
 - 涉及行为的改动，跑一次真实游戏/群聊验证，并看 `behavior_metrics.py`

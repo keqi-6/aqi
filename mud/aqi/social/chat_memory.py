@@ -6,11 +6,13 @@ sys.path.insert(0, "/opt/qqbot/mud")
 def _norm(t):
     return re.sub(r"\s+", "", str(t or "").lower())[:80]
 
-def recall_for(message, k=3, world="qq"):
+def recall_for(message, k=3, world="qq", allow_private=False):
     from aqi.memory import memories
-    rows = memories.recall(message or "最近聊过什么", k=max(8, k * 3), world=world)
+    rows = memories.recall(message or "最近聊过什么", k=max(8, k * 3), world=world,
+                           allow_private=allow_private)
     if world == "qq":
-        try: rows += memories.recall(message or "最近聊过什么", k=max(6, k * 2), world="shared")
+        try: rows += memories.recall(message or "最近聊过什么", k=max(6, k * 2),
+                                     world="shared", allow_private=allow_private)
         except Exception: pass
     cur = _norm(message)
     out, seen = [], set()

@@ -1,6 +1,13 @@
 """执行一批命令：只负责发送、解析回显副作用、观察结束状态。"""
 import re
 
+# 只有可能改变背包的命令才需要 full（look+hp+i）；移动/问话只需要 look+hp。
+_FULL_VERBS = ("get", "eat", "drink", "fill")
+
+
+def _needs_full(cmd):
+    return str(cmd or "").strip().split()[0].lower() in _FULL_VERBS
+
 def run_commands(cmds, st, world, send, observe):
     from aqi.game.result import judge
     allout = ""
@@ -10,7 +17,7 @@ def run_commands(cmds, st, world, send, observe):
         _o = send(c[:40])
         allout += _o
         try:
-            after, _ = observe(full=True)
+            after, _ = observe(full=_needs_full(c))
         except Exception:
             after = prev
         _r = judge(c, prev, after, _o)

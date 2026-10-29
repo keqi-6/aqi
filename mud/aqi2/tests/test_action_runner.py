@@ -33,6 +33,21 @@ def test_open_gate_writes_ttl():
         wm.load, wm.save = old_load, old_save
 
 
+def test_move_observation_not_full_drink_full():
+    seen = []
+    def observe(full=None):
+        seen.append(full)
+        return {"location": "A", "exits": ["north"]}, ""
+    run_commands(["north"], {"location": "A", "exits": ["north"]}, {},
+                 lambda c: "正厅\n> ", observe)
+    assert seen == [False], seen
+    seen.clear()
+    run_commands(["drink hulu"], {"location": "A", "hp_num": {"water": 0}}, {},
+                 lambda c: "你喝了几口清水。\n> ", observe)
+    assert seen == [True], seen
+
+
 if __name__ == "__main__":
     test_absent_ask_stops_following(); test_open_gate_writes_ttl()
+    test_move_observation_not_full_drink_full()
     print("action runner tests ok")

@@ -7,7 +7,7 @@ from aqi2 import cli_body, cli_brain
 def test_cliclient_returns_raw():
     from aqi2 import cli
     old = cli.send
-    cli.send = lambda cmd, timeout=20, persist=True: {"raw": "R:" + cmd, "error": ""}
+    cli.send = lambda cmd, timeout=20, persist=True, token=None: {"raw": "R:" + cmd, "error": ""}
     try:
         c = cli_body.CLIClient()
         assert c.send("look") == "R:look"
@@ -18,7 +18,7 @@ def test_cliclient_returns_raw():
 def test_cliclient_raises_on_error():
     from aqi2 import cli
     old = cli.send
-    cli.send = lambda cmd, timeout=20, persist=True: {"raw": "", "error": "boom"}
+    cli.send = lambda cmd, timeout=20, persist=True, token=None: {"raw": "", "error": "boom"}
     try:
         c = cli_body.CLIClient()
         try:
@@ -34,7 +34,7 @@ def test_cliclient_disables_service_persist():
     from aqi2 import cli
     old = cli.send
     seen = {}
-    def fake(cmd, timeout=20, persist=True):
+    def fake(cmd, timeout=20, persist=True, token=None):
         seen["persist"] = persist
         return {"raw": "ok", "error": ""}
     cli.send = fake
@@ -55,13 +55,17 @@ def test_runner_refuses_when_driver_busy():
     import tempfile
     from aqi.core import driver
     old = driver.PATH
+    old_budget, old_service = cli_brain._budget_ok, cli_brain._service_ok
     driver.PATH = os.path.join(tempfile.mkdtemp(), "driver.lock")
+    cli_brain._budget_ok = lambda: True
+    cli_brain._service_ok = lambda: True
     lease = driver.acquire()
     try:
         assert cli_brain.run(1) == 2
     finally:
         lease.release()
         driver.PATH = old
+        cli_brain._budget_ok, cli_brain._service_ok = old_budget, old_service
 
 
 def test_service_driver_busy_helper():
@@ -73,7 +77,11 @@ def test_service_driver_busy_helper():
     lease = driver.acquire()
     try:
         assert cli_service._driver_busy({}) is True
-        assert cli_service._driver_busy({"persist": False}) is False
+        assert cli_service._driver_busy({"persist": False, "cmd": "look"}) is False
+        assert cli_service._driver_busy({"persist": False, "cmd": "fill hulu"}) is True
+        tok = driver.current_token()
+        assert cli_service._driver_reject({"cmd": "fill hulu", "token": tok}) == ""
+        assert cli_service._driver_reject({"cmd": "fill hulu"}) == "driver_busy"
     finally:
         lease.release()
         driver.PATH = old

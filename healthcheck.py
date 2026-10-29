@@ -72,21 +72,21 @@ def daemon_uptime_s():
 
 
 def mud_heartbeat(max_age=1800):
-    """daemon 不只看 PID：最近一轮 cycle 要够新；无心跳时回退日志 mtime。"""
-    for p in ("/tmp/aqi_mud_cycle.heartbeat", "/tmp/mud_cycle.log"):
-        if not os.path.exists(p):
-            continue
-        try:
-            age = max(0.0, time.time() - os.path.getmtime(p))
-            return age <= max_age, int(age)
-        except Exception:
-            continue
-    return False, None
+    """daemon 是否“最近一轮真的成功”；不再拿心跳/日志 mtime 冒充。
+
+    daemon.sh 每轮写 /tmp/aqi_mud_cycle.state：
+    {"ts":..., "ok":true|false, "reason":"ok|budget|rc=N"}
+    """
+    import sys
+    sys.path.insert(0, "/opt/qqbot/mud")
+    from aqi.core import presence
+    r = presence.cycle_state("/tmp/aqi_mud_cycle.state", max_age=max_age)
+    return bool(r["ok"]), r["age_s"], r["reason"]
 
 
 login = napcat_login()
 cli_ok, cli_pids, cli_probe = cli_body()
-hb_ok, hb_age = mud_heartbeat()
+hb_ok, hb_age, hb_reason = mud_heartbeat()
 up_age = daemon_uptime_s()
 checks = {
     "QQ进程": bool(sh("pgrep -x qq")),
@@ -111,7 +111,8 @@ ok = all(checks.values())
 status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
           "cli_pids": cli_pids, "cli_probe": cli_probe,
-          "mud_cycle_age_s": hb_age, "daemon_uptime_s": up_age,
+          "mud_cycle_age_s": hb_age, "mud_cycle_reason": hb_reason,
+          "daemon_uptime_s": up_age,
           "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
 json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 

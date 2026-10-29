@@ -1,5 +1,7 @@
 """P3-6a：水/食物路线只用已知地点；不自动生成 intention。"""
-import os, sys
+import os, sys, tempfile
+os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-test-runtime-"))
+os.environ.setdefault("AQI_DATA", tempfile.mkdtemp(prefix="aqi-test-data-"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.game import refresh
 from aqi.mind import route, navigation, intentions

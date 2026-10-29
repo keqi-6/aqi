@@ -2391,3 +2391,68 @@ P1：
 3. p95 口径：n=65 时 4 条历史 >10s 仍占尾部 5%，p95=**10.52**；最近 1h n=13
    p95=**9.32**、max 9.32。「n≈63 后旧尾部被挤出」不成立（要 n≥80 才挤出）。
 
+
+---
+
+## 117. P1-R 真相层返工：T0–T8 进展（2026-10-29 10:00）
+
+> 基线 `6e4e8fe`；全部为工作区改动，**未 commit**。测试：core 180/180、aqi2 86/86（新增 4 套）。
+
+### T0 证据（已复现）
+- `/tmp/mud_session.log`：`hp` 453 次、限速 114 次（25.2%）。
+- 限速回显被 Body 当成 fallback 成功：`body_fresh` 真、`body_at` 推进；`hp_at` 仍旧。
+- `eat` raw 成功但无 delta → `judge known=False` → `turn_status turn_ok=False`。
+- 整文件 `runtime.save` 会丢掉并发写入。
+
+### T1 观测节流（源码钉死）
+- 一手：`ly19811105/pkuxkx-utf8@0eaf237` `cmds/usr/hp.c:221-225`：`time()-last_hp_time<2` 拒绝；`hpbrief.c` 不含 water/food。
+- 参考：`zixijian/tt@8d52a7b` `bot/dza.tt:13`（hpbrief+delay）、`Grisword/pkuxkx-1@1bdb113` `bot/plugins/liangong.tin:4-7`（触发 hp+delay 20s）。
+- 实现：`body.py` `HP_MIN_INTERVAL=2.0`；动作只标 `_hp_dirty`；失败退避；`hp_fresh/body_fresh/hp_throttled/hp_pending`；`selfstate` 把限速/pending 标为 stale。
+
+### T2 unknown ≠ failure
+- `turn.py:turn_status` 增加 `known/unknown/failures`；unknown 不计失败、不写 lessons/panic；`brain` 日志带 `unknown=N`。
+
+### T3 最小观测
+- `action_runner`：`get/eat/drink/fill` 才 `full=True`；移动/问话只 look+hp。
+
+### T4 world 单写者
+- `core/runtime.update` 改为锁内 load→mutate→write。
+- `brain._merge_world/_save_world` 保留更新的 `last_observed_at/last_state/last_proactive_ts/command_log/help_cache`。
+
+### T5 单驱动
+- `cli_service._driver_busy`：lease 期间写命令即使 `persist=False` 也拒绝；只读命令放行。
+- `pilot_run.py` 提示词禁止 `mud_act`；`/去转转` 默认关闭（`AQI_ALLOW_WANDER=1` 才开）。
+
+### T6 健康/预算
+- `daemon.sh` 写 `/tmp/aqi_mud_cycle.state`（ok/budget/rc）；`healthcheck` 只看最近成功 cycle，不再用日志 mtime。
+- 修正：总花费 1.58/1.0 不是 bug；聊天不设限，MUD 闸门是游戏帽 0.95。
+
+### T7 测试隔离/清理
+- 测试默认临时 `AQI_RUNTIME/AQI_DATA/AQI_MUD_LOG`；CI 改为全量 86 套。
+- 生产 `store.db` 清 6 条测试数据；备份 `/tmp/aqi_m0/store-before-T7.db`。
+
+### T8 记忆可见性
+- `store.query(visibility="public")`；`memories.recall(allow_private=...)`；`chat_memory` 群聊不召回 private；`group_style/ambient/appraisal/group_memory` 过滤 private。
+
+### 未完成/阻塞
+- T1 真机 10 轮、T6 live、T5 live：游戏帽 0.955/0.95 已封，daemon 09:53 起跳过；需预算重置。
+- 新代码未生效于旧进程：需重启 `cli_service`、`daemon`、`inner_tick` 并 reload AstrBot。
+- T9：运行态 51 文件已 `git rm --cached` + `.gitignore`；未 commit；文档本节即收口。
+- 阶段验收未做，不标 complete。
+
+- **工程规则（2026-10-29 补充）**：禁止用 sleep 轮询获取测试/验证信息；用事件、回调、条件变量或假时钟。
+
+### 117.1 真机复验（2026-10-29 10:02–10:10）
+- 预算重置：游戏 `/tmp/token_usage.jsonl` 归档到 `/tmp/aqi_m0/token_usage.before-reset-20261029-1005.jsonl`，新文件为空；游戏 0.079→0.154 元。
+- 第一轮 10 回合（旧 cli_service，仅 per-Body 节流）：出现 3 次 hp 限速；水 36→140、食物 8→194。
+- 第二轮 10 回合 + daemon 3 回合（新 cli_service 全局 2 秒 hp guard）：**新增限速 0**；水 140→104、食物 194→176（回合中消耗/补充）。
+- `last_observed_at == last_state.look_at`（10:07:32）；healthcheck 九项全绿，`MUD周期:true` 来自 `/tmp/aqi_mud_cycle.state`。
+- 单驱动：daemon 的 `cli_brain` 持 lease 时，`fill hulu`（persist=False）返回 `{"error":"driver_busy"}`；lease 前有竞态，说明启动窗口仍需 M0（T5 备注）。
+- AstrBot 已同步 `/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py`（md5 `2b77c539...`，备份 `/tmp/persona_live_main.py.bak-20261029-1009`）并重启；插件加载成功。
+- 工程规则补充：禁止 sleep 轮询测试；测试目录新增 `test_no_sleep.py` 静态守卫；`cli.alive` 已经改为立即重试，`Body.act` 锁改为阻塞 flock。
+- 运行态已移出版本库 53 个文件；备份 `/tmp/aqi_m0/qqbot-runtime-before-T9.tar.gz`。
+
+### 117.2 剩余风险
+- T5 启动窗口：`cli_brain` 在 acquire lease 前，另一客户端可插入一条命令；需要把 acquire 提前到 import/预算后、preflight 前，或让 cli_service 对写命令做启动 grace。
+- `fill/drink` 仍是主要候选（行为层未调）；P1-R 只保证观测不再假失败，不宣称“像人”。
+- 10 轮样本只覆盖 1 个地点/1 个时段；24h 未验。

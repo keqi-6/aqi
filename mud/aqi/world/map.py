@@ -5,7 +5,8 @@ import os, sys, json, time, re
 sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 
-PATH = MUD + "/map.json"
+# 测试/隔离环境用 AQI_RUNTIME；生产默认 MUD。
+PATH = os.path.join(os.environ.get("AQI_RUNTIME") or MUD, "map.json")
 
 def _blank():
     return {"rooms": {}, "edges": {}, "blocked": {}, "edge_meta": {}}

@@ -5,19 +5,28 @@ persist=True 时拒绝直接命令，spontaneous 在持锁时跳过 world 写。
 """
 import fcntl
 import os
+import uuid
 
 PATH = os.environ.get("AQI_DRIVER_LOCK", "/tmp/aqi_driver.lock")
+TOKEN_PATH = os.environ.get("AQI_DRIVER_TOKEN_FILE", "/tmp/aqi_driver.token")
 
 
 class Lease:
-    def __init__(self, fd, path):
+    def __init__(self, fd, path, token=""):
         self.fd = fd
         self.path = path
+        self.token = token
 
     def release(self):
         if self.fd is None:
             return
         try:
+            # 只删除自己的 token，避免误删下一个租约的
+            try:
+                if current_token() == self.token:
+                    os.unlink(TOKEN_PATH)
+            except OSError:
+                pass
             fcntl.flock(self.fd, fcntl.LOCK_UN)
         except Exception:
             pass
@@ -46,7 +55,22 @@ def acquire(path=None):
     except OSError:
         os.close(fd)
         return None
-    return Lease(fd, path)
+    token = uuid.uuid4().hex
+    try:
+        with open(TOKEN_PATH, "w", encoding="utf-8") as f:
+            f.write(token)
+        os.chmod(TOKEN_PATH, 0o600)
+    except Exception:
+        pass
+    return Lease(fd, path, token)
+
+
+def current_token(path=None):
+    """当前租约 token；没有租约时返回空串。"""
+    try:
+        return open(TOKEN_PATH, encoding="utf-8").read().strip()
+    except Exception:
+        return ""
 
 
 def held(path=None):

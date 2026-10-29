@@ -70,8 +70,10 @@ def readonly_commands(text=None):
 
 
 def is_readonly(cmd):
-    return str(cmd or "").strip().split()[0].lower() in READONLY
+    s = str(cmd or "").strip()
+    return bool(s) and s.split()[0].lower() in READONLY
 
 
 def is_dangerous(cmd):
-    return str(cmd or "").strip().split()[0].lower() in DANGER
+    s = str(cmd or "").strip()
+    return bool(s) and s.split()[0].lower() in DANGER

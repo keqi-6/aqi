@@ -7,7 +7,8 @@ def check_group(group="987654321"):
     try:
         import bus
         from aqi.social import affect
-        rows = [m for m in bus.recent(1800, "qq") if m.get("kind") in ("in", "out")]
+        rows = [m for m in bus.recent(1800, "qq")
+                if m.get("kind") in ("in", "out") and m.get("visibility") != "private"]
         outs = [m for m in rows if m.get("kind") == "out"]
         if not outs: return None
         last_out = outs[-1]; after = [m for m in rows if m.get("ts", 0) > last_out.get("ts", 0)]

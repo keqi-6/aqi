@@ -1,4 +1,11 @@
 # 运行数据（每轮都变，不入库；夜间有 jsonl 备份）
+mud/*.json
+!mud/project.json
+mud/*.jsonl
+mud/self.md
+data/
+status.json
+.alert_state.json
 data/store.db-*
 data/backup/
 mud/persona_history.jsonl

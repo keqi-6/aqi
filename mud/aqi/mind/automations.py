@@ -22,7 +22,8 @@ def check(state, world, now=None):
     now = now or time.time(); d = _load(); out = []
     try:
         import bus
-        qq = [m for m in bus.recent(3600, "qq") if m.get("kind") in ("in", "out")]
+        qq = [m for m in bus.recent(3600, "qq") if m.get("kind") in ("in", "out")
+              and m.get("visibility") != "private"]
     except Exception:
         qq = []
     hour = time.localtime(now).tm_hour

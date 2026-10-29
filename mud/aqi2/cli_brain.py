@@ -74,17 +74,19 @@ def run(steps=1):
     if lease is None:
         print("driver_busy: 已有驱动者在跑")
         return 2
-    if not _service_ok():
-        print("service_unavailable: CLI 身体不可用，不启动 brain")
-        lease.release()
-        return 4
-    before = _snapshot()
+    # 写命令必须携带本租约 token；启动/无租约窗口里 service 拒写。
+    os.environ["AQI_DRIVER_TOKEN"] = lease.token
     try:
+        if not _service_ok():
+            print("service_unavailable: CLI 身体不可用，不启动 brain")
+            return 4
+        before = _snapshot()
         brain.BODY = CLIBody()
         rc = brain.main(int(steps))
         _record_batch(before, _snapshot(), steps, rc)
         return rc
     finally:
+        os.environ.pop("AQI_DRIVER_TOKEN", None)
         lease.release()
 
 

@@ -44,7 +44,8 @@ def _locked():
 
 PROMpt = ("先调 persona_get 读她的人格和处境，再调 qq_recent 看最近三分钟群里在聊什么，"
           "调 mud_perceive 看她在游戏里缺什么。\n"
-          "如果游戏里确实缺、而且一步能解决（fill/drink/get/eat），用 mud_act 做一到两步，别多做；\n"
+          "本阶段只做观察与判断：不要调用 mud_act，不要替她做 fill/drink/get/eat；"
+          "身体动作只由 brain 的单一 lease 驱动。\n"
           "然后判断她此刻该不该在群里说话、该说什么：该说就写一两句，该沉默给理由。\n"
           "绝对不要发送 QQ 消息。")
 

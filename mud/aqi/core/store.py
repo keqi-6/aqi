@@ -112,13 +112,17 @@ def _activation(access):
     s = sum(max(1.0, now - v) ** (-ACT_D) for v in vals)
     return max(0.0, min(1.0, (math.log(max(s, 1e-9)) + 6) / 6))
 
-def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect"), world=None):
+def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect"), world=None,
+          visibility=None):
     qt = _tok(q)
     c = _conn()
     sql = "SELECT id,kind,text,conf,importance,access,status,source,created,embedding FROM docs WHERE ns=?"
     args = [ns]
     if world:
         sql += " AND (world=? OR world='')"; args.append(world)
+    if visibility == "public":
+        # 默认 public：排除显式 private；无标签的旧记忆仍可见（T8 后续回填）
+        sql += " AND (json_extract(meta,'$.visibility') IS NULL OR json_extract(meta,'$.visibility') != 'private')"
     rows = c.execute(sql, args).fetchall()
     c.close()
     qv = embed(q) if q else None

@@ -4,11 +4,12 @@ import json, os, socket, sys, time
 
 SOCK = os.environ.get("AQI2_CLI_SOCK", "/tmp/aqi2_cli.sock")
 
-def send(cmd, timeout=15, persist=True):
+def send(cmd, timeout=15, persist=True, token=None):
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         s.connect(SOCK)
-        s.sendall((json.dumps({"cmd": cmd, "timeout": timeout, "persist": bool(persist)}) + "\n").encode())
+        s.sendall((json.dumps({"cmd": cmd, "timeout": timeout, "persist": bool(persist),
+                               "token": token or ""}) + "\n").encode())
         data = b""
         while not data.endswith(b"\n"):
             chunk = s.recv(65536)
@@ -44,7 +45,7 @@ def alive(timeout=3):
 
     out = _probe()
     if not out.get("ok") and out.get("reason") in ("empty_raw", "no_room"):
-        time.sleep(0.2)
+        # 事件驱动：send() 已经等到 prompt；这里立即重试一次，不再 sleep 轮询。
         out = _probe()
     return out
 

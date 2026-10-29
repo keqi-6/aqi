@@ -56,7 +56,9 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
         "body": {"location": loc, "water": hp.get("water"), "food": hp.get("food"),
                  "hulu": hulu, "water_note": water_note,
                  "body_age_min": body_age, "scene_age_min": scene_age,
-                 "stale": bool(body_age is None or body_age >= 10)},
+                 # 限速失败也是“旧水食”，不能因为距上次成功不足 10 分钟就当成现在
+                 "stale": bool(state.get("hp_throttled") or state.get("hp_pending")
+                               or body_age is None or body_age >= 10)},
         "commitments": [], "social": {}, "plans": None, "mood": "", "focus": "",
     }
     try:
@@ -152,7 +154,8 @@ def tick(world=None, state=None, group="987654321"):
             _body_age = None
     out["mud"]["身体观测"] = ("未知" if _body_age is None
                              else ("刚刚" if _body_age < 1 else f"{_body_age}分钟前"))
-    out["mud"]["水食旧"] = bool(_body_age is None or _body_age >= 10)
+    out["mud"]["水食旧"] = bool(state.get("hp_throttled") or state.get("hp_pending")
+                               or _body_age is None or _body_age >= 10)
     # 群聊界面
     try:
         from aqi.social import qq_mind

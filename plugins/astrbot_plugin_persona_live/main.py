@@ -143,7 +143,9 @@ class PersonaLive(Star):
             # 记忆：只取最相关的 2 条
             try:
                 from aqi.social import chat_memory as _cm
-                _hits = await asyncio.to_thread(_cm.recall_for, event.message_str or "", 3, "qq")
+                _priv_recall = not bool(event.get_group_id())
+                _hits = await asyncio.to_thread(_cm.recall_for, event.message_str or "", 3, "qq",
+                                                allow_private=_priv_recall)
                 for _h in _hits:
                     d.setdefault("mem", []).append(str(_h)[:70])
             except Exception:
@@ -663,7 +665,14 @@ class PersonaLive(Star):
 
     @filter.command("去转转")
     async def wander(self, event: AstrMessageEvent):
-        """让她自己去江湖走几步（同一时间只允许一个进程）"""
+        """让她自己去江湖走几步（同一时间只允许一个进程）。
+
+        真相层返工期间默认关闭，避免群聊/非管理员触发第二驱动者。
+        需要时设 AQI_ALLOW_WANDER=1 再开。
+        """
+        if os.environ.get("AQI_ALLOW_WANDER") != "1":
+            yield event.plain_result("现在先不出去，等我把身体看稳了再说。")
+            return
         try:
             import fcntl
             _lk = open("/tmp/aqi_wander.lock", "w")

@@ -3,7 +3,7 @@
 """
 import codecs, json, os, re, select, socket, time
 
-LOG = "/tmp/mud_session.log"
+LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
 HOST, PORT = "mud.pkuxkx.net", 8080
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\x1b\][^\x07]*\x07")
 PROMPT = re.compile(r"(?m)^>\s*$")

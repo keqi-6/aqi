@@ -21,6 +21,7 @@ def _rows(days=7):
             try: r = __import__("json").loads(line)
             except Exception: continue
             if r.get("source") != "qq" or r.get("kind") != "in": continue
+            if r.get("visibility") == "private": continue
             if time.time() - r.get("ts", 0) > days * 86400: continue
             t = str(r.get("text") or "").strip()
             if 1 <= len(t) <= 120: out.append((r.get("who") or "?", t, r.get("ts", 0)))

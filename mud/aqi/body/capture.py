@@ -4,7 +4,7 @@
 """
 import os, re
 
-LOG = "/tmp/mud_session.log"
+LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
 SEG = re.compile(r"^>>> (.+)$", re.M)
 ANSI = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]|\x1b\[[0-9]*z|<[^>]+>")
 

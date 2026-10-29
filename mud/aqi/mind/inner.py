@@ -62,7 +62,8 @@ def tick(state=None, world=None):
     # 群里的话
     try:
         import bus
-        msgs = [m for m in bus.recent(120, "qq") if m.get("kind") == "in"]
+        msgs = [m for m in bus.recent(120, "qq") if m.get("kind") == "in"
+                and m.get("visibility") != "private"]
         if msgs:
             _push(d, "群里说：" + str(msgs[-1].get("text"))[:40], 120)
     except Exception:

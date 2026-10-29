@@ -4,6 +4,7 @@ import os as _os, sys as _sys, tempfile as _tempfile
 _os.environ.setdefault("AQI_DATA", _tempfile.mkdtemp(prefix="aqi-test-data-"))
 _os.environ.setdefault("AQI_RUNTIME", _tempfile.mkdtemp(prefix="aqi-test-runtime-"))
 _os.environ.setdefault("AQI_BODY_LOCK", _tempfile.mktemp(prefix="aqi-test-body-"))
+_os.environ.setdefault("AQI_MUD_LOG", _tempfile.mktemp(prefix="aqi-test-mud-log-"))
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
@@ -404,10 +405,17 @@ def test_recipe_pre():
 def test_behavior():
     from aqi.mind import behavior as B
     from aqi.core import runtime
+    from aqi.world import map as wm
     _l, _s = runtime.load, runtime.save
+    _ml, _ms = wm.load, wm.save
     mem = {}
     runtime.load = lambda k, d=None: mem.get(k, d)
     runtime.save = lambda k, v: mem.__setitem__(k, v)
+    # 测试不能靠生产 map.json 才有“野果房”；给最小地图夹具
+    _map = {"rooms": {"集镇小道": {"items": ["Ye guo"], "exits": []}},
+            "edges": {}, "blocked": {}, "edge_meta": {}}
+    wm.load = lambda: _map
+    wm.save = lambda m: None
     try:
         import aqi.memory.recipes as R
         _rs = R.save
@@ -425,6 +433,7 @@ def test_behavior():
             R.save = _rs
     finally:
         runtime.load, runtime.save = _l, _s
+        wm.load, wm.save = _ml, _ms
 
 def test_water_info():
     from aqi.mind import info as I
@@ -1720,7 +1729,7 @@ def test_runner_multi_fail():
     assert not all(r["ok"] for r in results)
 
 def test_effect_invalidates_hp_cache():
-    """eat/drink 之后必须重新读 hp，否则判据看不到 0→39 的真实 delta。"""
+    """eat/drink 之后标脏 hp；但保留上次成功时间，2 秒协议窗口内不重发。"""
     import os as _os
     from aqi.body.body import Body
     class Fake:
@@ -1730,8 +1739,10 @@ def test_effect_invalidates_hp_cache():
     _os.environ["AQI_MUD_CLI"] = "0"
     try:
         b = Body(); b._cli = Fake(); b._hp_at = 123.0; b._last_hp = {"food": 0}
+        b._hp_dirty = False
         b.act("eat jitui")
-        assert b._hp_at == 0.0
+        assert b._hp_dirty is True
+        assert b._hp_at == 123.0, "动作不应清掉上次成功 hp 的时间"
     finally:
         if old is None: _os.environ.pop("AQI_MUD_CLI", None)
         else: _os.environ["AQI_MUD_CLI"] = old

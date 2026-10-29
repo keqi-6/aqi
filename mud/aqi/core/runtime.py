@@ -56,16 +56,19 @@ def load(name, default=None):
     except Exception:
         return default if default is not None else {}
 
+def _write_unlocked(p, obj):
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(p), prefix=".tmp-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, p)
+
 def save(name, obj):
     p = path(name)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     lock = open(p + ".lock", "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(p), prefix=".tmp-")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(obj, f, ensure_ascii=False, indent=1)
-        os.replace(tmp, p)
+        _write_unlocked(p, obj)
         return True
     finally:
         try: fcntl.flock(lock, fcntl.LOCK_UN)
@@ -73,10 +76,21 @@ def save(name, obj):
         lock.close()
 
 def update(name, fn, default=None):
-    obj = load(name, default if default is not None else {})
-    out = fn(obj)
-    save(name, out if out is not None else obj)
-    return out if out is not None else obj
+    """读-改-写在同一把文件锁内完成；避免两个写者互相覆盖。"""
+    p = path(name)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    lock = open(p + ".lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        obj = load(name, default if default is not None else {})
+        out = fn(obj)
+        out = out if out is not None else obj
+        _write_unlocked(p, out)
+        return out
+    finally:
+        try: fcntl.flock(lock, fcntl.LOCK_UN)
+        except Exception: pass
+        lock.close()
 
 if __name__ == "__main__":
     print("world 键数:", len(load("world", {})))

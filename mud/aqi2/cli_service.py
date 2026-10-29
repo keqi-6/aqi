@@ -5,10 +5,26 @@ from aqi2.transport import MudCLI
 from aqi2.observe import parse
 from aqi2 import persist, learn
 from aqi2.result import judge
+from aqi2 import catalog
 from aqi.core import driver
 
 SOCK = "/tmp/aqi2_cli.sock"
 LOCK = "/tmp/aqi2_cli.lock"
+HP_MIN_INTERVAL = 2.0
+
+
+def hp_guard(cmd, last_hp_at, now):
+    """单身体层做全局 hp 节流：多个客户端共用同一 TCP 身体。
+
+    服务端 hp.c:221 的规则是按玩家计时，不按客户端进程；所以必须由
+    唯一持有连接的 cli_service 统一守 2 秒，而不是每个 Body 各守一份。
+    """
+    head = str(cmd or "").strip().split()[0].lower() if str(cmd or "").strip() else ""
+    if head == "hp":
+        if last_hp_at and now - last_hp_at < HP_MIN_INTERVAL:
+            return False, last_hp_at
+        return True, now
+    return True, last_hp_at
 
 
 def acquire_lock(path=LOCK):
@@ -42,8 +58,26 @@ def _persist_requested(req):
     return (req or {}).get("persist", True) is not False
 
 
+def _driver_reject(req):
+    """单驱动 + token：写命令必须由当前 lease 持有者发；读命令放行。
+
+    只靠 `driver.held()` 不够：启动窗口里还没人持锁，任何客户端都能写。
+    所以写命令必须有当前 token；没有租约直接 no_driver_lease。
+    """
+    cmd = (req or {}).get("cmd") or ""
+    if catalog.is_readonly(cmd):
+        return ""
+    if not driver.held():
+        return "no_driver_lease"
+    tok = str((req or {}).get("token") or "")
+    cur = driver.current_token()
+    if tok and cur and tok == cur:
+        return ""
+    return "driver_busy"
+
+
 def _driver_busy(req):
-    return _persist_requested(req) and driver.held()
+    return bool(_driver_reject(req))
 
 def serve(sock_path=SOCK):
     lock = acquire_lock()
@@ -59,6 +93,7 @@ def serve(sock_path=SOCK):
         except FileNotFoundError: pass
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         srv.bind(sock_path); os.chmod(sock_path, 0o600); srv.listen(8)
+        last_hp_at = 0.0
         while True:
             conn, _ = srv.accept()
             try:
@@ -69,9 +104,16 @@ def serve(sock_path=SOCK):
                     data += chunk
                 req = json.loads(data.decode("utf-8"))
                 cmd = str(req.get("cmd") or "")
-                if _driver_busy(req):
-                    resp = {"error": "driver_busy", "driver": True,
+                _reject = _driver_reject(req)
+                if _reject:
+                    resp = {"error": _reject, "driver": True,
                             "cmd": cmd, "persisted": False}
+                    conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
+                    continue
+                ok_hp, last_hp_at = hp_guard(cmd, last_hp_at, time.time())
+                if not ok_hp:
+                    resp = {"cmd": cmd, "raw": "你用HP太频繁了，请尽量使用hpbrief命令，节约系统资源，谢谢。\n> ",
+                            "parsed": {}, "error": "", "persisted": False, "throttled": True}
                     conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
                     continue
                 do_persist = _persist_requested(req)

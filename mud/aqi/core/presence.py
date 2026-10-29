@@ -23,3 +23,21 @@ def compute(body_ok=False, daemon_ok=False, cycle_age_s=None, qq_ok=False,
             "cycle_age_s": (int(cycle_age_s) if cycle_age_s is not None else None),
             "heartbeat_fresh": fresh, "qq_ok": bool(qq_ok),
             "room": room or "", "last_activity": last_activity}
+
+
+def cycle_state(path="/tmp/aqi_mud_cycle.state", max_age=1800, now=None):
+    """读取 daemon 的 cycle 状态；只有“最近一次真的成功”才算 online。
+
+    返回 {"ok", "age_s", "reason"}。无文件/坏 JSON/ok=false/过期都失败。
+    """
+    import json, os, time
+    now = time.time() if now is None else float(now)
+    if not os.path.exists(path):
+        return {"ok": False, "age_s": None, "reason": "no_state"}
+    try:
+        d = json.load(open(path, encoding="utf-8"))
+        age = max(0.0, now - float(d.get("ts") or 0))
+        ok = bool(d.get("ok")) and age <= float(max_age)
+        return {"ok": ok, "age_s": int(age), "reason": str(d.get("reason") or "")}
+    except Exception as e:
+        return {"ok": False, "age_s": None, "reason": f"bad_state:{type(e).__name__}"}

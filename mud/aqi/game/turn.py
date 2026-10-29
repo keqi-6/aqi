@@ -3,10 +3,18 @@ import re, time
 
 
 def turn_status(results):
-    """整轮是否全成功 + 是否至少有一动作推进；两者不互相冒充。"""
+    """整轮是否“没有已知失败” + 是否至少有一动作被证实推进。
+
+    unknown（known=False）不是 failure：没观测到 delta 只说明“不知道”，
+    不能据此写教训、触发 panic，也不能冒充成功。
+    """
     rs = list(results or [])
-    return {"turn_ok": bool(rs) and all(bool(r.get("ok")) for r in rs),
-            "progress_ok": any(bool(r.get("ok")) for r in rs)}
+    known = [r for r in rs if bool(r.get("known", True))]
+    unknown = [r for r in rs if r.get("known") is False]
+    failures = [r for r in known if not bool(r.get("ok"))]
+    return {"turn_ok": bool(rs) and not failures,
+            "progress_ok": any(bool(r.get("ok")) for r in known),
+            "known": len(known), "unknown": len(unknown), "failures": len(failures)}
 
 
 def take(st, world, drv, pending, hint, heard, pathmem, send, observe):

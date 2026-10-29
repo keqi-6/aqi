@@ -42,6 +42,7 @@ def test_hp_ttl_and_stale():
     assert st2.get("hp_stale") is not None
 
     b._hp_at -= 31
+    b._last_hp_sent -= 31      # TTL 到期；协议窗口也必须已过
     st3 = b.snapshot(full=True)
     assert fake.calls.count("hp") == n_hp + 1
     assert st3["water"] == 0 and st3["food"] == 42

@@ -26,7 +26,7 @@ def recent_lines(group_id="987654321", hours=24, limit=40):
         import bus
         _tech = ("插件", "系统", "程序", "接入", "世界书", "长期记忆", "记忆不保存", "bot", "模型", "代码")
         rows = [m for m in bus.recent(hours * 3600, "qq") if m.get("kind") in ("in", "out")
-                and str(m.get("text") or "").strip()
+                and m.get("visibility") != "private" and str(m.get("text") or "").strip()
                 and not any(k in str(m.get("text") or "") for k in _tech)]
         return [f"{m.get('who') or '我'}: {str(m.get('text'))[:60]}" for m in rows[-limit:]]
     except Exception:

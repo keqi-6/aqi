@@ -10,8 +10,9 @@ def latest(world="mud", n=1):
     rows = S.recent("events", n=n, world=world)
     return rows[:n]
 
-def recall(query, k=3, min_conf=0.0, world="mud", expand=True):
-    rows = S.query("events", query, k=k, min_conf=0.0, world=world)
+def recall(query, k=3, min_conf=0.0, world="mud", expand=True, allow_private=True):
+    rows = S.query("events", query, k=k, min_conf=0.0, world=world,
+                   visibility=None if allow_private else "public")
     if expand and rows:
         try:
             rel = S.related(rows[0]["id"], k=1, min_sim=0.55)

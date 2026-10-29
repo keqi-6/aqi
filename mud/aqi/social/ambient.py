@@ -8,7 +8,8 @@ def pick(group, window=10, batch=4):
     g = d.setdefault(str(group), {"ids": [], "seen": 0, "batch": []})
     try:
         import bus
-        rows = [m for m in bus.recent(7200, "qq") if m.get("kind") in ("in", "out") and str(m.get("text") or "").strip()]
+        rows = [m for m in bus.recent(7200, "qq") if m.get("kind") in ("in", "out")
+                and m.get("visibility") != "private" and str(m.get("text") or "").strip()]
     except Exception:
         rows = []
     if not rows: return []

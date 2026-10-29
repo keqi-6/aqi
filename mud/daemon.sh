@@ -4,6 +4,7 @@ export TZ=Asia/Shanghai
 cd ${AQI_ROOT:-/opt/qqbot}/mud
 n=0
 HEARTBEAT=/tmp/aqi_mud_cycle.heartbeat
+STATE=/tmp/aqi_mud_cycle.state
 START=/tmp/aqi_daemon_start
 date +%s > "$HEARTBEAT"
 date +%s > "$START"
@@ -22,13 +23,21 @@ while true; do
     if [ "$P" = "1" ]; then STEPS=3; else STEPS=4; fi
     # 只走 cli_brain：单身体/lease/service preflight，禁止自建 MudCLI
     LLM_BUDGET=40 python3 ${AQI_ROOT:-/opt/qqbot}/mud/aqi2/cli_brain.py --steps $STEPS >> /tmp/mud_cycle.log 2>&1
+    RC=$?
     n=$((n+1))
+    if [ "$RC" -eq 0 ]; then
+      printf '{"ts":%s,"ok":true,"reason":"ok"}\n' "$(date +%s)" > "$STATE"
+    else
+      printf '{"ts":%s,"ok":false,"reason":"rc=%s"}\n' "$(date +%s)" "$RC" > "$STATE"
+      echo "[$(date +%H:%M)] cycle failed rc=$RC" >> /tmp/mud_cycle.log
+    fi
     # 反思每两轮（约 1 小时）一次
     if [ $((n % 2)) -eq 0 ]; then
       python3 ${AQI_ROOT:-/opt/qqbot}/mud/reflect3.py >> /tmp/mud_cycle.log 2>&1
     fi
   else
     echo "[$(date +%H:%M)] 今日游戏预算已用完，跳过" >> /tmp/mud_cycle.log
+    printf '{"ts":%s,"ok":false,"reason":"budget"}\n' "$(date +%s)" > "$STATE"
   fi
   D=$(date +%F)
   if [ "$(date +%H)" -ge 3 ] && [ "$(cat /tmp/consolidate.date 2>/dev/null)" != "$D" ]; then

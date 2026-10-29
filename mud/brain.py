@@ -62,6 +62,49 @@ def jload(p, d):
 def jsave(p, o):
     if p == STATE: return runtime.save("world", o)
     json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+def _ts_state(st):
+    st = st or {}
+    try:
+        return max(float(st.get("observed_at") or 0), float(st.get("look_at") or 0),
+                   float(st.get("body_at") or 0))
+    except Exception:
+        return 0.0
+
+def _merge_world(cur, fresh):
+    """brain 只写自己这一回合的字段；不整文件覆盖别的写者。
+
+    保留：更新的观测时间/来源、更新的 last_state、last_proactive_ts、
+    command_log/help_cache 里更新的条目。
+    """
+    cur = dict(cur or {})
+    out = dict(cur)
+    out.update(fresh or {})
+    # 观测时间：谁新听谁的
+    if float(cur.get("last_observed_at") or 0) > float(out.get("last_observed_at") or 0):
+        out["last_observed_at"] = cur.get("last_observed_at")
+        if cur.get("last_observation_source"):
+            out["last_observation_source"] = cur.get("last_observation_source")
+    # 主动发言时间只增不减
+    out["last_proactive_ts"] = max(float(cur.get("last_proactive_ts") or 0),
+                                   float(out.get("last_proactive_ts") or 0))
+    # 状态帧：用观测时间更新的一帧
+    if _ts_state(cur.get("last_state")) > _ts_state(out.get("last_state")):
+        out["last_state"] = cur.get("last_state")
+    # 命令/help 缓存：按各自 at 合并，不丢另一写者的新条目
+    for k in ("command_log", "help_cache"):
+        merged = dict(out.get(k) or {})
+        for name, ent in (cur.get(k) or {}).items():
+            old = merged.get(name) or {}
+            if float((ent or {}).get("at") or 0) > float((old or {}).get("at") or 0):
+                merged[name] = ent
+        out[k] = merged
+    return out
+
+def _save_world(world):
+    merged = runtime.update("world", lambda cur: _merge_world(cur, world))
+    world.clear(); world.update(merged or {})
+    return merged
 def tail(n=2400):
     if not os.path.exists(LOG): return ""
     with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
@@ -232,10 +275,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
                 from aqi.game.turn import turn_status
                 _stt = turn_status(_tr)
             except Exception:
-                _stt = {"turn_ok": bool(_tr) and all(r.get("ok") for r in _tr),
-                        "progress_ok": any(r.get("ok") for r in _tr)}
+                from aqi.game.turn import turn_status as _ts
+                _stt = _ts(_tr)
             world["turn_ok"] = _stt["turn_ok"]
             world["progress_ok"] = _stt["progress_ok"]
+            world["turn_unknown"] = int(_stt.get("unknown", 0))
             try:
                 from aqi.game.feedback_learning import learn_results
                 world["feedback_learned"] = learn_results(world, _tr,
@@ -253,10 +297,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         else:
             _res = judge(cmds[0] if cmds else what, st, before, allout)
             _judged = _res
-            ok = _res.ok
-            # 没有逐命令结果时也要写本轮状态，不能沿用上一轮 True
+            _known = bool(getattr(_res, "known", True))
+            # unknown 不是 failure；只有已知失败才让 turn_ok=False
+            ok = bool(getattr(_res, "ok", False) or not _known)
             world["turn_ok"] = bool(ok)
-            world["progress_ok"] = bool(ok)
+            world["progress_ok"] = bool(getattr(_res, "ok", False))
+            world["turn_unknown"] = 0 if _known else 1
         if _tr:
             _pick = next((r for r in _tr if not r.get("ok")), _tr[0])
             world["last_result"] = {"cmd": _pick.get("cmd", ""), "ok": _pick.get("ok"),
@@ -351,6 +397,10 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     else:
         world["stay_count"] = 0
     world["last_state"] = before
+    _obs_at = (before or {}).get("observed_at") or (before or {}).get("look_at")
+    if _obs_at:
+        world["last_observed_at"] = float(_obs_at)
+        world["last_observation_source"] = "aqi.brain"
     hist = world.setdefault("plan_hist", [])
     hist.append(" ".join(cmds) if cmds else what)
     world["plan_hist"] = hist[-4:]
@@ -359,7 +409,11 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     world["last_plan"] = cmds or [what]
     world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
                     "task": what, "ok": ok}])[-40:]
-    jsave(STATE, world)
+    try:
+        _save_world(world)
+    except Exception as e:
+        print("world merge save failed, fallback full save:", e)
+        jsave(STATE, world)
     return ok
 
 
@@ -385,7 +439,7 @@ def main(steps):
         except RuntimeError as e:
             print("停止：", e); break
         d0 = world.get("drives", {})
-        print(f"[{i}] {what[:36]} | ok={ok} | 需求 {d0}")
+        print(f"[{i}] {what[:36]} | ok={ok} unknown={world.get('turn_unknown', 0)} | 需求 {d0}")
         open(BLOG, "a", encoding="utf-8").write(f"{datetime.datetime.now():%H:%M} {what} ok={ok} {d0}\n")
 
 
