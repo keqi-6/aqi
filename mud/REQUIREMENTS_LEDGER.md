@@ -2917,3 +2917,26 @@ P1：
 ### 回滚/后续
 - 不做破坏性回填；unknown 194 留待人工/规则确认。
 - 需要决定是否接受 106 条 QQ 记忆丢失，或从其他备份/人工恢复。
+
+---
+
+## 136. 数据恢复：从 tagged bus 回填 111 条 QQ 事件（2026-10-29 13:09）
+
+### 背景
+- §135 测试误删生产 store；快照恢复 1932 条，QQ 194 unknown；106 条 private/public 摘要丢失。
+- `bus.jsonl` 有 590 条 QQ，131 条带 public/private；这 131 条在 store 中全部缺失。
+
+### 操作（可回滚）
+- 备份：`/tmp/aqi_store_before_bus_recovery_20261029-1308.db`。
+- 对 131 条 tagged bus：text 已存在则回填 visibility/conversation_key；不存在则插入 events；不猜 459 条无标签事件。
+- 结果：inserted 111（public 73/private 38），skipped 20；当前 docs 2088；QQ unknown 仍 194。
+- 恢复的是**原始事件**，不是丢失的 summary/facts；不能声称完全恢复。
+
+### 验证
+- `test_visibility_strict.py` 通过；public/private/unknown 三态仍在。
+- 未跑全量后再改数据；store 不再被测试删除。
+- 回滚：用备份覆盖 store.db；恢复操作只新增/改 meta，不删 docs。
+
+### 边界
+- 194 条 unknown 未回填；459 条无标签 bus 不猜。
+- 丢失的 106 条 summary/person facts 无法从现有备份完整重建。
