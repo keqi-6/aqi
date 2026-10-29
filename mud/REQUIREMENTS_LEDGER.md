@@ -4488,3 +4488,30 @@ dest 建立 plan 时 origin=出发房间；走完第一步后 origin 仍旧，`p
 - route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机、§143 同日旧消息回归未做；
 - 因此 P5 整体未完成。
 - P6b 的 test_watchdog 去 sleep 修复单独 commit 8076153。
+
+---
+
+## 200. P5c：person_view 收口（2026-10-29 20:37–20:40）
+
+### 来源
+大 M0 v3 P5c；用户 00:07 同一心智/标签、10-27 19:41 两个世界。
+
+### 现场
+persona_live 内联 `chat_summary.add → get → people.facts_for → people.get`；
+写摘要副作用与读取混在一起。
+
+### 实现（commit 8547c6c）
+- `qq_context.person_view(uid,key,name,text)`：
+  text 非空时显式 `chat_summary.add`，返回 summary/facts/familiarity；
+- persona_live 改调；移除重复 import/读取；
+- 不动 §143、输出契约、route、workspace/practices 写副作用。
+
+### 验证
+- core 178/178；aqi2 154 套 0 失败；
+- host md5 `35bf2c4f…`；AstrBot 20:39:46 重载成功，无插件错误；
+- tests：summary/facts/familiarity；persona 静态接 `qq_context`。
+
+### 未完成
+- persona_live 仍内联 workspace.offer/brief、practices.choose/note_pending、mindreading；
+- route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机、§143 同日旧消息回归；
+- map `未明谷/缓坡` 坏边。
