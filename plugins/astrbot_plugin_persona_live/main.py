@@ -374,6 +374,11 @@ class PersonaLive(Star):
 【别重复】不要反复使用"……（顿了顿）"「行吧」「嗯？」这类动作和口头禅，最多偶尔一次
 【腔调】腔调以底稿为准；近况和心境只影响你说什么，不改变你怎么说
 """
+            try:
+                from aqi.mind import evidence as _ev
+                rules += "\n" + _ev.NO_EVIDENCE_RULE
+            except Exception:
+                pass
             block = "\n\n" + "\n".join(parts) + "\n" + VOICE_ALWAYS + "\n" + rules + (
                 "\n这些是你真实经历过的，可以自然提起，但不要逐字复述，也不要说“根据记录”。"
                 "心境和倾向会影响你的语气，但不必直说。"
