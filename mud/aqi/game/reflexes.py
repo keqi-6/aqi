@@ -52,7 +52,10 @@ def plan(st, world, send, observe):
         ex = set(st.get("exits") or [])
         hp = st.get("hp_num") or {}
         age = time.time() - float((world.get("plan") or {}).get("ts") or 0)
-        bad = ((not step) or (ex and step not in ex) or age > 1200)
+        from aqi.world import map as _wm
+        _usable = bool(step and " " in str(step) and
+                       _wm.step_usable(_wm.load(), st.get("location") or "", step))
+        bad = ((not step) or (ex and step not in ex and not _usable) or age > 1200)
         if bad:
             _p.clear(world)
             return None

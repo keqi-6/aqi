@@ -2544,3 +2544,24 @@ P1：
 - 不是“她不会走路”，是**特殊出口被方向化/错误阻塞**。
 - P3-C 之前必须先做 P3-C0：用“实际命令 + 前后房间”记录特殊边，不把 `climb path` 猜成 `up/down`；`sync_exits` 不得因普通 exits 缺失而 block 已观测的特殊边；`plan` 要允许特殊命令步骤。
 - 不硬编码 `climb path` 或未明谷；从 `look path`/真实移动学习。
+
+---
+
+## 121. P3-C0/P3-C：特殊出口 + quest 候选路线（2026-10-29 11:20）
+
+### P3-C0
+- live：`look path` 提示 `(climb up)`，但 `climb up` 失败；`climb path` 成功到缓坡；`未明谷` 普通 exits 只有 south/west/east。
+- 修复：`sync_exits` 只校正普通方向（`canon.DIR_ALIAS`），不再 block `climb path` 等特殊边；`learn_move` 按完整命令记 `climb path`，不再猜 `up/down`；`map.step_usable` + `reflexes.plan`/`turn.take` 接受已观测特殊边。
+- 用 live 观察记录 `未明谷|climb path -> 缓坡`（备份 `/tmp/aqi_m0/map-before-P3C0-20261029.json`）；`route.steps(未明谷,铁匠铺)` 现在有 `climb path → north → west`。
+- 新增 `test_special_exit.py` 三条：sync 不清特殊边、learn_move 记完整命令、reflex plan 执行特殊步骤。
+
+### P3-C
+- 新增 `refresh.quest_route`：`go <target>` 只变成候选 `quest_route`/`route_steps`，不自动建 plan。
+- `mind.decide` 上下文加“任务路线（只是候选，不是命令）”。
+- `turn.take` 只有 LLM 自己选了路线第一步，才建 plan；live 出现 `按计划（任务动作）：north`，说明 plan 能执行后续步骤。
+- 新增 `test_quest_route.py`：候选路线、非 go 不建、选择后才建 plan。
+
+### 测试/状态
+- core 180/180；aqi2 97 套全过。
+- live 位置/plan 在回合间有漂移（world.last_state 与 body 可能差一步）；不把单次 plan 当全阶段完成。
+- P3-E（pilot/loop）、P3-F（10 轮验收/提交）仍未做。

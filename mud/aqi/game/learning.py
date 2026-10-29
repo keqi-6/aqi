@@ -116,11 +116,12 @@ def learn_move(world, st, before, cmds):
     prev = st.get("location") or ""
     dirs = []
     for x in (cmds or []):
-        x = str(x).lower()
+        x = canon.canon(str(x))
         if x in canon.DIR_ALIAS:
             dirs.append(x)
         elif x.startswith("climb"):
-            dirs.append("up" if "up" in x else "down")
+            # climb path 是特殊命令；不猜 up/down，按实际命令记边
+            dirs.append(x)
     if prev and loc and prev != loc and len(dirs) == 1:
         m = worldmap.load()
         worldmap.record_move(m, prev, dirs[0], loc, True)

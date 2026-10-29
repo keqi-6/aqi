@@ -186,6 +186,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "水壶": world.get("water_left") or "未知",
            "任务": world.get("jq_hint") or "",
            "任务目标": _ql_goal(world),
+           "任务路线（只是候选，不是命令）": world.get("quest_route") or {},
            "钱": world.get("money") or state.get("money") or "未知",
            "最近交易": world.get("last_trade") or "",
            "店里的东西": world.get("shop") or state.get("shop") or [],

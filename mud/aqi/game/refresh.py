@@ -174,6 +174,23 @@ def context(st, world):
     except Exception:
         pass
 
+def quest_route(loc, q):
+    """把 quest 的 go <target> 变成候选路线；不建 plan，不强制。"""
+    act = str((q or {}).get("action") or "").strip()
+    if not act.lower().startswith("go ") or not loc:
+        return {}
+    target = act[3:].strip()
+    if not target:
+        return {}
+    try:
+        from aqi.mind import route
+        _raw = route.steps(loc, target)
+        steps = [d for d, _room in _raw if d]
+    except Exception:
+        steps = []
+    return {"target": target, "steps": steps} if steps else {}
+
+
 def quest(st, world, read_jq):
     hint = world.get("jq_hint") or ""
     age = time.time() - float(world.get("jq_ts") or 0)
@@ -225,6 +242,16 @@ def quest(st, world, read_jq):
             import bus
             bus.push("mud", "quest_done", q.get("name", ""), type="task", salience=0.8)
         world["quest"] = q
+        try:
+            _qr = quest_route(st.get("location") or "", q)
+            world["quest_route"] = _qr
+            if _qr.get("steps") and not world.get("plan") and not world.get("route_steps"):
+                # 只是候选路线；LLM 自己选第一步后 turn.take 才建 plan
+                world["route_steps"] = _qr["steps"]
+                world["route_target"] = _qr["target"]
+                world["route"] = "quest:" + _qr["target"]
+        except Exception:
+            world["quest_route"] = {}
         act = str(q.get("action") or "")
         if act.lower().startswith("ask ") and " about " in act:
             tgt = act[4:].split(" about ", 1)[0].strip()

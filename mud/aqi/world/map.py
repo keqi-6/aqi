@@ -69,14 +69,20 @@ def sync_exits(m, room, exits, now=None):
     cur = set(str(x) for x in (exits or []))
     m.setdefault("blocked", {})
     m.setdefault("edge_meta", {})
+    from aqi.body.canon import DIR_ALIAS
     for k in list((m.get("edges") or {})):
         if "|" not in k:
             continue
         frm, d = k.split("|", 1)
         if frm != room:
             continue
+        # 只校正普通方向边；climb path 这类特殊命令不在 look exits 里，
+        # 不能因为 exits 列表没有它就把已观测的特殊边封掉。
+        if d not in DIR_ALIAS:
+            continue
         meta = m["edge_meta"].setdefault(k, {"source": "unknown", "conf": 0.3})
-        if d in cur:
+        _cd = DIR_ALIAS.get(d, d)
+        if d in cur or _cd in cur:
             meta["stale"] = False
             meta["last_seen"] = now
             m["blocked"].pop(k, None)
@@ -87,6 +93,18 @@ def sync_exits(m, room, exits, now=None):
     if exits:
         r["exits"] = list(cur)
     return m
+
+
+def step_usable(m, room, step):
+    """这一步是否可用：普通出口，或已观测且未 blocked 的特殊命令边。"""
+    step = str(step or "").strip()
+    if not step or not room:
+        return False
+    r = (m.get("rooms") or {}).get(room) or {}
+    if step in (r.get("exits") or []):
+        return True
+    k = f"{room}|{step}"
+    return k in (m.get("edges") or {}) and edge_usable(m, k)
 
 
 def record_gate(m, frm, direction, to, ttl=15):

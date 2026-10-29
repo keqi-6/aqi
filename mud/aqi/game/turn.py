@@ -28,7 +28,13 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     if plan_mod.active(world):
         nxt = plan_mod.next_step(world)
         exits = st.get("exits") or []
-        if nxt and (not exits or nxt in exits):
+        try:
+            from aqi.world import map as _wm
+            _usable = bool(nxt and " " in str(nxt) and
+                           _wm.step_usable(_wm.load(), st.get("location") or "", nxt))
+        except Exception:
+            _usable = False
+        if nxt and (not exits or nxt in exits or _usable):
             d = {"think": "按计划走", "action": "mud", "cmd": nxt}
             planned = True
         else:
