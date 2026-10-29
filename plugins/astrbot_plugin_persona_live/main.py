@@ -180,6 +180,22 @@ class PersonaLive(Star):
             except Exception:
                 parts = []
             _p3_screen = False
+            _p4_selfview = False
+            try:
+                _p4_on = str(os.environ.get("AQI_SELFVIEW", "0")).strip().lower() in (
+                    "1", "true", "yes", "on")
+                _p4_allow = [x.strip() for x in
+                             str(os.environ.get("AQI_SELFVIEW_GROUPS", "")).split(",") if x.strip()]
+                _p4_gid = str(event.get_group_id() or "")
+                if _p4_on and _p4_gid and (not _p4_allow or _p4_gid in _p4_allow):
+                    from aqi.mind import selfstate as _ss4
+                    from aqi.social import qq_context as _qc4
+                    _sv = _qc4.selfview_brief((_ss4.load() or {}).get("view") or {}, d)
+                    if _sv:
+                        parts.append(_sv)
+                        _p4_selfview = True
+            except Exception:
+                pass
             try:
                 _p3_on = str(os.environ.get("AQI_P3_SCREEN", "0")).strip().lower() in (
                     "1", "true", "yes", "on")
@@ -201,7 +217,7 @@ class PersonaLive(Star):
                 if _g: parts.append(_g)
             except Exception:
                 pass
-            if live_s:
+            if live_s and not _p4_selfview:
                 try:
                     from aqi.social import qq_context as _qc
                     _b0 = _bv or {}
@@ -219,7 +235,8 @@ class PersonaLive(Star):
                     parts.append("【游戏里刚发生】" + "；".join(f"{x['t']} {x['text']}（{x['age']}）" for x in _rg))
             except Exception:
                 pass
-            parts += pick_sections(event.message_str or "", d, "", rel_s)
+            if not _p4_selfview:
+                parts += pick_sections(event.message_str or "", d, "", rel_s)
             try:
                 from aqi.social import qq_context as _qc2
                 _gn = _qc2.group_note(event.get_group_id())

@@ -143,3 +143,44 @@ def group_note(group_id):
     except Exception:
         pass
     return ""
+
+
+def selfview_brief(view=None, d=None):
+    """P4b：SelfView 的唯一只读简报；不写状态、不发消息。"""
+    view = view or {}
+    d = d or {}
+    if not view:
+        return ""
+    b = view.get("body") or {}
+    bits = []
+    loc = str(b.get("location") or "").strip()
+    if loc:
+        bits.append("在" + loc)
+    if b.get("water") is not None:
+        bits.append("水%s" % b.get("water"))
+    if b.get("food") is not None:
+        bits.append("食%s" % b.get("food"))
+    if b.get("hulu"):
+        bits.append("葫芦" + str(b.get("hulu")))
+    if b.get("water_note"):
+        bits.append(str(b.get("water_note")))
+    if b.get("fresh") is False:
+        bits.append("位置已旧")
+    if view.get("mood"):
+        bits.append(str(view.get("mood")))
+    plans = view.get("plans") or {}
+    if plans.get("goal"):
+        bits.append("打算" + str(plans.get("goal")))
+    if plans.get("next"):
+        bits.append("下一步" + str(plans.get("next")))
+    social = view.get("social") or {}
+    if social.get("summary"):
+        bits.append("群里" + str(social.get("summary"))[:60])
+    mud = d.get("mud") or {}
+    if mud.get("任务"):
+        bits.append("任务" + str(mud.get("任务")))
+    if mud.get("任务提示"):
+        bits.append("提示" + str(mud.get("任务提示"))[:60])
+    if mud.get("刚做"):
+        bits.append("刚做" + str(mud.get("刚做"))[:50])
+    return "【统一此刻】" + "；".join([x for x in bits if x])
