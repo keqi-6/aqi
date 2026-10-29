@@ -3297,3 +3297,12 @@ P1：
 - food/sleep/shop 的 how/what/needs_money 已能输出，但还没有像 water 一样在
   决策里逐项消费（例如「买饭要钱」）。
 - `qq_mind` 气氛词表、`quest` 正则、`progress` 完成判定仍保留，需单独评估。
+
+### 147.1 继续清理：商店方式与群气氛（15:24）
+- shop 感知：旧 prompt 只认“货架”，酒铺被判 shop=false。改为店名/招牌/柜台/
+  老板/可 list-buy 都算，并输出 how/what/needs_money；真机酒铺得到
+  `known=true, how=buy, what=酒, needs_money=true`（commit cf291f8）。
+- 群气氛：原来一条“哈哈”就把整群判成“轻松”。改为近期累计 mood_score，
+  ≥2 才轻松、≤-2 才低落，否则不给气氛行（commit a6fca5a + test_qq_mind_mood）。
+- 导航文案：food/sleep/shop 也带“买X（要花钱）/能捡/有床（要花钱）”
+  （commit d86e34b）。
