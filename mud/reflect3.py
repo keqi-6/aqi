@@ -54,10 +54,10 @@ def gather():
         bus = [json.loads(l) for l in open(MUD + "/bus.jsonl", encoding="utf-8")][-15:]
     except Exception:
         bus = []
-    _tech = ("插件", "系统", "程序", "接入", "世界书", "长期记忆", "失效", "修好", "模型", "memory", "bot", "代码")
+    # 隐私过滤（private 不进反思材料）是安全边界，保留；
+    # 但“这条是不是技术话题/算不算她的经历”交给 LLM（SYS 已明确），不再用词表替它筛。
     qq = [b for b in bus if b.get("source") == "qq"
-          and b.get("visibility") != "private"
-          and not any(k in str(b.get("text") or "") for k in _tech)]
+          and b.get("visibility") != "private"]
     if qq:
         lines.append("聊天：" + "；".join(f"{b.get('who','')}:{b.get('text','')[:40]}" for b in qq[-6:]))
     try:
