@@ -52,14 +52,15 @@ def means(goal, world):
                     "ready": True})
 
     elif goal == "water":
-        places = _kb("哪里有水 河边 溪水 井 未明谷", 3)
-        where = ""
-        for t in places:
-            if "未明谷" in t:
-                where = "未明谷（从缓坡 climb down 下去）"
-                break
-        out.append({"how": "去河边/溪边装水", "where": where, "why": "fill 需要水源",
-                    "ready": bool(places)})
+        from aqi.world import places as _pl
+        where, _how = "", ""
+        for _r in (_pl.known("water", last=False) or []):
+            _m = _pl.info("water", _r) or {}
+            where = _r + ("（" + str(_m.get("how")) + "）" if _m.get("how") else "")
+            _how = str(_m.get("how") or "")
+            break
+        out.append({"how": "去有水的房间补/买喝的", "where": where, "why": "fill 需要水源",
+                    "ready": bool(where)})
         out.append({"how": "买喝的", "where": st.get("location"), "why": "店里有酒水",
                     "ready": (not broke) and any("酒" in str(x) or "水" in str(x) for x in shop)})
         if broke: out.append({"how": "问人哪儿有水", "where": st.get("location"), "why": "没钱买", "ready": True})
@@ -73,13 +74,11 @@ def means(goal, world):
         out.append({"how": "捡东西再卖", "where": "", "why": "野果也能换钱", "ready": True})
 
     elif goal == "sleep":
-        where = "柳秀山庄的厢房"
-        try:
-            if not any("厢房" in (k or "") for k in _kb("床 厢房 睡觉", 2)):
-                where = ""
-        except Exception:
-            pass
-        out.append({"how": "找客栈/厢房睡", "where": where, "why": "sleep 需要有床的房间", "ready": True})
+        from aqi.world import places as _pl
+        _rooms = _pl.known("sleep", last=False) or []
+        where = _rooms[-1] if _rooms else ""
+        out.append({"how": "找客栈/厢房睡", "where": where, "why": "sleep 需要有床的房间",
+                    "ready": bool(where)})
 
     return out
 

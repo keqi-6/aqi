@@ -3424,3 +3424,11 @@ P1：
 - 手动跑 reflect3（15:42）：values=['好奇','从容','自立','谨慎']，
   self_story 由近三章拼成。
 - 测试 `test_narrative_values` 3 条。
+
+### 153. 资源链不再写死地点（15:44）
+- `chain.means` 的 water 分支写死「未明谷（从缓坡 climb down 下去）」、
+  sleep 分支写死「柳秀山庄的厢房」，违反“不硬编码路线/门/水源/NPC”。
+- 改为只用 `places.known()` 的证据（含 how：fill/buy_drink），sleep 同理；
+  没有证据时 where 为空、ready=false，不再编一个地点。
+- 测试 `test_chain_places`：有 places 证据时用证据，且输出里不出现“未明谷/
+  climb down/柳秀山庄”。
