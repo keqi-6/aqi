@@ -565,6 +565,34 @@ class PersonaLive(Star):
             logger.warning(f"[split_owner] send failed after {len(sent)}: {e}")
             return len(sent)
 
+    def _clear_smart_wakeup_flag(self, event):
+        """兼容：只清灵犀的群 LLM 标志，不改它的调度/概率/队列。"""
+        try:
+            gid = str(event.get_group_id() or "")
+            if not gid:
+                return
+            for star in (self.context.get_all_stars() or []):
+                cls = getattr(star, "star_cls", None)
+                groups = getattr(cls, "_llm_running_groups", None)
+                if not isinstance(groups, dict) or gid not in groups:
+                    continue
+                groups.pop(gid, None)
+                timers = getattr(cls, "_llm_flag_timers", None)
+                if isinstance(timers, dict):
+                    task = timers.pop(gid, None)
+                    if task is not None:
+                        try:
+                            task.cancel()
+                        except Exception:
+                            pass
+                logger.info(f"[p5] cleared smart_wakeup flag gid={gid}")
+        except Exception:
+            pass
+
+    @filter.after_message_sent()
+    async def clear_smart_wakeup_after_send(self, event: AstrMessageEvent):
+        self._clear_smart_wakeup_flag(event)
+
     @filter.on_llm_response()
     async def fix_period(self, event: AstrMessageEvent, resp):
         """句末去句号；顺手记录端到端延迟。"""
@@ -667,6 +695,7 @@ class PersonaLive(Star):
                     from aqi.social import qq_decide as _dec
                     if _dec.should_skip(t):
                         logger.info("[p3b] skip by marker")
+                        self._clear_smart_wakeup_flag(event)
                         resp.completion_text = ""
                         return
             except Exception:
@@ -696,6 +725,7 @@ class PersonaLive(Star):
             except Exception:
                 pass
             if not t:
+                self._clear_smart_wakeup_flag(event)
                 resp.completion_text = ""
                 return
             try:
