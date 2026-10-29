@@ -3230,3 +3230,40 @@ P1：
   `world.water_here=None`（证据字段 `water_here_evidence`）。
 - 结果：`known_water()=铁匠铺`；`navigation.advise(药铺,水0)` 首选未明谷
   （southwest→集镇小道→south→缓坡→climb path→未明谷）。
+
+---
+
+## 146. P0-1c/P0-2：失效指引与地点感知（2026-10-29 15:06–15:22）
+
+### 现场
+- 15:06–15:10：`world.guidance` 指向铁匠铺（east），人在药铺（唯一出口 southwest）。
+  `reflexes.guidance` 每步返回「指引和出口不符，停下」，**4 步 0 动作、0 次 LLM**。
+  根因：`guidance.clear()` 只 pop 内存，`brain._merge_world` 是合并语义，磁盘旧键每轮被读回。
+- 15:10 用户：「某个地方是不是水源不应该由llm通过感知判断吗？为什么是通过程序」。
+- 15:21 用户：「酒铺可喝酒的原因是酒铺可以买酒喝来补水，这是需要llm学习到的事实」。
+  即：地点属性不是二值（是/不是水源），而是「能不能补水、用什么方式、要不要钱」。
+
+### 修复（commit 109e165、c3bbd01）
+- `guidance.clear` 写 tombstone；不符时 reflex 返回 None，交回 LLM 决策。
+- `understand.parse("place")`：LLM 读房间回显，输出 water/food/sleep/shop 的
+  `{known, how, what, needs_money, confidence, evidence}`；water 含 fill/buy_drink/drink。
+- `place_sense`：同房间同回显只感知一次；evidence 必须逐字出现在原文（防幻觉）；
+  写 `source=suspect`。`places.known` 排序 confirmed(fill) > suspect(LLM) > observed；
+  `places.denied` 记录 fill 明确失败，LLM 不再覆盖。
+- `navigation` 删除 TAGS 名字判定；选项带方式/代价并按「免费优先、近优先」排序；
+  文案变成「酒铺（买酒喝，要花钱）」。
+- 运行态：`forget+denied(酒铺)` 后又按真实感知写回 `buy_drink/酒/needs_money`；
+  `forget(药铺)`（fill not_water）。
+
+### 实验
+- 酒铺感知：`known=true, how=buy_drink, what=酒, needs_money=true,
+  evidence="酒客也就很安稳地在这喝酒了"`（原文引用通过校验）。
+- `known_water()=酒铺`（suspect 分高于 observed）；`navigation.describe` 在集镇小道
+  给出 未明谷（免费）/青石桥头/酒铺（买酒喝，要花钱）。
+
+### 测试
+- `test_guidance_cleared` 3 条；`test_place_sense` 7 条；core 180/180；aqi2 全量通过。
+
+### 未完成
+- food/sleep/shop 的「方式/代价」prompt 尚未逐项收紧；`info.BED_WORDS`、
+  `recipes` 的字面地点判定、`appraisal` 的「任意 in 算被接住」仍待清理。
