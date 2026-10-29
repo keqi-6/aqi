@@ -7,20 +7,37 @@ import json, os, time, threading, uuid
 BUS = MUD + "/bus.jsonl"
 _lock = threading.Lock()
 
-def qq_tags(group_id="", private=False, addressed=False):
-    """QQ 事件的协议标签：群/私聊、可见性、是否点名；不从文本猜。"""
+def conversation_key(group_id="", private=False, peer_id=""):
+    """具体会话实例；缺 group/peer 时标 unknown，不冒充具体会话。"""
+    if private:
+        return "qq:private:" + (str(peer_id or "") or "unknown")
+    return "qq:group:" + (str(group_id or "") or "unknown")
+
+
+def qq_tags(group_id="", private=False, addressed=False, peer_id=""):
+    """QQ 事件的协议标签：频道类型 + 具体会话 key；不从文本猜。"""
     out = {"channel": "qq:private" if private else "qq:group",
+           "channel_type": "qq:private" if private else "qq:group",
+           "surface": "qq:private" if private else "qq:group",
+           "conversation_key": conversation_key(group_id, private, peer_id),
            "visibility": "private" if private else "public",
            "addressed": bool(addressed)}
     if group_id:
         out["group_id"] = str(group_id)
+    out["peer_id"] = str(peer_id or "")
+    if peer_id:
+        out["author_identity"] = "qq:" + str(peer_id)
     return out
 
 
-def qq_out_tags(group_id="", private=False):
+def qq_out_tags(group_id="", private=False, peer_id=""):
     """出站事件的标签：target 与入站同一套命名，便于路由。"""
-    out = qq_tags(group_id, private=private, addressed=False)
+    out = qq_tags(group_id, private=private, addressed=False, peer_id=peer_id)
     out["target"] = "qq:private" if private else "qq:group"
+    # 出站时 peer_id 是收件人，不是作者；作者是阿栖。
+    out.pop("author_identity", None)
+    if peer_id:
+        out["addressee_identity"] = "qq:" + str(peer_id)
     return out
 
 

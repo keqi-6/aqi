@@ -2666,3 +2666,31 @@ P1：
 - 现场：`旧房` 134s vs body `铁匠铺`，`body_view.available=False, source=stale`；修复后 persona 不会报旧房为现在。
 - 未验：真实 QQ 回复（需重启 AstrBot 加载 host 插件）；P4-G 统一验收。
 - 回滚：单独 revert `selfstate.py` + `persona_live/main.py` + host copy；不影响 transport。
+
+---
+
+## 126. P4-C1：conversation_key 标签（2026-10-29 12:56）
+
+### 来源
+- S3 2026-10-29 00:07：同一套心智，事件天然带标签。
+- P4-C 隐私设计：BEA 式 key，但不替换 `Envelope.target`；保留阿栖两世界/路由。
+- 实际 bus：589 条 QQ 事件；89 group/42 private 有标签，但无 `conversation_key`；458 条旧事件连 channel 都没有。
+
+### 实现
+- `bus.conversation_key(group_id, private, peer_id)`：
+  - `qq:group:<group_id>`
+  - `qq:private:<peer_id>`
+  - 缺 group/peer → `...:unknown`，不冒充具体会话。
+- `qq_tags` 增加 `channel_type/surface/conversation_key/peer_id/author_identity`；保留 `channel/visibility/group_id/addressed`。
+- `qq_out_tags`：保留 `target`，加 key；出站 `peer_id` 是收件人，不写 author，写 `addressee_identity`。
+- 插件入/出站传 `peer_id=event.get_sender_id()`。
+
+### 测试
+- `test_conversation_key.py`：group/private key、surface、author、缺 peer unknown、out target 不变。
+- `test_event_tags.py` 旧兼容通过。
+- core 180/180；aqi2 102/102。
+
+### 边界
+- 旧 458 条无标签事件不回填成具体 group/private；P4-C5 统一隔离/回填。
+- 未改 Envelope/route；P4-C4 再做 scope gate。
+- 回滚：单独 revert `bus.py` + 插件两行 + 测试；不影响 qq_mind。

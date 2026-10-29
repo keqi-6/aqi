@@ -407,7 +407,8 @@ class PersonaLive(Star):
                 _priv = False
             _addressed = bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or ""))
             _in_rec = bus.push("qq", "in", event.message_str, event.get_sender_id(),
-                               **bus.qq_tags(_gid, private=_priv, addressed=_addressed))
+                               **bus.qq_tags(_gid, private=_priv, addressed=_addressed,
+                                              peer_id=event.get_sender_id()))
             try:
                 event.set_extra("aqi_event_id", (_in_rec or {}).get("id") or "")
             except Exception:
@@ -573,7 +574,8 @@ class PersonaLive(Star):
                     _priv_out = bool(event.is_private_chat())
                 except Exception:
                     _priv_out = False
-                _bus.push("qq", "out", text, ** _bus.qq_out_tags(_gid_out, _priv_out))
+                _bus.push("qq", "out", text, ** _bus.qq_out_tags(_gid_out, _priv_out,
+                                                    peer_id=event.get_sender_id()))
                 try:
                     from aqi.mind import workspace as _ws2
                     _ws2.release("qq")
