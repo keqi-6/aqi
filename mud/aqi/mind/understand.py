@@ -75,8 +75,10 @@ SPECS = {
                  "confidence": "float 0~1", "evidence": "str，必须逐字引用原文"},
         "sleep": {"known": "bool，只有在描述明确出现床/客栈/厢房时才为 true",
                   "confidence": "float 0~1", "evidence": "str，必须逐字引用原文"},
-        "shop": {"known": "bool，只有在描述明确出现货架/买卖/老板并可以 list/buy 时才为 true",
-                 "confidence": "float 0~1", "evidence": "str，必须逐字引用原文"},
+        "shop": {"known": "bool，这里是做买卖的地方（店名/招牌/柜台/货架/老板招呼顾客/能 list 或 buy）就为 true；住户、空屋为 false",
+                 "confidence": "float 0~1", "evidence": "str，必须逐字引用原文",
+                 "how": "str，buy（可以买）/list（只能看）/none",
+                 "what": "str，卖什么", "needs_money": "bool"},
     },
     "npc": {
         "about": "str，对方在说什么事",
@@ -193,7 +195,7 @@ def _cache_get(kind, raw):
     try:
         from aqi.core import runtime
         import hashlib
-        h = hashlib.md5(("v6|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v7|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         return d.get(h)
     except Exception:
@@ -203,7 +205,7 @@ def _cache_put(kind, raw, out):
     try:
         from aqi.core import runtime
         import hashlib, time
-        h = hashlib.md5(("v6|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
+        h = hashlib.md5(("v7|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         d[h] = {"out": out, "ts": time.time()}
         d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < 86400}
