@@ -46,7 +46,8 @@ def compose():
     except Exception: pass
     try:
         from aqi.mind import selfstate
-        selfstate.tick(w, w.get("last_state") or {})
+        from aqi.social import qq_mind as _qm
+        selfstate.tick(w, w.get("last_state") or {}, group=_qm.latest_group())
         _sb = selfstate.brief()
     except Exception:
         _sb = ""

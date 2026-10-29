@@ -339,7 +339,8 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     try:
         from aqi.mind import selfstate as _ss
-        _ss.tick(world, st); world["self_brief"] = _ss.brief()
+        from aqi.social import qq_mind as _qm
+        _ss.tick(world, st, group=_qm.latest_group()); world["self_brief"] = _ss.brief()
     except Exception:
         world["self_brief"] = ""
     try:

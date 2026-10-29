@@ -105,7 +105,8 @@ def context(st, world):
         world["water_left"] = ""
     try:
         from aqi.mind import selfstate
-        selfstate.tick(world, st)
+        from aqi.social import qq_mind
+        selfstate.tick(world, st, group=qq_mind.latest_group())
         world["self_brief"] = selfstate.brief()
     except Exception:
         world["self_brief"] = ""

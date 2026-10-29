@@ -2576,3 +2576,24 @@ P1：
 - `aqi2/loop.py` 标注 TEST ONLY：生产无调用者；生产入口仍是 `brain.main via cli_brain`。
 - 新增 `test_pilot_disabled.py`；不再有独立 120s pilot 进程。
 - 验收：`ps` 无 pilot_loop；直接运行打印 disabled；预算不再增长。
+
+---
+
+## 123. P3-F：10 轮 live 验收（2026-10-29 11:20–11:24）
+
+### live 10 轮（手动 cli_brain，lease）
+- 无 `习惯：` 行；habit 不再抢跑。
+- 出现 `按计划（任务动作）：north/west` 与 `按计划（补水）：north/east`，plan 能执行后续步骤。
+- 任务侧：`ask Yang yongfu about 铁匠铺`、`list`、`buy Jitui`、`buy Shaodaozi` 等；任务未完成，但已有真实尝试，不再只是 fill/drink。
+- 最后一步 `look paizi → ask Liu zhuqian about 厢`；位置在票号。
+- 第 7 步 `buy` 有已知失败（`ok=False`），没有伪装成功。
+
+### 隐私/单心智
+- `qq_mind` 只剩 `1129808911`；无 `987654321`/空键。
+- `selfstate.qq_key=1129808911`；brain 回合不再把 group 清空（`refresh/brain/spontaneous` 传 `latest_group`）。
+- `pilot_loop` 无进程；`aqi2/loop.py` TEST ONLY。
+
+### 测试/预算
+- core 180/180；aqi2 98/98；health 九项全绿。
+- 游戏 `0.36/0.95`；聊天不设帽；试点预算停在历史 `0.438`，不再增长；合计 1.15 含历史 chat/pilot，不作为 MUD 闸门。
+- 未做：24h、QQ 延迟/气泡、完整任务交付；这些不属于 P3-F 本次验收。
