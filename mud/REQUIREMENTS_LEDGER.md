@@ -2523,3 +2523,24 @@ P1：
 ### 测试
 - core 180/180；aqi2 95 套全过（新增 scope/no_habit）。
 - health 九项全绿；实际群 `1129808911`；no-group selfstate `qq_key=""`。
+
+---
+
+## 120. P3-C0：未明谷特殊出口实验（2026-10-29 11:15）
+
+### live
+- 当前身体先在青石桥头；`north` 回未明谷。
+- 未明谷 `look`：`这里明显的方向有 south、west 和 east`；`look path`：`这是一段陡峭的山坡，应该可以向上攀爬出去。(climb up)`。
+- `up` → `什么？`；`climb up` → 反复“向上攀爬……”后 `什么？`；**`climb path` → 缓坡**（实际有效命令）。
+- 到缓坡后 `route.steps(缓坡, 铁匠铺)=[('north','集镇小道'),('west','铁匠铺')]`；说明路网在真实房间之间是通的，断点在未明谷的特殊出口。
+
+### 代码/数据
+- `map.json`：`未明谷|up -> 缓坡`，`edge_meta` 为 `unknown/stale`，`blocked` 于 11:12；`未明谷|north` 也被 blocked。
+- `learning.learn_move`：`climb...` 只要不含 `up` 就记成 `down`；`climb path` 会被误记方向，而不是记录实际命令。
+- `sync_exits` 只用 `look` 的普通 exits 校正，特殊命令 `climb path` 不在 exits 中，因此被标 blocked。
+- `route` 只按方向边搜索；特殊命令没有键，`未明谷 -> 铁匠铺` 为空。
+
+### 结论
+- 不是“她不会走路”，是**特殊出口被方向化/错误阻塞**。
+- P3-C 之前必须先做 P3-C0：用“实际命令 + 前后房间”记录特殊边，不把 `climb path` 猜成 `up/down`；`sync_exits` 不得因普通 exits 缺失而 block 已观测的特殊边；`plan` 要允许特殊命令步骤。
+- 不硬编码 `climb path` 或未明谷；从 `look path`/真实移动学习。
