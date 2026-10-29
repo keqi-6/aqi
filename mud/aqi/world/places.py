@@ -12,6 +12,7 @@ import json
 import time
 
 from aqi.core import store as S
+from aqi.memory import facade
 
 META_KEY = "place_meta"   # 兼容旧调用；新数据不再写它
 KINDS = ("water", "food", "sleep", "shop", "npc", "quest")
@@ -102,7 +103,7 @@ def learn(kind, room, source="observed", conf=0.7, evidence="", extra=None):
                    source or old.get("source") or "observed", time.time(), old["id"]))
         c.commit(); c.close()
         return True
-    S.put("facts", text, kind=PREFIX + kind, meta=meta, source=source or "observed",
+    facade.put("facts", text, kind=PREFIX + kind, meta=meta, source=source or "observed",
           conf=conf or 0.7, importance=0.6, world="mud")
     return True
 
@@ -121,7 +122,7 @@ def mark_denied(kind, room, why=""):
                              "denied_at": time.time()})
     if not rows:
         # 没有正向条目时留一条“这里不是”的记忆
-        S.put("facts", f"{room}：不能补水", kind=PREFIX + kind,
+        facade.put("facts", f"{room}：不能补水", kind=PREFIX + kind,
               meta={"room": room, "status": "denied", "deny_why": str(why)[:120],
                     "denied_at": time.time()},
               source="denied", importance=0.4, world="mud")

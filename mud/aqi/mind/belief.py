@@ -10,6 +10,7 @@ import time
 
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.memory import facade
 
 NS = "belief"
 LANDMARK = "landmark"
@@ -44,7 +45,7 @@ def observe(kind, key, n=1):
         meta["ts"] = ts
         S.set_meta(r["id"], meta)
         return {"n": meta["n"], "ts": ts}
-    S.put(NS, text, meta={"n": int(n), "ts": ts}, source="belief",
+    facade.put(NS, text, meta={"n": int(n), "ts": ts}, source="belief",
           importance=0.5, world="mud")
     return {"n": int(n), "ts": ts}
 
@@ -80,7 +81,7 @@ def note_landmark(room):
         if r:
             S.set_meta(r["id"], {"room": str(room), "ts": ts})
         else:
-            S.put(NS, LANDMARK, meta={"room": str(room), "ts": ts}, source="belief",
+            facade.put(NS, LANDMARK, meta={"room": str(room), "ts": ts}, source="belief",
                   importance=0.4, world="mud")
 
 

@@ -6,6 +6,7 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json, os, re, sqlite3, time
 from aqi.core import store as S
+from aqi.memory import facade
 from aqi.memory.action_words import expand
 
 NS = "skills"
@@ -39,7 +40,7 @@ def record(action, effect, ok):
                   (json.dumps(m, ensure_ascii=False), effect or kind,
                    max(0.1, min(1.0, 0.5 + 0.1 * (m.get("ok", 0) - m.get("fail", 0)))), time.time(), i))
         c.commit(); c.close(); return i
-    i = S.put(NS, action, kind=effect or "", world="mud",
+    i = facade.put(NS, action, kind=effect or "", world="mud",
               meta={"ok": 1 if ok else 0, "fail": 0 if ok else 1, "effect": effect or ""},
               conf=0.6 if ok else 0.4, importance=0.6)
     c.close(); return i
@@ -99,7 +100,7 @@ def import_legacy():
     n = 0
     for cmd, rec in d.items():
         if not isinstance(rec, dict): continue
-        i = S.put(NS, cmd, kind=rec.get("effect", ""), world="mud",
+        i = facade.put(NS, cmd, kind=rec.get("effect", ""), world="mud",
                   meta={"ok": rec.get("ok", 0), "fail": rec.get("fail", 0),
                         "effect": rec.get("effect", ""), "macro": rec.get("macro", "")},
                   importance=0.6)

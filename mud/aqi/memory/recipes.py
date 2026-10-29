@@ -4,6 +4,7 @@
 import sys, time
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.memory import facade
 from aqi.core.num import num
 
 NS = "recipes"
@@ -55,7 +56,7 @@ def save(name, purpose, steps, background=False, source="learn", pre=None, abs_s
         c.execute("UPDATE docs SET meta=?, importance=MAX(importance,0.7), status='active' WHERE id=?",
                   (json.dumps(meta, ensure_ascii=False), old["id"]))
         c.commit(); c.close(); return old["id"]
-    return S.put(NS, name, kind="recipe", meta=meta, importance=0.7, world="mud")
+    return facade.put(NS, name, kind="recipe", meta=meta, importance=0.7, world="mud")
 
 def all():
     import sqlite3, json

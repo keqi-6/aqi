@@ -12,6 +12,7 @@ import time
 
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.memory import facade
 
 NS = "self"
 TTL = 5.0
@@ -73,7 +74,7 @@ def _put_once(kind, text, meta=None):
     c.close()
     if r:
         return r[0]
-    return S.put(NS, key, kind=kind, meta=meta, source="narrative",
+    return facade.put(NS, key, kind=kind, meta=meta, source="narrative",
                  importance=0.7, world="")
 
 

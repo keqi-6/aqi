@@ -50,6 +50,7 @@ def reflect_turn(world, results, loc="", allout="", llm=None):
     if not isinstance(items, list):
         return None
     from aqi.core import store as S
+    from aqi.memory import facade
     wrote = []
     for it in items:
         if len(wrote) >= 3:
@@ -68,7 +69,7 @@ def reflect_turn(world, results, loc="", allout="", llm=None):
             kind = "event"
         meta = {"why": str(it.get("why") or "")[:80], "loc": str(loc or "")[:40],
                 "judge": "llm"}
-        i = S.put("events", t, kind=kind, meta=meta, source="llm.judge",
+        i = facade.put("events", t, kind=kind, meta=meta, source="llm.judge",
                   importance=imp, world="mud")
         if i:
             wrote.append({"id": i, "text": t, "importance": imp, "kind": kind})
@@ -81,6 +82,7 @@ def reflect_turn(world, results, loc="", allout="", llm=None):
 def _learn_items(d):
     """LLM 判断出的有效/无效行为：写 skills（计数兼容）与 lessons（有教训时）。"""
     from aqi.core import store as S
+    from aqi.memory import facade
     out = []
     for it in (d.get("learn") or [])[:4]:
         if not isinstance(it, dict):
@@ -96,11 +98,11 @@ def _learn_items(d):
         lesson = str(it.get("lesson") or "")[:80]
         meta = {"works": works, "lesson": lesson, "judge": "llm",
                 "ok": 1 if works else 0, "fail": 0 if works else 1}
-        S.put("skills", cmd, kind="llm", meta=meta, source="llm.judge",
+        facade.put("skills", cmd, kind="llm", meta=meta, source="llm.judge",
               conf=conf, importance=0.6, world="mud")
         out.append({"cmd": cmd, "works": works, "confidence": conf})
         if lesson:
-            S.put("lessons", f"{cmd}：{lesson}", kind="llm",
+            facade.put("lessons", f"{cmd}：{lesson}", kind="llm",
                   meta={"cmd": cmd, "reason": lesson, "judge": "llm"},
                   source="llm.judge", importance=0.55, world="mud")
     return out
@@ -134,6 +136,7 @@ def reflect_chat(lines, group="", private=False, llm=None):
     if not isinstance(items, list):
         return None
     from aqi.core import store as S
+    from aqi.memory import facade
     vis = "private" if private else "public"
     wrote = []
     for it in items[:2]:
@@ -148,7 +151,7 @@ def reflect_chat(lines, group="", private=False, llm=None):
             imp = 0.5
         meta = {"why": str(it.get("why") or "")[:80], "visibility": vis,
                 "group_id": group or None, "judge": "llm"}
-        i = S.put("events", t, kind=str(it.get("kind") or "event")[:20], meta=meta,
+        i = facade.put("events", t, kind=str(it.get("kind") or "event")[:20], meta=meta,
                   source="llm.judge", importance=imp, world="qq")
         if i:
             wrote.append({"id": i, "text": t, "importance": imp, "visibility": vis})

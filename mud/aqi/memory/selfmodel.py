@@ -49,7 +49,8 @@ def add(text, section="关于我这个人"):
     open(PATH, "w", encoding="utf-8").write(d)
     try:
         from aqi.core import store as S
-        S.put("self", text, kind="note", meta={"section": section}, importance=0.7)
+        from aqi.memory import facade
+        facade.put("self", text, kind="note", meta={"section": section}, importance=0.7)
     except Exception:
         pass
     return text

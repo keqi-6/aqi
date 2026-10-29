@@ -10,6 +10,7 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json
 from aqi.core import store as S
+from aqi.memory import facade
 
 NS = "actions"
 
@@ -40,14 +41,14 @@ def note(cmd, ok, output="", diff=None, kind="tried"):
         c.execute("UPDATE docs SET meta=?, conf=?, updated=? WHERE id=?", (json.dumps(m, ensure_ascii=False), conf, __import__("time").time(), owner["id"]))
         c.commit(); c.close()
         return owner["id"]
-    return S.put(NS, f"{cmd}（试过）", kind=kind, meta=meta, world="mud",
+    return facade.put(NS, f"{cmd}（试过）", kind=kind, meta=meta, world="mud",
                  conf=0.6 if ok else 0.35, importance=0.6)
 
 def learn_help(cmd, help_text):
     """help <cmd> 的产出：这是游戏自己告诉她的，比任何人的解释可靠。"""
     cmd = (cmd or "").strip().lower()
     if not cmd or len(help_text or "") < 10: return None
-    return S.put(NS, f"{cmd}（游戏说明）", kind="help",
+    return facade.put(NS, f"{cmd}（游戏说明）", kind="help",
                  meta={"cmd": cmd, "help": help_text[:500]}, conf=0.9, importance=0.8)
 
 def known():

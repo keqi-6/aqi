@@ -46,8 +46,9 @@ def save(facts, room=""):
     n = 0
     try:
         from aqi.core import store as S
+        from aqi.memory import facade
         for x in facts:
-            S.put("notes", x["text"], kind=x["kind"], importance=x.get("value", 0.5),
+            facade.put("notes", x["text"], kind=x["kind"], importance=x.get("value", 0.5),
                   meta={"room": room}, world="mud")
     except Exception:
         pass

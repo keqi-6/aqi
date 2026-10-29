@@ -4,6 +4,7 @@
 import sys, json
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.memory import facade
 
 NS = "lessons"
 REASONS = ["没有水源", "这里没有", "你不能", "什么？", "没有这样", "太累", "走不动",
@@ -19,7 +20,7 @@ def record(cmd, out, loc=""):
     cmd = str(cmd or "").strip()[:30]
     if not cmd: return None
     text = f"在{loc or '那儿'}做「{cmd}」不行：{_reason(out)}"
-    return S.put(NS, text, kind=cmd, meta={"cmd": cmd, "loc": loc, "reason": _reason(out)},
+    return facade.put(NS, text, kind=cmd, meta={"cmd": cmd, "loc": loc, "reason": _reason(out)},
                  importance=0.45, world="mud")
 
 def warn(cmd, loc=""):

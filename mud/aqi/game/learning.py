@@ -1,6 +1,7 @@
 """动作后的学习：只把可观测结果写回世界/技能，不做决策。"""
 import re
 import time
+from aqi.memory import facade
 
 FILL_OK = "装满清水"
 FILL_NO_WATER = ("没有地方可以装水", "这地方可没水")
@@ -182,7 +183,6 @@ def confirm_pending(world, st, now=None):
         except Exception:
             pass
         try:
-            from aqi.memory import facade
             facade.remember_action(ent.get("cmd", ""), ok=True, known=True,
                                    changes=res["changes"], loc=ent.get("loc") or "")
         except Exception:

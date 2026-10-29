@@ -1,6 +1,7 @@
 """知识层（统一存储的适配器）：对外 API 不变，底层写进 core.store 的 facts。"""
 import time
 from aqi.core import store as S
+from aqi.memory import facade
 
 def _supersede(topic, text):
     """同一话题的新事实，旧的就失效（Mem0 式覆盖）。"""
@@ -15,7 +16,7 @@ def _supersede(topic, text):
 def add(topic, text, source="推断", conf=None):
     conf = conf if conf is not None else (0.85 if any(k in str(source) for k in ("源码","实测","pkuxkx","xkx","观察")) else 0.5)
     _supersede(str(topic)[:40], text)
-    i = S.put("facts", text, kind=str(topic)[:40], source=source, conf=conf, importance=0.6, world="mud")
+    i = facade.put("facts", text, kind=str(topic)[:40], source=source, conf=conf, importance=0.6, world="mud")
     return {"id": i, "topic": topic, "text": text, "conf": conf} if i else None
 
 def search(query, k=3, min_conf=0.25, world="mud"):
@@ -50,7 +51,7 @@ def contradict(keyword, evidence=""):
 def invalidate(fact_id, reason="", new_text=None, source="实测"):
     S.invalidate(int(fact_id), reason)
     if new_text:
-        i = S.put("facts", new_text, kind="修正", source=source, conf=0.85)
+        i = facade.put("facts", new_text, kind="修正", source=source, conf=0.85)
         if i:
             import sqlite3
             c = sqlite3.connect(S.DB); c.execute("UPDATE docs SET supersedes=? WHERE id=?", (int(fact_id), i)); c.commit(); c.close()

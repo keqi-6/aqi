@@ -11,6 +11,7 @@ from aqi.core.paths import MUD
 import json, math, sqlite3, sys, time
 sys.path.insert(0, MUD + "")
 from aqi.core import store as S
+from aqi.memory import facade
 
 DECAY_DAYS = 14.0
 
@@ -81,8 +82,8 @@ def summarize_day(day=None, max_items=60, world="mud"):
     out = llmcfg.ask_system(sys_p, "\n".join(items), temp=0.3, max_tokens=300, module="memory_os")
     facts = [l.strip(" -·•") for l in out.splitlines() if len(l.strip()) > 4][:6]
     for f in facts:
-        S.put("facts", f, kind="整理", source="memory_os", conf=0.7, importance=0.7)
-        S.put("self", f, kind="insight", importance=0.65)
+        facade.put("facts", f, kind="整理", source="memory_os", conf=0.7, importance=0.7)
+        facade.put("self", f, kind="insight", importance=0.65)
     return facts
 
 def _world_of(i):
@@ -112,7 +113,7 @@ def promote(k=8, world="mud", dry=True):
     facts = [l.strip(" -·•") for l in out.splitlines() if len(l.strip()) > 4][:3]
     if not dry:
         for f in facts:
-            S.put("facts", f, kind="晋升", source="memory_os", conf=0.7, importance=0.75, world=world)
+            facade.put("facts", f, kind="晋升", source="memory_os", conf=0.7, importance=0.75, world=world)
         for _, r in picked:
             S.set_meta(r[0], {"promoted": True})
             S.set_meta(r[0], {"promoted_at": time.strftime("%m-%d %H:%M")})

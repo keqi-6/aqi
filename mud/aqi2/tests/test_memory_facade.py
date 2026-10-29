@@ -87,3 +87,31 @@ def test_recent_mixed_timestamp_types():
         r = S.recent("events", n=1)
         assert r and r[0]["id"] == new, r
     _with_db(go)
+
+
+def test_no_direct_put_outside_store_or_facade():
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+    bad = []
+    for dp, _, fs in os.walk(os.path.join(root, "aqi")):
+        if "/tests" in dp or "__pycache__" in dp:
+            continue
+        for f in fs:
+            if not f.endswith(".py"):
+                continue
+            p = os.path.join(dp, f)
+            if p.endswith(("/core/store.py", "/memory/facade.py")):
+                continue
+            if "S.put(" in open(p, encoding="utf-8").read():
+                bad.append(os.path.relpath(p, root))
+    assert not bad, bad
+
+
+def test_facade_has_generic_put():
+    from aqi.memory import facade
+    assert callable(getattr(facade, "put", None))
+
+
+if __name__ == "__main__":
+    test_no_direct_put_outside_store_or_facade()
+    test_facade_has_generic_put()
+    print("p4a facade write tests ok")

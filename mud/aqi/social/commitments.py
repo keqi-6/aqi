@@ -6,6 +6,7 @@
 """
 import sys
 import time
+from aqi.memory import facade
 
 sys.path.insert(0, "/opt/qqbot/mud")
 
@@ -128,7 +129,6 @@ def _emit_done(c, why, source):
         except Exception:
             pass
         try:
-            from aqi.memory import facade
             facade.remember_event(
                 "兑现承诺：" + str(c.get("what") or ""),
                 world=("mud" if source == "mud" else "qq"),

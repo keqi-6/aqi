@@ -12,6 +12,7 @@ import uuid
 
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.memory import facade
 
 NS = "intentions"
 
@@ -74,7 +75,7 @@ def _upsert(it):
     doc_status = "active" if meta.get("status") == "active" else "invalid"
     row = _find(iid=meta["id"])
     if not row:
-        i = S.put(NS, "intent:" + meta["id"], kind="intent", meta=meta,
+        i = facade.put(NS, "intent:" + meta["id"], kind="intent", meta=meta,
                   source=meta.get("source") or "self", importance=0.6, world="mud")
         if i and doc_status != "active":
             S.mark_status(i, doc_status, "intent:" + str(meta.get("status") or ""))

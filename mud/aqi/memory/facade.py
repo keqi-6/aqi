@@ -13,6 +13,14 @@ from aqi.core import store as S
 TYPES = ("events", "facts", "self", "notes", "people", "skills", "recipes")
 
 
+def put(ns, text, **kw):
+    """兼容旧适配器的统一写入口。
+
+    P4a 先保证“所有写入经过 facade”；typed API/scope/conflict 在 P4b 收口。
+    """
+    return S.put(ns, text, **kw)
+
+
 def _meta(base=None, **kw):
     m = dict(base or {})
     for k, v in kw.items():

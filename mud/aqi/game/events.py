@@ -1,4 +1,5 @@
 """动作后的事件发布：总线、工作区、情景记忆。"""
+from aqi.memory import facade
 def publish_action(world, ok, what, cmds, loc, allout=""):
     try:
         import bus
@@ -13,7 +14,6 @@ def publish_action(world, ok, what, cmds, loc, allout=""):
         pass
 def remember_results(world, results, loc=""):
     """逐命令写情景；旧 publish_action 的整轮聚合写退役，避免双写。"""
-    from aqi.memory import facade
     n = 0
     for r in (results or []):
         if not isinstance(r, dict):

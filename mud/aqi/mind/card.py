@@ -10,6 +10,7 @@ import time
 
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
+from aqi.memory import facade
 
 NS = "self"
 TTL = 5.0
@@ -54,7 +55,7 @@ def _put(kind, key, meta):
     if r:
         S.set_meta(r[0], meta)
         return r[0]
-    return S.put(NS, key, kind=kind, meta=meta, source="card", importance=0.7, world="")
+    return facade.put(NS, key, kind=kind, meta=meta, source="card", importance=0.7, world="")
 
 
 def load():
