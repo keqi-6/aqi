@@ -179,6 +179,21 @@ class PersonaLive(Star):
                     parts = ["【你在哪】你只有一个自己：身体在江湖，朋友在 QQ。人过不去，路不能互用；但记忆和心情是同一个你的。"]
             except Exception:
                 parts = []
+            _p3_screen = False
+            try:
+                _p3_on = str(os.environ.get("AQI_P3_SCREEN", "0")).strip().lower() in (
+                    "1", "true", "yes", "on")
+                _p3_allow = [x.strip() for x in
+                             str(os.environ.get("AQI_P3_SCREEN_GROUPS", "")).split(",") if x.strip()]
+                _gid_p3 = str(event.get_group_id() or "")
+                if _p3_on and _gid_p3 and (not _p3_allow or _gid_p3 in _p3_allow):
+                    from aqi.social import qq_prompt as _qp
+                    from aqi.social import qq_surface_shadow as _surf
+                    _snap = _surf.snapshot("qq:group:" + _gid_p3, n=12)
+                    parts.append(_qp.screen_block(_snap, event.message_str or "", "群聊"))
+                    _p3_screen = True
+            except Exception:
+                pass
             try:
                 from aqi.social import safety as _sf
                 _flags = _sf.inspect(event.message_str or "")
@@ -293,14 +308,15 @@ class PersonaLive(Star):
                 if _gs: parts.append("【本群语感】" + _gs)
             except Exception:
                 pass
-            try:
-                import bus as _bus
-                from aqi.social import ambient as _amb
-                rows = _amb.pick(event.get_group_id(), window=10, batch=4)
-                if rows:
-                    parts.append("【刚才群里】\n" + "\n".join(rows))
-            except Exception:
-                pass
+            if not _p3_screen:
+                try:
+                    import bus as _bus
+                    from aqi.social import ambient as _amb
+                    rows = _amb.pick(event.get_group_id(), window=10, batch=4)
+                    if rows:
+                        parts.append("【刚才群里】\n" + "\n".join(rows))
+                except Exception:
+                    pass
             try:
                 import sys as _s2
                 if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
