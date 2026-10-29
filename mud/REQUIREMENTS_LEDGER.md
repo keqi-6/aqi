@@ -2874,3 +2874,22 @@ P1：
 - 旧 world plan 无 origin/version，仍会在 age>1200 或 exit 不符时清；新 plan 强校验。
 - `shop_fail` 只记录，不自动换店；LLM 下轮决定。
 - 回滚：revert `plan.py`/`turn.py`/`reflexes.py`/`context_learning.py`/`mind.py` + 测试。
+
+---
+
+## 134. P4-F/P4-G 进度：24h 窗口已起，10 轮 live 已跑（2026-10-29 13:07）
+
+### P4-F
+- 24h 窗口起点：`2026-10-29 13:04:48`，起点房间铁匠铺；标记 `/tmp/aqi_p4f_window.json`。
+- 起点 health 全绿；旧 cycle 不算窗口内证据。
+- 10s：上一轮 6 条私聊 6.1–9.3s，全 <10s。
+- 气泡：群 `max_segments=2`；私聊 `private_max_segments=0`（用户确认不限）。
+- **24h 尚未完成**；必须等窗口结束再判。
+
+### P4-G（部分）
+- 手动 `cli_brain --steps 10` 完成，rc=0，日志 `/tmp/p4g_10live.log`。
+- 10 轮无 `习惯：` 行；无计划抢跑。
+- 第 5 步 `buy gangjian` 失败（ok=False）；`shop_fail` 已记录铁匠铺/gangjian，不伪装成功。
+- 10 轮后世界在杂货铺，水 0/食物 13，quest 未完成；没有声称任务完成。
+- 5 条私聊验收未做：需要真实 owner 私聊，不用旧 11:57 记录冒充。
+- 未做：回滚演练、最终 24h 判定。
