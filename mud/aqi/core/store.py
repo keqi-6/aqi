@@ -120,8 +120,11 @@ def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect"), world=None,
     args = [ns]
     if world:
         sql += " AND (world=? OR world='')"; args.append(world)
-    if visibility == "public":
-        # 默认 public：排除显式 private；无标签的旧记忆仍可见（T8 后续回填）
+    if visibility == "public_strict":
+        # 群聊/外部可见：只读显式 public；NULL 是历史未分类，不能默认公开。
+        sql += " AND json_extract(meta,'$.visibility') = 'public'"
+    elif visibility == "public":
+        # 兼容旧调用：public 包含无标签；群聊路径应使用 public_strict。
         sql += " AND (json_extract(meta,'$.visibility') IS NULL OR json_extract(meta,'$.visibility') != 'private')"
     rows = c.execute(sql, args).fetchall()
     c.close()

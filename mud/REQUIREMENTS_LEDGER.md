@@ -2770,3 +2770,28 @@ P1：
 - 旧 summary 仍全局，但插件不读；C5 隔离/迁移。
 - `people.get` 关系温度仍全局（产品未定）；C4 只处理文本 facts。
 - 回滚：revert 插件 facts 注入块 + `_ck` 初始化；不影响 C2/C3。
+
+---
+
+## 130. P4-C5：store unknown 隔离（public_strict）（2026-10-29 13:12）
+
+### 来源
+- QQ store：private 31、public 75、unknown 196；旧 `store.query(visibility="public")` 仍读 unknown。
+- P4-C2/C3 只切断新写；C5 隔离旧检索路径。
+- 实际 row 8296 `关于柯祁...女澡堂...` visibility=NULL，群 recall 可读。
+
+### 实现
+- `store.query` 新增 `visibility="public_strict"`：只 `json_extract(meta,'$.visibility')='public'`。
+- 旧 `visibility="public"` 保持兼容（含 unknown），避免 MUD/内部调用断。
+- `memories.recall(allow_private=False)` 改用 `public_strict`；群聊 chat_memory 走此路径。
+- 不批量改 196 条数据；unknown 留待人工回填/清理。
+
+### 测试
+- `test_visibility_strict.py`：temp DB public/private/unknown；strict 只 public；memories 群路径不读 unknown。
+- core 180/180；aqi2 105/105。
+- 未做：196 条逐条回填；只做检索隔离。
+
+### 边界
+- MUD/管理路径仍可 `visibility=None`，不受影响。
+- private 仍只对私聊/管理可见；C6 处理工具/日志。
+- 回滚：revert `store.py`/`memories.py` + 测试；数据不动。
