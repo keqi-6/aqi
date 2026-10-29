@@ -4644,3 +4644,26 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - persona 仍内联 selfstate.recent_game/card/style/surface/memories.latest；
 - 私聊/群聊可见性、§143 同日旧消息真机回归；
 - P5 整体未完成。
+
+---
+
+## 207. P5c 收口：剩余只读上下文（2026-10-29 20:59–21:01）
+
+### 实现（commit a514401）
+- `qq_context.recent_game_view/card_view/style_view/memory_latest`；
+- persona_live 删除内联 selfstate.recent_game、card、style、memories.latest；
+- 只读视图；surface.note 等写副作用未动。
+
+### 验证
+- core 178/178；aqi2 155 套 0 失败；
+- host md5 `6fa11a8e…`；AstrBot 21:00:54 重载成功；
+- health 九项绿。
+
+### P5c 状态
+- person/group/workspace/practices、state/card/style/memory 读视图均收进 qq_context；
+- route→policy→mark 由 qq_delivery.prepare；reconcile 由 qq_delivery.reconcile（§143 0.8s 未删）；
+- **P5c 完成**。
+
+### P5 未完成
+- 真实 QQ 私聊/群聊入站消息未出现，可见性/空行/段落/§143 同日旧消息真机回归未做；
+- 不能标 P5/总目标完成。
