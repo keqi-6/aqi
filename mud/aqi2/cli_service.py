@@ -3,8 +3,6 @@ import argparse, fcntl, json, os, socket, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from aqi2.transport import MudCLI, BodyDisconnected
 from aqi2.observe import parse
-from aqi2 import persist, learn
-from aqi2.result import judge
 from aqi2 import catalog
 from aqi.core import driver
 
@@ -63,8 +61,11 @@ def _parse_requested(req):
 
 
 def _effective_persist(req):
-    # 跳过解析就没有 Observation 可持久化；不能写半个 world
-    return _persist_requested(req) and _parse_requested(req)
+    """P1：服务只做传输；world 只由 brain/reducer 写，任何客户端都不再持久化。
+
+    保留函数签名，避免旧调用方 import 失败；返回值恒为 False。
+    """
+    return False
 
 
 _WAKE_PAT = ("告诉你", "攻击你", "打中", "向你发难", "对你喝道", "对你说道")
@@ -148,9 +149,7 @@ def serve(sock_path=SOCK):
                             "parsed": {}, "error": "", "persisted": False, "throttled": True}
                     conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
                     continue
-                do_persist = _effective_persist(req)
                 do_parse = _parse_requested(req)
-                before = persist.current()
                 try:
                     raw = cli.send(cmd, timeout=float(req.get("timeout") or 15))
                 except BodyDisconnected as be:
@@ -171,31 +170,11 @@ def serve(sock_path=SOCK):
                     obs = None
                     resp = {"cmd": cmd, "raw": raw, "parsed": {}, "error": "",
                             "parse_skipped": True}
-                if do_persist:
-                    try:
-                        persist.record(obs, merge_map=True)
-                        resp["persisted"] = True
-                    except Exception as pe:
-                        # 命令本身仍返回；持久化失败必须显式暴露，不静默吞掉
-                        resp["persisted"] = False
-                        resp["persist_error"] = f"{type(pe).__name__}: {pe}"
-                    after = persist.current() or before
-                    res = judge(cmd, before, after, raw)
-                    resp["action"] = {"ok": res.ok, "known": res.known,
-                                      "error": res.error, "changes": res.changes}
-                    try:
-                        resp["learned"] = bool(learn.record_action(res, raw))
-                        if str(cmd).strip().lower() == "help" or str(cmd).strip().lower().startswith("help "):
-                            resp["help_learned"] = bool(learn.record_help(cmd, raw))
-                    except Exception as le:
-                        resp["learned"] = False
-                        resp["learn_error"] = f"{type(le).__name__}: {le}"
-                else:
-                    # 驱动方（brain/turn）自己写 world 并学习；服务只做传输
-                    resp["persisted"] = False
-                    resp["persist_skipped"] = True
-                    resp["action"] = {"ok": False, "known": False, "error": "", "changes": {}}
-                    resp["learned"] = False
+                # P1：服务只做传输；world 只由 brain/reducer 写
+                resp["persisted"] = False
+                resp["persist_skipped"] = True
+                resp["action"] = {"ok": False, "known": False, "error": "", "changes": {}}
+                resp["learned"] = False
                 conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
             except Exception as e:
                 try: conn.sendall((json.dumps({"error": f"{type(e).__name__}: {e}"}) + "\n").encode())

@@ -74,7 +74,7 @@ def _ts_state(st):
 def _merge_world(cur, fresh):
     """brain 只写自己这一回合的字段；不整文件覆盖别的写者。
 
-    保留：更新的观测时间/来源、更新的 last_state、last_proactive_ts、
+    保留：更新的观测时间/来源、更新的 last_state、
     command_log/help_cache 里更新的条目。
     """
     cur = dict(cur or {})
@@ -85,9 +85,6 @@ def _merge_world(cur, fresh):
         out["last_observed_at"] = cur.get("last_observed_at")
         if cur.get("last_observation_source"):
             out["last_observation_source"] = cur.get("last_observation_source")
-    # 主动发言时间只增不减
-    out["last_proactive_ts"] = max(float(cur.get("last_proactive_ts") or 0),
-                                   float(out.get("last_proactive_ts") or 0))
     # 状态帧：用观测时间更新的一帧
     if _ts_state(cur.get("last_state")) > _ts_state(out.get("last_state")):
         out["last_state"] = cur.get("last_state")

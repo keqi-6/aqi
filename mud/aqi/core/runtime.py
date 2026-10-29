@@ -40,6 +40,7 @@ FILES = {
     "room_visits": "room_visits.json",
     "sip_gain": "sip_gain.json",
     "food_gain": "food_gain.json",
+    "proactive": "proactive.json",
 
 }
 

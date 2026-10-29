@@ -67,7 +67,8 @@ def main():
     h = time.localtime().tm_hour
     if QUIET[0] <= h < QUIET[1]:
         return "安静时段"
-    if time.time() - w.get("last_proactive_ts", 0) < MIN_GAP:
+    _p = runtime.load("proactive", {}) or {}
+    if time.time() - float(_p.get("ts") or 0) < MIN_GAP:
         return "还没到想说话的时候"
     try:
         from aqi.social import affect
@@ -97,7 +98,7 @@ def main():
     try:
         from aqi.core import driver as _driver
         if not _driver.held():
-            runtime.update("world", lambda x: {**x, "last_proactive_ts": time.time()})
+            runtime.update("proactive", lambda x: {**x, "ts": time.time()})
     except Exception:
         pass
     try:

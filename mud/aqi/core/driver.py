@@ -1,7 +1,8 @@
 """单驱动者租约：同一时刻只允许一个进程写 world / 驱动 MUD。
 
-只做本地 advisory lock，不涉及业务；cli_brain 持锁，cli_service 在
-persist=True 时拒绝直接命令，spontaneous 在持锁时跳过 world 写。
+只做本地 advisory lock，不涉及业务；cli_brain 持锁。cli_service 只做传输、
+不再持久化；写命令仍要求租约 token。spontaneous 只写独立的 proactive 运行态。
+
 """
 import fcntl
 import os
