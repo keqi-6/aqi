@@ -3628,3 +3628,23 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 ### 未完成
 - `understand` 仍是唯一语义层；`aqi2/observe` 只服务手动观测，不再进 live 决策。
 - 解析“三套”里的 `aqi/body/parse`（数值/格式）保留，属于协议解析。
+
+---
+
+## 164. 架构收敛 ⑤：NPC 路线不再自动变成她的指引（2026-10-29 16:19）
+
+### 架构归属
+- 层：决策层（`reflexes` 前置执行）+ 心智（guidance 状态机）。
+- 判定：plan/follow 是“她已承诺的动作”，保留；唯一真正“程序替她决定”的是
+  `action_runner` 里 NPC 回答自动 `guidance.learn_from_answer`。
+- 复用：guidance 解析逻辑抽成 `parse_hint`；`learn_from_answer` 仅在显式决定时调用。
+- 不新增模块/表。
+
+### 实现
+- `guidance.parse_hint`：只解析成“听说”（steps/target/confidence/source），不 start。
+- `action_runner` 删除自动 start，改为写 `world["route_hint"]`；走不走由 LLM 决定
+  （ctx/记忆里能看到）。
+- 测试 `test_route_hint` 2 条（听说不 active；action_runner 不含 learn_from_answer）。
+
+### 验证
+- core/aqi2 全量待确认；live 待看问路后是否不再自动走。

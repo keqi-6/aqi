@@ -88,9 +88,11 @@ def run_commands(cmds, st, world, send, observe):
                 from aqi.social import npc_ask
                 npc_ask.parse(_npc, _topic, _o)
                 try:
+                    # NPC 口述路线是“听说”，不是她的决定：记下来，走不走由 LLM 定
                     from aqi.mind import guidance
-                    if not guidance.active(world):
-                        guidance.learn_from_answer(world, _o, st)
+                    _hint = guidance.parse_hint(_o, st, world)
+                    if _hint:
+                        world["route_hint"] = _hint
                 except Exception:
                     pass
                 try:

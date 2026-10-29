@@ -82,8 +82,8 @@ def note(world, ok, why=""):
     world[KEY] = g
     return g
 
-def learn_from_answer(world, text, state=None):
-    """NPC 答案里如果有两步以上方向词，才当作路线指引。"""
+def parse_hint(text, state=None, world=None):
+    """NPC 口述路线 → 只是“听说”（steps/target），不建立执行中的指引。"""
     import re
     t = str(text or "")
     dirs = re.findall(r"(north|south|east|west|up|down|东|南|西|北|左|右)", t, re.I)
@@ -92,7 +92,18 @@ def learn_from_answer(world, text, state=None):
         from aqi.mind import understand
         u = understand.parse("directions", t, state or {}, world)
         if u and u.get("steps"):
-            return start(world, u["steps"], u.get("target") or "", "npc", u.get("confidence") or 0.5)
+            return {"steps": u["steps"], "target": u.get("target") or "",
+                    "confidence": u.get("confidence") or 0.5,
+                    "source": "npc", "ts": time.time()}
     except Exception:
         pass
+    return None
+
+
+def learn_from_answer(world, text, state=None):
+    """显式调用才建立指引（由她自己决定走这条路线时）。"""
+    h = parse_hint(text, state, world)
+    if h:
+        return start(world, h["steps"], h.get("target") or "", "npc",
+                     h.get("confidence") or 0.5)
     return None
