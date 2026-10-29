@@ -2299,3 +2299,20 @@ Host/QQ：
 - 还没有 addressed/private 入站→出站，所以 `qq_latency` 无新样本，p95 仍旧 n=52。
 
 P0 仍需下一轮 daemon 验证不再误封；P3-F 未满 24h。
+
+---
+
+## 112. P1 私聊限流修复（2026-10-29）
+
+真实现场：
+- 4 条 private addressed 入站，仅 1 条 out；日志 `间隔太短`/`每小时上限`；
+- `qq_sent["private:1234567890"]` 已有 2 次（1h 前 + 刚才），触发 `per_hour=2`；
+- 用户指出“私聊像受群聊限制”。
+
+修复（commit `2a76e5a`）：
+- `qq_policy.allow(private:*, proactive=False)` 不再套 group 的 `min_interval/per_min/per_hour`；
+- 主动私聊仍受限；群聊限流不变；
+- 更新旧 `test_qq_private_policy`，新增 `test_private_not_group_capped`；
+- AstrBot reload 23027；新 private in→out，latency **3.59s**，无 drop。
+
+验证：`177/177` + aqi2 **81 套**；p95 旧值仍 10.52（n=57），需更多新样本。
