@@ -4459,3 +4459,32 @@ dest 建立 plan 时 origin=出发房间；走完第一步后 origin 仍旧，`p
 ### 未决
 - 地图坏边：需要游戏内实验确认真实命令（climb up/down/别的），再修 map.json；
 - P5c persona_live context 仍第二套。
+
+---
+
+## 199. P5c：QQ 状态锚点/群前情只读包（2026-10-29 20:33–20:36）
+
+### 来源
+大 M0 v3 P5/ADR-E；用户 10-29 00:07（同一心智/标签）、10-27 19:41（两个世界不硬强制）。
+
+### 现场
+`persona_live:189-222` 自己从 `selfstate.now()/recent_game/group_memory` 拼
+`【状态锚点】/【群里的前情】`；与 `refresh.social`/`mind._qq_view` 不共用来源。
+
+### 实现（commit bc30b4a）
+- 新增 `aqi.social.qq_context.game_anchor/group_note`：只读 selfstate/group_memory；
+  fresh 时观测优先；stale 明示“未知（最后看到：…）”；
+- `persona_live` 改调；
+- 不动 §143、输出契约、route、chat_summary 写入（写摘要仍有副作用）。
+
+### 验证
+- core 178/178；aqi2 154 套 0 失败；
+- host md5 `bc2a05b1…`；AstrBot 20:35:29 重载成功；
+- 重载后尚无真实 QQ 消息经过新 block（未伪造）。
+
+### 未完成（P5c/P5）
+- `persona_live` 仍自己拉 `chat_summary/people/workspace/practices/mindreading`，
+  这些还没进 ContextPack；
+- route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机、§143 同日旧消息回归未做；
+- 因此 P5 整体未完成。
+- P6b 的 test_watchdog 去 sleep 修复单独 commit 8076153。
