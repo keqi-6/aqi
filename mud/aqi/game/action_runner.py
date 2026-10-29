@@ -20,6 +20,38 @@ def _record_npc_hint(world, nu, place):
 def _needs_full(cmd):
     return str(cmd or "").strip().split()[0].lower() in _FULL_VERBS
 
+
+def _apply_confirmed(results, conf):
+    """把已确认的结果贴回同一回合里对应的 pending 条目（按字段+时间）。"""
+    for pr in (results or []):
+        if not pr.get("pending"):
+            continue
+        hit = next((x for x in (conf or [])
+                    if x.get("field") == pr.get("pending_field")
+                    and abs(float(x.get("at") or 0)
+                            - float(pr.get("pending_at") or 0)) < 1e-6), None)
+        if hit:
+            pr.update({"ok": hit["ok"], "known": hit["known"],
+                       "pending": False, "changes": hit.get("changes") or {}})
+    return results
+
+
+def _baseline_with_confirmed(prev, conf):
+    """后一条命令的 judge 基线要补上已确认的效果，避免抢前一条的 delta。"""
+    if not conf:
+        return prev
+    out = dict(prev or {})
+    hp = dict(out.get("hp_num") or {})
+    for c in conf:
+        for field, pair in (c.get("changes") or {}).items():
+            try:
+                hp[field] = pair[1]
+                out[field] = pair[1]
+            except Exception:
+                pass
+    out["hp_num"] = hp
+    return out
+
 def run_commands(cmds, st, world, send, observe):
     from aqi.game.result import judge
     allout = ""
@@ -32,7 +64,29 @@ def run_commands(cmds, st, world, send, observe):
             after, _ = observe(full=_needs_full(c))
         except Exception:
             after = prev
-        _r = judge(c, prev, after, _o)
+        try:
+            from aqi.game.learning import confirm_pending
+            _conf = confirm_pending(world, after)
+        except Exception:
+            _conf = []
+        if _conf:
+            _apply_confirmed(results, _conf)
+        _judge_prev = _baseline_with_confirmed(prev, _conf)
+        _r = judge(c, _judge_prev, after, _o)
+        _pending = False
+        _pfield, _pat = "", 0.0
+        if (not _r.known) and not _r.error:
+            # 当轮没有可判 delta：喝/吃先记 pending，下一帧新鲜 hp 再确认。
+            # 不在这里判成功；也不把“没看到变化”写成失败。
+            try:
+                from aqi.game.learning import effect_field, queue_confirm
+                if effect_field(c):
+                    _ent = queue_confirm(world, c, prev)
+                    if _ent:
+                        _pending = True
+                        _pfield, _pat = _ent["field"], _ent["at"]
+            except Exception:
+                _pending = False
         try:
             from aqi.game.learning import learn_trade
             learn_trade(world, prev, after, c)
@@ -46,6 +100,8 @@ def run_commands(cmds, st, world, send, observe):
         except Exception:
             pass
         results.append({"cmd": c, "ok": _r.ok, "known": _r.known, "error": _r.error,
+                        "pending": _pending,
+                        "pending_field": _pfield, "pending_at": _pat,
                         "changes": _r.changes, "raw": (_o or "")[-500:]})
         prev = after
         # 通用出口校正：动作后 look 的 exits 决定边是否仍可用；不写死门/方向/秒数
@@ -144,5 +200,32 @@ def run_commands(cmds, st, world, send, observe):
                 actions.learn_help(c.split()[1], allout)
             except Exception:
                 pass
+    # 回合末的“回头看一眼”：只有喝/吃还没确认时才补一次真实观测。
+    # 这不是等待，也不是替她行动；效果本来要在心跳/下一帧才看得见。
+    if (any(r.get("pending") for r in (results or []))
+            and isinstance(prev, dict) and "body_fresh" in prev):
+        try:
+            from aqi.game.learning import confirm_pending
+            if prev.get("body_fresh"):
+                # 最后一条命令的观测已经是新鲜帧：直接用它确认，别再读一次 hp。
+                _settle = prev
+                _confirmed = confirm_pending(world, _settle)
+            else:
+                _settle, _ = observe(full=False)
+                _confirmed = confirm_pending(world, _settle)
+            _apply_confirmed(results, _confirmed)
+            for _pr in results:
+                if not _pr.get("pending"):
+                    continue
+                # 还没新鲜帧：继续等下一轮；若同字段已被后来的动作顶掉，
+                # 这条就不再确认（按未知收尾，不重复学习）。
+                from aqi.game.learning import PENDING_CONFIRM
+                _nowp = ((world or {}).get(PENDING_CONFIRM) or {}).get(
+                    _pr.get("pending_field")) or {}
+                if str(_nowp.get("at") or "") != str(_pr.get("pending_at") or ""):
+                    _pr.update({"pending": False})
+            prev = _settle
+        except Exception:
+            pass
     before = prev
     return before, allout, results

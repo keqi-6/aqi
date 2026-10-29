@@ -106,6 +106,95 @@ def learn_trade(world, before, after, cmd):
 MOVE_PENDING = "pending_move"
 MOVE_PENDING_TTL = 90.0
 
+# 身体效果动作（喝/吃）当轮读不到新鲜 hp 时，先记 pending；
+# 下一帧 body_fresh 且 body_at 比动作新，再按 delta 确认。
+PENDING_CONFIRM = "pending_confirm"
+PENDING_CONFIRM_TTL = 1800.0
+EFFECT_FIELDS = {"drink": "water", "he": "water", "eat": "food"}
+
+
+def effect_field(cmd):
+    """这条命令影响身体哪个字段；只认喝/吃，不猜别的。"""
+    head = str(cmd or "").strip().split()[0].lower() if str(cmd or "").strip() else ""
+    return EFFECT_FIELDS.get(head, "")
+
+
+def queue_confirm(world, cmd, before, now=None):
+    """当轮没有可判 delta：记下动作前的字段值，等下一帧新鲜观测。
+
+    同一字段只保留最新一条：旧条目不再确认，避免两次喝水被合并学习。
+    """
+    field = effect_field(cmd)
+    if not field:
+        return None
+    hp = dict((before or {}).get("hp_num") or {})
+    val = hp.get(field)
+    if val is None:
+        return None
+    now = time.time() if now is None else now
+    pend = dict((world or {}).get(PENDING_CONFIRM) or {})
+    ent = {"cmd": str(cmd)[:40], "field": field, "value": int(val),
+           "at": now, "loc": str((before or {}).get("location") or "")[:40]}
+    pend[field] = ent
+    world[PENDING_CONFIRM] = pend
+    return ent
+
+
+def confirm_pending(world, st, now=None):
+    """下一帧新鲜观测到了：按字段 delta 确认 pending；不写假成功。"""
+    pend = dict((world or {}).get(PENDING_CONFIRM) or {})
+    if not pend:
+        return []
+    now = time.time() if now is None else now
+    body_at = float((st or {}).get("body_at") or 0)
+    fresh = bool((st or {}).get("body_fresh"))
+    out = []
+    changed = False
+    for field, ent in list(pend.items()):
+        try:
+            age = now - float(ent.get("at") or 0)
+        except Exception:
+            age = PENDING_CONFIRM_TTL + 1
+        if age > PENDING_CONFIRM_TTL:
+            pend.pop(field, None); changed = True
+            continue
+        if not fresh or body_at <= float(ent.get("at") or 0):
+            continue
+        cur = ((st or {}).get("hp_num") or {}).get(field)
+        try:
+            before_v = int(ent.get("value"))
+            delta = int(cur) - before_v
+        except Exception:
+            continue
+        if delta <= 0:
+            # 新鲜帧也没涨：未知，不是失败；丢弃且不学习
+            pend.pop(field, None); changed = True
+            out.append({"cmd": ent.get("cmd", ""), "ok": False, "known": False,
+                        "pending": False, "changes": {},
+                        "field": field, "at": ent.get("at")})
+            continue
+        res = {"cmd": ent.get("cmd", ""), "ok": True, "known": True,
+               "pending": False, "changes": {field: (before_v, int(cur))},
+               "field": field, "at": ent.get("at")}
+        try:
+            from aqi.memory import actions as _actions
+            _actions.note(ent.get("cmd", ""), True, "", res["changes"])
+        except Exception:
+            pass
+        try:
+            from aqi.memory import facade
+            facade.remember_action(ent.get("cmd", ""), ok=True, known=True,
+                                   changes=res["changes"], loc=ent.get("loc") or "")
+        except Exception:
+            pass
+        pend.pop(field, None); changed = True
+        out.append(res)
+    if changed:
+        # brain._merge_world 是合并语义：pop 删不掉磁盘旧键（见 guidance.clear 同款教训）。
+        # 所以留空 tombstone，下一次读到的就是“没有待确认”。
+        world[PENDING_CONFIRM] = pend if pend else {}
+    return out
+
 
 def _consume_pending_move(world, loc, now):
     """上一轮没等到落地的特殊移动（climb 有 busy 延迟），这一轮观测到换房才落边。

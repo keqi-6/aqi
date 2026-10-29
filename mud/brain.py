@@ -169,6 +169,12 @@ REG = Registry().load({"store": None})
 
 def _observe_ctx(world, skills):
     st, _ = observe()
+    # 上一轮喝/吃没读到新鲜 hp 的，等这一帧再确认；确认不了就继续等/过期。
+    try:
+        from aqi.game.learning import confirm_pending
+        world["confirmed"] = confirm_pending(world, st)
+    except Exception:
+        world["confirmed"] = []
     if st.get("location") in (None, "", "未知"):
         st["location"] = world.get("last_known_location") or "未知"
     else:
