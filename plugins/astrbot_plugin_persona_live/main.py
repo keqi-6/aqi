@@ -207,8 +207,13 @@ class PersonaLive(Star):
                 pass
             try:
                 from aqi.social import chat_summary as _cs
-                _cs.add(event.get_sender_id(), event.get_sender_name() or "", event.message_str or "")
-                _sum = _cs.get(event.get_sender_id())
+                import bus as _bus
+                _gid_cs = event.get_group_id() or ""
+                _ck = _bus.conversation_key(_gid_cs, private=not bool(_gid_cs),
+                                            peer_id=event.get_sender_id())
+                _cs.add(event.get_sender_id(), event.get_sender_name() or "",
+                        event.message_str or "", key=_ck)
+                _sum = _cs.get(event.get_sender_id(), _ck)
                 if _sum: parts.append("【关于他】" + _sum)
             except Exception:
                 pass

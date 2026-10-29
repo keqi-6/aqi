@@ -2694,3 +2694,28 @@ P1：
 - 旧 458 条无标签事件不回填成具体 group/private；P4-C5 统一隔离/回填。
 - 未改 Envelope/route；P4-C4 再做 scope gate。
 - 回滚：单独 revert `bus.py` + 插件两行 + 测试；不影响 qq_mind。
+
+---
+
+## 127. P4-C2：chat_summary 按 conversation_key 分桶（2026-10-29 13:00）
+
+### 来源
+- P4-C1 已给 bus/插件带 `conversation_key`（`5ff3d93`）。
+- 隐私审查：`chat_summary` 只按 uid，群/私聊混 buffer；C2 是第一个消费点。
+- S3 2026-10-29 00:07 同一套心智/标签。
+
+### 实现
+- `chat_summary.add(uid,name,text,key="")`：scope=`key`；无 key 归 `legacy:<uid>`，不冒充具体群/私聊。
+- buffer 按 scope；摘要存 `chat_summary[scope]`，`get(uid,key)` 只读同 scope。
+- `_update` 不再写 `people.set_summary`，不再写无 visibility 的 `memories.remember`；C3 再拆 people facts。
+- 插件：入站用 `bus.conversation_key`，`add/get` 都带同 key。
+
+### 测试
+- `test_chat_summary_scope.py`：同 uid 两 key 分 buffer；`get` 不回退全局 people；旧 add 归 legacy。
+- core 180/180；aqi2 103/103。
+- 未测：真实满 10 条后的 LLM 摘要（不 mock 模型）；C3/G 再验。
+
+### 边界
+- 旧 `people.summary` 仍在文件中，但插件不再通过 `chat_summary.get` 注入；C3 迁移/隔离。
+- 旧 `chat_buffer` 的 uid 键保留，不自动改成 key；C5 清理/隔离。
+- 回滚：revert `chat_summary.py` + 插件 key 两行 + 测试；旧 people 不动。
