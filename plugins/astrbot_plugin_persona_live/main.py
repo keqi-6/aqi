@@ -635,7 +635,8 @@ class PersonaLive(Star):
                         _ev.clear()
                         try:
                             await asyncio.wait_for(_ev.wait(), timeout=0.8)
-                        except asyncio.TimeoutError:
+                        except (asyncio.TimeoutError, asyncio.CancelledError):
+                            # 等待新消息被取消（会话切换/重载）也要安静收尾，不冒 ERRO
                             pass
                         _rows_r = _bus_r.recent(600, "qq", n=80)
                         _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)

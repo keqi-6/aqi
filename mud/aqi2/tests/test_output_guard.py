@@ -37,6 +37,13 @@ def test_only_worldguard_triggers_rewrite():
     assert '_bad = bool(_bc.get("violation"))' in src
 
 
+def test_wait_catches_cancelled():
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
+                     "astrbot_plugin_persona_live", "main.py")
+    src = open(p, encoding="utf-8").read()
+    assert "except (asyncio.TimeoutError, asyncio.CancelledError):" in src
+
+
 def test_plugin_validates_rewrite():
     p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
                      "astrbot_plugin_persona_live", "main.py")
@@ -47,6 +54,7 @@ def test_plugin_validates_rewrite():
 
 if __name__ == "__main__":
     test_only_worldguard_triggers_rewrite()
+    test_wait_catches_cancelled()
     test_plugin_validates_rewrite()
     test_rule_text_is_rejected()
     test_natural_rewrite_is_accepted()

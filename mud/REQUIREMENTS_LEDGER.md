@@ -3958,3 +3958,20 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - 单测过；core/aqi2 全量待确认；真机待一次带“任务”的对话（应不再误触发改写）。
+
+---
+
+## 181. 任务3：fix_period 等待段接住 CancelledError（2026-10-29 16:58）
+
+### 架构归属
+- 层：QQ 输出层等待段（`persona_live` 的 `_ev.wait`）；参考 airi abort 处理
+  （`chat-orchestrator-runtime.ts:488`：被取消要清理，不向上抛）。
+- 只改一行 except；不新增模块。
+
+### 实现
+- `except (asyncio.TimeoutError, asyncio.CancelledError)`，取消时安静收尾。
+- 测试 `test_output_guard` 加 1 条（源码断言）。
+- 插件 md5 `2ced09e6…`；AstrBot 重启（WebUI ready，pid 14244）；health 九项全绿。
+
+### 验证
+- 单测过；core 178/178；aqi2 全量 0 失败；真机日志 ERRO 待观察。
