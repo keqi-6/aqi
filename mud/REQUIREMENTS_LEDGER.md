@@ -2565,3 +2565,14 @@ P1：
 - core 180/180；aqi2 97 套全过。
 - live 位置/plan 在回合间有漂移（world.last_state 与 body 可能差一步）；不把单次 plan 当全阶段完成。
 - P3-E（pilot/loop）、P3-F（10 轮验收/提交）仍未做。
+
+---
+
+## 122. P3-E：pilot 退役 / loop 标 test-only（2026-10-29 11:21）
+
+- 历史来源：S3 2026-10-29 00:07 同一套心智/事件标签；S5 契约“不新建平行 loop、单驱动”。
+- 证据：`pilot_loop.sh` 每 120 秒独立 LLM；`pilot_run.py` 输出只进 `/tmp/pilot.log`；全仓库无消费者（grep 仅写者）。pilot 预算 0.438，合计 1.101/1.0。
+- 处理：`pilot_loop.sh` 默认 `exit 0`，仅 `AQI_ENABLE_PILOT=1` 可手动启用；kill 旧 loop。`pilot_run.py` 保留手动顾问能力，不接回 daemon。
+- `aqi2/loop.py` 标注 TEST ONLY：生产无调用者；生产入口仍是 `brain.main via cli_brain`。
+- 新增 `test_pilot_disabled.py`；不再有独立 120s pilot 进程。
+- 验收：`ps` 无 pilot_loop；直接运行打印 disabled；预算不再增长。

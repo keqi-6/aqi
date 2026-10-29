@@ -1,5 +1,8 @@
 """P1.4 最小自主回合：observe → decide → act → judge → learn。
 
+TEST ONLY（P3-E）：生产无调用者；生产循环是 brain.main via cli_brain。
+保留仅用于测试/实验，不要接回 daemon。
+
 身体仍然是 `aqi2/cli_service.py`（唯一 MUD 连接）；本进程只通过 Unix socket
 发命令，不自己登录。默认 dry-run：只观察/决策，不执行动作。
 """
