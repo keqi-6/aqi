@@ -52,6 +52,17 @@ def save(d):
     d["updated"] = time.time()
     runtime.save(KEY, d)
 
+def set_traits(items, cap=8):
+    """用 LLM 合并后的列表替换 traits（近义去重不再靠字符串比较）。"""
+    arr = []
+    for x in (items or []):
+        t = str(x).strip()[:60]
+        if t and t not in arr:
+            arr.append(t)
+    d = load(); d["grown"]["traits"] = arr[-cap:]; save(d)
+    return d["grown"]["traits"]
+
+
 def add(kind, text, cap=8):
     text = str(text).strip()[:60]
     if not text: return None

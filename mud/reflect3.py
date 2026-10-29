@@ -26,7 +26,8 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
  "insights":[{"thought":"从这些事里想明白的一件事","evidence":"依据哪件事"}],
  "intents":["她接下来自己想做的事，1~2 条，要具体（想去看哪、想问谁、想试什么），没有就空数组"],
  "people":[{"name":"人名","fact":"对他的新认识，一句话"}],
- "card_delta":{"traits":[],"habits":[],"rules":[],"bonds":[],"chapter":""}}
+ "card_delta":{"traits":[],"habits":[],"rules":[],"bonds":[],"chapter":""},
+ "traits_final":["把「现在的性子」与本次新认识合并：意思相近或一条包含另一条的，只留更具体的一条；最多 6 条"]}
 要求：
 - 区分：哪些是你亲身经历的（游戏里走到的、做到的），哪些是群里听来的；听说的事要标"听说"，不能当成自己走过的路
 - 群里聊程序/插件/记忆修复/接入这些技术话题的，不是你的经历，不要写进 self_facts
@@ -74,6 +75,13 @@ def gather():
             lines.append("学会的做法：" + "；".join(r["cmd"] for r in rows[:5]))
     except Exception:
         pass
+    try:
+        from aqi.mind import card as _cr
+        _tr = (_cr.load().get("grown") or {}).get("traits") or []
+        if _tr:
+            lines.append("现在的性子：" + "；".join(str(x) for x in _tr))
+    except Exception:
+        pass
     ob = objectives.load()[-5:]
     if ob:
         lines.append("她的目标：" + "；".join(f"{o['text']}({o['status']})" for o in ob))
@@ -90,13 +98,18 @@ def main():
     if not d.get("recent"):
         print("反思为空，保留旧状态"); return
     from aqi.mind import card as _card0
-    for t in (old.get("traits") or []):
-        if str(t).strip():
-            _card0.add("traits", str(t))
-    for t in d.get("self_facts") or []:
-        t = str(t).strip()
-        if t:
-            _card0.add("traits", t)
+    _tf = [str(x).strip() for x in (d.get("traits_final") or []) if str(x).strip()][:8]
+    if _tf:
+        _card0.set_traits(_tf)
+    else:
+        # 兼容旧输出：没有合并列表时才逐条追加
+        for t in (old.get("traits") or []):
+            if str(t).strip():
+                _card0.add("traits", str(t))
+        for t in d.get("self_facts") or []:
+            t = str(t).strip()
+            if t:
+                _card0.add("traits", t)
     traits = list((_card0.load().get("grown") or {}).get("traits") or [])
     try:
         with open(MUD + "/persona_history.jsonl", "a", encoding="utf-8") as _h:
