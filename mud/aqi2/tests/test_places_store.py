@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.core import store as S
 S.DB = os.path.join(tempfile.mkdtemp(prefix="aqi-pl-db-"), "store.db")
 import importlib
-from aqi.world import places_store as P
+from aqi.world import places as P
 
 
 def test_learn_writes_fact_and_reads_back():

@@ -4,15 +4,18 @@ os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-s2-runtime-"))
 os.environ.setdefault("AQI_DATA", tempfile.mkdtemp(prefix="aqi-s2-data-"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.core import runtime
+from aqi.core import store as S
 from aqi.world import places
+S.DB = os.path.join(tempfile.mkdtemp(prefix="aqi-s2-db-"), "store.db")
 from aqi.body import containers
 from aqi.game.learning import learn_supply
 
 
 def _seed():
-    runtime.save("place_learned", {"water": ["未明谷", "尚武堂"], "food": [],
-                                   "sleep": [], "shop": [], "npc": [], "quest": []})
-    return {}, {"water": ["未明谷", "尚武堂"]}
+    from aqi.world import places as _p
+    _p.learn("water", "未明谷", source="confirmed", conf=1.0)
+    _p.learn("water", "尚武堂", source="confirmed", conf=1.0)
+    return {}, _p.load().get("water") or []
 
 
 def _run(raw, cmds=("fill hulu",), water=(0, 0)):
@@ -20,7 +23,7 @@ def _run(raw, cmds=("fill hulu",), water=(0, 0)):
     st = {"location": "未明谷", "hp_num": {"water": water[0]}, "inventory": ["Hulu"]}
     bef = {"location": "未明谷", "hp_num": {"water": water[1]}, "inventory": ["Hulu"]}
     r = learn_supply(w, st, bef, list(cmds), raw)
-    return w, r, runtime.load("place_learned", {}).get("water", [])
+    return w, r, places.load().get("water") or []
 
 
 def test_fill_success_real_text_keeps_water():
