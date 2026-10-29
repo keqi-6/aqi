@@ -92,13 +92,19 @@ def run(dry_run=False):
     # 衰减
     for ns, rule in DECAY.items():
         cutoff = now - rule["days"] * 86400
+        # access 是 JSON 列表文本；旧 SQL 直接和数字比较，导致衰减从未生效。
+        # 另外 LLM 判断过的记忆不由程序阈值删（与 consolidate 一致）。
         q = ("UPDATE docs SET status='invalid' WHERE ns=? AND status='active' "
-             "AND created < ? AND importance < ? AND access < ?")
+             "AND created < ? AND importance < ? "
+             "AND COALESCE(json_array_length(access),0) < ? "
+             "AND COALESCE(source,'') NOT LIKE 'llm.%' "
+             "AND COALESCE(source,'') <> 'reflect3'")
         if not dry_run:
             cur = c.execute(q, (ns, cutoff, rule["imp"], rule["access"]))
             stats["decay"] += max(0, cur.rowcount)
         else:
-            stats["decay"] += c.execute(q.replace("UPDATE docs SET status='invalid'", "SELECT count(*) FROM docs"), (ns, cutoff, rule["imp"], rule["access"])).fetchone()[0]
+            _dq = q.replace("UPDATE docs SET status='invalid'", "SELECT count(*) FROM docs")
+            stats["decay"] += c.execute(_dq, (ns, cutoff, rule["imp"], rule["access"])).fetchone()[0]
     # 时间戳缺失的旧记录补上时间，避免永远不衰减
     if not dry_run:
         c.execute("UPDATE docs SET created=updated WHERE status='active' AND (created IS NULL OR created=0) AND updated>0")

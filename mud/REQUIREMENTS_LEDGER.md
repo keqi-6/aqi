@@ -3376,3 +3376,12 @@ P1：
   md5 `3bb9623…`，AstrBot 重启 WebUI ready 15:33:50，healthcheck 九项全绿。
 - 测试 `test_memory_judge_chat` 3 条。
 - 未验：真实群消息触发（等自然消息；不伪造）。
+
+### 148.4 hygiene 衰减修复与 LLM 记忆豁免（15:36）
+- `hygiene.run` 的衰减 SQL 用 `access < 2` 比较 JSON 文本列，**从未真正生效**
+  （text 与 integer 比较恒 false）。改为 `COALESCE(json_array_length(access),0) < ?`。
+- 同时加 `source NOT LIKE 'llm.%' AND source <> 'reflect3'`，与 consolidate 一致：
+  程序阈值不删 LLM 判断过的记忆。
+- 测试 `test_hygiene_keeps_llm_memory`（LLM 记忆 active、程序流水 invalid）。
+- 注意：旧库 created 有的是文本，`created < cutoff` 对文本不成立，所以历史记录
+  不会被批量清；只影响新写入（float ts）。
