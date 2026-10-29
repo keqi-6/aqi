@@ -3,7 +3,7 @@ import os as _os, time as _time
 _os.environ['TZ']='Asia/Shanghai'
 try: _time.tzset()
 except Exception: pass
-import json, os, socket, subprocess, time, urllib.request, hashlib
+import json, os, socket, subprocess, sys, time, urllib.request, hashlib
 
 OUT = "/opt/qqbot/status.json"
 ALERT_STATE = "/opt/qqbot/.alert_state.json"
@@ -97,6 +97,21 @@ def svc_last_error(name="cli"):
 login = napcat_login()
 cli_ok, cli_pids, cli_probe = cli_body()
 cli_err = "" if cli_ok else svc_last_error("cli")
+
+
+def svc_start_age(name="cli"):
+    try:
+        sys.path.insert(0, "/opt/qqbot/mud")
+        import svc
+        return svc.start_age(svc.log_path(name))
+    except Exception:
+        return None
+
+
+cli_start_age = svc_start_age("cli")
+# 刚拉起、还在登录的 CLI 不算故障（窗口 120s）；进程不在或超时仍报红
+cli_starting = bool((not cli_ok) and cli_pids
+                    and cli_start_age is not None and cli_start_age <= 120)
 hb_ok, hb_age, hb_reason = mud_heartbeat()
 up_age = daemon_uptime_s()
 checks = {
@@ -119,10 +134,13 @@ errors = {k: v for k, v in {
     "cli": cli_err,
 }.items() if v}
 
-ok = all(checks.values())
+ok = all(checks.values()) or (cli_starting and all(
+    v for k, v in checks.items() if k != "CLI身体"))
 status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
           "cli_pids": cli_pids, "cli_probe": cli_probe, "cli_error": cli_err,
+          "cli_starting": bool(cli_starting),
+          "cli_start_age_s": (round(cli_start_age, 1) if cli_start_age is not None else None),
           "mud_cycle_age_s": hb_age, "mud_cycle_reason": hb_reason,
           "daemon_uptime_s": up_age,
           "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
@@ -130,8 +148,14 @@ json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1
 
 print(f"{'检查项':<8} 状态")
 for k, v in checks.items():
-    print(f"{k:<10} {'✅' if v else '❌'}")
+    if k == "CLI身体" and cli_starting:
+        mark = "⏳"
+    else:
+        mark = "✅" if v else "❌"
+    print(f"{k:<10} {mark}")
 print(f"磁盘剩余 {free_gb} | 可用内存 {mem}MB | 时间 {status['time']}")
+if cli_starting:
+    print(f"CLI 启动中（{cli_start_age:.0f}s）")
 for k, v in errors.items():
     print(f"[{k} 最新错误] {v}")
 

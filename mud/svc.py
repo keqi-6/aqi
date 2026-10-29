@@ -92,6 +92,25 @@ def start_marker(name):
     return f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] start {name}\n"
 
 
+def start_age(path, now=None):
+    """日志里最后一次启动距今多少秒；没有启动行返回 None。"""
+    import re
+    try:
+        lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()[-200:]
+    except Exception:
+        return None
+    for line in reversed(lines):
+        m = re.match(r"^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] start ", line.strip())
+        if not m:
+            continue
+        try:
+            ts = time.mktime(time.strptime(m.group(1), "%Y-%m-%d %H:%M:%S"))
+            return max(0.0, (time.time() if now is None else float(now)) - ts)
+        except Exception:
+            return None
+    return None
+
+
 def last_error(path, n=400):
     """日志里最后一条异常/断线原因；没有就空。"""
     import re

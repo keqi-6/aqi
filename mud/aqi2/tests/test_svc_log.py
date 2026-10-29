@@ -2,6 +2,7 @@
 import os
 import sys
 import tempfile
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 import svc
@@ -17,6 +18,19 @@ def test_start_marker_has_time_and_name():
     m = svc.start_marker("cli")
     assert "start cli" in m, m
     assert m.startswith("["), m
+
+
+def test_start_age_from_log():
+    p = os.path.join(tempfile.mkdtemp(), "x.log")
+    import time as _t
+    now = _t.time()
+    ts = _t.strftime("%Y-%m-%d %H:%M:%S", _t.localtime(now - 600))
+    open(p, "w", encoding="utf-8").write(
+        f"[{ts}] start cli\n"
+        "body_disconnected\n")
+    age = svc.start_age(p, now=now)
+    assert 598 <= age <= 602, age
+    assert svc.start_age("/no/such/file") is None
 
 
 def test_last_error_traceback():
@@ -49,6 +63,7 @@ def test_last_error_empty():
 if __name__ == "__main__":
     test_log_path()
     test_start_marker_has_time_and_name()
+    test_start_age_from_log()
     test_last_error_traceback()
     test_last_error_plain_error()
     test_last_error_empty()
