@@ -3877,3 +3877,21 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 - 单测过；全量待确认。
 - 真机唤醒仍待：daemon 节流窗口（距上轮 300 秒）内会保留 flag，等下一轮结束后手动 request 观察
   「被事件唤醒」。
+
+---
+
+## 177. ④ 事件源 2：QQ 消息唤醒（2026-10-29 16:43）
+
+### 架构归属
+- 层：QQ 入口（`persona_live.record_msg`）→ 宿主调度（wake flag）。
+- 复用：`wake.request("qq")`；频率由 daemon/wake 的 300 秒节流兜底，不在插件里再写节流。
+- 不新增进程/服务。
+
+### 实现
+- `record_msg` 开头请求唤醒（群/私聊、含图片都算“有动静”）。
+- 测试 `test_qq_wake`（静态断言：插件含 `import wake as _wakeqq` 与 `request("qq")`）。
+- md5 同步 host `f4129658…`；AstrBot 重启 `WebUI ready 16:43:44`；healthcheck 九项全绿。
+
+### 说明
+- 按用户要求：外部事件源不靠等待验证，保证机制存在、单测/CLI 证据齐全即可。
+- 机制闭环：QQ 消息或 MUD tell → `/tmp/aqi_wake`；daemon 每 20 秒检查，距上轮 ≥300 秒则提前跑一轮。

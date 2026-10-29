@@ -417,6 +417,14 @@ class PersonaLive(Star):
     @filter.event_message_type(filter.EventMessageType.ALL)
     async def record_msg(self, event: AstrMessageEvent):
         try:
+            # 群里/私聊有动静：请求她提前醒一轮（daemon 的 300 秒节流会兜住频率）
+            import sys as _sysw
+            _sysw.path.insert(0, "/opt/qqbot/mud")
+            import wake as _wakeqq
+            _wakeqq.request("qq")
+        except Exception:
+            pass
+        try:
             import bus
             from aqi.social import people
             _gid = event.get_group_id() or ""
