@@ -10,6 +10,7 @@ if "/opt/qqbot/mud" not in _sys.path:
     _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 
 _reconcile_locks = {}
+_inbox_events = {}
 
 
 def _has_image(event):
@@ -437,6 +438,12 @@ class PersonaLive(Star):
                 pass
             if not (event.message_str or "").strip():
                 # 图片也进入会话流；文本为空不写摘要，但保留图片事件。
+                try:
+                    _key_ev0 = bus.conversation_key(_gid, private=_priv,
+                                                    peer_id=event.get_sender_id())
+                    _inbox_events.setdefault(_key_ev0, asyncio.Event()).set()
+                except Exception:
+                    pass
                 if _has_image(event):
                     try:
                         _addressed0 = bool(event.is_at_or_wake_command)
@@ -473,6 +480,12 @@ class PersonaLive(Star):
             _in_rec = bus.push("qq", "in", event.message_str, event.get_sender_id(),
                                **bus.qq_tags(_gid, private=_priv, addressed=_addressed,
                                               peer_id=event.get_sender_id()))
+            try:
+                _key_ev = bus.conversation_key(_gid, private=_priv,
+                                               peer_id=event.get_sender_id())
+                _inbox_events.setdefault(_key_ev, asyncio.Event()).set()
+            except Exception:
+                pass
             try:
                 event.set_extra("aqi_event_id", (_in_rec or {}).get("id") or "")
             except Exception:
@@ -599,6 +612,16 @@ class PersonaLive(Star):
                     _trigger_r = event.get_extra("aqi_event_id", "") or ""
                     _rows_r = _bus_r.recent(600, "qq", n=80)
                     _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)
+                    if not _pending_r:
+                        # 发送前短暂等待同一会话的新消息；事件驱动，不轮询。
+                        _ev = _inbox_events.setdefault(_key_r, asyncio.Event())
+                        _ev.clear()
+                        try:
+                            await asyncio.wait_for(_ev.wait(), timeout=0.8)
+                        except asyncio.TimeoutError:
+                            pass
+                        _rows_r = _bus_r.recent(600, "qq", n=80)
+                        _pending_r = _rec_r.pending_after(_rows_r, _key_r, _trigger_r)
                     if _pending_r:
                         _lock = _reconcile_locks.setdefault(_key_r, asyncio.Lock())
                         async with _lock:
