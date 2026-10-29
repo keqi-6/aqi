@@ -110,6 +110,7 @@ class PersonaLive(Star):
             _where0 = ""
             live_s = ""
             _bv = None
+            _ck = ""
             try:
                 _wj = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
                 from aqi.mind import selfstate as _ss0
@@ -215,6 +216,13 @@ class PersonaLive(Star):
                         event.message_str or "", key=_ck)
                 _sum = _cs.get(event.get_sender_id(), _ck)
                 if _sum: parts.append("【关于他】" + _sum)
+                try:
+                    from aqi.social import people as _ppf
+                    _facts = _ppf.facts_for(event.get_sender_id(), _ck)
+                    if _facts:
+                        parts.append("【关于他-本会话】" + "；".join(_facts[:3]))
+                except Exception:
+                    pass
             except Exception:
                 pass
             try:

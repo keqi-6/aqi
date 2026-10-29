@@ -2745,3 +2745,28 @@ P1：
 - 旧 `facts` 不存在；旧 `summary` 仍全局，C5 隔离/迁移。
 - `people.get` 仍返回旧 summary 字段；C4 只读 facts_for，不读 summary。
 - 回滚：revert `people.py` + `chat_summary.py` 的 add_fact 两行 + 测试；旧数据不动。
+
+---
+
+## 129. P4-C4：persona_live 只注入本会话 facts（2026-10-29 13:08）
+
+### 来源
+- C2 `46337a8`：chat_summary 按 key；C3 `962b9e5`：people facts 带 key。
+- S1 2026-10-28 13:56 私聊不串群；S3 00:07 同一套心智。
+- 旧 `people.summary` 不再由 chat_summary 注入；C4 补 facts 注入。
+
+### 实现
+- `persona_live` 在 `【关于他】` 后加 `【关于他-本会话】`，来源 `people.facts_for(sender, _ck)`。
+- `_ck` 由 `bus.conversation_key(group/private, peer)` 生成；群/私聊各读各 key。
+- 不读 `people.summary` 旧全局字段；不重新实现过滤。
+- 保留 `chat_summary` 同 key 摘要；facts 只取前 3 条。
+
+### 测试
+- C3 `facts_for` 已测 group/private/public；C4 沿用同一 API。
+- core 180/180；aqi2 104/104。
+- 未测：真实 QQ 注入文本（需 AstrBot reload 后新消息）；G 验收。
+
+### 边界
+- 旧 summary 仍全局，但插件不读；C5 隔离/迁移。
+- `people.get` 关系温度仍全局（产品未定）；C4 只处理文本 facts。
+- 回滚：revert 插件 facts 注入块 + `_ck` 初始化；不影响 C2/C3。
