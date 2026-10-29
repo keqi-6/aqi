@@ -61,14 +61,36 @@ def test_persona_uses_workspace_practice_context():
     assert "workspace_view" in src and "practice_view" in src, "persona 未接上下文"
 
 
+def test_recent_game_empty_safe():
+    assert isinstance(qq_context.recent_game_view(3), list)
+
+
+def test_card_and_style_and_memory_views():
+    c = qq_context.card_view()
+    assert "register" in c and "summary" in c and "examples" in c
+    assert isinstance(qq_context.style_view(2), str)
+    assert isinstance(qq_context.memory_latest("mud", 1), list)
+
+
+def test_persona_uses_remaining_views():
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
+                     "astrbot_plugin_persona_live", "main.py")
+    src = open(p, encoding="utf-8").read()
+    for k in ("recent_game_view", "card_view", "style_view", "memory_latest"):
+        assert k in src, k
+
+
 if __name__ == "__main__":
     test_anchor_fresh_uses_where()
     test_anchor_stale_is_explicit()
     test_group_note_empty_without_summary()
+    test_persona_uses_context_pack()
     test_person_view_summary_and_facts()
     test_workspace_view_offers_and_reads()
     test_other_view_empty_is_safe()
     test_practice_view_answers_addressed_question()
     test_persona_uses_workspace_practice_context()
-    test_persona_uses_context_pack()
+    test_recent_game_empty_safe()
+    test_card_and_style_and_memory_views()
+    test_persona_uses_remaining_views()
     print("qq context tests ok")

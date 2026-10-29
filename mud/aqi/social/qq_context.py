@@ -98,6 +98,40 @@ def practice_view(message="", addressed=False, group_id="", other=None):
         return {"move": "安静", "why": ""}
 
 
+def recent_game_view(n=3):
+    try:
+        from aqi.mind import selfstate
+        return list(selfstate.recent_game(int(n)) or [])
+    except Exception:
+        return []
+
+
+def card_view():
+    try:
+        from aqi.mind import card
+        return {"register": card.register() or "",
+                "summary": card.summary(2) or "",
+                "examples": card.examples() or ""}
+    except Exception:
+        return {"register": "", "summary": "", "examples": ""}
+
+
+def style_view(n=2):
+    try:
+        from aqi.social import style
+        return style.block(int(n)) or ""
+    except Exception:
+        return ""
+
+
+def memory_latest(world="mud", n=1):
+    try:
+        from aqi.memory import memories
+        return list(memories.latest(world=world, n=int(n)) or [])
+    except Exception:
+        return []
+
+
 def group_note(group_id):
     if not group_id:
         return ""

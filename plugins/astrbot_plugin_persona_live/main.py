@@ -198,8 +198,8 @@ class PersonaLive(Star):
                     pass
                 parts.append("【此刻的你】" + live_s)
             try:
-                from aqi.mind import selfstate as _ssg
-                _rg = _ssg.recent_game(3)
+                from aqi.social import qq_context as _qcv
+                _rg = _qcv.recent_game_view(3)
                 if _rg:
                     parts.append("【游戏里刚发生】" + "；".join(f"{x['t']} {x['text']}（{x['age']}）" for x in _rg))
             except Exception:
@@ -244,8 +244,8 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.memory import memories as _mem2
-                _mud = await asyncio.to_thread(_mem2.latest, world="mud", n=1)
+                from aqi.social import qq_context as _qcv
+                _mud = await asyncio.to_thread(_qcv.memory_latest, "mud", 1)
                 if _mud: parts.append("【游戏里最近】" + _mud[0]["text"][:60])
             except Exception:
                 pass
@@ -257,19 +257,13 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.mind import card as _card_r
-                parts.append("【你说话的样子】" + _card_r.register() + "。你平时这么说：" + _card_r.examples())
-            except Exception:
-                pass
-            try:
-                from aqi.mind import card as _card
-                _cs = _card.summary(2)
-                if _cs: parts.append("【你现在的样子】" + _cs.replace("\n", "；"))
-            except Exception:
-                pass
-            try:
-                from aqi.social import style as _sty
-                _ex = _sty.block(2)
+                from aqi.social import qq_context as _qcv
+                _cv = _qcv.card_view()
+                if _cv.get("register"):
+                    parts.append("【你说话的样子】" + _cv["register"] + "。你平时这么说：" + _cv["examples"])
+                if _cv.get("summary"):
+                    parts.append("【你现在的样子】" + _cv["summary"].replace("\n", "；"))
+                _ex = _qcv.style_view(2)
                 if _ex: parts.append("【你平时说话的口气】" + _ex)
             except Exception:
                 pass
