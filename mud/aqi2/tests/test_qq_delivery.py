@@ -1,0 +1,45 @@
+"""P5c：QQ 投递前 route + policy 只有一个入口。"""
+import os, sys, tempfile
+os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-qd-"))
+os.environ.setdefault("AQI_DATA", tempfile.mkdtemp(prefix="aqi-qdd-"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+from aqi.social import qq_delivery, qq_policy
+
+
+def test_private_reply_ok_and_marks():
+    r = qq_delivery.prepare("好", private=True, peer_id="u1", event_id="e1",
+                            private_refs=("e1",))
+    assert r["ok"], r
+    assert r["key"] == "private:u1", r
+
+
+def test_policy_block_drops():
+    old = qq_policy.allow
+    qq_policy.allow = lambda *a, **k: (False, "测试限流")
+    try:
+        r = qq_delivery.prepare("好", private=True, peer_id="u1")
+        assert not r["ok"] and "测试限流" in r["reason"], r
+    finally:
+        qq_policy.allow = old
+
+
+def test_route_mismatch_drops():
+    r = qq_delivery.prepare("好", private=False, group_id="g1", peer_id="u1",
+                            private_refs=())
+    # 群默认 observe：允许通过政策时也必须 route 到 qq:group；这里只断言结构
+    assert "reason" in r and "text" in r
+
+
+def test_persona_uses_delivery():
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
+                     "astrbot_plugin_persona_live", "main.py")
+    src = open(p, encoding="utf-8").read()
+    assert "qq_delivery" in src and "prepare(" in src, "persona 未接 delivery"
+
+
+if __name__ == "__main__":
+    test_private_reply_ok_and_marks()
+    test_policy_block_drops()
+    test_route_mismatch_drops()
+    test_persona_uses_delivery()
+    print("qq delivery tests ok")

@@ -653,28 +653,19 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.core.envelope import Envelope
-                from aqi.core.router import route as _route
-                from aqi.social import qq_policy as _qp
+                from aqi.social import qq_delivery as _qd
                 import bus as _bus
-                _pkey = _qp.chat_key(event.get_group_id() or "", event.get_sender_id())
-                _pok, _pwhy = _qp.allow(_pkey, proactive=False)
-                if not _pok:
-                    logger.info(f"[qq_policy] {_pkey} drop: {_pwhy}")
-                    resp.completion_text = ""
-                    return
-                _qp.mark_reply(_pkey)
-                _cur = "qq:private" if event.is_private_chat() else "qq:group"
-                _vis = "private" if _cur == "qq:private" else "public"
                 _rid = event.get_extra("aqi_event_id", "") or ""
-                _refs = [_rid] if _rid else []
-                _r = _route(Envelope(target=_cur, kind="reply", text=t,
-                                     visibility=_vis, responds_to=_refs),
-                            _cur, private_refs=_bus.private_refs(3600))
-                if not _r["ok"]:
-                    logger.warning(f"[route_drop] {_r['reason']}")
+                _dr = _qd.prepare(t, group_id=event.get_group_id() or "",
+                                  peer_id=event.get_sender_id(),
+                                  private=bool(event.is_private_chat()),
+                                  event_id=_rid,
+                                  private_refs=_bus.private_refs(3600))
+                if not _dr.get("ok"):
+                    logger.warning(f"[qq_delivery] drop: {_dr.get('reason')}")
                     resp.completion_text = ""
                     return
+                t = _dr.get("text") or t
             except Exception:
                 pass
             resp.completion_text = t
