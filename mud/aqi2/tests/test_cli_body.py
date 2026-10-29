@@ -11,7 +11,7 @@ from aqi2 import cli_body, cli_brain
 def test_cliclient_returns_raw():
     from aqi2 import cli
     old = cli.send
-    cli.send = lambda cmd, timeout=20, persist=True, token=None: {"raw": "R:" + cmd, "error": ""}
+    cli.send = lambda cmd, timeout=20, persist=True, token=None, parse=True: {"raw": "R:" + cmd, "error": ""}
     try:
         c = cli_body.CLIClient()
         assert c.send("look") == "R:look"
@@ -22,7 +22,7 @@ def test_cliclient_returns_raw():
 def test_cliclient_raises_on_error():
     from aqi2 import cli
     old = cli.send
-    cli.send = lambda cmd, timeout=20, persist=True, token=None: {"raw": "", "error": "boom"}
+    cli.send = lambda cmd, timeout=20, persist=True, token=None, parse=True: {"raw": "", "error": "boom"}
     try:
         c = cli_body.CLIClient()
         try:
@@ -38,7 +38,7 @@ def test_cliclient_disables_service_persist():
     from aqi2 import cli
     old = cli.send
     seen = {}
-    def fake(cmd, timeout=20, persist=True, token=None):
+    def fake(cmd, timeout=20, persist=True, token=None, parse=True):
         seen["persist"] = persist
         return {"raw": "ok", "error": ""}
     cli.send = fake

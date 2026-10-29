@@ -3603,3 +3603,28 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 未验
 - 真实回复触发 `reflect_chat` 的写入，等自然消息；不伪造。
+
+---
+
+## 163. 架构收敛 ④-1：live 驱动跳过第二套解析（2026-10-29 16:16）
+
+### 架构归属
+- 层：命令协议层（`aqi2/cli.py` 请求、`cli_body.py` 驱动客户端、`cli_service.py` 服务端）。
+- 复用：`aqi2.observe.parse` 仍是 DSH 手动观测的解析器；live 驱动不再经过它。
+- 不新增模块/服务。
+
+### 实现
+- 协议请求加 `parse`（默认 True，旧客户端兼容）。
+- `CLIClient.send` 传 `parse=False`（live 驱动只用 raw，由 `aqi.body.parse` 自己解析）。
+- 服务端 `_parse_requested`；`parse=False` 时不跑 `aqi2.observe.parse`，返回
+  `parsed={}, parse_skipped=true`；`_effective_persist` 保证“没有 Observation 就不写 world”。
+- 测试 `test_cli_parse_switch` 3 条。
+
+### 运行态
+- 旧 cli_service 因锁/旧 socket 竞态重启失败，清理后新进程 26823 启动；
+  `cli.alive` 返回 room=未明谷；healthcheck 九项全绿。
+- live 1 步（16:17）：`drink hulu → drink hulu → look river` 正常（parse=False 路径）。
+
+### 未完成
+- `understand` 仍是唯一语义层；`aqi2/observe` 只服务手动观测，不再进 live 决策。
+- 解析“三套”里的 `aqi/body/parse`（数值/格式）保留，属于协议解析。

@@ -4,12 +4,12 @@ import json, os, socket, sys, time
 
 SOCK = os.environ.get("AQI2_CLI_SOCK", "/tmp/aqi2_cli.sock")
 
-def send(cmd, timeout=15, persist=True, token=None):
+def send(cmd, timeout=15, persist=True, token=None, parse=True):
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         s.connect(SOCK)
         s.sendall((json.dumps({"cmd": cmd, "timeout": timeout, "persist": bool(persist),
-                               "token": token or ""}) + "\n").encode())
+                               "token": token or "", "parse": bool(parse)}) + "\n").encode())
         data = b""
         while not data.endswith(b"\n"):
             chunk = s.recv(65536)

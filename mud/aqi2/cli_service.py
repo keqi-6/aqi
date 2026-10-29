@@ -58,6 +58,15 @@ def _persist_requested(req):
     return (req or {}).get("persist", True) is not False
 
 
+def _parse_requested(req):
+    return (req or {}).get("parse", True) is not False
+
+
+def _effective_persist(req):
+    # 跳过解析就没有 Observation 可持久化；不能写半个 world
+    return _persist_requested(req) and _parse_requested(req)
+
+
 def _disconnect_response(cli, cmd, err):
     """断线是显式状态，不是空 raw；写命令结果未知，不重放。"""
     return {"error": "body_disconnected", "detail": str(err)[:200],
@@ -130,7 +139,8 @@ def serve(sock_path=SOCK):
                             "parsed": {}, "error": "", "persisted": False, "throttled": True}
                     conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
                     continue
-                do_persist = _persist_requested(req)
+                do_persist = _effective_persist(req)
+                do_parse = _parse_requested(req)
                 before = persist.current()
                 try:
                     raw = cli.send(cmd, timeout=float(req.get("timeout") or 15))
@@ -139,8 +149,13 @@ def serve(sock_path=SOCK):
                     print(f"body_disconnected cmd={cmd!r}: {be}", file=sys.stderr, flush=True)
                     conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
                     continue
-                obs = parse(cmd, raw)
-                resp = {"cmd": cmd, "raw": raw, "parsed": obs.parsed, "error": obs.error}
+                if do_parse:
+                    obs = parse(cmd, raw)
+                    resp = {"cmd": cmd, "raw": raw, "parsed": obs.parsed, "error": obs.error}
+                else:
+                    obs = None
+                    resp = {"cmd": cmd, "raw": raw, "parsed": {}, "error": "",
+                            "parse_skipped": True}
                 if do_persist:
                     try:
                         persist.record(obs, merge_map=True)

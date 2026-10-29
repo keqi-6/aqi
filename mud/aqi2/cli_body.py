@@ -14,7 +14,7 @@ class CLIClient:
 
     def send(self, cmd, timeout=None):
         r = cli.send(cmd, timeout=timeout or self.timeout, persist=False,
-                     token=self.token)
+                     token=self.token, parse=False)
         if r.get("error"):
             raise RuntimeError(str(r["error"]))
         return str(r.get("raw") or "")
