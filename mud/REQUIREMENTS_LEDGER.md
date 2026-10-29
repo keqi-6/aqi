@@ -3410,3 +3410,9 @@ P1：
   - 第一次：合并到 8 条但仍有近义；
   - 收紧 prompt 后第二次：6 条，近义已合并（“渴了先问人”“问路一次问全”并入更具体的一条）。
 - 测试 `test_card_traits` 2 条。
+
+### 151. reflect3 的自我认识带 LLM 给的 importance（15:40）
+- SYS 的 `self_facts` 改为对象 `{text, importance}`；`_self_facts` 兼容旧字符串格式；
+  `S.put("self", trait, importance=imp)` 不再写死 0.7。
+- 手动跑 reflect3（15:39）：正常输出 mood/traits（8 条），未破坏旧格式。
+- 测试 `test_reflect_self_facts` 2 条。

@@ -20,7 +20,7 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
 {"title":"一句话概括这段时间",
  "recent":"3-4 句近况，用她的口吻，别写流水账",
  "mood":"此刻心境，8 个字以内",
- "self_facts":["从这些经历里得出的、关于她自己的新认识，最多 2 条，没有就空数组"],
+ "self_facts":[{"text":"从这些经历里得出的、关于她自己的新认识","importance":0.0-1.0}],最多 2 条，没有就空数组
  "self_notes":["她自己想记住的一条自我提醒，最多 1 条，没有就空数组"],
  "focal":["最近反复出现的念头/主题，最多 3 条，每条 8 字以内"],
  "insights":[{"thought":"从这些事里想明白的一件事","evidence":"依据哪件事"}],
@@ -38,6 +38,24 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
 
 def llm(user, mx=600):
     return llmcfg.ask_system(SYS, user, temp=0.6, max_tokens=mx, module="reflect3", timeout=60)
+
+def _self_facts(d):
+    """兼容旧格式（纯字符串）与新格式（{text, importance}）。"""
+    out = []
+    for it in ((d or {}).get("self_facts") or []):
+        if isinstance(it, dict):
+            t = str(it.get("text") or "").strip()
+            try:
+                imp = max(0.0, min(1.0, float(it.get("importance"))))
+            except Exception:
+                imp = 0.7
+        else:
+            t = str(it).strip()
+            imp = 0.7
+        if t:
+            out.append((t, imp))
+    return out
+
 
 def gather():
     w = json.load(open(MUD + "/world.json", encoding="utf-8"))
@@ -106,10 +124,8 @@ def main():
         for t in (old.get("traits") or []):
             if str(t).strip():
                 _card0.add("traits", str(t))
-        for t in d.get("self_facts") or []:
-            t = str(t).strip()
-            if t:
-                _card0.add("traits", t)
+        for t, _imp in _self_facts(d):
+            _card0.add("traits", t)
     traits = list((_card0.load().get("grown") or {}).get("traits") or [])
     try:
         with open(MUD + "/persona_history.jsonl", "a", encoding="utf-8") as _h:
@@ -131,8 +147,9 @@ def main():
                     "source": "reflect3", "refs": [],
                     "observed_at": time.time()},
               importance=0.8)
-        for t in (state.get("traits") or []):
-            S.put("self", t, kind="trait", importance=0.7)
+        _facts_main = _self_facts(d)
+        for t, _imp in (_facts_main or [(x, 0.7) for x in (state.get("traits") or [])]):
+            S.put("self", t, kind="trait", importance=_imp)
         for f in (state.get("focal") or []):
             S.put("self", f, kind="focal", importance=0.6)
     except Exception:
