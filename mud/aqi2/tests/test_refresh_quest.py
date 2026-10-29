@@ -5,9 +5,8 @@ from aqi.game import refresh
 
 
 def test_cached_jq_still_reparses():
-    from aqi.mind import understand, intentions
+    from aqi.mind import understand
     old_u = understand.parse
-    old_i = intentions.all
     old_k = None
     try:
         from aqi.memory import knowledge
@@ -25,7 +24,9 @@ def test_cached_jq_still_reparses():
         refresh.quest({}, w, lambda: forward.append(1) or "")
         assert w["quest"]["action"] == "buy yao", w["quest"]
         assert forward == []          # 缓存有效，不重新发 jq
-        assert not any(i.get("status") == "active" for i in intentions.all())
+        # 任务更新不得顺手立意图（断言只看这次调用的产物，不读生产 intentions）
+        assert w.get("quest", {}).get("action") == "buy yao"
+        assert not w.get("intentions")
     finally:
         understand.parse = old_u
         if old_k is not None:

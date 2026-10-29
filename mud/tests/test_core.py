@@ -63,6 +63,17 @@ def test_parse_exits_ignores_description_mentions():
            "    这里明显的方向有 south。\n> ")
     assert parse.look(raw).get("exits") == ["south"]
 
+def test_parse_exits_real_four_with_he():
+    """真机 2026-10-29 柳秀山庄正厅：「这里明显的出口有 north、west、east 和 south。」"""
+    raw = ("柳秀山庄正厅 - \n"
+           "    你可以看看(look):〈node〉。\n"
+           "    「初夏」: 一轮火红的夕阳正徘徊在西方的地平线上。\n"
+           "\n"
+           "    这里明显的出口有 north、west、east 和 south。\n"
+           "\n"
+           "    柳秀山庄丫鬟 阿姝(A shu)\n> ")
+    assert parse.look(raw).get("exits") == ["north", "west", "east", "south"]
+
 def test_parse_hp():
     raw = "│【食物】 0      / 300      [饥饿]    │\n│【饮水】 12     / 300      [饥渴]    │\n│【状态】 健康、极度疲倦 │"
     h = parse.hp(raw)
