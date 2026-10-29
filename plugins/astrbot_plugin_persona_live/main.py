@@ -666,7 +666,9 @@ class PersonaLive(Star):
             # 源头收口：最多 2 段、无空行；不依赖群聊 smart_wakeup 是否触发分段
             try:
                 from aqi.social import humanize as _hz2
-                t = _hz2.shape(t)
+                # 群聊最多 2 段（宿主上限也是 2）；私聊不压段数（用户确认不限）
+                _max_parts = 2 if event.get_group_id() else 0
+                t = _hz2.shape(t, _max_parts)
             except Exception:
                 pass
             from aqi.social import reply as _reply

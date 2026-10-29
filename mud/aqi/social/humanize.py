@@ -64,8 +64,9 @@ def shape(text, max_parts=2):
     parts = [p.strip() for p in re.split(r"\n+", t) if p.strip()]
     if not parts:
         return ""
-    n = max(1, int(max_parts or 1))
-    if len(parts) > n:
+    # max_parts<=0：不压段数（私聊保持自己的节奏），只去空行
+    n = int(max_parts or 0)
+    if n > 0 and len(parts) > n:
         head = parts[:n - 1]
         tail = "；".join(parts[n - 1:])
         parts = head + [tail]

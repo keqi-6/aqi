@@ -28,6 +28,11 @@ def test_no_edge_blank_lines():
     assert not t.startswith("\n") and not t.endswith("\n")
 
 
+def test_private_keeps_parts():
+    # 私聊不限段数：只去空行，不合并
+    assert humanize.shape("a\n\nb\n\nc", 0) == "a\nb\nc"
+
+
 def test_max_parts_one():
     assert humanize.shape("a\n\nb\n\nc", max_parts=1) == "a；b；c"
 
@@ -44,6 +49,7 @@ if __name__ == "__main__":
     test_three_parts_capped_to_two()
     test_single_line_unchanged()
     test_no_edge_blank_lines()
+    test_private_keeps_parts()
     test_max_parts_one()
     test_plugin_uses_shape()
     print("output shape tests ok")
