@@ -161,9 +161,10 @@ def test_loop():
           "hp_num": {"food": 0, "water": 0}, "shop": [{"id": "shaodaozi", "price": "九十文"}]}
     w = {"aims": [{"id": "food"}], "means": [{"how": "去捡野果", "where": "未明谷"}], "broke": True}
     L.run(r, {}, st, w)
-    assert w.get("candidates")
-    cmds = [c["cmd"] for c in w["candidates"]]
-    assert any("buy" not in c for c in cmds)
+    a = w.get("affordances") or {}
+    assert a.get("exits") == ["northwest"], a
+    assert a.get("inventory") == ["Hulu"], a
+    assert w.get("candidates") == [], w
 
 def test_hook_signatures():
     import inspect
@@ -257,10 +258,10 @@ def test_stock_quest():
           "hp_num": {"food": 50, "water": 30}, "npcs": []}
     w = {"broke": True, "drives": {"困": 0.2}, "shop": [], "means": [], "water_here": "未明谷"}
     R.stage_retrieve({}, st, w)
-    cmds = [c["cmd"] for c in w["candidates_raw"]]
-    assert any(c.startswith("fill") for c in cmds)
-    assert any(c == "jq" for c in cmds)
-    assert any(c.startswith("sell") for c in cmds)
+    assert w.get("candidates_raw") == [], w.get("candidates_raw")
+    a = w.get("affordances") or {}
+    assert a.get("inventory") == ["Hulu", "Sword"], a
+    assert a.get("exits") == ["west"], a
 
 def test_registry_discover():
     import tempfile, json, os
@@ -1639,9 +1640,11 @@ def test_mind_ctx():
     mind.decide(st, w, {"口渴": 0.3})
     import json
     ctx = json.loads(seen["user"])
-    for k in ("眼前可以做的事", "刚才的意外",
+    for k in ("刚才的意外",
               "你此刻的情绪", "你对自己的了解", "你在意的人"):
         assert k in ctx, k
+    assert "眼前可以做的事" not in ctx
+    assert "候选动作（按经验排序）" not in ctx
     assert any("慢点走" in str(x) for x in (ctx.get("别人的话") or []))
     assert ctx.get("群里听说的（只是听说，他们不在你身边）") == []
     assert "你只有一个「自己」" in seen["sys"]
@@ -1927,9 +1930,8 @@ def test_food_route_not_get():
         m.stage_retrieve({}, st, w)
     finally:
         _nav.find_item = _old_find
-    cmds = [c.get("cmd") for c in (w.get("candidates_raw") or [])]
-    assert "get ye guo" not in cmds
-    assert any(c.get("goal") == "找吃的" for c in (w.get("candidates_raw") or []))
+    assert w.get("candidates_raw") == [], w.get("candidates_raw")
+    assert "Hulu" in (w.get("affordances") or {}).get("inventory", []), w
 
 def test_failed_move_blocked():
     from aqi.mind import worldmap, route
@@ -1965,9 +1967,8 @@ def test_water_route_not_empty_drink():
         st = {"location": "岩桂花园", "exits": ["north"], "npcs": [], "inventory": ["Hulu"],
               "hp_num": {"water": 0, "max_water": 300}, "room_items": []}
         m.stage_retrieve({}, st, w)
-        cmds = [c.get("cmd") for c in (w.get("candidates_raw") or [])]
-        assert "drink Hulu" not in cmds
-        assert any(c.get("goal") == "补水" for c in (w.get("candidates_raw") or []))
+        assert w.get("candidates_raw") == [], w.get("candidates_raw")
+        assert "Hulu" in (w.get("affordances") or {}).get("inventory", []), w
     finally:
         _pl_w.known = old
         _ct.load, _ct.save = _old_load, _old_save
@@ -1981,8 +1982,8 @@ def test_unknown_destination():
     w = {"quest": {"has_task": True, "raw": "到票号取钱", "action": "go 票号", "tags": ["go"]}, "jq_ts": 1}
     st = {"location": "正厅", "exits": ["south"], "npcs": ["You kunyi"], "inventory": [], "hp_num": {}, "room_items": []}
     m.stage_retrieve({}, st, w)
-    cmds = [c.get("cmd") for c in (w.get("candidates_raw") or [])]
-    assert "localmaps" in cmds
+    assert w.get("candidates_raw") == [], w.get("candidates_raw")
+    assert "You kunyi" in (w.get("affordances") or {}).get("npcs", []), w
 
 def test_go_arrival_refresh():
     import importlib.util, os
@@ -1993,8 +1994,8 @@ def test_go_arrival_refresh():
          "jq_ts": 123}
     st = {"location": "西厢房", "exits": [], "npcs": [], "inventory": [], "hp_num": {}, "room_items": []}
     m.stage_retrieve({}, st, w)
-    assert w["jq_ts"] == 0
-    assert any(c.get("cmd") == "jq" for c in (w.get("candidates_raw") or []))
+    assert w["jq_ts"] == 123
+    assert w.get("candidates_raw") == [], w.get("candidates_raw")
 
 def test_propose_plan_steps():
     import importlib.util, os

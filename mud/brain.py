@@ -201,14 +201,6 @@ def _refresh(st, world):
         cogloop.run(REG, REG.ctx, st, world)
     except Exception:
         pass
-    hp = st.get("hp_num") or {}
-    if hp.get("food", 999) > 80 and hp.get("water", 999) > 80 and (world.get("drives") or {}).get("好奇", 0) > 0.7:
-        try:
-            if len(world.get("log") or []) % 3 == 0:
-                t = actions.suggest()
-                if t: world["try_cmd"] = t
-        except Exception:
-            pass
     from aqi.game.refresh import context as _ctx, quest as _quest, social as _social
     try:
         _ctx(st, world)

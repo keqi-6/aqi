@@ -28,7 +28,7 @@ def test_jq_and_money_in_llm_context():
          "water_left": "壶是空的或不知道"}
     ctx = _capture(w, st)
     assert "去药铺买药" in str(ctx.get("任务")), ctx.get("任务")
-    assert "买药治好" in str(ctx.get("任务目标")), ctx.get("任务目标")
+    assert "任务目标" not in ctx, "P2：任务目标不再由程序注入，任务原文在「任务」"
     assert "1黄金" in str(ctx.get("钱")), ctx.get("钱")
 
 

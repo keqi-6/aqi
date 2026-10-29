@@ -36,7 +36,7 @@ SYS = """你是阿栖，一个在中文 MUD《北大侠客行》里活着的人�
 - 内在需要和身体需要一样真：自主=自己拿主意，胜任=把一件事做成，关系=跟人打交道
 - 身体有需要时会更难忽视，但你不必总是先满足它——人可以忍着渴先看热闹
 - 事情和你想的不一样时（走不通、吃不上、突然变化），停下来多看两眼，别当没发生
-- 没有必须做的事时，从"眼前可以做的事"里挑一件，或者干脆歇着
+- 没有必须做的事时，从眼前的出口、身上/地上的东西、周围的人里自己挑一件，或者干脆歇着
 - 老是吃喝、在同一个地方打转不算活着；吃饱了就去没去过的地方看看，或者找人说说话
 - 你自己的想法也算数：想去看什么、想找谁、想试试什么，都行
 - 可以做的：看(look/look X)、走(n/s/e/w)、爬(climb up)、睡(sleep)、拿(get X)、喝(drink X)、装(fill X)、吃(eat X)、查(jq/hp/i)、说话(say)
@@ -185,8 +185,6 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "需求层级": world.get("needs", {}),
            "水壶": world.get("water_left") or "未知",
            "任务": world.get("jq_hint") or "",
-           "任务目标": _ql_goal(world),
-           "任务路线（只是候选，不是命令）": world.get("quest_route") or {},
            "钱": world.get("money") or state.get("money") or "未知",
            "最近交易": world.get("last_trade") or "",
            "店里的东西": world.get("shop") or state.get("shop") or [],
@@ -207,20 +205,10 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "出门还差": _gap_text(state),
            "身体提醒": _urgent(state, world),
            "刚才的意外": (world.get("last_surprise_why", "") if (world.get("last_surprise") or 0) >= 0.4 else ""),
-           "眼前可以做的事": world.get("opportunities", []),
-           "工作记忆": world.get("wm", []),
            "值得注意": (world.get("notable") or [])[-3:],
-           "路线": world.get("route", ""),
-           "路线步骤": world.get("route_steps", []),
            "最近琢磨": (world.get("focal") or []),
            "要紧的记忆": world.get("hot_memory", []),
-           "候选动作（按经验排序）": world.get("candidates", []),
-           "可以试试": (f"试一下 {world.get('try_cmd')}（不确定就先 help {world.get('try_cmd')}）"
-                        if world.get("try_cmd") else ""),
-           "可以的办法": [m["how"] + (f"（{m['where']}）" if m.get("where") else "")
-                          for m in (world.get("means") or [])[:3]],
            "常识": _COMMON,
-           "此刻可能想做的事": world.get("attention", []),
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", "") or "命令的含义以 help <命令> 为准；下面是我整理过的参考，可能有误",
            "命令说明": _help_brief(world),
