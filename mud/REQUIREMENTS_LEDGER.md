@@ -4601,3 +4601,21 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
   - 删 `未明谷|climb path` / `缓坡|climb path` 错误边；
   - 写 `未明谷|climb up -> 缓坡`、`缓坡|climb down -> 未明谷`；
   - 再跑 `route.steps` 与 dest 真机。
+
+---
+
+## 205. map 特殊出口修复 + 延迟移动（2026-10-29 20:51–20:53）
+
+### 游戏实测
+- 未明谷 `look path` → `(climb up)`；执行后约 12s 到缓坡；
+- 缓坡 `look path` → `(climb down)`；执行后约 12s 到未明谷。
+
+### map 修改（运行态 data/map，不是代码）
+- 写：`未明谷|climb up -> 缓坡`、`缓坡|climb down -> 未明谷`；
+- 删：`*|climb path`、`缓坡|down`、`未明谷|up/north`、空方向边 `酒铺|`/`杏子林|`/`未明谷|` 等；
+- route：酒铺→未明谷 `[northwest,south,climb down]`；未明谷→酒铺 `[climb up,north,southeast]`。
+
+### 遗留
+- `climb up/down` 是延迟移动；`turn` 立即 observe 仍是旧房间，`results[0].ok=false`，plan 清空；
+- 这是执行器时序问题：需要“有界等待到房间变化/超时”，不是 sleep 轮询；
+- P3 权限/地图已对，特殊移动的 plan 连续性待修。
