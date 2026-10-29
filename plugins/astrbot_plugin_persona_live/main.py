@@ -415,9 +415,11 @@ class PersonaLive(Star):
                 if not _priv:
                     try: _title0 = event.get_group_name() or ""
                     except Exception: _title0 = ""
+                else:
+                    _title0 = event.get_sender_name() or ""
                 _qs0.ensure_for_event(_gid, private=_priv,
                                       peer_id=event.get_sender_id(),
-                                      title=_title0 or (event.get_sender_name() or ""))
+                                      title=_title0)
             except Exception:
                 pass
             if not (event.message_str or "").strip():

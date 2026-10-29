@@ -3036,3 +3036,28 @@ P1：
 ### 未验
 - 109 下一条图片/文本到达后，`qq_scopes` 应出现 `qq:group:987654321`；文本才进 bus。
 - 仍需真实 109 新消息和新私聊；没有 ID 依赖。
+
+---
+
+## 140. P5 真机验证：109 群自动接入成功（2026-10-29 13:38）
+
+### 真实样本
+- 109 群 13:36:28 文本「2」，sender 1234567890。
+- bus：`qq:group:987654321`，visibility=public，conversation_key=`qq:group:987654321`。
+- `qq_mind` 出现 `987654321`。
+- `qq_scopes` 自动出现 `qq:group:987654321`，state=active，first_seen 同事件。
+- 用户没有提供群号；这证明事件驱动注册，不依赖硬编码。
+
+### 修复
+- 图片/空文本首条也注册 scope（上一commit）。
+- 群 scope 的 title 不再回退成 sender 名字；群名不可用就留空。
+- 配置 whitelist off / enabled_groups [] / proactive_target_groups 空。
+
+### 仍未验
+- 109 纯图片首条（只注册 scope、不进 bus）需要在重启后下一条图片确认。
+- 新私聊真实样本仍未到。
+- 109 的 group_memory/chat_summary 需要更多文本才形成；不伪造。
+
+### 回复策略
+- 109 目前 active；文本「2」没有触发回复（未点名），符合主动概率/上下文策略。
+- 直接 @/问会走 qq_policy 限速；未点名由 SmartWakeup 判断。
