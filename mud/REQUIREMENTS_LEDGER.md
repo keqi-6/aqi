@@ -3941,3 +3941,20 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - 单测过；core/aqi2 全量待确认；真机等一次“任务/路线”对话。
+
+---
+
+## 180. 任务2：改写触发收紧（只信 worldguard 的语意判定）（2026-10-29 16:57）
+
+### 架构归属
+- 层：QQ 输出层触发条件；复用 `worldguard`（LLM）与 `surface`（正则记录），不改模块。
+- 判定：改写只由 `worldguard.boundary_check` 的 `violation` 触发；`surface` 命中只
+  `note` 记录（保留观测），不再单独触发，避免“任务”二字一票否决。
+
+### 实现
+- `persona_live`：`_bad = bool(_bc.get("violation"))`；`surface.note(...)` 仅记录。
+- 测试 `test_output_guard` 加 1 条（源码断言：不再 `or _sf3.asking_group_for_directions`）。
+- 插件 md5 同步 `a68df7aa…`；AstrBot 重启（WebUI ready）；health 九项全绿。
+
+### 验证
+- 单测过；core/aqi2 全量待确认；真机待一次带“任务”的对话（应不再误触发改写）。

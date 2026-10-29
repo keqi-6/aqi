@@ -29,6 +29,14 @@ def test_still_asking_directions_is_rejected():
     assert surface.rewrite_ok(ORIG, "你们那边往哪走啊，游戏里怎么去镇上") is False
 
 
+def test_only_worldguard_triggers_rewrite():
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
+                     "astrbot_plugin_persona_live", "main.py")
+    src = open(p, encoding="utf-8").read()
+    assert "or _sf3.asking_group_for_directions" not in src, "surface 不该单独触发改写"
+    assert '_bad = bool(_bc.get("violation"))' in src
+
+
 def test_plugin_validates_rewrite():
     p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
                      "astrbot_plugin_persona_live", "main.py")
@@ -38,6 +46,7 @@ def test_plugin_validates_rewrite():
 
 
 if __name__ == "__main__":
+    test_only_worldguard_triggers_rewrite()
     test_plugin_validates_rewrite()
     test_rule_text_is_rejected()
     test_natural_rewrite_is_accepted()

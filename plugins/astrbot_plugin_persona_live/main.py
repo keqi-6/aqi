@@ -552,7 +552,12 @@ class PersonaLive(Star):
                 from aqi.mind import worldguard as _wg3
                 from aqi.mind import surface as _sf3
                 _bc = _wg3.boundary_check(t, "qq") if t else {"violation": False}
-                _bad = bool(_bc.get("violation")) or _sf3.asking_group_for_directions(t, event.message_str or "")
+                # 触发只信 worldguard 的语意判定；surface 正则只记录疑似，不单独触发改写
+                try:
+                    _sf3.note(t, event.message_str or "", logger)
+                except Exception:
+                    pass
+                _bad = bool(_bc.get("violation"))
                 if _bad:
                     from aqi.core import llmcfg as _lc3
                     from aqi.mind import surface as _sfw
