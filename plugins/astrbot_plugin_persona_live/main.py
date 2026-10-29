@@ -460,6 +460,11 @@ class PersonaLive(Star):
                                **bus.qq_tags(_gid, private=_priv, addressed=_addressed,
                                               peer_id=event.get_sender_id()))
             try:
+                from aqi.social import qq_surface_shadow as _surface
+                _surface.observe_record(_in_rec)
+            except Exception:
+                pass
+            try:
                 _key_ev = bus.conversation_key(_gid, private=_priv,
                                                peer_id=event.get_sender_id())
                 _inbox_events.setdefault(_key_ev, asyncio.Event()).set()
@@ -648,8 +653,13 @@ class PersonaLive(Star):
                     _priv_out = bool(event.is_private_chat())
                 except Exception:
                     _priv_out = False
-                _bus.push("qq", "out", text, ** _bus.qq_out_tags(_gid_out, _priv_out,
+                _out_rec = _bus.push("qq", "out", text, ** _bus.qq_out_tags(_gid_out, _priv_out,
                                                     peer_id=event.get_sender_id()))
+                try:
+                    from aqi.social import qq_surface_shadow as _surface
+                    _surface.observe_record(_out_rec)
+                except Exception:
+                    pass
                 # 这段对话后由 LLM 判断记住什么（线程里做，不挡发送）
                 try:
                     _key_j = _bus.conversation_key(_gid_out, private=_priv_out,
