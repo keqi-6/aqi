@@ -6,7 +6,7 @@ sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 DEFAULT_GROUP = {"mode": "normal", "min_interval": 8, "per_min": 3, "per_hour": 20}
-DEFAULT_NEW = {"mode": "observe", "min_interval": 8, "per_min": 3, "per_hour": 20}
+DEFAULT_NEW = {"mode": "normal", "min_interval": 8, "per_min": 3, "per_hour": 20}
 
 def chat_key(group_id="", sender=""):
     """群用 group_id，私聊用 private:<sender>；两者限流互不影响。"""

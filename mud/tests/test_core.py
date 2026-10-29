@@ -1339,7 +1339,8 @@ def test_qq_policy():
     runtime.save("qq_policy", {"987654321": {"mode": "normal", "min_interval": 8}})
     runtime.save("qq_sent", {})
     assert P.allow("987654321")[0]
-    assert not P.allow("brand_new_group")[0]
+    # P5：未知新群默认 active（不再 observe）；限速仍会拦
+    assert P.allow("brand_new_group")[0]
     P.record("987654321")
     assert not P.allow("987654321")[0]
 

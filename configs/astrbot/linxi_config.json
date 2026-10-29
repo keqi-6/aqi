@@ -36,10 +36,8 @@
     "debug_mode": false
   },
   "group_filter": {
-    "whitelist_enabled": true,
-    "enabled_groups": [
-      "987654321"
-    ],
+    "whitelist_enabled": false,
+    "enabled_groups": [],
     "blocked_groups": []
   },
   "energy": {
@@ -78,7 +76,7 @@
     "proactive_self_talk_hours": 2.0,
     "proactive_topic_categories": "分享想法|提问讨论|回忆过去|关注某人|活跃气氛|科技资讯|游戏八卦|沙雕新闻|热点事件|游戏|数码科技|开发者",
     "proactive_custom_topics": "",
-    "proactive_target_groups": "987654321",
+    "proactive_target_groups": "",
     "proactive_retreat_active_surge_secs": 3600,
     "proactive_retreat_consecutive_skip_secs": 3600,
     "proactive_retreat_no_response_max_secs": 86400,

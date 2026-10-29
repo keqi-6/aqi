@@ -424,6 +424,21 @@ class PersonaLive(Star):
             except Exception:
                 _priv = False
             _addressed = bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or ""))
+            # 任意新群/新私聊第一次到达即 active；不依赖群号白名单。
+            try:
+                from aqi.social import qq_scopes as _qs
+                _ck_scope = bus.conversation_key(_gid, private=_priv,
+                                                 peer_id=event.get_sender_id())
+                _title = ""
+                if not _priv:
+                    try: _title = event.get_group_name() or ""
+                    except Exception: _title = ""
+                _qs.ensure(_ck_scope, kind=("private" if _priv else "group"),
+                           title=_title or (event.get_sender_name() or ""),
+                           group_id=_gid if not _priv else "",
+                           peer_id=event.get_sender_id() if _priv else "")
+            except Exception:
+                pass
             _in_rec = bus.push("qq", "in", event.message_str, event.get_sender_id(),
                                **bus.qq_tags(_gid, private=_priv, addressed=_addressed,
                                               peer_id=event.get_sender_id()))

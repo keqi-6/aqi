@@ -2940,3 +2940,51 @@ P1：
 ### 边界
 - 194 条 unknown 未回填；459 条无标签 bus 不猜。
 - 丢失的 106 条 summary/person facts 无法从现有备份完整重建。
+
+---
+
+## 137. P5：新群/新私聊全 active，去群号化（2026-10-29 13:34）
+
+### 用户决定
+- 所有新群、新私聊都 active；
+- 群号/群名不应由用户提供，不能影响代码结果。
+
+### M0 原始数据
+- bus 598 条 QQ；群事件只有 `1129808911` 96 条；无第二群 live。
+- `qq_mind`：112/private；`group_memory`：109（旧）/112；`qq_policy` 旧 default=observe/109 normal。
+- `smart_wakeup` UMO：109/112；白名单/主动目标：109；AstrBot 日志白名单只 109。
+- 结论：代码 key 能自动，但 AstrBot 白名单/主动目标/qq_policy 默认都会挡新群。
+
+### 参考（源码）
+- MaiBot `adapter_policy.py:18-22,77-126`：group/private 两类 target，未知 target 有明确 default；不要求预注册。
+- LangBot `sessionmgr.py:35-50`/`scope.py:26-45`：新群/新私聊自动建 session key。
+- ProjectBEA `routing.py`：来源到达自动生成 conversation key。
+- AstrBot 平台层 `get_group_id/is_private_chat`。
+
+### 实现
+- 新增 `aqi/social/qq_scopes.py`：任意 `qq:group:<id>`/`qq:private:<peer>` 第一次 ensure 自动 `state=active`；保留 first/last/title，不写死 ID。
+- `persona_live.record_msg` 在 bus.push 前 ensure scope（kind 由 private/group 决定）。
+- `qq_policy.DEFAULT_NEW` 从 observe 改 normal；运行时 `mud/qq_policy.json` 删除 109 条目，default normal；未知群走 normal。
+- `configs/astrbot/linxi_config.json` + `patches/linxi_config.json`：
+  - `group_filter.whitelist_enabled=false`
+  - `enabled_groups=[]`
+  - `proactive_target_groups=""`（遍历所有 UMO 群）
+- 不自动改 `mcp_qq` 发送白名单；AstrBot 回复不依赖 MCP。
+- 无群号/群名参数；任意新 ID 单测。
+
+### 群聊回复策略
+- 新群 active：记录/摘要/记忆自动；不等于每条都回。
+- 被 @/叫名字：可回；仍过 `qq_policy.allow(proactive=False)`。
+- 未被点名：SmartWakeup 主动调度，受每群 `min_interval=8s`、`per_min=3`、`per_hour=20`、精力/flow/概率/时间窗/去重限制。
+- 私聊：对方向她说话直接回；不套群白名单；`qq_policy` 私聊默认存在。
+- 群记忆/摘要/people facts 按 key 隔离；不跨群。
+
+### 验证
+- `test_qq_scopes.py`：任意 `qq:group:999999`/`qq:private:123456` active；幂等；未知群 policy normal/allow。
+- core 180/180；aqi2 110/110；health 全绿。
+- AstrBot 13:32 reload 日志：`白名单: 关闭 | 白名单群: []`。
+- 未验：真实第二个群发消息（需要群里发一条；不需要用户提供群号）；新私聊真实样本。
+
+### 回滚
+- 配置备份 `/tmp/aqi_p5_config_baks/`；代码可单独 revert `qq_scopes.py`/`qq_policy.py`/插件 ensure + 配置。
+- 注意：`mud/qq_policy.json` 是运行态配置；备份在 `/tmp/aqi_p5_config_baks/qq_policy.json.bak-...`。
