@@ -48,6 +48,9 @@ def plan(st, world, send, observe):
         from aqi.mind import plan as _p
         if not _p.active(world):
             return None
+        if not _p.valid(world, st.get("location") or ""):
+            _p.clear(world)
+            return None
         step = _p.next_step(world)
         ex = set(st.get("exits") or [])
         hp = st.get("hp_num") or {}

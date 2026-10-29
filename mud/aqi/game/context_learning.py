@@ -56,6 +56,20 @@ def learn_context(world, st, before, ok, what, cmds, allout, loc, reg=None):
                 worldmap.record_shop(st.get("location") or "", shop)
             except Exception:
                 pass
+        # 买失败：记录店/物品/回显，下次先换店或 list，不重复盲买
+        for c in (cmds or []):
+            c0 = str(c).strip()
+            if not c0.lower().startswith("buy "):
+                continue
+            item = c0.split(maxsplit=1)[1][:30]
+            txt = str(allout or "")
+            if (not ok) or ("你想买什么" in txt) or ("没有" in txt and "卖" in txt):
+                world.setdefault("shop_fail", [])
+                world["shop_fail"] = (world["shop_fail"] + [{
+                    "room": st.get("location") or loc or "", "item": item,
+                    "why": txt[:50], "ts": time.time()}])[-6:]
+                world["shop"] = []
+                break
     except Exception:
         pass
     try:

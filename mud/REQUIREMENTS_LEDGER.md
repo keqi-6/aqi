@@ -2845,3 +2845,32 @@ P1：
 ### 边界
 - 不新增人物/关系；不删除旧记忆；C5 仍隔离 unknown。
 - 回滚：revert `evidence.py` + 插件 rules 三行 + 测试。
+
+---
+
+## 133. P4-E：plan origin/route_version + 买失败记录（2026-10-29 13:25）
+
+### 来源
+- 现 world plan `补水 north/north/south/south`，人在铁匠铺、水 22；plan.ts 11:23，跨地点残留。
+- S1 2026-10-28 00:55 按意图执行；08:35 任务不直接成为意图；10-27 15:49 地图按需。
+- `buy jitui`/`buy shaodaozi` 在杂货铺失败，没有“这家店不卖”的记录。
+
+### 实现
+- `plan.set` 增加 `origin/route_version/created_at/target`；`route_version` 由地图边集合 sha1 前 12 位生成。
+- `plan.valid(world, location, map_version)`：origin 不匹配 → false；route_version 变了 → false；旧 plan 无 origin/version 保持兼容。
+- `turn.take` 用 plan 前先 `valid`；不合法立即 clear，不再执行旧步骤。
+- `reflexes.plan` 同样先 valid；跨地点/地图变就停。
+- `turn.take` 建 plan 时带 `origin=current location`、`target`。
+- `context_learning` 记录 `shop_fail`（room/item/why）；`mind` 上下文加“最近买不成的”。
+- 不硬编码路线/店/物品；只记录失败。
+
+### 测试
+- `test_plan_origin.py`：set 带 origin；地点变 invalid；turn 不执行跨地点 plan。
+- `test_shop_fail.py`：buy 失败记录。
+- `test_plan_turn.py` 旧 plan 无 origin 兼容通过。
+- core 180/180；aqi2 109/109。
+
+### 边界
+- 旧 world plan 无 origin/version，仍会在 age>1200 或 exit 不符时清；新 plan 强校验。
+- `shop_fail` 只记录，不自动换店；LLM 下轮决定。
+- 回滚：revert `plan.py`/`turn.py`/`reflexes.py`/`context_learning.py`/`mind.py` + 测试。

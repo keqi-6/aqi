@@ -190,6 +190,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "钱": world.get("money") or state.get("money") or "未知",
            "最近交易": world.get("last_trade") or "",
            "店里的东西": world.get("shop") or state.get("shop") or [],
+           "最近买不成的": world.get("shop_fail") or [],
            "天气": state.get("weather") or world.get("weather") or "",
            "身体数值": _hp_text(state),
            "身体观测": _hp_age(state),

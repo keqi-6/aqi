@@ -3,15 +3,45 @@
 - 每步执行前只做低成本校验（方向还在、没濒死）
 - 到了/路断了/出现生存危机 → 取消，回到正常决策
 """
-import time
+import hashlib, os, time
 
-def set(world, steps, goal="", need="", target=""):
+
+def _route_version():
+    """地图边的稳定版本；用于判断 plan 建立后路线是否已变。"""
+    try:
+        from aqi.world import map as _wm
+        m = _wm.load()
+        edges = sorted((m.get("edges") or {}).keys())
+        return hashlib.sha1(("\n".join(edges)).encode("utf-8")).hexdigest()[:12]
+    except Exception:
+        return ""
+
+def set(world, steps, goal="", need="", target="", origin="", route_version=None):
     steps = [str(s) for s in (steps or []) if str(s).strip()]
     if not steps:
         clear(world); return None
     world["plan"] = {"steps": steps, "i": 0, "goal": str(goal)[:40], "need": need,
-                     "target": target, "ts": time.time()}
+                     "target": target, "origin": str(origin or ""),
+                     "route_version": (route_version if route_version is not None
+                                       else _route_version()),
+                     "created_at": time.time(), "ts": time.time()}
     return world["plan"]
+
+
+def valid(world, location="", map_version=None):
+    """plan 必须属于建立时的房间；旧 plan 无 origin 时保持兼容。"""
+    if not active(world):
+        return False
+    p = world.get("plan") or {}
+    origin = str(p.get("origin") or "")
+    if origin and location and origin != str(location):
+        return False
+    rv = p.get("route_version")
+    if rv:
+        cur = map_version if map_version is not None else _route_version()
+        if cur and str(rv) != str(cur):
+            return False
+    return True
 
 def active(world):
     p = world.get("plan") or {}

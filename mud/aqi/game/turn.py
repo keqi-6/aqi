@@ -25,6 +25,8 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     import bus
 
     planned = False
+    if plan_mod.active(world) and not plan_mod.valid(world, st.get("location") or ""):
+        plan_mod.clear(world)
     if plan_mod.active(world):
         nxt = plan_mod.next_step(world)
         exits = st.get("exits") or []
@@ -90,12 +92,16 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     try:
         sel = next((c for c in cands if c.get("cmd") == cmds[0]), None)
         if sel and len(sel.get("plan_steps") or []) > 1:
-            plan_mod.set(world, sel["plan_steps"][1:], goal=sel.get("goal") or sel.get("why", ""), need=sel.get("need", ""))
+            plan_mod.set(world, sel["plan_steps"][1:], goal=sel.get("goal") or sel.get("why", ""),
+                         need=sel.get("need", ""), origin=st.get("location") or "",
+                         target=sel.get("target") or "")
         else:
             _rs = world.get("route_steps") or []
             if len(_rs) > 1 and cmds and cmds[0] == _rs[0]:
                 # 只有模型自己选了路线第一步，才承诺后续；不自动建立
-                plan_mod.set(world, _rs[1:], goal=(world.get("quest") or {}).get("goal", ""), need="quest")
+                plan_mod.set(world, _rs[1:], goal=(world.get("quest") or {}).get("goal", ""),
+                             need="quest", origin=st.get("location") or "",
+                             target=(world.get("quest") or {}).get("target") or "")
     except Exception:
         pass
     try:
