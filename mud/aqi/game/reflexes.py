@@ -28,8 +28,9 @@ def guidance(st, world, send, observe):
         ex = set(st.get("exits") or [])
         if not step or (ex and step.get("dir") not in ex):
             _gd.clear(world)
-            world.setdefault("notices", []).append("这条路和眼前出口对不上，先停下")
-            return False, "指引和出口不符，停下", st, [], ""
+            world.setdefault("notices", []).append("这条路和眼前出口对不上，先放下")
+            # 交回 LLM：不替她“停下”，也不让一条失效指引吃掉整轮决策
+            return None
         bf, _ = observe(full=True)
         out = send(step["dir"])
         af, _ = observe(full=True)

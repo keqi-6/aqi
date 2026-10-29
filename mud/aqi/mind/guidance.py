@@ -36,7 +36,14 @@ def advance(world):
     world[KEY] = g
 
 def clear(world):
-    world.pop(KEY, None)
+    """显式清除：写 tombstone，不 pop。
+
+    brain._merge_world 是合并语义，pop 不会删磁盘上的旧键；必须留下可覆盖的
+    状态，否则失效指引会被下一轮读回来（15:06 真机：4 步全停在“指引和出口不符”）。
+    """
+    world[KEY] = {"steps": [], "i": 0, "target": "", "source": "cleared",
+                  "conf": 0.0, "ts": time.time(), "fails": 0, "lost": True,
+                  "verified": 0, "cleared": True}
 
 def _text(st):
     return " ".join(str(st.get(k) or "") for k in ("location", "desc", "screen", "status_text"))
