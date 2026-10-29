@@ -10,7 +10,6 @@ import json
 from aqi.world import map as worldmap
 
 KEY = "info_gaps"
-BED_WORDS = ("客栈", "厢房", "客房", "旅店", "床", "炕", "卧房")
 
 def _map():
     try: return worldmap.load()
@@ -51,8 +50,15 @@ def known(key):
     return (gaps().get(key) or {}).get("known") or ""
 
 def bed_here(state):
-    s = str((state or {}).get("location") or "") + " " + str((state or {}).get("desc") or "")
-    return any(w in s for w in BED_WORDS)
+    """当前房间能不能睡：只认感知/经历过的 sleep 地点，不按名字里的“床/客栈”猜。"""
+    loc = str((state or {}).get("location") or "")
+    if not loc:
+        return False
+    try:
+        from aqi.world import places
+        return loc in (places.known("sleep", last=False) or [])
+    except Exception:
+        return False
 
 def known_water():
     from aqi.world import places
@@ -66,14 +72,11 @@ def known_bed():
     k = known("bed_location")
     if k: return k
     try:
-        from aqi.mind import navigation as nav
-        for x in (nav.learned() or {}).get("sleep") or []:
-            return x
+        from aqi.world import places
+        arr = places.known("sleep", last=False) or []
+        if arr: return arr[-1]
     except Exception:
         pass
-    for name, r in (_map().get("rooms") or {}).items():
-        if any(w in str(name) or w in str(r.get("desc") or "") for w in BED_WORDS):
-            return name
     return ""
 
 def learn_place(key, kind, place):

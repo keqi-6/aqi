@@ -337,11 +337,13 @@ class PersonaLive(Star):
                 if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
                 from aqi.social import affect as _af
                 _m = event.message_str or ""
-                if any(w in _m for w in ("厉害", "好看", "喜欢你", "真好", "不错")):
+                # 情绪只对“对她说的话”起反应；群里别人夸游戏/互骂不该改变她的心情
+                _to_her = bool(event.is_at_or_wake_command) or ("阿栖" in _m) or ("小栖" in _m)
+                if _to_her and any(w in _m for w in ("厉害", "好看", "喜欢你", "真好", "不错")):
                     _af.apply(0.08, 0.03, "被夸"); _af.feel("play", 0.15, "被夸"); _af.feel("care", 0.10, "被夸")
-                elif any(w in _m for w in ("笨", "蠢", "滚", "烦", "闭嘴")):
+                elif _to_her and any(w in _m for w in ("笨", "蠢", "滚", "烦", "闭嘴")):
                     _af.apply(-0.1, 0.05, "被冒犯"); _af.feel("rage", 0.2, "被冒犯")
-                else:
+                elif _to_her:
                     _af.feel("seeking", 0.02, "聊了两句")
                 parts.append("【你此刻的情绪】" + _af.tone())
             except Exception as _e:
@@ -462,7 +464,7 @@ class PersonaLive(Star):
                 from aqi.social import mindreading as _mr0
                 _mr0.read(event.message_str or "", event.get_sender_name() or event.get_sender_id() or "",
                           addressed=bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or "")),
-                          use_llm=False)
+                          use_llm=True)
             except Exception:
                 pass
             try:

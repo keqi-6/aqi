@@ -24,14 +24,17 @@ def _pre_ok(pre, state, world):
     elif need == "sleep":
         if (drv.get("困") or 0) < 0.5: return False
     kind = pre.get("loc_kind")
-    if kind == "water":
-        if not (any(w in loc for w in ("溪", "河", "湖", "井", "泉", "桥")) or world.get("water_here") == loc): return False
-    elif kind == "food":
-        if not (any(w in loc for w in ("林", "树", "果", "山", "谷")) or world.get("food_here") == loc): return False
-    elif kind == "shop":
-        if not any(w in loc for w in ("铺", "店", "行")): return False
-    elif kind == "inn":
-        if not any(w in loc for w in ("客栈", "厢房", "客房", "旅店")): return False
+    if kind:
+        want = "sleep" if kind in ("inn", "sleep") else kind
+        try:
+            from aqi.world import places
+            known_rooms = places.known(want, last=False) or []
+        except Exception:
+            known_rooms = []
+        here_mark = world.get(f"{kind}_here") == loc or (
+            kind in ("inn", "sleep") and world.get("sleep_here") == loc)
+        if not (loc in known_rooms or here_mark):
+            return False
     for it in (pre.get("items") or []):
         if str(it).lower() not in inv: return False
     return True

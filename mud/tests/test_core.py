@@ -399,8 +399,16 @@ def test_recipe_pre():
     ok_thirsty = R._pre_ok({"need": "water"}, {"hp_num": {"water": 90}, "inventory": []},
                            {"drives": {"口渴": 0.8}})
     assert not ok_full and ok_thirsty
-    assert R._pre_ok({"loc_kind": "shop"}, {"location": "杂货铺"}, {})
-    assert not R._pre_ok({"loc_kind": "shop"}, {"location": "未明谷"}, {})
+    # 地点前置只认感知/经历过的地点，不按名字里的“铺/店”猜；用夹具隔离生产 places
+    from aqi.world import places as _PL
+    _old_load = _PL.load
+    _PL.load = lambda: {"shop": ["杂货铺"], "water": [], "food": [],
+                        "sleep": [], "npc": [], "quest": []}
+    try:
+        assert R._pre_ok({"loc_kind": "shop"}, {"location": "杂货铺"}, {})
+        assert not R._pre_ok({"loc_kind": "shop"}, {"location": "未明谷"}, {})
+    finally:
+        _PL.load = _old_load
 
 def test_behavior():
     from aqi.mind import behavior as B
