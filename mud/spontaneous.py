@@ -85,6 +85,8 @@ def main():
         text = compose()
     except Exception as e:
         return f"生成失败 {e}"
+    from aqi.social import output as _out
+    text = _out.prepare(text, group=False)
     if not text or len(text) < 4:
         return "空消息"
     try:

@@ -663,20 +663,15 @@ class PersonaLive(Star):
                                 logger.info(f"[reconcile] key={_key_r} pending={len(_pending_r)} final={bool(t)}")
             except Exception as e:
                 logger.debug(f"[reconcile] skipped: {e}")
-            # 源头收口：最多 2 段、无空行；不依赖群聊 smart_wakeup 是否触发分段
+            # 源头收口：单一输出契约（群 ≤2 段/私聊不限/去空行/单句句号）
             try:
-                from aqi.social import humanize as _hz2
-                # 群聊最多 2 段（宿主上限也是 2）；私聊不压段数（用户确认不限）
-                _max_parts = 2 if event.get_group_id() else 0
-                t = _hz2.shape(t, _max_parts)
+                from aqi.social import output as _out
+                t = _out.prepare(t, group=bool(event.get_group_id()))
             except Exception:
                 pass
-            from aqi.social import reply as _reply
-            if not _reply.has_content(t):
+            if not t:
                 resp.completion_text = ""
                 return
-            if t.endswith("。") and "。" not in t[:-1]:
-                t = t[:-1]
             try:
                 from aqi.mind import surface
                 surface.note(t, event.message_str or "", logger)

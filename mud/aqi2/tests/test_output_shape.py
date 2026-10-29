@@ -41,7 +41,8 @@ def test_plugin_uses_shape():
     p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "plugins",
                      "astrbot_plugin_persona_live", "main.py")
     src = open(p, encoding="utf-8").read()
-    assert "shape(" in src, "输出层必须调用 shape 收口"
+    assert "from aqi.social import output as _out" in src and "_out.prepare(" in src, \
+        "输出层必须调用 output.prepare 收口"
 
 
 if __name__ == "__main__":
