@@ -77,13 +77,48 @@ def health():
     except Exception:
         print("mud_log    missing")
 
+def log_path(name):
+    """每个服务的子进程输出落盘：崩溃时留下 traceback，不再 DEVNULL。"""
+    return f"/tmp/aqi_svc_{name}.log"
+
+
+def start_marker(name):
+    return f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] start {name}\n"
+
+
+def last_error(path, n=400):
+    """日志里最后一条异常/断线原因；没有就空。"""
+    import re
+    try:
+        lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()[-int(n):]
+    except Exception:
+        return ""
+    for line in reversed(lines):
+        s = line.strip()
+        if re.match(r"^[A-Za-z_.]*(Error|Exception):", s):
+            return s[:200]
+    for line in reversed(lines):
+        s = line.strip()
+        if not s or s.startswith("["):
+            continue
+        low = s.lower()
+        if any(k in low for k in ("error", "traceback", "disconnected", "refused", "exception")):
+            return s[:200]
+    return ""
+
+
 def start(name):
     cmd = SERVICES[name]
+    lp = log_path(name)
+    with open(lp, "a", encoding="utf-8") as f:
+        f.write(start_marker(name)); f.flush()
+    out = open(lp, "a", encoding="utf-8")
     subprocess.Popen(cmd, start_new_session=True,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     stdout=out, stderr=out,
                      cwd=ROOT + "")
+    out.close()
     time.sleep(2)
-    print("started:", name, find(name))
+    print("started:", name, find(name), "log:", lp)
 
 if __name__ == "__main__":
     action = sys.argv[1] if len(sys.argv) > 1 else "status"

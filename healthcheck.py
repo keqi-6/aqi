@@ -84,8 +84,19 @@ def mud_heartbeat(max_age=1800):
     return bool(r["ok"]), r["age_s"], r["reason"]
 
 
+def svc_last_error(name="cli"):
+    """CLI 子进程日志里的最后原因；读不到就空。"""
+    try:
+        sys.path.insert(0, "/opt/qqbot/mud")
+        import svc
+        return svc.last_error(svc.log_path(name))
+    except Exception:
+        return ""
+
+
 login = napcat_login()
 cli_ok, cli_pids, cli_probe = cli_body()
+cli_err = "" if cli_ok else svc_last_error("cli")
 hb_ok, hb_age, hb_reason = mud_heartbeat()
 up_age = daemon_uptime_s()
 checks = {
@@ -105,12 +116,13 @@ mem = sh("free -m | awk '/Mem:/{print $7}'") or "?"
 errors = {k: v for k, v in {
     "astrbot": last_err("/tmp/astrbot.log"),
     "mud": last_err("/tmp/mud_session.log"),
+    "cli": cli_err,
 }.items() if v}
 
 ok = all(checks.values())
 status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
-          "cli_pids": cli_pids, "cli_probe": cli_probe,
+          "cli_pids": cli_pids, "cli_probe": cli_probe, "cli_error": cli_err,
           "mud_cycle_age_s": hb_age, "mud_cycle_reason": hb_reason,
           "daemon_uptime_s": up_age,
           "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
@@ -130,7 +142,10 @@ if os.path.exists(ALERT_STATE):
     except Exception: prev = {}
 if not ok and prev.get("ok", True) and port(3000):
     bad = [k for k, v in checks.items() if not v]
-    msg = "【自检异常】" + "、".join(bad) + f"\n时间 {status['time']}\n详见 /opt/qqbot/status.json"
+    msg = "【自检异常】" + "、".join(bad) + f"\n时间 {status['time']}"
+    if cli_err:
+        msg += "\nCLI原因：" + cli_err[:160]
+    msg += "\n详见 /opt/qqbot/status.json"
     try:
         req = urllib.request.Request("http://127.0.0.1:3000/send_private_msg",
             data=json.dumps({"user_id": ADMIN, "message": msg}).encode(),

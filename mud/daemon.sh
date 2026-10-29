@@ -30,6 +30,15 @@ while true; do
     else
       printf '{"ts":%s,"ok":false,"reason":"rc=%s"}\n' "$(date +%s)" "$RC" > "$STATE"
       echo "[$(date +%H:%M)] cycle failed rc=$RC" >> /tmp/mud_cycle.log
+      # 身体不可用：最多每 30 分钟尝试拉起一次（flock 防双身体；不灌登录命令）
+      if [ "$RC" -eq 4 ]; then
+        NOW=$(date +%s); LAST=$(cat /tmp/aqi_cli_restart.ts 2>/dev/null || echo 0)
+        if [ $((NOW - LAST)) -ge 1800 ]; then
+          echo "$NOW" > /tmp/aqi_cli_restart.ts
+          echo "[$(date +%H:%M)] 尝试重启 CLI 身体（30 分钟冷却）" >> /tmp/mud_cycle.log
+          python3 ${AQI_ROOT:-/opt/qqbot}/mud/svc.py start cli >> /tmp/mud_cycle.log 2>&1
+        fi
+      fi
     fi
     # 反思每两轮（约 1 小时）一次
     if [ $((n % 2)) -eq 0 ]; then
