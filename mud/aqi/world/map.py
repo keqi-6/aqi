@@ -57,7 +57,12 @@ def edge_usable(m, key, now=None):
 
 
 def sync_exits(m, room, exits, now=None):
-    """用当前房间的 look exits 校正边：有则激活，无则 block；不猜目标。"""
+    """用当前房间的 look exits 校正边：有则激活，无则 block；不猜目标。
+
+    空 exits 是“没看到”，不是“没有出口”，不得据此封路。
+    """
+    if not exits:
+        return m
     import time as _t
     now = _t.time() if now is None else float(now)
     cur = set(str(x) for x in (exits or []))

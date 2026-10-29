@@ -18,7 +18,21 @@ def test_reverse_does_not_overwrite_existing():
     assert m["edges"]["B|west"] == "C"
 
 
+def test_empty_exits_does_not_block_edges():
+    m = {"rooms": {}, "edges": {"A|north": "B"}, "blocked": {}, "edge_meta": {}}
+    M.sync_exits(m, "A", [])
+    assert m["edges"]["A|north"] == "B"
+    assert "A|north" not in (m.get("blocked") or {})
+
+
+def test_seen_exits_still_blocks_missing():
+    m = {"rooms": {}, "edges": {"A|north": "B", "A|south": "C"}, "blocked": {}, "edge_meta": {}}
+    M.sync_exits(m, "A", ["north"])
+    assert "A|south" in (m.get("blocked") or {})
+
 if __name__ == "__main__":
     test_record_move_adds_reverse()
     test_reverse_does_not_overwrite_existing()
+    test_empty_exits_does_not_block_edges()
+    test_seen_exits_still_blocks_missing()
     print("map reverse tests ok")
