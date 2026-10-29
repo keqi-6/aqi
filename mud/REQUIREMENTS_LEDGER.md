@@ -4353,3 +4353,29 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 - Event schema/context builder 仍未统一：`refresh.social`、`mind._qq_view`、`persona_live` 三套；
 - route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机未验证；
 - §143 等待只验证存在，未做“同日旧消息”真机回归。
+
+---
+
+## 195. P3 origin 修复 + P5b QQ Event 归一（2026-10-29 20:21–20:25）
+
+### P3 现场
+dest 建立 plan 时 origin=出发房间；走完第一步后 origin 仍旧，`plan.valid` 下一轮把计划清掉，
+第二步又调 LLM。单测：两步 plan 跨房间继续，origin=B、next=east、mind 不再调（commit f56109a）。
+真机两步仍受地图 `未明谷|climb path` 坏边影响：服务器回“什么？”，不是 plan 代码问题。
+
+### P5b 现场
+`refresh.social` 自己过滤 kind=in + attention；`mind._qq_view` 又自己分 addressed/known/private；
+字段默认值不统一。实现（commit 07b6d53）：
+- `aqi.social.qq_event.normalize/heard/view`：统一 id/ts/who/text/channel/visibility/
+  addressed/commitment；private 默认不进 MUD；addressed≤2、known≤3；
+- `refresh.social` 与 `mind._qq_view` 共用；`persona_live` QQ prompt 暂不动。
+
+### 验证
+- core 178/178；aqi2 152 套 0 失败；
+- 真实 bus 只有私聊最近事件时，`refresh.social` 的 `heard_qq=[]`，未泄漏到 MUD；
+- health 九项绿。
+
+### 未决
+- P3 真机多步 dest 仍被地图坏边挡住；需修地图/实验，不改 plan 逻辑；
+- P5 整体未完成：`persona_live` 的 QQ context 仍是第二套；route/qq_policy/reconcile 未收；
+- 私聊/群聊可见性真机、§143 同日旧消息回归未做。
