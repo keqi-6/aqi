@@ -34,7 +34,9 @@ def test_context_does_not_auto_intend():
         refresh.context(st, w)
         after = [i for i in intentions.all() if i.get("status") == "active"]
         assert len(after) <= len(before), (before, after)
-        assert any(x.get("kind") == "nav" for x in (w.get("opportunities") or [])), w.get("opportunities")
+        # 架构收敛：nav 只留在 world.nav，不再往 opportunities 塞第二份
+        assert (w.get("nav") or {}).get("options"), w.get("nav")
+        assert not any(x.get("kind") == "nav" for x in (w.get("opportunities") or [])), w.get("opportunities")
     finally:
         navigation.advise = old_adv
 
