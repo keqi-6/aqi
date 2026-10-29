@@ -4,6 +4,7 @@ os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-hyg-"))
 os.environ.setdefault("AQI_DATA", tempfile.mkdtemp(prefix="aqi-hyg-d-"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.core import store as S
+S.DB = os.path.join(tempfile.mkdtemp(prefix="aqi-isolated-"), "store.db")
 from aqi.memory import hygiene
 
 
