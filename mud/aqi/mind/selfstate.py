@@ -7,6 +7,43 @@ sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "selfstate"
+FRESH_SCENE_S = 120
+FRESH_BODY_S = 600
+
+
+def _age_s(ts, now):
+    try:
+        return max(0, int(now - float(ts)))
+    except Exception:
+        return None
+
+
+def body_view(world=None, state=None, now=None):
+    """身体/场景的唯一新鲜度真相。
+
+    available：场景观测仍是当前（look_ok 不为 False，且 <=120s）。
+    fresh：available 且水食也不旧（<=600s，未被限速/挂起）。
+    stale：有位置但已过期；unavailable：没有位置/观测。
+    """
+    world = world or {}
+    state = state or (world.get("last_state") or {})
+    now = time.time() if now is None else now
+    loc = str(state.get("location") or "")
+    scene_ts = state.get("look_at") or state.get("observed_at") or world.get("last_observed_at")
+    body_ts = state.get("hp_at") or state.get("body_at")
+    look_age = _age_s(scene_ts, now)
+    hp_age = _age_s(body_ts, now)
+    look_ok = state.get("look_ok")
+    available = bool(loc) and look_ok is not False and look_age is not None and look_age <= FRESH_SCENE_S
+    body_ok = (hp_age is not None and hp_age <= FRESH_BODY_S
+               and not state.get("hp_throttled") and not state.get("hp_pending"))
+    fresh = bool(available and body_ok)
+    source = "observed" if fresh else ("stale" if loc else "unavailable")
+    return {"available": bool(available), "fresh": fresh, "source": source,
+            "location": loc, "look_age_s": look_age, "hp_age_s": hp_age,
+            "scene_age_s": look_age, "body_age_s": hp_age,
+            "look_ok": look_ok, "water": (state.get("hp_num") or {}).get("water"),
+            "food": (state.get("hp_num") or {}).get("food")}
 
 
 def build_view(world=None, state=None, group="", surface="mud", now=None):
@@ -51,11 +88,15 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
     except Exception:
         pass
 
+    bv = body_view(world, state, now=now)
     view = {
         "updated": now, "surface": surface,
         "body": {"location": loc, "water": hp.get("water"), "food": hp.get("food"),
                  "hulu": hulu, "water_note": water_note,
                  "body_age_min": body_age, "scene_age_min": scene_age,
+                 "available": bv["available"], "fresh": bv["fresh"],
+                 "source": bv["source"], "look_age_s": bv["look_age_s"],
+                 "hp_age_s": bv["hp_age_s"],
                  # 限速失败也是“旧水食”，不能因为距上次成功不足 10 分钟就当成现在
                  "stale": bool(state.get("hp_throttled") or state.get("hp_pending")
                                or body_age is None or body_age >= 10)},
@@ -156,6 +197,10 @@ def tick(world=None, state=None, group=""):
                              else ("刚刚" if _body_age < 1 else f"{_body_age}分钟前"))
     out["mud"]["水食旧"] = bool(state.get("hp_throttled") or state.get("hp_pending")
                                or _body_age is None or _body_age >= 10)
+    _bv = body_view(world, state, now=time.time())
+    out["mud"]["场景新鲜"] = bool(_bv["fresh"])
+    out["mud"]["身体可用"] = bool(_bv["available"])
+    out["mud"]["场景来源"] = _bv["source"]
     # 群聊界面：只有明确公开群才读；空串/private: 不读，防止私聊进游戏状态
     try:
         _g = str(group or "")

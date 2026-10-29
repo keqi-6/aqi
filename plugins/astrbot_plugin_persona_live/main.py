@@ -106,28 +106,34 @@ class PersonaLive(Star):
             if not os.path.exists(STATE):
                 return
             d = json.load(open(STATE, encoding="utf-8"))
+            # 位置只能来自 body_view 的 fresh 判定；旧 world 位置不当当前。
             _where0 = ""
-            try:
-                _w0 = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state") or {}
-                _where0 = _w0.get("location") or ""
-            except Exception:
-                pass
             live_s = ""
+            _bv = None
             try:
                 _wj = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
                 from aqi.mind import selfstate as _ss0
                 # 私聊不套群会话；群聊才读群摘要
                 _gid0 = event.get_group_id() or ("private:" + str(event.get_sender_id()))
                 _ss0.tick(_wj, _wj.get("last_state") or {}, group=_gid0)
+                _bv = _ss0.body_view(_wj, _wj.get("last_state") or {}, now=time.time())
+                # 只有 fresh 才允许把 location 当“现在”；stale 只能“最后看到”。
+                _where0 = _bv["location"] if _bv.get("fresh") else ""
                 live_s = _ss0.brief("private" if not event.get_group_id() else "qq", _gid0)
+                if not _bv.get("fresh"):
+                    _seen = _bv.get("location") or "未知"
+                    _age = _bv.get("look_age_s")
+                    _age_s = "刚刚" if _age is not None and _age < 5 else (
+                        f"{_age}秒前" if _age is not None and _age < 120 else
+                        f"{max(1, int((_age or 0) / 60))}分钟前")
+                    live_s = (f"游戏侧暂时没有当前观测；最后看到：{_seen}，{_age_s}。"
+                              "不要把这当成现在，也不要延伸旧位置。")
             except Exception:
                 try:
                     _lv = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
-                    if _lv.get("location"): live_s = "身体在" + str(_lv["location"])
+                    if _lv.get("location"): live_s = "游戏侧暂无当前观测（最后位置也不能当现在）。"
                 except Exception:
                     pass
-            except Exception:
-                pass
             rel_s = ""
             try:
                 from aqi.social import people as _people
@@ -169,10 +175,19 @@ class PersonaLive(Star):
                 try:
                     from aqi.mind import selfstate as _ssn
                     _n = _ssn.now(); _m = _n or {}
-                    parts.append("【状态锚点】游戏位置=" + str(_m.get("where") or "未知") +
+                    if _bv is not None and not _bv.get("fresh"):
+                        _seen = _bv.get("location") or "未知"
+                        _age = _bv.get("look_age_s")
+                        _age_s = "刚刚" if _age is not None and _age < 5 else (
+                            f"{_age}秒前" if _age is not None and _age < 120 else
+                            f"{max(1, int((_age or 0) / 60))}分钟前")
+                        _where_line = f"未知（最后看到：{_seen}，{_age_s}）"
+                    else:
+                        _where_line = str(_m.get("where") or "未知")
+                    parts.append("【状态锚点】游戏位置=" + _where_line +
                                  "；任务提示=" + str(_m.get("task_hint") or "无") +
                                  "；刚做=" + str(_m.get("last_action") or "无") +
-                                 "。这是唯一事实，旧总结/聊天里的旧话不能覆盖。")
+                                 "。只有 fresh 的游戏位置才算现在；旧总结/聊天里的旧话不能覆盖。")
                 except Exception:
                     pass
                 parts.append("【此刻的你】" + live_s)

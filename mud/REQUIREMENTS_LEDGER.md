@@ -2632,3 +2632,37 @@ P1：
 - 服务重启后 `alive` 铁匠铺；health `CLI身体 ✅`（启动瞬时一次 false 后恢复）。
 - 未做独立 watchdog：service 现在常驻、下一请求重连；进程级 hang 仍需后续观察。
 - 回滚：单独 revert `transport.py`/`cli_service.py`/`cli.py` + 测试；不影响 world/plan 格式。
+
+---
+
+## 125. P4-B：BodyView 新鲜度与 persona stale gate（2026-10-29 12:52）
+
+### 来源/历史
+- S6 2026-10-29 12:42 P4 顺序；S2 2026-10-28 12:56 raw 与 LLM 真正收到的信息要区分；S1 2026-10-28 10:14 观测抓全。
+- `94c19d1` 曾修“QQ 旧话当现在”，但没有统一 freshness 门；`57fa675` 有 age 字段但未被 persona 当硬门；12:04 断线再次暴露。
+
+### 源码根因
+- `aqi/mind/selfstate.py:23-32` 只有分钟 age；`build_view` 的 `stale` 只表示水食旧，不表示场景旧。
+- `persona_live/main.py:109-122` 直接 `world.last_state.location`；`:168-175` 的 `【状态锚点】`把 `now().where` 写成“唯一事实”，没有 age。
+- 现场 12:49：`world.last_state=旧房`，`look_at=12:46:34`，age=134s；`cli.alive=铁匠铺`。旧帧仍在。
+
+### 学习参考（源码）
+- ProjectBEA `2cdae07 src/core/perception/types.py:79-91`：`render(now)` 给旧事件加时间戳，旧内容不冒充当刻。
+- LangBot `31bcd67 src/langbot/pkg/provider/session/sessionmgr.py:104-116,191`：`idle_ttl_seconds` 显式过期，不拿无限旧 session 当活。
+- AstrBot `4.29.3 mcp_client.py:674-725`：状态显式，不假装 connected；用于区分“连接状态”与“观测新鲜度”。
+
+### 实现
+- `selfstate.body_view(world,state,now)`：`available/fresh/source/look_age_s/hp_age_s`；场景 120s、水食 600s；`look_ok=False`/无位置/无观测 → unavailable/stale。
+- `build_view.body` 加同名字段；`tick.mud` 加 `场景新鲜/身体可用/场景来源`。
+- `persona_live`：
+  - 删除直接 `world.last_state.location`；
+  - 只 fresh 才把 location 放进 `context_with_body`；
+  - stale 时 `live_s` 只写“最后看到…，不把这当现在”；
+  - `【状态锚点】` stale 时位置写“未知（最后看到…）”；不再把旧位置当唯一事实。
+
+### 验证
+- core 180/180；aqi2 101/101。
+- 单测：fresh/stale/旧 hp/无位置/look_ok=False/build_view。
+- 现场：`旧房` 134s vs body `铁匠铺`，`body_view.available=False, source=stale`；修复后 persona 不会报旧房为现在。
+- 未验：真实 QQ 回复（需重启 AstrBot 加载 host 插件）；P4-G 统一验收。
+- 回滚：单独 revert `selfstate.py` + `persona_live/main.py` + host copy；不影响 transport。
