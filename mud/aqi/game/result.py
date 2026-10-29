@@ -46,6 +46,33 @@ def _head(cmd):
     return s.split()[0].lower() if s else ""
 
 
+# 动作的“期望效果”：成功必须是这个字段朝对的方向变化。
+# 一手：pkuxkx feature/liquid.c do_drink() -> me->add("water", 30)；
+# do_fill() 只改容器 liquid/remaining，不改玩家水/食。
+EFFECT_FIELD = {"drink": "water", "he": "water", "eat": "food"}
+FILL_VERBS = {"fill", "zhuang"}
+
+
+def _rose(changed, field):
+    pair = (changed or {}).get(field)
+    try:
+        return pair is not None and pair[1] > pair[0]
+    except Exception:
+        return False
+
+
+def _consumed(changed):
+    """背包数量确实少了：吃掉了东西的直接证据（数量快照出现不算）。"""
+    pair = (changed or {}).get("inventory_counts")
+    if not pair:
+        return False
+    b, a = pair
+    try:
+        return any(int((a or {}).get(k, 0)) < int(v) for k, v in (b or {}).items())
+    except Exception:
+        return False
+
+
 def _num(d, k):
     """同时兼容顶层字段（CLI）与 hp_num（Body.snapshot）。"""
     if k in d and d.get(k) is not None:
@@ -88,6 +115,22 @@ def judge(cmd, before, after, raw):
     if err:
         return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
                             ok=False, known=True, error=err.group(0), changes=changed)
+
+    # 装水只改容器；身体水/食的自然变化不是 fill 的效果，不能算它成功
+    if head in FILL_VERBS:
+        return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
+                            ok=False, known=False, changes=changed)
+
+    # 喝/吃：只认期望字段的正向 delta；自然衰减/别的动作不算成功
+    if head in EFFECT_FIELD:
+        got = _rose(changed, EFFECT_FIELD[head])
+        if head == "eat" and _consumed(changed):
+            got = True   # 东西确实被吃掉：数量减少是可观测证据
+        if got:
+            return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
+                                ok=True, known=True, changes=changed)
+        return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
+                            ok=False, known=False, changes=changed)
 
     if changed:
         return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
