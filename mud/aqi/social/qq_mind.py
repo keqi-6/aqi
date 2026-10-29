@@ -71,9 +71,19 @@ def ingest(group_id, who, text, ts=None):
     if any(w in text for w in QWORDS):
         g["questions"].append({"who": str(who), "text": text[:60], "ts": ts, "answered": False})
         g["questions"] = g["questions"][-6:]
-    # 气氛
-    if any(w in text for w in ("哈哈", "笑", "乐", "草")): g["mood"] = "轻松"
-    elif any(w in text for w in ("烦", "累", "难", "唉")): g["mood"] = "低落"
+    # 气氛：近期累计小分，不因一条消息把整个群翻转成“轻松/低落”
+    sc = int(g.get("mood_score", 0))
+    if any(w in text for w in ("哈哈", "笑", "乐")):
+        sc += 1
+    if any(w in text for w in ("烦", "累", "难", "唉")):
+        sc -= 1
+    g["mood_score"] = max(-10, min(10, sc))
+    if sc >= 2:
+        g["mood"] = "轻松"
+    elif sc <= -2:
+        g["mood"] = "低落"
+    else:
+        g["mood"] = ""
     _save(d)
 
 def her_said(group_id, text, ts=None):
