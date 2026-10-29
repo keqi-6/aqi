@@ -3538,3 +3538,23 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - core 180/180；aqi2 全量待确认；live 待看 current/touch 是否正常。
+
+---
+
+## 160. 架构收敛 ②-3：narrative 并入 store（2026-10-29 16:10）
+
+### 架构归属
+- 层：自我记忆（store ns=self）；读者在自我/心智层（`selfstate`、`narrative.brief`、`value_weight`）。
+- 真相源：`narrative.json`（12 章/4 价值/1 故事）→ `docs(ns=self, kind=chapter/value/self_story)`。
+- 写者：`reflect3.update`；读频率低，但仍加 5 秒进程内缓存。
+- 复用：store；不新增表/模块。
+
+### 实现
+- `aqi/mind/narrative.py` 改为 store 门面；store 的去重键是 `(ns,text)`，不同 kind 可能同文，
+  所以记录 key 带 `kind:` 前缀、显示文本放 meta.display。
+- 迁移 12 章 + 4 价值 + 故事（备份 `/tmp/aqi_m0/narrative.*`）；`brief()` 与迁移前一致。
+- 测试 `test_narrative_store` 3 条；core 180/180。
+
+### live（同一时间窗口的旁证）
+- 16:08 轮：`[1] south → climb path → fill hulu`，实际到未明谷并灌水（loc=未明谷，water 24）。
+  这是架构收敛 ①（候选单入口 + 地点记忆）在真机上的效果。
