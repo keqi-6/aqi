@@ -27,9 +27,21 @@ def test_persona_uses_context_pack():
     assert "qq_context" in src and "game_anchor" in src, "persona_live 未接 ContextPack"
 
 
+def test_person_view_summary_and_facts():
+    from aqi.core import runtime
+    from aqi.social import chat_summary, people
+    runtime.save("chat_summary", {"qq:group:g1": {"summary": "阿明最近在找水源"}})
+    people.add_fact("u1", "阿明在找水源", key="qq:group:g1", visibility="public")
+    v = qq_context.person_view("u1", key="qq:group:g1", name="阿明", text="")
+    assert "水源" in v["summary"], v
+    assert any("水源" in x for x in v["facts"]), v
+    assert "familiarity" in v
+
+
 if __name__ == "__main__":
     test_anchor_fresh_uses_where()
     test_anchor_stale_is_explicit()
     test_group_note_empty_without_summary()
+    test_person_view_summary_and_facts()
     test_persona_uses_context_pack()
     print("qq context tests ok")

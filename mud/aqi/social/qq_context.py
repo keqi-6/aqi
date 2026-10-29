@@ -35,6 +35,25 @@ def game_anchor(live_s="", fresh=True, seen="", age_s=None):
             "。只有 fresh 的游戏位置才算现在；旧总结/聊天里的旧话不能覆盖。")
 
 
+def person_view(uid, key="", name="", text=""):
+    """关于这个人的会话视图；text 非空时显式写 chat_summary（副作用只在这里）。"""
+    summary, facts, familiarity = "", [], 0.0
+    try:
+        from aqi.social import chat_summary
+        if text:
+            chat_summary.add(uid, name, text, key=key)
+        summary = chat_summary.get(uid, key) or ""
+    except Exception:
+        pass
+    try:
+        from aqi.social import people
+        facts = list(people.facts_for(uid, key=key) or [])
+        familiarity = float((people.get(uid) or {}).get("familiarity") or 0)
+    except Exception:
+        pass
+    return {"summary": summary, "facts": facts[:3], "familiarity": familiarity}
+
+
 def group_note(group_id):
     if not group_id:
         return ""

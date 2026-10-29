@@ -212,28 +212,19 @@ class PersonaLive(Star):
             except Exception:
                 pass
             try:
-                from aqi.social import chat_summary as _cs
                 import bus as _bus
+                from aqi.social import qq_context as _qc3
                 _gid_cs = event.get_group_id() or ""
                 _ck = _bus.conversation_key(_gid_cs, private=not bool(_gid_cs),
                                             peer_id=event.get_sender_id())
-                _cs.add(event.get_sender_id(), event.get_sender_name() or "",
-                        event.message_str or "", key=_ck)
-                _sum = _cs.get(event.get_sender_id(), _ck)
-                if _sum: parts.append("【关于他】" + _sum)
-                try:
-                    from aqi.social import people as _ppf
-                    _facts = _ppf.facts_for(event.get_sender_id(), _ck)
-                    if _facts:
-                        parts.append("【关于他-本会话】" + "；".join(_facts[:3]))
-                except Exception:
-                    pass
-            except Exception:
-                pass
-            try:
-                from aqi.social import people as _pp0
-                _pp = _pp0.get(event.get_sender_id()) or {}
-                if float(_pp.get("familiarity") or 0) < 0.3:
+                _pv = _qc3.person_view(event.get_sender_id(), key=_ck,
+                                       name=event.get_sender_name() or "",
+                                       text=event.message_str or "")
+                if _pv.get("summary"):
+                    parts.append("【关于他】" + _pv["summary"])
+                if _pv.get("facts"):
+                    parts.append("【关于他-本会话】" + "；".join(_pv["facts"][:3]))
+                if float(_pv.get("familiarity") or 0) < 0.3:
                     parts.append("【生人】这个群友跟你还不熟：话留三分，不主动交底，不替柯祁答应事。")
             except Exception:
                 pass
