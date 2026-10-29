@@ -9,7 +9,8 @@ import time
 def _active_intention():
     try:
         from aqi.core import runtime
-        items = runtime.load("intentions", []) or []
+        from aqi.mind import intentions as _I
+        items = _I.all() or []
         act = [i for i in items if i.get("status") == "active"]
         act.sort(key=lambda x: (-float(x.get("progress", 0)), -float(x.get("last", 0))))
         return act[0] if act else None

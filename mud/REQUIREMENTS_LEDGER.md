@@ -3648,3 +3648,26 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - core/aqi2 全量待确认；live 待看问路后是否不再自动走。
+
+---
+
+## 165. 架构收敛收尾：旧 JSON 停用与残留读者（2026-10-29 16:22）
+
+### 发现
+- `aqi/mind/explore.py:47-52` 仍读 `runtime.load("place_learned")`——地点迁到 store 后该值恒空，
+  `search_needs` 会一直认为“不知道水/吃的/床”，导致反复问人。这是迁移后残留的第二读者。
+- `aqi2/context.py:12` 仍读旧 `intentions.json`。
+- `runtime.FILES` 仍登记 card/intentions/place_learned（旧真源可被误写）。
+
+### 处理（复用/合并，不新增）
+- `explore.known_places` 改读 `places.load()`（store 门面）。
+- `aqi2/context.py` 改读 `intentions.all()`。
+- `runtime.FILES` 删除 card/intentions/place_learned 三处登记。
+- 旧 JSON（card/narrative/belief/intentions/place_learned/place_meta）备份到
+  `/tmp/aqi_m0/retired-*` 后移出 `mud/`；不再有写者/读者。
+- 测试 `test_explore_places` 2 条。
+
+### 验证
+- core 180/180；aqi2 全量 0 失败。
+- live 1 步（16:22）：`fill hulu → drink hulu → eat ye guo` 正常（loc=未明谷）。
+  注意 `world.last_state.water` 仍显示 0，疑为 hp 节流后的旧帧，下一轮观察。

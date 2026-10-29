@@ -44,9 +44,10 @@ def novel_direction(state, map_data):
     return opts[0][1] if opts else None
 
 def known_places(kind):
+    # 地点记忆的唯一真源是 store（places 门面）；旧的 place_learned.json 已停写
     try:
-        from aqi.core import runtime
-        return runtime.load("place_learned", {}).get(kind) or []
+        from aqi.world import places
+        return places.load().get(kind) or []
     except Exception:
         return []
 
