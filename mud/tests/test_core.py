@@ -916,17 +916,20 @@ def test_find_item():
 
 def test_stalled():
     from aqi.mind import intentions as I
-    from aqi.core import runtime
-    old = runtime.load("intentions", [])
-    runtime.save("intentions", [])
-    it = I.add("卡住的打算", "测试", "north")
-    # 手动把它挪到 3 小时前，且没进展
-    items = I.all(); items[-1]["last_progress_at"] = __import__("time").time() - 3 * 3600
-    I.save(items)
-    assert I.stalled()
-    I.touch(it["id"], progress=0.5)
-    assert not I.stalled()
-    I.save(old)
+    from aqi.core import store as _S
+    _old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
+    try:
+        it = I.add("卡住的打算", "测试", "north")
+        items = I.all()
+        me = next(x for x in items if x["id"] == it["id"])
+        me["last_progress_at"] = __import__("time").time() - 3 * 3600
+        I.save([me])
+        assert I.stalled()
+        I.touch(it["id"], progress=0.5)
+        assert not I.stalled()
+    finally:
+        _S.DB = _old
 
 def test_metrics():
     import behavior_metrics as M
@@ -935,28 +938,34 @@ def test_metrics():
 
 def test_intent_edges():
     from aqi.mind import intentions as I
-    from aqi.core import runtime
-    old = runtime.load("intentions", [])
-    runtime.save("intentions", [])
-    a = I.add("做一件事", "x")
-    I.complete(a["id"])
-    b = I.add("做一件事", "x")
-    assert b["id"] != a["id"]          # 完成的目标重新添加应是新意图
-    I.complete(b["id"], "带备注")       # 不应因缺 notes 抛错
-    runtime.save("intentions", old)
+    from aqi.core import store as _S
+    _old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
+    try:
+        a = I.add("做一件事", "x")
+        I.complete(a["id"])
+        b = I.add("做一件事", "x")
+        # 架构收敛后：同一件事复用同一条记忆，不再重复累积
+        assert b["id"] == a["id"]
+        assert any(x["id"] == a["id"] and x["status"] == "active" for x in I.all())
+        I.complete(b["id"], "带备注")       # 不应因缺 notes 抛错
+    finally:
+        _S.DB = _old
 
 def test_intent_fail():
     from aqi.mind import intentions as I
-    from aqi.core import runtime
-    old = runtime.load("intentions", [])
-    runtime.save("intentions", [])
-    it = I.add("做不动的事", "测试", "north")
-    I.fail(it["id"], "不知道", "info")
-    assert I.all()[-1]["status"] == "active"
-    I.fail(it["id"], "走不通", "ability")
-    I.fail(it["id"], "还是走不通", "ability")
-    assert I.all()[-1]["status"] == "abandoned"
-    runtime.save("intentions", old)
+    from aqi.core import store as _S
+    _old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
+    try:
+        it = I.add("做不动的事", "测试", "north")
+        I.fail(it["id"], "不知道", "info")
+        assert next(x for x in I.all() if x["id"] == it["id"])["status"] == "active"
+        I.fail(it["id"], "走不通", "ability")
+        I.fail(it["id"], "还是走不通", "ability")
+        assert next(x for x in I.all() if x["id"] == it["id"])["status"] == "abandoned"
+    finally:
+        _S.DB = _old
 
 def test_intent_dedupe():
     from aqi.mind import intentions as I
@@ -969,19 +978,21 @@ def test_intent_dedupe():
 
 def test_intentions():
     from aqi.mind import intentions as I, outcome as O
-    from aqi.core import runtime
-    _old = runtime.load("intentions", [])
-    runtime.save("intentions", [])
-    I.add("测试项目", "为了测试", "east")
-    it = I.current()
-    assert it and it["goal"] == "测试项目"
-    I.touch(it["id"], progress=0.5)
-    assert any(x["progress"] == 0.5 for x in I.all())
-    I.complete(it["id"])
-    assert not any(x["status"] == "active" and x["goal"] == "测试项目" for x in I.all())
-    st = {"location": "A", "hp_num": {"water": 100, "max_water": 300, "food": 200, "max_food": 300}}
-    assert O.progress_toward("drink hulu", st, {}, {"goal": "喝水"}) >= 0
-    runtime.save("intentions", _old)
+    from aqi.core import store as _S
+    _old = _S.DB
+    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
+    try:
+        I.add("测试项目", "为了测试", "east")
+        it = I.current()
+        assert it and it["goal"] == "测试项目"
+        I.touch(it["id"], progress=0.5)
+        assert any(x["progress"] == 0.5 for x in I.all())
+        I.complete(it["id"])
+        assert not any(x["status"] == "active" and x["goal"] == "测试项目" for x in I.all())
+        st = {"location": "A", "hp_num": {"water": 100, "max_water": 300, "food": 200, "max_food": 300}}
+        assert O.progress_toward("drink hulu", st, {}, {"goal": "喝水"}) >= 0
+    finally:
+        _S.DB = _old
 
 def test_mapview():
     from aqi.mind import mapview

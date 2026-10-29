@@ -3515,3 +3515,26 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - core 180/180；aqi2 全量待确认；live 待看新一轮 observe 是否继续写 store。
+
+---
+
+## 159. 架构收敛 ②-2：intentions 并入 store（2026-10-29 16:16）
+
+### 架构归属（M0 第 2 节：架构全局）
+- 层：心智状态持久化到记忆层（store）；意图状态与 docs.status 分离。
+- 真相源：`intentions.json`（10 条，6 条重复的“答应：回头去看看”）→ `docs(ns=intentions)`；
+  `plans` ns 语义不同（执行过的计划），不混用。
+- 写者：add/touch/fail/complete/prune/current；读者：selfstate/workspace/experience/
+  reflexes/turn/refresh/autonomy。
+- 复用：store.put/set_meta/mark_status；不新增表/模块。
+- 影响面：current 是决策热路径 → 只查单条列表，不做全表 JSON 重写。
+
+### 实现
+- `aqi/mind/intentions.py` 改为 store 门面（ns=intentions，meta 存 goal/why/next/progress/
+  status/ttl/source/kind/notes；docs.status 只表记录有效）。
+- `add` 对同一件事（含 done/abandoned）复用同一条并重置，修复重复累积。
+- 迁移 10 条（全部 done → docs invalid）；`current()`=None（没有活跃意图），与迁移前一致。
+- 更新 4 个 core 测试为独立 store 隔离；`test_intent_edges` 改为断言“复用同一条”。
+
+### 验证
+- core 180/180；aqi2 全量待确认；live 待看 current/touch 是否正常。
