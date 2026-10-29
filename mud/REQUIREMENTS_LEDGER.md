@@ -4564,3 +4564,27 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - persona 仍内联 selfstate.recent_game/card/style/surface/memories.latest；
 - 私聊/群聊可见性真机、§143 同日旧消息回归；
 - map 坏边。
+
+---
+
+## 203. P5c：reconcile 收进 qq_delivery（2026-10-29 20:44–20:45）
+
+### 来源
+大 M0 v3 P5c；用户 10-29 18:55（§143 等待不许改回）。
+
+### 实现（commit 03e6998）
+- `qq_delivery.reconcile(text,key,trigger,event,lock,timeout=0.8)`：
+  pending_after → 0.8s Event wait → lock → 重查 → build_prompt → LLM → choose_final；
+- **§143 的 0.8s 等待随逻辑搬入，未删**；
+- persona 只建 key/trigger/event/lock 并调用；
+- test_output_guard 改为检查 qq_delivery 的 CancelledError 处理 + persona 调用。
+
+### 验证
+- core 178/178；aqi2 155 套 0 失败；
+- host md5 `c7740f3d…`；AstrBot 20:45:22 重载成功；
+- health 九项绿。
+
+### 未完成
+- persona 仍内联 selfstate.recent_game/card/style/surface/memories.latest；
+- 私聊/群聊可见性真机、§143 同日旧消息回归；
+- map 坏边。
