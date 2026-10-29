@@ -4515,3 +4515,26 @@ persona_live 内联 `chat_summary.add → get → people.facts_for → people.ge
 - persona_live 仍内联 workspace.offer/brief、practices.choose/note_pending、mindreading；
 - route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机、§143 同日旧消息回归；
 - map `未明谷/缓坡` 坏边。
+
+---
+
+## 201. P5c：workspace/other/practice 视图（2026-10-29 20:40–20:42）
+
+### 来源
+大 M0 v3 P5c；用户 00:07 同一心智/标签、10-27 19:41 两个世界。
+
+### 实现（commit f2e69b1）
+- `qq_context.workspace_view`：显式 `workspace.offer` 到 qq 通道，返回 brief；
+- `qq_context.other_view`：只读 mindreading model/brief；
+- `qq_context.practice_view`：choose + 非“安静”时显式 `note_pending`；
+- persona_live 改调，删除内联 workspace/practices/mindreading 块。
+
+### 验证
+- core 178/178；aqi2 154 套 0 失败；
+- host md5 `e1b693e2…`；AstrBot 20:41:32 重载成功，无插件错误；
+- health 九项绿。
+
+### 未完成（P5c/P5）
+- persona_live 仍内联 `selfstate.recent_game/card/style/surface/memories.latest` 等；
+- route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机、§143 同日旧消息回归；
+- map `未明谷/缓坡` 坏边。
