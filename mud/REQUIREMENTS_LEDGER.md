@@ -4323,3 +4323,33 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 - scope：private 不能进 mud；facts 带 provenance；
 - 未做：typed API（仍通用 ns）、全 ns scope 真机、直接读取仍在各模块；
 - 结论：**P4 单写入口达标**，typed/read 收口留 P4e 或 P5 前。
+
+---
+
+## 194. P5a：QQ 单一输出契约（2026-10-29 20:18–20:21）
+
+### 来源
+大 M0 v3 P5/ADR-E；用户 10-28 14:21（三句挤一气泡+空行）、13:56（私聊不限）、
+10-29 18:55（§143 等待不许改回）。
+
+### 现场
+- `persona_live` 自己 `humanize.shape` + 单句句号清理；
+- `spontaneous` 直接 `send(text)`，不经过形状契约；
+- §143 的 0.8s 等待在 `persona_live:637`。
+
+### 实现（commit 42208e0）
+- 新增 `aqi/social/output.py:prepare(text, group)`：
+  空→空、单句末尾句号去掉、群≤2段、私聊不限、去空行；
+- `persona_live` 与 `spontaneous` 共用；
+- 不动 §143 等待、route、qq_policy、reconcile；
+- `test_output_shape` 改为检查 `output.prepare`；新增 `test_output_contract`。
+
+### 验证
+- core 178/178；aqi2 151 套 0 失败；
+- host 插件 md5 `6cc019eb…` 与仓库一致；AstrBot 20:20:38 重载，persona_live 成功加载；
+- health 九项绿；重载后尚无真实 QQ 消息经过新契约（未伪造）。
+
+### 未决（P5b）
+- Event schema/context builder 仍未统一：`refresh.social`、`mind._qq_view`、`persona_live` 三套；
+- route/qq_policy/reconcile 仍分散；私聊/群聊可见性真机未验证；
+- §143 等待只验证存在，未做“同日旧消息”真机回归。
