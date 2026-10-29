@@ -2,6 +2,10 @@
 import os, sys, tempfile
 os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-t5b-runtime-"))
 os.environ.setdefault("AQI_DATA", tempfile.mkdtemp(prefix="aqi-t5b-data-"))
+os.environ.setdefault("AQI_DRIVER_LOCK",
+                      os.path.join(tempfile.mkdtemp(prefix="aqi-t5b-lock-"), "driver.lock"))
+os.environ.setdefault("AQI_DRIVER_TOKEN_FILE",
+                      os.path.join(tempfile.mkdtemp(prefix="aqi-t5b-tok-"), "driver.token"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.core import driver
 

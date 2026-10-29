@@ -1,5 +1,9 @@
 """P3 adapter：现有 brain/turn 用 CLI socket 作为身体，不新开连接。"""
 import os, sys, tempfile
+os.environ.setdefault("AQI_DRIVER_LOCK",
+                      os.path.join(tempfile.mkdtemp(prefix="aqi-p3a-lock-"), "driver.lock"))
+os.environ.setdefault("AQI_DRIVER_TOKEN_FILE",
+                      os.path.join(tempfile.mkdtemp(prefix="aqi-p3a-tok-"), "driver.token"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi2 import cli_body, cli_brain
 

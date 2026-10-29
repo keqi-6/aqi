@@ -1,28 +1,47 @@
-"""P4-A：断线必须显式 drop；下一次请求重连；写命令不重放。"""
-import os, socket, struct, sys, threading
+"""P4-A：断线必须显式 drop；下一次请求重连；写命令不重放。
+
+测试隔离：transport.LOG 在 import 时固化，必须在 import 前把 AQI_MUD_LOG
+指向临时文件，避免把假服务器回显写进生产 /tmp/mud_session.log。
+"""
+import os, socket, struct, sys, tempfile, threading
+
+_TMP = tempfile.mkdtemp(prefix="aqi-transport-")
+os.environ["AQI_MUD_LOG"] = os.path.join(_TMP, "session.log")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi2.transport import MudCLI, BodyDisconnected
 
 
-def _rst_server(srv, ready):
-    c, _ = srv.accept()
-    c.sendall(b"Hall - test\nexits north\n> ")
+def _listen(n=1):
+    srv = socket.socket()
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(n)
+    return srv, srv.getsockname()[1]
+
+
+def _rst(c):
+    """确定性地用 RST 断开（FIN 会让 send 看起来成功）。"""
     c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
     c.close()
-    ready.set()
 
 
 def test_broken_pipe_marks_transport_down_and_raises():
-    srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    srv.bind(("127.0.0.1", 0)); srv.listen(1); port = srv.getsockname()[1]
-    ready = threading.Event()
-    t = threading.Thread(target=_rst_server, args=(srv, ready), daemon=True); t.start()
+    srv, port = _listen(1)
+    accepted = threading.Event()
+    do_rst = threading.Event()
+
+    def serve():
+        c, _ = srv.accept()
+        accepted.set()
+        do_rst.wait(5)
+        _rst(c)
+
+    t = threading.Thread(target=serve, daemon=True); t.start()
     cli = MudCLI(host="127.0.0.1", port=port, login=False)
-    old_log = os.environ.get("AQI_MUD_LOG")
-    os.environ["AQI_MUD_LOG"] = "/tmp/aqi2_test_transport.log"
     try:
         cli.connect(timeout=2)
-        ready.wait(2)
+        assert accepted.wait(3)
+        do_rst.set()
         try:
             cli.send("look", timeout=1)
             assert False, "expected BodyDisconnected"
@@ -32,26 +51,19 @@ def test_broken_pipe_marks_transport_down_and_raises():
         assert cli.health()["state"] == "disconnected"
     finally:
         cli.close(); srv.close()
-        if old_log is None:
-            os.environ.pop("AQI_MUD_LOG", None)
-        else:
-            os.environ["AQI_MUD_LOG"] = old_log
 
 
 def test_next_send_reconnects_after_disconnect():
-    srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    srv.bind(("127.0.0.1", 0)); srv.listen(2); port = srv.getsockname()[1]
-    rst_done = threading.Event()
-
+    srv, port = _listen(2)
+    first = threading.Event()
+    do_rst = threading.Event()
     hold = threading.Event()
 
-    def run():
-        # 第一次连接：RST，制造断线
+    def serve():
         c, _ = srv.accept()
-        c.sendall(b"Hall - test\nexits north\n> ")
-        c.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
-        c.close(); rst_done.set()
-        # 第二次连接：正常回显；等客户端读完再关，避免把成功读成断线
+        first.set()
+        do_rst.wait(5)
+        _rst(c)
         c2, _ = srv.accept()
         try:
             c2.recv(1024)
@@ -60,13 +72,12 @@ def test_next_send_reconnects_after_disconnect():
         finally:
             c2.close(); srv.close()
 
-    t = threading.Thread(target=run, daemon=True); t.start()
+    t = threading.Thread(target=serve, daemon=True); t.start()
     cli = MudCLI(host="127.0.0.1", port=port, login=False)
-    old_log = os.environ.get("AQI_MUD_LOG")
-    os.environ["AQI_MUD_LOG"] = "/tmp/aqi2_test_transport.log"
     try:
         cli.connect(timeout=2)
-        rst_done.wait(2)
+        assert first.wait(3)
+        do_rst.set()
         try:
             cli.send("look", timeout=1)
             assert False, "expected first send to fail"
@@ -79,10 +90,6 @@ def test_next_send_reconnects_after_disconnect():
         assert cli.connected is True
     finally:
         cli.close(); srv.close()
-        if old_log is None:
-            os.environ.pop("AQI_MUD_LOG", None)
-        else:
-            os.environ["AQI_MUD_LOG"] = old_log
 
 
 if __name__ == "__main__":

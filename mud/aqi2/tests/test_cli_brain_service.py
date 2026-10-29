@@ -1,5 +1,9 @@
 """P3-F3：CLI service 不可用时 cli_brain 明确拒绝，不启动 brain。"""
 import os, sys, tempfile
+os.environ.setdefault("AQI_DRIVER_LOCK",
+                      os.path.join(tempfile.mkdtemp(prefix="aqi-p3f-lock-"), "driver.lock"))
+os.environ.setdefault("AQI_DRIVER_TOKEN_FILE",
+                      os.path.join(tempfile.mkdtemp(prefix="aqi-p3f-tok-"), "driver.token"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi2 import cli_brain
 
