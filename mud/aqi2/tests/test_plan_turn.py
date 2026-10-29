@@ -36,6 +36,23 @@ def test_bad_exit_clears_plan():
     assert not plan.active(w)
 
 
+def test_plan_continues_across_rooms():
+    calls = []
+    old = mind.decide
+    mind.decide = lambda *a, **k: calls.append(1) or {"think": "x", "action": "mud", "cmd": "east"}
+    try:
+        w = {"plan": {"steps": ["south", "east"], "i": 0, "goal": "去", "origin": "A",
+                      "source": "mind"}}
+        st = {"location": "A", "exits": ["south"]}
+        turn.take(st, w, {}, "memo", "hint", "", "", lambda c: "ok\n> ",
+                  lambda full=True: ({"location": "B", "exits": ["east"]}, ""))
+        assert calls == [], calls
+        assert w["plan"]["origin"] == "B", w.get("plan")
+        assert plan.next_step(w) == "east", w.get("plan")
+    finally:
+        mind.decide = old
+
+
 def test_dest_creates_plan_after_choice():
     old_decide, old_steps = mind.decide, route.steps
     mind.decide = lambda *a, **k: {"think": "去C", "action": "mud", "dest": "C"}

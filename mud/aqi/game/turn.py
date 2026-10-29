@@ -108,17 +108,23 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
         return False, what, st, [], ""
     # P3：不再从候选 plan_steps / route_steps 自动建 plan；只有 mind 的 dest 承诺
     before, allout, results = run_commands(cmds, st, world, send, observe)
+    _loc_after = st.get("location") or ""
+    for _r in reversed(results or []):
+        _ch = (_r.get("changes") or {}).get("location")
+        if isinstance(_ch, (list, tuple)) and len(_ch) == 2:
+            _loc_after = _ch[1] or _loc_after
+            break
     if _dest_steps:
         if len(_dest_steps) > 1 and results and results[0].get("ok"):
             plan_mod.set(world, _dest_steps[1:], goal=_dest, need="dest",
-                         origin=st.get("location") or "", target=_dest, source="mind")
+                         origin=_loc_after, target=_dest, source="mind")
         else:
             plan_mod.clear(world)
     stt = turn_status(results)
     ok = stt["turn_ok"]
     if planned:
         if results and all(r.get("ok") for r in results):
-            plan_mod.advance(world)
+            plan_mod.advance(world, _loc_after)
         else:
             plan_mod.clear(world)
     if results:

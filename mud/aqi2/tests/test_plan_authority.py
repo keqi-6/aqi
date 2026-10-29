@@ -23,6 +23,15 @@ def test_plan_clear_is_tombstone():
     assert w.get("plan") is None, w
 
 
+def test_plan_advance_updates_origin():
+    w = {}
+    plan.set(w, ["south", "east"], goal="C", origin="A")
+    plan.advance(w, "B")
+    assert w["plan"]["origin"] == "B", w
+    assert plan.valid(w, "B") is True
+    assert plan.next_step(w) == "east"
+
+
 def test_plan_survives_map_growth():
     w = {}
     plan.set(w, ["south"], goal="缓坡", origin="A", route_version="old")
@@ -82,6 +91,7 @@ def test_mind_prompt_has_dest_and_destinations():
 if __name__ == "__main__":
     test_plan_set_marks_source()
     test_plan_clear_is_tombstone()
+    test_plan_advance_updates_origin()
     test_plan_survives_map_growth()
     test_turn_clears_program_plan()
     test_turn_dest_creates_mind_plan()

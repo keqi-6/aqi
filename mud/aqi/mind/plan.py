@@ -50,10 +50,13 @@ def next_step(world):
     i = int(p.get("i", 0))
     return p["steps"][i] if 0 <= i < len(p.get("steps") or []) else None
 
-def advance(world):
+def advance(world, location=""):
     p = world.get("plan")
     if not p: return
     p["i"] = int(p.get("i", 0)) + 1
+    if location:
+        # 计划推进后，origin 跟着走到当前房间；否则下一步会被 valid 误杀
+        p["origin"] = str(location)
     if p["i"] >= len(p.get("steps") or []):
         clear(world)
 

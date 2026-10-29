@@ -75,7 +75,8 @@ def plan(st, world, send, observe):
             world.setdefault("notices", []).append("计划这一步没走通，停下重想")
             b, _ = observe(full=True)
             return False, "计划这一步失败，停下", b, [step], out
-        _p.advance(world)
+        b, _ = observe(full=True)
+        _p.advance(world, (b or {}).get("location") or st.get("location") or "")
         if not _p.active(world):
             try:
                 from aqi.mind import behavior, intentions
@@ -87,7 +88,6 @@ def plan(st, world, send, observe):
                         break
             except Exception:
                 pass
-        b, _ = observe(full=True)
         return True, f"按计划（{goal[:14]}）：{step}", b, [step], out
     except Exception:
         return None
