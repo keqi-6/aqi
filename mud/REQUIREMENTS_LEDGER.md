@@ -3558,3 +3558,24 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 ### live（同一时间窗口的旁证）
 - 16:08 轮：`[1] south → climb path → fill hulu`，实际到未明谷并灌水（loc=未明谷，water 24）。
   这是架构收敛 ①（候选单入口 + 地点记忆）在真机上的效果。
+
+---
+
+## 161. 架构收敛 ②-4：card 并入 store（2026-10-29 16:13）
+
+### 架构归属
+- 层：自我记忆（store ns=self）；读频率最高（`utility.weights` 每步、`persona_live` 每消息、
+  `selfstate`）。
+- 真相源：`card.json`（core/chapter/traits 6/habits 8/rules 8/bonds 8）→
+  `docs(ns=self, kind=card_core/card_traits/card_habits/card_rules/card_bonds/card_chapter)`。
+- 写者：`reflect3`（set_traits/merge_delta）、`persona_live`（add）。
+- 复用：store；不新增表/模块；5 秒进程内缓存 + 写入失效。
+
+### 实现
+- `aqi/mind/card.py` 改为 store 门面；条目 key 带 `card_<kind>:` 前缀，显示文本放 meta.display；
+  `set_traits`/`add` 同步删除旧条目（status=invalid）；`sync_state` 仍是 state 投影。
+- 迁移 card.json：core/chapter + 6 traits/8 habits/8 rules/8 bonds（备份 `/tmp/aqi_m0/card.*`）。
+- 测试 `test_card_store` 3 条。
+
+### 验证
+- core 180/180；aqi2 全量待确认；live 看 utility/persona 读到的人格不变。
