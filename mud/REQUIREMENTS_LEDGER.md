@@ -2893,3 +2893,27 @@ P1：
 - 10 轮后世界在杂货铺，水 0/食物 13，quest 未完成；没有声称任务完成。
 - 5 条私聊验收未做：需要真实 owner 私聊，不用旧 11:57 记录冒充。
 - 未做：回滚演练、最终 24h 判定。
+
+---
+
+## 135. P4-C5 事故：测试临时 DB 误删生产 store（2026-10-29 13:08）
+
+### 事故
+- 新增的 `test_visibility_strict.py` 的 `_with_temp` 在 finally 里先 `S.DB=old`，再 `os.unlink(S.DB)`，**删的是生产 `data/store.db`**，不是临时库。
+- 结果：生产 store 被清空并重建（约 53 条）；P4-C5 测试本身通过，但造成真实数据损失。
+- 发现：13:06 检查 `world='qq'` 变成 0 条，原为 302 条（private 31/public 75/unknown 196）。
+
+### 恢复
+- 最新快照：`data/snapshots/snap-20261029-043542.tar.gz`（约 12:35，1932 条，QQ 194 unknown）。
+- 先备份误删后的 53 条到 `/tmp/aqi_store_lost_20261029-1306.db`；恢复快照 store.db；把 53 条中 44 条不重复的并入，当前 1976 条。
+- 丢失：快照之后的 106 条显式 private/public QQ 记忆（31/75）无法从现有备份恢复；快照里的 194 条 QQ 仍是 unknown。JSONL 备份没有 visibility/world 字段，无法补。
+- 数据未再清空；`test_visibility_strict.py` 已修复为只删临时路径。
+
+### 修复
+- `_with_temp`：`tmp = mktemp(); S.DB=tmp; try fn; finally S.DB=old; unlink(tmp)`。
+- 测试后生产 store 大小/内容不再被删。
+- 该事故必须写进验收；C5 的“隔离”仍成立，但“回填”未完成。
+
+### 回滚/后续
+- 不做破坏性回填；unknown 194 留待人工/规则确认。
+- 需要决定是否接受 106 条 QQ 记忆丢失，或从其他备份/人工恢复。

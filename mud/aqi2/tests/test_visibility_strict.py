@@ -7,12 +7,13 @@ from aqi.memory import memories
 
 def _with_temp(fn):
     old = S.DB
-    S.DB = tempfile.mktemp(suffix=".db")
+    tmp = tempfile.mktemp(suffix=".db")
+    S.DB = tmp
     try:
         fn()
     finally:
         S.DB = old
-        try: os.unlink(S.DB)
+        try: os.unlink(tmp)
         except OSError: pass
 
 
