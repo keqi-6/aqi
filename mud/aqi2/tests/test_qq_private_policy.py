@@ -28,8 +28,11 @@ def test_private_and_group_limits_are_independent():
         assert P.allow(pk, proactive=False)[0]
         P.record(pk)
         P.record(pk)
-        assert P.allow(pk, proactive=False)[0] is False
-        assert P.allow(gk, proactive=False)[0] is True
+        # 用户主动私聊不应被群组限流挡住（ADR 2026-10-29）
+        assert P.allow(pk, proactive=False)[0] is True
+        for _ in range(3):
+            P.record(gk)
+        assert P.allow(gk, proactive=False)[0] is False
     _with_runtime(go)
 
 

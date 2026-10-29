@@ -25,6 +25,9 @@ def policy(group):
     return p
 
 def allow(group, proactive=True):
+    # 用户主动私聊是对话，不是群发；不套群聊的 min_interval/per_hour。
+    if not proactive and str(group).startswith("private:"):
+        return True, ""
     p = policy(group)
     if proactive and p.get("mode") == "observe": return False, "观察模式"
     now = time.time()
