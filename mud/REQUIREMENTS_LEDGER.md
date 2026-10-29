@@ -3367,3 +3367,12 @@ P1：
   `fill hulu works=true conf=0.9`、`drink hulu works=true`，
   并写 lesson「fill hulu：在未明谷可以用 fill hulu 装清水」。
 - 测试 `test_memory_judge` 增 2 条（learn 写入、空 cmd 跳过）。
+
+### 148.3 QQ 记忆也交给 LLM 判断（15:33）
+- `memory/judge.py::reflect_chat`：回复后从本会话最近 6 条（in/out）判断值得
+  记住什么（≤2 条，person/event），可见性由调用方定（群 public / 私聊 private），
+  写 `events` world=qq, source=llm.judge。
+- 接入 `persona_live.capture_intent`（线程，不挡发送）；插件同步 host，
+  md5 `3bb9623…`，AstrBot 重启 WebUI ready 15:33:50，healthcheck 九项全绿。
+- 测试 `test_memory_judge_chat` 3 条。
+- 未验：真实群消息触发（等自然消息；不伪造）。

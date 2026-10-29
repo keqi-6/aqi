@@ -104,3 +104,52 @@ def _learn_items(d):
                   meta={"cmd": cmd, "reason": lesson, "judge": "llm"},
                   source="llm.judge", importance=0.55, world="mud")
     return out
+
+
+CHAT_SYS = """你在帮她回忆刚才这段群聊/私聊。只根据材料，不要编。
+输出 JSON：
+{"remember":[{"text":"一句第一人称的短记忆","kind":"event|person","importance":0.0-1.0,"why":"为什么值得记"}],
+ "skip":"都不值得记就一句话"}
+只记：对某个人的新认识、答应/被答应的事、她自己的经历和感受、以后用得上的信息。
+不记：技术/修复/插件话题、别人之间的闲聊、重复的话、客套。最多 2 条。"""
+
+
+def reflect_chat(lines, group="", private=False, llm=None):
+    """群聊/私聊后的记忆判断；可见性由调用方定，不交给 LLM。"""
+    text = "\n".join(str(x) for x in (lines or [])[-8:])
+    if len(text.strip()) < 10:
+        return None
+    if llm is None:
+        from aqi.core import llmcfg
+        llm = llmcfg.ask_system
+    try:
+        out = llm(CHAT_SYS, text, temp=0.4, max_tokens=300, module="memory_judge_chat")
+    except Exception:
+        return None
+    try:
+        d = json.loads(str(out)[str(out).find("{"):str(out).rfind("}") + 1])
+    except Exception:
+        return None
+    items = d.get("remember")
+    if not isinstance(items, list):
+        return None
+    from aqi.core import store as S
+    vis = "private" if private else "public"
+    wrote = []
+    for it in items[:2]:
+        if not isinstance(it, dict):
+            continue
+        t = " ".join(str(it.get("text") or "").split())
+        if not (4 <= len(t) <= 120):
+            continue
+        try:
+            imp = max(0.0, min(1.0, float(it.get("importance"))))
+        except Exception:
+            imp = 0.5
+        meta = {"why": str(it.get("why") or "")[:80], "visibility": vis,
+                "group_id": group or None, "judge": "llm"}
+        i = S.put("events", t, kind=str(it.get("kind") or "event")[:20], meta=meta,
+                  source="llm.judge", importance=imp, world="qq")
+        if i:
+            wrote.append({"id": i, "text": t, "importance": imp, "visibility": vis})
+    return wrote or []

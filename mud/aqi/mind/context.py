@@ -173,6 +173,10 @@ def _b_exp(state, world):
         return "", 0.0
 
 def _b_memory(state, world):
+    # 同一轮已经由 recall_llm 按处境选过记忆：直接复用，避免第二套程序排序
+    _picked = (world or {}).get("recall_llm_items") or []
+    if _picked:
+        return "；".join(str(x)[:60] for x in _picked[:3]), 0.6
     try:
         from aqi.memory import facade as _mf
         aims = world.get("aims") or []

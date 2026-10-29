@@ -704,6 +704,24 @@ class PersonaLive(Star):
                     _priv_out = False
                 _bus.push("qq", "out", text, ** _bus.qq_out_tags(_gid_out, _priv_out,
                                                     peer_id=event.get_sender_id()))
+                # 这段对话后由 LLM 判断记住什么（线程里做，不挡发送）
+                try:
+                    _key_j = _bus.conversation_key(_gid_out, private=_priv_out,
+                                                   peer_id=event.get_sender_id())
+                    _rows_j = [r for r in _bus.recent(600, "qq", n=40)
+                               if r.get("conversation_key") == _key_j][-6:]
+                    _lines_j = []
+                    for _r in _rows_j:
+                        _who_j = "我" if _r.get("kind") == "out" else (_r.get("who") or "对方")
+                        _txt_j = str(_r.get("text") or "").strip()
+                        if _txt_j:
+                            _lines_j.append(f"{_who_j}: {_txt_j[:80]}")
+                    from aqi.memory import judge as _mj
+                    threading.Thread(target=_mj.reflect_chat,
+                                     args=(_lines_j, _gid_out, _priv_out),
+                                     daemon=True).start()
+                except Exception:
+                    pass
                 try:
                     from aqi.mind import workspace as _ws2
                     _ws2.release("qq")
