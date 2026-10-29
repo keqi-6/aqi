@@ -18,7 +18,7 @@ def turn_status(results):
 
 
 def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
-    from aqi.mind import mind, plan as plan_mod, tasks
+    from aqi.mind import mind, plan as plan_mod
     from aqi.game.commands import sanitize
     from aqi.game.action_runner import run_commands
     from aqi.game.result import judge
@@ -102,12 +102,6 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
                 plan_mod.set(world, _rs[1:], goal=(world.get("quest") or {}).get("goal", ""),
                              need="quest", origin=st.get("location") or "",
                              target=(world.get("quest") or {}).get("target") or "")
-    except Exception:
-        pass
-    try:
-        _d, step = tasks.peek()
-        if step and cmds and cmds[0].lower() == str(step).lower():
-            tasks.advance()
     except Exception:
         pass
     before, allout, results = run_commands(cmds, st, world, send, observe)

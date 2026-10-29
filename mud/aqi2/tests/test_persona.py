@@ -2,6 +2,9 @@
 import os, sys, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-persona-"))
+os.environ.setdefault("AQI_DATA", tempfile.mkdtemp(prefix="aqi-persona-d-"))
+from aqi.core import store as _S
+_S.DB = os.path.join(tempfile.mkdtemp(prefix="aqi-persona-db-"), "store.db")
 from aqi.mind import card
 from aqi.core import runtime
 

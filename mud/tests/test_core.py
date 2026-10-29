@@ -1302,33 +1302,6 @@ def test_recipe_exec():
     assert ["fill hulu", "drink hulu"] in recipes.match_steps("测试水")
     c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE ns='recipes' AND text='测试水'"); c.commit(); c.close()
 
-def test_task_intent_link():
-    from aqi.mind import intentions as I, tasks
-    from aqi.core import runtime
-    old_i, old_t = runtime.load("intentions", []), runtime.load("tasks", [])
-    runtime.save("intentions", []); tasks.clear()
-    I.add("去测试地方", "测试", "north")
-    tasks.submit("去测试地方", ["north", "look"])
-    t = tasks.active(); assert t
-    tasks.finish(t["id"], "done")
-    assert all(x["goal"] != "去测试地方" or x["status"] != "active" for x in I.all())
-    runtime.save("intentions", old_i); tasks.clear()
-    for x in old_t: tasks.submit(x["desc"], x["steps"])
-
-def test_tasks():
-    from aqi.mind import tasks
-    from aqi.core import runtime
-    old_t = runtime.load("tasks", [])
-    tasks.clear()
-    t = tasks.submit("测试任务", ["north", "look"])
-    assert t and tasks.active()
-    assert tasks.next_step() == "north"
-    assert tasks.next_step() == "look"
-    tasks.finish(t["id"], "done")
-    assert not tasks.active()
-    tasks.clear()
-    for x in old_t: tasks.submit(x["desc"], x["steps"])
-
 def test_memory_index():
     from aqi.memory import index as I
     items = I.build(5)

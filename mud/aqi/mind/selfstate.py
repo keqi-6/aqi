@@ -264,6 +264,12 @@ def brief(surface="qq", group=""):
     if not d: return ""
     parts = []
     if d.get("焦点"): parts.append("此刻：" + d["焦点"])
+    if d.get("打算"):
+        _p = d["打算"] or {}
+        _line = "正在做：" + str(_p.get("目标") or "")
+        if _p.get("下一步"):
+            _line += "（下一步：" + str(_p["下一步"]) + "）"
+        parts.append(_line)
     m = d.get("mud") or {}
     if m.get("在"):
         _line = f"身体在{m['在']}（江湖；水{m.get('水')}/食物{m.get('食物')}）"

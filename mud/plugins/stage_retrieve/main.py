@@ -171,13 +171,6 @@ def stage_retrieve(ctx, state, world):
     except Exception:
         pass
     try:
-        from aqi.mind import tasks as _tasks
-        _desc, _step = _tasks.peek()
-        if _desc and _step:
-            cands.append({"cmd": _step, "why": f"继续任务：{_desc}", "need": "intention"})
-    except Exception:
-        pass
-    try:
         from aqi.mind import readiness as _rd
         _r = _rd.state(state)
         world["readiness"] = _r

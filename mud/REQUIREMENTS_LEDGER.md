@@ -3755,3 +3755,46 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 
 ### 验证
 - core/aqi2 全量待确认；live 待看配方命中率不降。
+
+---
+
+## 171. 硬需求收敛 ②：目标系统合并（commitments→intentions，tasks 退役）（2026-10-29 16:35）
+
+### 架构归属
+- 层：心智目标系统；唯一真源 = `intentions`（store）；`commitments` 变成 `kind=promise` 的视图；
+  `objectives/interview` 保持视图；`tasks` 退役。
+- 复用：`intentions.add/save/complete/fail`；不新增模块/表。
+
+### 实现
+- `aqi/social/commitments.py` 重写：`load/open_items/add/close/expire/match_action/check_message`
+  全部读写 `intentions(kind=promise, meta.promise={what,kw,to,when,status,...})`；不再有
+  `commitments.json` / `runtime.save(KEY)`。
+- `tasks` 退役：`turn.py`（peek/advance）、`stage_retrieve`（继续任务候选）引用移除；
+  `aqi/mind/tasks.py` 移到 `/tmp/aqi_m0/`；`test_task_intent_link`/`test_tasks` 删除。
+- 迁移旧 `commitments.json` 8 条（done 的标记完成，lost 不伪造）→ intentions；
+  文件移出 `mud/`。
+- 测试 `test_commitments_store` 3 条（add 建 promise 意图、close 同步、源码无独立 JSON）。
+- `test_persona` 加 store 隔离（之前一直写生产）。
+
+### 验证
+- core/aqi2 全量待确认；live 待看承诺是否在自我状态/上下文中可见。
+
+---
+
+## 172. 硬需求收敛 ③：QQ 侧看到“正在做的事”（2026-10-29 16:37）
+
+### 架构归属
+- 层：自我状态视图（`selfstate`）是 QQ/MUD 共用；真源 = `intentions`（store）；
+  `persona_live` 只读 `brief`，不新增通道。
+- 复用：`tick` 已算出的 `打算`（intentions.current）；不新增模块。
+
+### 实现
+- `selfstate.brief` 在“此刻”之后输出「正在做：{目标}（下一步：…）」，来源 `d["打算"]`；
+  无意图时不出这一行。
+- 测试 `test_selfstate_intent` 2 条。
+
+### 验证
+- 单测过；core/aqi2 全量待确认。
+- live `brief()` 当前已显示“身体在未明谷（水82/食物162）”，但“正在做”尚未出现：
+  `selfstate.json` 的 `打算` 还是 null（tick 上一次跑时 current 为空），下一轮 QQ 消息
+  tick 后应出现——等真机样本，不提前声称。
