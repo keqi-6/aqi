@@ -24,12 +24,20 @@ def look(raw):
 
     exit_idx = None
     for i, l in enumerate(body):
-        if any(k in l for k in ("这里明显的出口", "这里唯一的出口", "这里明显的方向")):
-            m = re.search(r"(?:方向|出口)有?\s*([^\n。]+)", l)
-            if m:
-                out["exits"] = re.findall(DIRS, m.group(1))
-            exit_idx = i
-            break
+        # 出口行不靠形容词短语表（“明显的/唯一的/…”会随服务器文案变），
+        # 靠结构：句子在“方向/出口”之后只剩方向词与连接词，没有别的实词。
+        m = re.search(r"(?:方向|出口)[有是]?\s*([^\n。]+)", l)
+        if not m:
+            continue
+        dirs = re.findall(DIRS, m.group(1))
+        if not dirs:
+            continue
+        rest = re.sub(r"[、，,和|/　\s]", "", re.sub(DIRS, "", m.group(1)))
+        if rest:            # 还有别的实词 → 这是描述句，不是出口行
+            continue
+        out["exits"] = dirs
+        exit_idx = i
+        break
     desc_lines = body[1:exit_idx] if exit_idx is not None else body[1:]
     entity_lines = body[exit_idx + 1:] if exit_idx is not None else []
 

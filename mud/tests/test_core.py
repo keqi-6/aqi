@@ -35,6 +35,34 @@ def test_parse_exits_only_one():
     raw = "酒铺 - \n   这里唯一的出口有 west。\n"
     assert parse.look(raw).get("exits") == ["west"]
 
+def test_parse_exits_only_one_direction_phrase():
+    """真机 2026-10-29 青石桥头原文：「这里唯一的方向有 north」。
+
+    旧实现只认「唯一的出口」，这句解析不出 exits，单出口房间被当成没出口
+    （last_state.exits=[]），她只能反复试不存在的 west/south。
+    """
+    raw = ("                    树林----未明谷----乱石阵    \n"
+           "                              ｜     \n"
+           "                           青石桥头             \n"
+           "青石桥头 - \n"
+           "    这是一座断了的石桥。桥下流水缓缓流过，似乎有呜咽之声。远处深草间有座坟，想\n"
+           "那夜晚周遭必是磷炎抖动，凄凉无比。不知道怎么，你一来到这里，似乎就有种英雄垂泪\n"
+           "的无奈和悲凉之感。\n"
+           "    你可以看看(look):〈air〉。\n"
+           "    「初夏」: 现在是正午时分，太阳高挂在你的头顶正上方。\n"
+           "\n"
+           "    这里唯一的方向有 north。\n> ")
+    r = parse.look(raw)
+    assert r.get("room") == "青石桥头"
+    assert r.get("exits") == ["north"]
+
+def test_parse_exits_ignores_description_mentions():
+    """描述句里出现“方向 + 方向词”不能被当成出口行。"""
+    raw = ("广场 - \n"
+           "    告示牌上写着：往北的方向有 north 标记，别走错。\n"
+           "    这里明显的方向有 south。\n> ")
+    assert parse.look(raw).get("exits") == ["south"]
+
 def test_parse_hp():
     raw = "│【食物】 0      / 300      [饥饿]    │\n│【饮水】 12     / 300      [饥渴]    │\n│【状态】 健康、极度疲倦 │"
     h = parse.hp(raw)

@@ -6,6 +6,17 @@ HOST, PORT = "mud.pkuxkx.net", 8080
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\x1b\][^\x07]*\x07")
 PROMPT = re.compile(r"(?m)^>\s*$")
 
+# 登录判据：不维护“欢迎语/出口行”短语表，而是问解析层——这段回显里
+# 能不能真的读出一个房间？和 cli.alive 的判活口径一致（拿到房间才算活着）。
+def room_in(text):
+    """这段回显是否已经能解析出一个房间。"""
+    try:
+        from aqi2.observe import parse as _p
+        return str((_p("look", str(text or "")).parsed or {}).get("room") or "")
+    except Exception:
+        return ""
+
+
 class MudCLI:
     def __init__(self, host=HOST, port=PORT, login=True):
         self.host, self.port = host, port
@@ -82,27 +93,27 @@ class MudCLI:
             self.read_until(lambda b: "密码" in b, 8)
         if "密码" in self.buf:
             self._send_raw(str(creds.get("password") or ""))
-            self.read_until(lambda b: "这里明显的方向" in b or "赶出去" in b or "(y/n)" in b or PROMPT.search(b), 15)
+            self.read_until(lambda b: room_in(b) or "赶出去" in b or "(y/n)" in b or PROMPT.search(b), 15)
         for _ in range(3):
             b = self.buf
-            if "这里明显的方向" in b:
+            if room_in(b):
                 self.logged_in = True; break
             if "密码错误" in b:
                 raise RuntimeError("MUD 密码错误")
             if "<SUPPORT>" in b or "支持MXP" in b:
                 # 普通模式：直接回车，别发命令
                 self._send_raw("")
-                self.read_until(lambda x: "这里明显的方向" in x or "出口" in x or PROMPT.search(x), 10)
+                self.read_until(lambda x: room_in(x) or PROMPT.search(x), 10)
                 continue
             if "赶出去" in b or "(y/n)" in b:
                 self._send_raw("y")
-                self.read_until(lambda x: "这里明显的方向" in x or PROMPT.search(x), 10)
+                self.read_until(lambda x: room_in(x) or PROMPT.search(x), 10)
                 continue
             break
         if not self.logged_in:
             self._send_raw("look")
             self.read_prompt(8)
-            self.logged_in = "这里明显的方向" in self.buf or "出口" in self.buf
+            self.logged_in = room_in(self.buf)
         if not self.logged_in:
             raise RuntimeError("MUD 登录未完成")
 
