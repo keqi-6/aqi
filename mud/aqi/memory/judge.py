@@ -5,11 +5,13 @@
 """
 import json
 
-SYS = """你在帮她回忆刚才这一段经历。只根据给出的材料，不要编。
+SYS = """你在帮她回忆刚才这一段经历，并判断有没有学到什么。只根据给出的材料，不要编。
 输出 JSON：
 {"remember":[{"text":"一句第一人称的短记忆","kind":"event|action|lesson|person","importance":0.0-1.0,"why":"为什么值得记"}],
+ "learn":[{"cmd":"刚才那条命令","works":true或false,"lesson":"下次该怎么做/别做什么","confidence":0.0-1.0}],
  "skip":"如果都不值得记，一句话为什么"}
-最多 3 条。只留以后真的会用上的：去处、人、办法、教训、承诺。
+remember 最多 3 条，只留以后真的会用上的：去处、人、办法、教训、承诺。
+learn 只写这次真的能判断出有效/无效的命令（回显明确），判断不了就不要写。
 流水账、"走了几步"、"用了什么命令"不要。没有值得记的就 {"remember":[]}。"""
 
 KINDS = ("event", "action", "lesson", "person")
@@ -70,4 +72,35 @@ def reflect_turn(world, results, loc="", allout="", llm=None):
                   importance=imp, world="mud")
         if i:
             wrote.append({"id": i, "text": t, "importance": imp, "kind": kind})
+    learned = _learn_items(d)
+    if learned:
+        wrote.extend(learned)
     return wrote or []
+
+
+def _learn_items(d):
+    """LLM 判断出的有效/无效行为：写 skills（计数兼容）与 lessons（有教训时）。"""
+    from aqi.core import store as S
+    out = []
+    for it in (d.get("learn") or [])[:4]:
+        if not isinstance(it, dict):
+            continue
+        cmd = " ".join(str(it.get("cmd") or "").split())[:40]
+        if len(cmd) < 2:
+            continue
+        works = bool(it.get("works"))
+        try:
+            conf = max(0.0, min(1.0, float(it.get("confidence"))))
+        except Exception:
+            conf = 0.5
+        lesson = str(it.get("lesson") or "")[:80]
+        meta = {"works": works, "lesson": lesson, "judge": "llm",
+                "ok": 1 if works else 0, "fail": 0 if works else 1}
+        S.put("skills", cmd, kind="llm", meta=meta, source="llm.judge",
+              conf=conf, importance=0.6, world="mud")
+        out.append({"cmd": cmd, "works": works, "confidence": conf})
+        if lesson:
+            S.put("lessons", f"{cmd}：{lesson}", kind="llm",
+                  meta={"cmd": cmd, "reason": lesson, "judge": "llm"},
+                  source="llm.judge", importance=0.55, world="mud")
+    return out

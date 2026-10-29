@@ -3356,3 +3356,14 @@ P1：
   「酒铺不是水源…看看店里卖不卖酒水解渴」「酒铺/茶馆/客栈常卖酒水…list/buy」
   「在酒铺问老汉水在哪」；该步 `drink shaodaozi → northwest`。
 - 测试 `test_recall_llm` 4 条。
+
+### 148.2 有效行为也交给 LLM 判断（15:44）
+- `memory/judge.py` 的 SYS 增加 `learn` 字段：LLM 看到本回合命令+回显后，
+  输出 `[{cmd, works, lesson, confidence}]`；程序只校验、写 skills（保留
+  ok/fail 计数以兼容现有检索）与 lessons（有教训时）。
+- 真实 LLM 实验（临时 DATA，未写生产）：材料为未明谷 `fill hulu` 成功+
+  `drink hulu` 成功的真实回显，输出
+  「未明谷里可以用葫芦装清水喝」(importance 0.6)、
+  `fill hulu works=true conf=0.9`、`drink hulu works=true`，
+  并写 lesson「fill hulu：在未明谷可以用 fill hulu 装清水」。
+- 测试 `test_memory_judge` 增 2 条（learn 写入、空 cmd 跳过）。
