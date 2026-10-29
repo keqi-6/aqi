@@ -4064,3 +4064,30 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 ### 未决
 - p95 仍是旧样本 13.36s（新样本 4.96/6.37s）；`<10s` 目标未重新验收，P2 不标完成。
 - 本轮未动延迟链路（worldguard/humanize 重写、meme_manager 等宿主开销）。
+
+---
+
+## 185. 运维：CLI 掉线可见 + 有界恢复（2026-10-29 18:47–18:48）
+
+### 来源
+TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「要求不许静默丢」；
+台账 §167「进程在 ≠ 身体可用」。
+
+### 现场
+- 16:55 还成功，17:21 起登录失败，18:02 Connection refused，18:09 手动重启；
+  期间 stderr 被 `svc.py:82-84` DEVNULL，`/tmp/aqi2_cli_service.log` 只有 16:13 手工运行的旧栈。
+- healthcheck 只报红；daemon 只记 `rc=4`，不尝试恢复。
+
+### 实现（commit e6146b2）
+- `svc.start`：stdout/stderr 落 `/tmp/aqi_svc_<name>.log`，先写带时间的启动行；
+- `svc.last_error()`：最后一条异常/断线原因；
+- `healthcheck`：`cli_error` 写进 `status.json` 与告警；
+- `daemon || RC=4`：最多每 30 分钟尝试一次 `svc.py start cli`（flock 防双身体）。
+
+### 验证
+- core 178/178；aqi2 147 套 0 失败；`bash -n daemon.sh`。
+- live：`svc.py restart cli` 后 `/tmp/aqi_svc_cli.log` 有启动行；CLI 起来后 look=青石桥头；
+  health 九项全绿，`cli_error=""`。
+- 已知窗口：重启后约 20–30 秒登录期，healthcheck 若正好跑到会短暂报红并告警一次
+  （18:48:18 实际发生）；可后续加“启动宽限”或让 start 等就绪。
+- daemon 的自动重启分支尚未用真实 kill 演练；代码路径 + 语法已验证，冷却 1800s。
