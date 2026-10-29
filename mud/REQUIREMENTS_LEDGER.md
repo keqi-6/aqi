@@ -3491,3 +3491,27 @@ evidence/denied），`places` 只做门面；候选生成用“全部有证据�
 - 构造 water=5、集镇小道：`candidates_raw` 的 water 候选 = 去未明谷（south,climb path）、
   去酒铺（买喝的）；不再依赖 opportunities 里的 nav。
 - core 180/180；aqi2 全量见本轮结果。
+
+---
+
+## 158. 架构收敛 ②-1：belief 并入 store（2026-10-29 16:19）
+
+### 来源
+目标 `goal-cfa272ae` ②「记忆并入 store」；用户 16:15 要求 M0 从架构全局看。
+
+### 架构归属（M0 第 2 节）
+- 层：记忆层（`core/store` 的 docs）是唯一库；belief 是“世界置信”记忆。
+- 写者：`refresh.context` 每轮 `observe("room"/"npc")`、`note_landmark`；读者：
+  `navigation.places` 的 conf、`belief.scent`、utility 间接。
+- 复用：store.put/set_meta/_conn；不新增表/模块/缓存。
+- 影响面：belief.json 95 条中的 93 条计数 + landmark；conf 公式不变。
+
+### 实现
+- `aqi/mind/belief.py` 改为 store 门面（ns=belief）：observe 单条 upsert、info 单条读、
+  landmark 存 `text="landmark"`；`_load` 兼容返回 dict，`_save` 不再整表写。
+- 迁移 93 条（备份 `/tmp/aqi_m0/belief.json.bak-*`）；`landmark()`=酒铺；
+  `info("room","青石桥头")` 仍为 n=140/conf 0.93（与迁移前公式一致）。
+- 测试 `test_belief_store` 4 条（含“必须写进 docs”断言）。
+
+### 验证
+- core 180/180；aqi2 全量待确认；live 待看新一轮 observe 是否继续写 store。

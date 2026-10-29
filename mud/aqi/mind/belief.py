@@ -1,45 +1,107 @@
-"""信念：世界模型不是"知道/不知道"两态，而是带置信度和时间的记忆。
-- 房间/边/NPC/店货：见过几次、多久以前
+"""信念：带置信度和时间的记忆（统一走 store，不再单独维护 belief.json）。
+
+- 房间/边/NPC：见过几次、多久以前
 - 置信度随时间衰减；越新越常走越可信
 - 探索用"信息气味"排序，不是随机
 """
-import sys, time
+import json
+import sys
+import time
+
 sys.path.insert(0, "/opt/qqbot/mud")
-from aqi.core import runtime
+from aqi.core import store as S
 
-KEY = "belief"
+NS = "belief"
+LANDMARK = "landmark"
 
-def _load(): return runtime.load(KEY, {})
-def _save(d): runtime.save(KEY, d)
+
+def _row(text):
+    c = S._conn()
+    r = c.execute("SELECT id,meta FROM docs WHERE ns=? AND text=? AND status='active'",
+                  (NS, text)).fetchone()
+    c.close()
+    if not r:
+        return None
+    try:
+        meta = json.loads(r[1] or "{}")
+    except Exception:
+        meta = {}
+    return {"id": r[0], "meta": meta}
+
 
 def _decay(ts, half_days=7.0):
     age = max(0.0, (time.time() - float(ts or 0)) / 86400.0)
     return 0.5 ** (age / half_days)
 
+
 def observe(kind, key, n=1):
-    d = _load(); e = d.setdefault(f"{kind}:{key}", {"n": 0, "ts": 0})
-    e["n"] = int(e.get("n", 0)) + n; e["ts"] = time.time()
-    _save(d); return e
+    text = f"{kind}:{key}"
+    ts = time.time()
+    r = _row(text)
+    if r:
+        meta = dict(r["meta"])
+        meta["n"] = int(meta.get("n", 0)) + n
+        meta["ts"] = ts
+        S.set_meta(r["id"], meta)
+        return {"n": meta["n"], "ts": ts}
+    S.put(NS, text, meta={"n": int(n), "ts": ts}, source="belief",
+          importance=0.5, world="mud")
+    return {"n": int(n), "ts": ts}
+
 
 def info(kind, key):
-    e = _load().get(f"{kind}:{key}") or {}
-    n = int(e.get("n", 0)); ts = float(e.get("ts", 0))
-    if not n: return {"n": 0, "conf": 0.0, "age_h": None}
+    r = _row(f"{kind}:{key}")
+    if not r:
+        return {"n": 0, "conf": 0.0, "age_h": None}
+    n = int(r["meta"].get("n", 0))
+    ts = float(r["meta"].get("ts", 0))
+    if not n:
+        return {"n": 0, "conf": 0.0, "age_h": None}
     conf = min(0.95, 0.25 + 0.12 * n) * _decay(ts)
     return {"n": n, "conf": round(conf, 2), "age_h": round((time.time() - ts) / 3600.0, 1)}
+
 
 def stale(kind, key, hours=24):
     i = info(kind, key)
     return i["n"] == 0 or (i["age_h"] or 999) > hours
 
+
 def landmark():
-    """最近到过的地标，迷路时回这里。"""
-    return _load().get("last_landmark") or ""
+    r = _row(LANDMARK)
+    return (r["meta"].get("room") if r else "") or ""
+
 
 def note_landmark(room):
-    if not room: return
+    if not room:
+        return
     if any(w in room for w in ("桥", "镇", "庄", "铺", "店", "行", "村", "城")):
-        d = _load(); d["last_landmark"] = room; d["landmark_ts"] = time.time(); _save(d)
+        ts = time.time()
+        r = _row(LANDMARK)
+        if r:
+            S.set_meta(r["id"], {"room": str(room), "ts": ts})
+        else:
+            S.put(NS, LANDMARK, meta={"room": str(room), "ts": ts}, source="belief",
+                  importance=0.4, world="mud")
+
+
+def _load():
+    """兼容旧调用：返回 {key: {n, ts}}（含 landmark）。低频，不用于热路径。"""
+    c = S._conn()
+    rows = c.execute("SELECT text,meta FROM docs WHERE ns=? AND status='active'", (NS,)).fetchall()
+    c.close()
+    d = {}
+    for t, m in rows:
+        try:
+            d[t] = json.loads(m or "{}")
+        except Exception:
+            d[t] = {}
+    return d
+
+
+def _save(_d):
+    """兼容旧调用：信念逐条写 store，不再整表保存。"""
+    return None
+
 
 def scent(state, world):
     """给当前未知方向打"信息气味"分：目的地像不像我要找的地方。"""
