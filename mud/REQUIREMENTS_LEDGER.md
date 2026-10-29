@@ -4409,3 +4409,33 @@ dest 建立 plan 时 origin=出发房间；走完第一步后 origin 仍旧，`p
 - 真实 kill CLI 的恢复演练未做（需确保无 brain、留观察窗口）；
 - P3 真机多步 dest、P5c persona context 仍未收；
 - watchdog 只恢复 CLI，不自动处理 QQ/AstrBot 登录态（仍告警）。
+
+---
+
+## 197. P6b：真实 kill CLI 演练 + 精确 PID（2026-10-29 20:27–20:32）
+
+### 演练
+- 停 daemon（避免 rc=4 抢跑），确认无 cli_brain；
+- kill 原 CLI 22265/4045；
+- 两轮 healthcheck + watchdog（等价两个 5min 周期）→ 失败 2 次 → watchdog start；
+- 新 CLI 7133；health 九项绿；daemon 重启。
+
+### 暴露并修复
+1. `pgrep -f 'cli_service.py'` 把 `bash -c '... cli_service.py ...'` 当成第二个身体 →
+   20:26 的“双身体”是假象；新增 `aqi.core.procs.cli_pids` 精确 argv。
+2. `svc.find` 里 `from aqi.core import procs` 遮蔽全局 `procs()`，`start daemon` 抛
+   UnboundLocalError；改为 `_procmod`。
+3. `healthcheck.cli_body` 在加 `sys.path` 之前 import `procs`，pids 恒空 →
+   CLI 明明活着却报 ❌；调整顺序。
+4. watchdog `start` 未验证 pid 就记录成功，导致 15min 冷却空等；改为 start 后
+   sleep2 验证 pid，无 pid 不记；start 不受冷却限制，restart 才受 900s。
+5. `already running [5896]` 也是 shell 误匹配，非双身体。
+
+### 验证
+- core 178/178；aqi2 153 套 0 失败；
+- 演练后半段：CLI 7133、health 九项绿、daemon 8364、watchdog 32319；
+- `test_procs_ignores_shell_command_text` 固化误匹配回归。
+
+### 结论
+- P6 达标：watchdog 周期运行、精确进程识别、有界 start/restart、真实 kill 演练。
+- 未决：QQ/AstrBot 登录态只告警不自动重启；P3/P5c 仍未收。
