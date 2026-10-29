@@ -37,11 +37,8 @@ def valid(world, location="", map_version=None):
     origin = str(p.get("origin") or "")
     if origin and location and origin != str(location):
         return False
-    rv = p.get("route_version")
-    if rv:
-        cur = map_version if map_version is not None else _route_version()
-        if cur and str(rv) != str(cur):
-            return False
+    # 地图只增不减；走一步新增边不应把合法 plan 误杀。
+    # 下一步是否还能走，由 turn/reflexes 用 step_usable 检查。
     return True
 
 def active(world):

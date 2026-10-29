@@ -23,6 +23,12 @@ def test_plan_clear_is_tombstone():
     assert w.get("plan") is None, w
 
 
+def test_plan_survives_map_growth():
+    w = {}
+    plan.set(w, ["south"], goal="缓坡", origin="A", route_version="old")
+    assert plan.valid(w, "A", map_version="new") is True, w
+
+
 def test_turn_clears_program_plan():
     w = {"plan": {"steps": ["north"], "i": 0, "goal": "去", "origin": "A", "source": "program"}}
     calls = []
@@ -76,6 +82,7 @@ def test_mind_prompt_has_dest_and_destinations():
 if __name__ == "__main__":
     test_plan_set_marks_source()
     test_plan_clear_is_tombstone()
+    test_plan_survives_map_growth()
     test_turn_clears_program_plan()
     test_turn_dest_creates_mind_plan()
     test_refresh_has_no_program_route()
