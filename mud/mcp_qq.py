@@ -15,8 +15,10 @@ _last_send = {"ts": 0}
 
 TOOLS = [
     {"name": "qq_status", "description": "QQ 是否在线", "inputSchema": {"type": "object", "properties": {}}},
-    {"name": "qq_recent", "description": "最近群里/私聊收到的消息（按时间）",
-     "inputSchema": {"type": "object", "properties": {"minutes": {"type": "integer"}, "limit": {"type": "integer"}}}},
+    {"name": "qq_recent", "description": "最近群里收到的消息（默认不含私聊；私聊需显式 allow_private）",
+     "inputSchema": {"type": "object", "properties": {"minutes": {"type": "integer"},
+                                                        "limit": {"type": "integer"},
+                                                        "allow_private": {"type": "boolean"}}}},
     {"name": "qq_send", "description": "在群里说一句话（白名单群，限速 10 秒一条）",
      "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "group_id": {"type": "integer"}},
                      "required": ["text"]}},
@@ -34,7 +36,7 @@ def _status():
     except Exception as e:
         return {"online": False, "error": str(e)}
 
-def _recent(minutes=15, limit=10):
+def _recent(minutes=15, limit=10, allow_private=False):
     now = time.time(); out = []
     try:
         for line in open(BUS, encoding="utf-8"):
@@ -42,7 +44,11 @@ def _recent(minutes=15, limit=10):
             except Exception: continue
             if r.get("source") != "qq": continue
             if now - r.get("ts", 0) > minutes * 60: continue
-            out.append({"t": r.get("t"), "who": r.get("who"), "kind": r.get("kind"), "text": r.get("text")})
+            if not allow_private and (r.get("visibility") == "private"
+                                     or r.get("channel") == "qq:private"):
+                continue
+            out.append({"t": r.get("t"), "who": r.get("who"), "kind": r.get("kind"),
+                        "text": r.get("text"), "conversation_key": r.get("conversation_key")})
         return out[-int(limit):]
     except FileNotFoundError:
         return []
@@ -74,7 +80,7 @@ def handle(req):
         p = req.get("params") or {}; name = p.get("name"); a = p.get("arguments") or {}
         try:
             if name == "qq_status": out = _status()
-            elif name == "qq_recent": out = _recent(a.get("minutes") or 15, a.get("limit") or 10)
+            elif name == "qq_recent": out = _recent(a.get("minutes") or 15, a.get("limit") or 10, bool(a.get("allow_private")))
             elif name == "qq_send": out = _send(str(a.get("text") or ""), a.get("group_id"))
             else: return {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "unknown tool"}}
             return {"jsonrpc": "2.0", "id": rid,

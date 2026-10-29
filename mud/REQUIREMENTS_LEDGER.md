@@ -2795,3 +2795,30 @@ P1：
 - MUD/管理路径仍可 `visibility=None`，不受影响。
 - private 仍只对私聊/管理可见；C6 处理工具/日志。
 - 回滚：revert `store.py`/`memories.py` + 测试；数据不动。
+
+---
+
+## 131. P4-C6：qq_recent 默认不读私聊（2026-10-29 13:16）
+
+### 来源
+- `mud/mcp_qq.py:39-48` 只筛 source=qq，不筛 visibility；pilot 通过 qq_recent 可读 private。
+- P4-C5 已隔离群 recall；C6 补工具层。
+- S5 隐私边界；S3 同一套心智/标签。
+
+### 实现
+- `_recent(..., allow_private=False)`：默认过滤 `visibility=private`/`channel=qq:private`；显式 true 才返回。
+- 工具 schema：`qq_recent.allow_private`，描述改为“默认不含私聊”。
+- 返回值保留 `conversation_key`，供调用方辨别来源。
+- pilot 不传 allow_private，默认不再读私聊。
+
+### 测试
+- `test_mcp_qq_private.py`：temp BUS public/private；默认只 public；显式 true 两者。
+- core 180/180；aqi2 106/106。
+
+### 未做
+- `/tmp/pilot.log` 历史私聊原文未清理/脱敏；快照 `snapshot.py` 仍含 store.db private 31；需数据策略决定，C6 不删除。
+- `mcp_qq` 若调用方显式 true 仍可读；这是显式授权，不是默认。
+- 回滚：revert `mcp_qq.py` + 测试；不影响 bus/brain。
+
+### 边界
+- 工具描述与行为一致；pilot 仍默认停。
