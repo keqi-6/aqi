@@ -4208,3 +4208,34 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 - P2 的 10 轮验证目前 8 轮（19:55/19:59/20:00/20:01），下一轮 daemon 补齐。
 - `refresh.quest_route` 纯函数仍在但无调用者；P4/P5 清理。
 - `plan.clear` 墓碑让 world 出现 `"plan": null`，属预期。
+
+---
+
+## 190. P4a：所有记忆 put 收进 facade（2026-10-29 20:07–20:10）
+
+### 来源
+大 M0 v3 P4/ADR-D；用户 10-27 16:21（统一记忆）、10-29 15:26（LLM 判断）、10-28 16:31（不许静默丢）。
+
+### 现场
+- `facade` 不是唯一写入口：15 个模块直接 `S.put`；
+- 实验（temp db）：`knowledge.add` 写的 facts 无 subject/predicate，之后 `facade.remember_fact`
+  的冲突检测看不到它们，两个矛盾事实都 active：
+  `direct [('井里有水','invalid'),('井里没水','active')]` →
+  `facade [('井里有水','active'),('井里没水','active')]`。
+
+### 实现（commit 361bc53）
+- `facade.put()` 兼容入口；
+- actions/skills/lessons/recipes/knowledge/memories/selfmodel/memory_os/judge/
+  card/belief/intentions/narrative/places/notable 全部改调 `facade.put`；
+- events/learning/commitments 保留 `facade.remember_*` 并补 import；
+- 静态测试：facade/store 外无 `S.put`。
+
+### 验证
+- core 178/178；aqi2 150 套 0 失败；
+- 20:10 daemon cycle 在迁移后正常完成（`buy jitui → eat jitui → buy shaodaozi`），无记忆写入异常；
+- health 九项绿。
+
+### 未决（P4b）
+- 直接 `_conn()` SQL 更新仍在：knowledge._supersede、actions/skills 计数、card/belief/narrative 读取/写入；
+- typed API、scope/visibility 强制、LLM judge 走 facade 尚未完成；
+- 冲突实验的根因（provenance 缺失）仍未修，P4b 处理。
