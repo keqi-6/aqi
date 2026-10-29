@@ -437,6 +437,16 @@ def main(steps):
         d0 = world.get("drives", {})
         print(f"[{i}] {what[:36]} | ok={ok} unknown={world.get('turn_unknown', 0)} | 需求 {d0}")
         open(BLOG, "a", encoding="utf-8").write(f"{datetime.datetime.now():%H:%M} {what} ok={ok} {d0}\n")
+    # 整轮结束后由 LLM 判断值得记住什么（每轮一次，不逐命令写日记）
+    try:
+        from aqi.memory import judge as _mj
+        world["memory_judge"] = _mj.reflect_turn(
+            world, world.get("last_command_results") or [],
+            (world.get("last_state") or {}).get("location") or "",
+            world.get("last_out") or "")
+        _save_world(world)
+    except Exception:
+        world["memory_judge"] = None
 
 
 if __name__ == "__main__":
