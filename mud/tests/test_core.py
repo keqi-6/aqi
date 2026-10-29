@@ -677,7 +677,8 @@ def test_progress():
         assert any(c["cmd"] == "score" for c in cs)
         st2 = {"hp_num": {"water": 300, "food": 300}, "npcs": ["dog"], "status_text": "战斗中"}
         cs2 = P.opportunities(st2, w)
-        assert cs2 and cs2[0]["cmd"].startswith("kill ")
+        # 被攻击不猜 npcs[0] 就是攻击者：只提示先看清
+        assert cs2 and cs2[0]["cmd"] == "look"
     finally:
         runtime.load, runtime.save = _l, _s
 
