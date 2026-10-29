@@ -4619,3 +4619,28 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - `climb up/down` 是延迟移动；`turn` 立即 observe 仍是旧房间，`results[0].ok=false`，plan 清空；
 - 这是执行器时序问题：需要“有界等待到房间变化/超时”，不是 sleep 轮询；
 - P3 权限/地图已对，特殊移动的 plan 连续性待修。
+
+---
+
+## 206. 延迟移动 + 特殊出口 dest（2026-10-29 20:53–20:59）
+
+### 现场
+`climb up/down` 先回提示符，约 12s 后才发到达消息；`run_commands` 立即 observe 仍是旧房间，
+`results[0].ok=false`，dest plan 被清。map 已写 `climb up/down` 正确边。
+
+### 实现（commit c087463）
+- `MudCLI._settle_climb`：对 `climb` 命令用 `select` 有界读后续输出，只认到达语
+  “爬了上来/谷底”，不认提示符里的旧房间名；不 sleep、不预判房间；
+- `turn` dest 建 plan：`results.ok` **或 location 实际变化** 即承诺后续；
+- 单测 `test_dest_plan_survives_unknown_result_if_moved`。
+
+### 验证
+- core 178/178；aqi2 155 套 0 失败；
+- live：缓坡 `climb down`→未明谷；未明谷 `climb up`→缓坡→north→southeast→酒铺；
+  dest 计划跨特殊移动保留，最终到酒铺；
+- health 九项绿。
+
+### 未完成（P5）
+- persona 仍内联 selfstate.recent_game/card/style/surface/memories.latest；
+- 私聊/群聊可见性、§143 同日旧消息真机回归；
+- P5 整体未完成。
