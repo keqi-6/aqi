@@ -2331,3 +2331,63 @@ P1：
 - 新 private in→out 5 条，lat **2.74/3.19/3.59/4.56/4.79s**，无 `qq_policy drop`；
 - `qq_latency` n=**59**，p50 3.91，p95 仍 **10.52**（旧 4 条 >10 还在尾部；需更多新样本）；
 - 2 气泡/100 人群仍未真机验证。
+
+---
+
+## 114. 出口行解析与登录判据：结构判据取代短语表（2026-10-29 09:0x）
+
+真实现场（P0）：
+- 青石桥头 `look` 原文「这里唯一的方向有 north。」；`aqi/body/parse.py:27` 只认
+  「明显的出口 / 唯一的出口 / 明显的方向」三条短语 → 没有 `exits` 键；
+- `aqi2/persist.py:42` 对 look 写 `st["exits"] = list(p.get("exits") or [])` →
+  单出口房间在 `world.last_state` 里变成「没有出口」，prompt 里 `出口: []`；
+- 07:31–08:14 的 cycle 里她在青石桥头反复 `west → look ok=False`、`south → look ok=False`，
+  直到 08:24 才 `north` 走脱；
+- 对照：未明谷「这里明显的方向有 west、south 和 east。」能解析——不是整类失败，是短语漏项。
+
+修复（结构判据，不加短语）：
+- `parse.look`：一行要成为出口行，必须「方向/出口」之后只剩方向词与连接词
+  （、，和 空格 /）；描述句里出现方向词不再误判。形容词（明显的/唯一的/…）不再参与判断。
+- `aqi2/transport.py` 新增 `room_in(text)`：登录是否完成 = 解析层能不能真的读出一个房间；
+  不再用 `"这里明显的方向" in b`。单出口房间重启身体不会被判成「登录未完成」。
+- 回归测试用真机 raw：单出口（青石桥头）、描述误判（告示牌一句）、两种旧短语、登录判据。
+
+参考（两家都在做短语表，正是漏项来源）：
+- `Grisword/pkuxkx-1@1bdb113` `bot/plugins/map.tin`：`#action {*明显的出口有 %1}` / `{*唯一的出口有 %1}`；
+- `IRE-Mudlet-Mapping/mudlet-mapper.xml:4376-4378`：`You see exits` / `There are no obvious exits.`
+→ 结论：短语表无法覆盖服务器改文案；本次改为结构判据。
+
+验证：**179/179** core + aqi2 **82 套**（新增 `test_transport_login`），隔离 env
+`AQI_RUNTIME/AQI_DATA/AQI_MUD_CLI=0`。真机「下一轮在青石桥头 look 出 north」仍待观察，未标 complete。
+
+---
+
+## 115. 身体断线与测试污染（2026-10-29 08:51–09:01，含交接方责任）
+
+真实现场：
+- 08:51 起 CLI 身体到 MUD 的 TCP 断开（`BrokenPipeError`），08:55 cycle
+  `service_unavailable`；healthcheck `CLI身体 ❌` 并告警到 QQ；
+- 同时 `/tmp/mud_session.log` 末尾出现测试假服务器输出
+  「Hall - test / exits north and south」——测试与在线身体**共用同一个 session log**
+  （`aqi/transport/mud.py`、`aqi2/transport.py` 都写 `/tmp/mud_session.log`），
+  测试会污染在线证据；是否为断线直接原因**未证实**。
+- 恢复：09:01 以 `setsid` 起 `cli_service`（pid 27006），`alive` 回「未明谷」，health 回绿。
+
+后果/待办：
+- 验证命令（交接 §8）默认打到生产运行态：aqi2 逐文件 runner 不隔离 `AQI_RUNTIME`，
+  `test_refresh_quest` 会读生产 `mud/intentions.json`（当时 3 条 active）→ 假红；
+  隔离后 82/82。测试隔离（`AQI_MUD_CLI=0`、独立 LOG/socket）必须补。
+- 断线期间（约 10 分钟）身体无观测、无动作；恢复后由她自己的 cycle 回补，未替她做动作。
+
+---
+
+## 116. M0 遗留发现（未修，待单独 M0）
+
+1. `mud/map.json` 有 4 条空方向边（`青石桥头|`、`未明谷|`、`柳秀山庄正厅|`、`杏子林|`），
+   来源 `mud/plugins/worldmap_memory/main.py:17`：`record_move(m, prev, world.get("last_dir") or "", cur, True)`；
+   `aqi/game/learning.py:97` 在非方向动作时把 `last_dir` 置空。
+2. `aqi2/persist.py:42-45` 对 look 无条件写 `exits/npcs/items/room_items`，
+   空值 = 「没解析出来」被当成「事实为空」；与文件头「只合并本次观测存在的字段」矛盾。
+3. p95 口径：n=65 时 4 条历史 >10s 仍占尾部 5%，p95=**10.52**；最近 1h n=13
+   p95=**9.32**、max 9.32。「n≈63 后旧尾部被挤出」不成立（要 n≥80 才挤出）。
+
