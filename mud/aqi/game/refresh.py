@@ -229,9 +229,8 @@ def social(world):
         # 单流+标签：QQ 事件先由注意力选 top-k；闲聊可被知道，但不自动成动作。
         try:
             import bus
-            from aqi.mind import attention as _att
-            evs = [m for m in bus.recent(3600, "qq") if m.get("kind") == "in"]
-            world["heard_qq"] = _att.select_events(evs, current="mud", k=3)
+            from aqi.social import qq_event
+            world["heard_qq"] = qq_event.heard(bus.recent(3600, "qq"), current="mud", k=3)
         except Exception:
             world["heard_qq"] = []
         return pending, ""

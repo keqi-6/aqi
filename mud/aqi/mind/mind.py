@@ -160,20 +160,10 @@ def decide(state, world, drv, memory="", recent="", heard=""):
     heard_qq = world.get("heard_qq") or []
 
     def _qq_view(items):
+        from aqi.social import qq_event
         if isinstance(items, str):
             items = [{"text": items, "addressed": True, "channel": "qq:group"}] if items else []
-        addr, known = [], []
-        for m in (items if isinstance(items, list) else []):
-            if not isinstance(m, dict) or m.get("visibility") == "private":
-                continue
-            text = str(m.get("text") or "")[:60]
-            if not text:
-                continue
-            if m.get("addressed") or m.get("commitment"):
-                addr.append(f"{m.get('who') or 'QQ'}：{text}")
-            else:
-                known.append(text)
-        return addr[:2], known[:3]
+        return qq_event.view(items)
 
     _qq_addr, _qq_known = _qq_view(heard_qq)
     ctx = {"眼前的景象": (state.get("screen") or "")[-600:],
