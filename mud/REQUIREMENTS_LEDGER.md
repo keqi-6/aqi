@@ -4295,3 +4295,31 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
   hygiene 时间戳、places 已迁；
 - typed API、全 ns scope、QQ/MUD 可见性真机；
 - consolidate 的“程序流水过期”策略本身仍是阈值，是否保留需在 M0 里再判断。
+
+---
+
+## 193. P4d：记忆更新/计数也收进 facade（2026-10-29 20:16–20:18）
+
+### 来源
+大 M0 v3 P4/ADR-D；用户 10-27 16:21（统一记忆）、10-29 15:26（LLM 判断）。
+
+### 现场
+`actions.note`、`skills.record`、`recipes.save/note_result`、`knowledge.confirm/contradict`、
+`memory_os` 降冷、`hygiene` 时间戳仍直接 `UPDATE docs`。
+
+### 实现（commit 5ec5b63）
+- `facade.adjust_conf(i, delta, status_below)`、`facade.touch_where(where,args,conn)`；
+- 上述路径全部改走 facade；`knowledge.invalidate` 的 supersedes 也用 facade.update；
+- 静态检查：`aqi` 内除 facade/store 外 **0 S.put / UPDATE / INSERT / DELETE**；
+- consolidate 过期策略保持：LLM/reflect3 不删，程序流水可过期。
+
+### 验证
+- core 178/178；aqi2 150 套 0 失败；
+- 20:17 daemon 事件唤醒 cycle 在 P4d 代码上运行，step0 `northwest → look` 正常；
+  （完整 4 步结果见下一轮/日志）
+
+### P4 收口
+- 写：put / update / status / delete 全经 facade；
+- scope：private 不能进 mud；facts 带 provenance；
+- 未做：typed API（仍通用 ns）、全 ns scope 真机、直接读取仍在各模块；
+- 结论：**P4 单写入口达标**，typed/read 收口留 P4e 或 P5 前。
