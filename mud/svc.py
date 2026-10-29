@@ -38,6 +38,12 @@ def procs():
     return out
 
 def find(name):
+    if name == "cli":
+        try:
+            from aqi.core import procs as _procmod
+            return _procmod.cli_pids()
+        except Exception:
+            return []
     target = " ".join(SERVICES.get(name, [name]))
     key = target.split("/")[-1]
     hits = []

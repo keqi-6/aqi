@@ -19,21 +19,21 @@ def decide(now, fails, last_restart_ts, restarts, brain_running, pids):
     recent = [t for t in (restarts or []) if 0 <= now - float(t) < 3600]
     if len(recent) >= MAX_PER_HOUR:
         return ""
-    if last_restart_ts and now - float(last_restart_ts) < COOLDOWN:
-        return ""
     n = len(pids or [])
     if n == 0:
+        # 没有身体可杀，start 不受冷却限制；失败每轮重试，仍受每小时上限
         return "start"
     if n == 1:
+        if last_restart_ts and now - float(last_restart_ts) < COOLDOWN:
+            return ""
         return "restart"
     return ""
 
 
 def _pids():
     try:
-        out = subprocess.run(["pgrep", "-f", "aqi2/cli_service[.]py"],
-                             capture_output=True, text=True, timeout=5).stdout
-        return [int(x) for x in out.split() if x.isdigit()]
+        from aqi.core import procs
+        return procs.cli_pids()
     except Exception:
         return []
 
@@ -83,11 +83,17 @@ def main():
     if action:
         cmd = [sys.executable, "/opt/qqbot/mud/svc.py", action, "cli"]
         subprocess.run(cmd, timeout=60)
-        restarts.append(now)
-        last = now
-        fails = 0
-        with open("/tmp/watchdog.log", "a") as f:
-            f.write(f"[{time.strftime('%H:%M:%S')}] CLI {action} pids={pids} brain={brain}\n")
+        time.sleep(2)
+        after = _pids()
+        if after:
+            restarts.append(now)
+            last = now
+            fails = 0
+            with open("/tmp/watchdog.log", "a") as f:
+                f.write(f"[{time.strftime('%H:%M:%S')}] CLI {action} ok pids={after} brain={brain}\n")
+        else:
+            with open("/tmp/watchdog.log", "a") as f:
+                f.write(f"[{time.strftime('%H:%M:%S')}] CLI {action} failed (no pid) brain={brain}\n")
     json.dump({"fails": fails, "last": last, "restarts": restarts[-12:]},
               open(STATE, "w"))
     return 0

@@ -53,10 +53,14 @@ def last_err(path, n=300):
 
 def cli_body():
     """CLI 身体：进程唯一 + 真回房间，才叫活着。"""
-    pids = [p for p in sh("pgrep -f 'aqi2/cli_service[.]py'").split() if p]
+    import sys as _sys
+    _sys.path.insert(0, "/opt/qqbot/mud")
     try:
-        import sys as _sys
-        _sys.path.insert(0, "/opt/qqbot/mud")
+        from aqi.core import procs as _procs
+        pids = [str(p) for p in _procs.cli_pids()]
+    except Exception:
+        pids = []
+    try:
         from aqi2 import cli as _cli
         probe = _cli.alive(timeout=3)
     except Exception as e:
