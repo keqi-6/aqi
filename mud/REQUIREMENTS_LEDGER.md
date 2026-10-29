@@ -4174,3 +4174,37 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 - 已知地点路线候选被移除，P3 改为“心智选目的地→执行器算路线”。
 - `refresh` 仍计算 opportunities/wm/route/attention（prompt 已不用）；P3/P4 清理。
 - 现场发现 `water_left="hulu（满）"` 与“葫芦空了”矛盾（容器观测旧值），不属 P2，记入 P3/P4 风险。
+
+---
+
+## 189. P3：计划只由心智建立（2026-10-29 19:57–20:01）
+
+### 来源
+大 M0 v3 P3/ADR-C；用户 10-28 08:55（意图消费）、09:04（行为链从记忆来）、15:46（不强制）；
+台账 §143/§182/§187。
+
+### 现场
+- `turn.py:93-104`：候选 plan_steps / refresh.route_steps 可自动建 plan；
+- `refresh._route_for_need` 按 aims 选水源/食物/睡/店，`quest_route` 自动塞 route_steps；
+- `reflexes.plan` 直接执行 active plan，plan 无 source；
+- `plan.clear` 用 pop，`_merge_world` 的 dict.update 会把旧 plan 复活（实测 20:00 旧 plan 仍在）。
+
+### 实现（commit e0ed5a2）
+- `plan.set` 增加 `source`；`reflexes`/`turn` 只执行 `source=="mind"` 的 plan；
+- 删除候选 plan_steps 与 route_steps 自动建 plan；
+- mind 可选输出 `dest`（来自 `world.destinations` 原始地名）；turn 用 `route.steps` 算路线，执行第一步，剩余写 `plan(source=mind)`；
+- `refresh` 删除 `_route_for_need` 与 quest 自动 route_steps；`mind/context` 不再用 route 决定技能；
+- `plan.clear` 改为空墓碑，允许 merge 删除旧 plan；旧无 source plan 被清。
+- 旧 plan/route 测试改为 P3 契约；`test_quest_route` 只保留纯函数测试。
+
+### 验证
+- core 178/178；aqi2 150 套 0 失败。
+- 单测：program plan 被 turn 清；dest 经 route.steps 建 plan 且 source=mind；refresh 无 `_route_for_need`。
+- live 20:00：旧无 source plan → `plan=None`；`destinations=29`；mind 自行 `eat jitui → ask Lao han about 睡觉`，无程序路线。
+- 未观察到 live 选 dest；dest 目前只有单测覆盖。
+
+### 未决
+- dest 的真机长路线尚未跑；P3 不标完成。
+- P2 的 10 轮验证目前 8 轮（19:55/19:59/20:00/20:01），下一轮 daemon 补齐。
+- `refresh.quest_route` 纯函数仍在但无调用者；P4/P5 清理。
+- `plan.clear` 墓碑让 world 出现 `"plan": null`，属预期。
