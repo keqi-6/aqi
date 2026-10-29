@@ -36,6 +36,20 @@ def ensure(key, kind="", title="", group_id="", peer_id=""):
     return s
 
 
+
+def ensure_for_event(group_id="", private=False, peer_id="", title=""):
+    """图片/空文本事件也能先注册 scope；不依赖 message_str。"""
+    gid = str(group_id or "").strip()
+    peer = str(peer_id or "").strip()
+    if private:
+        key = "qq:private:" + (peer or "unknown")
+    else:
+        key = "qq:group:" + (gid or "unknown")
+    return ensure(key, kind=("private" if private else "group"), title=title,
+                  group_id=(gid if not private else ""),
+                  peer_id=(peer if private else ""))
+
+
 def get(key):
     return (runtime.load(KEY, {}) or {}).get(str(key or ""))
 

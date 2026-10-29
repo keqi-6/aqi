@@ -403,6 +403,23 @@ class PersonaLive(Star):
         try:
             import bus
             from aqi.social import people
+            _gid = event.get_group_id() or ""
+            try:
+                _priv = bool(event.is_private_chat())
+            except Exception:
+                _priv = False
+            # scope 先于内容：图片/空文本首条也要自动 active。
+            try:
+                from aqi.social import qq_scopes as _qs0
+                _title0 = ""
+                if not _priv:
+                    try: _title0 = event.get_group_name() or ""
+                    except Exception: _title0 = ""
+                _qs0.ensure_for_event(_gid, private=_priv,
+                                      peer_id=event.get_sender_id(),
+                                      title=_title0 or (event.get_sender_name() or ""))
+            except Exception:
+                pass
             if not (event.message_str or "").strip():
                 return
             try:
@@ -424,21 +441,6 @@ class PersonaLive(Star):
             except Exception:
                 _priv = False
             _addressed = bool(event.is_at_or_wake_command) or ("阿栖" in (event.message_str or ""))
-            # 任意新群/新私聊第一次到达即 active；不依赖群号白名单。
-            try:
-                from aqi.social import qq_scopes as _qs
-                _ck_scope = bus.conversation_key(_gid, private=_priv,
-                                                 peer_id=event.get_sender_id())
-                _title = ""
-                if not _priv:
-                    try: _title = event.get_group_name() or ""
-                    except Exception: _title = ""
-                _qs.ensure(_ck_scope, kind=("private" if _priv else "group"),
-                           title=_title or (event.get_sender_name() or ""),
-                           group_id=_gid if not _priv else "",
-                           peer_id=event.get_sender_id() if _priv else "")
-            except Exception:
-                pass
             _in_rec = bus.push("qq", "in", event.message_str, event.get_sender_id(),
                                **bus.qq_tags(_gid, private=_priv, addressed=_addressed,
                                               peer_id=event.get_sender_id()))

@@ -3013,3 +3013,26 @@ P1：
 ### 回复策略
 - 群 active 但非每句都回；直接点名可回，未点名由 smart_wakeup 概率/精力/时间去重决定；每群 8s/3min/20h 限速。
 - 私聊直接回，不套群白名单/限速。
+
+---
+
+## 139. P5-A：图片/空文本首条也注册 active（2026-10-29 13:37）
+
+### 现场
+- NapCat 109 群 13:31:31、13:33:42 各有图片；AstrBot 日志可见。
+- bus 无 109，qq_scopes 为空；原因：`record_msg` 在 `message_str` 为空时直接 return，scope ensure 在 return 之后。
+- 这意味着“新群第一条是图片”不会自动 active。
+
+### 实现
+- `qq_scopes.ensure_for_event(group_id, private, peer_id, title)`：从事件标签直接建 key，不需要文本。
+- `persona_live.record_msg`：把 `_gid/_priv` + `ensure_for_event` 移到空文本 return 之前。
+- 图片/空文本只注册 scope；不写 bus/qq_mind/摘要，避免污染群风格。
+- 文本事件照常 bus/qq_mind/people.
+
+### 测试
+- `test_qq_scopes.py`：任意 group/private `ensure_for_event` active，无文本参数。
+- core 180/180；aqi2 110/110；host 插件 reload 后 health 全绿。
+
+### 未验
+- 109 下一条图片/文本到达后，`qq_scopes` 应出现 `qq:group:987654321`；文本才进 bus。
+- 仍需真实 109 新消息和新私聊；没有 ID 依赖。

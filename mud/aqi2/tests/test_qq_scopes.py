@@ -68,6 +68,20 @@ def test_new_group_policy_is_active_not_observe():
         runtime.load, runtime.save = old_l, old_s
 
 
+
+
+def test_ensure_for_event_without_text():
+    mem, old = _isolate()
+    try:
+        g = qq_scopes.ensure_for_event("987654321", private=False, peer_id="1234567890")
+        assert g["key"] == "qq:group:987654321" and g["state"] == "active"
+        p = qq_scopes.ensure_for_event("", private=True, peer_id="123456")
+        assert p["key"] == "qq:private:123456" and p["state"] == "active"
+        assert p["kind"] == "private"
+    finally:
+        runtime.load, runtime.save = old
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
