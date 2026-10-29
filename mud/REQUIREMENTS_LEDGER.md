@@ -4116,3 +4116,30 @@ TAKEOVER §6 P0-2（CLI 停没有显式状态/日志）；用户 10-28 16:31「�
 ### 未决
 - daemon 的 `rc=4` 自动重启仍未用真实 kill + 等待周期演练；目前只验证了手动 `svc start`。
 - 120s 宽限是经验值；若 MUD 登录长期 >120s，会报红（这是有意的）。
+
+---
+
+## 187. P1：world 单写者（transport 只读）（2026-10-29 19:47–19:49）
+
+### 来源
+大 M0 v3 P1；台账 §167（只证了 live 路径）；用户 10-29 00:07/15:26；实测第二写者。
+
+### 现场
+- `cli.send("look", persist=True)` 前 `last_observed_at` 2276s 前；后为 0，`command_log.look.n` 5→6，world mtime 变。
+- `spontaneous.py:98-100` 在无 lease 时写 `world.last_proactive_ts`。
+
+### 实现（commit 7f22b49）
+- `cli_service`：删除 `persist/judge/learn` 调用；`_effective_persist` 恒 False；只返回 raw+parsed。
+- `cli.py`：`send` 默认 `persist=False`。
+- `spontaneous`：`last_proactive_ts` → `proactive.json`（`runtime` 新 key）；brain 不再合并该 world 键。
+- `persist.record` 保留为库函数，无 live 调用；写命令仍受 driver lease。
+
+### 验证
+- core 178/178；aqi2 148 套 0 失败。
+- live：重启 cli_service 后 `persist=True` 的 look → `persisted=False`，world hash 与 `last_observed_at` 都不变；
+  `cli_brain --steps 1` 后 world hash 改变（brain 仍是唯一 writer）。
+- 重启窗口仍出现 `initial body connect failed: MUD 登录未完成`，随后 look 成功（P6 处理）。
+
+### 未决
+- world 里旧的 `last_proactive_ts` 仅历史残留，不再更新；下次清理运行态时再删。
+- `persist.record` 仍可被库调用；P1 只保证 live 无调用者。
