@@ -1,5 +1,5 @@
 """P6：watchdog 决策必须是纯函数，且有冷却/上限/brain 保护。"""
-import os, subprocess, sys, time
+import os, subprocess, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi.core import watchdog, procs
 
@@ -23,9 +23,9 @@ def test_cooldown_and_hourly_cap():
 
 
 def test_procs_ignores_shell_command_text():
-    p = subprocess.Popen(["bash", "-c", "sleep 2; echo /opt/qqbot/mud/aqi2/cli_service.py"])
+    p = subprocess.Popen(["bash", "-c", "echo /opt/qqbot/mud/aqi2/cli_service.py; cat"],
+                         stdin=subprocess.PIPE)
     try:
-        time.sleep(0.2)
         assert p.pid not in procs.cli_pids(), p.pid
     finally:
         p.kill(); p.wait()
