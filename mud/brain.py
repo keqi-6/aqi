@@ -359,7 +359,8 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         from aqi.game.learning import learn_action_effects
         world["learn_result"] = learn_action_effects(world, st, before, ok, cmds, allout,
-                                                     progress_ok=world.get("progress_ok", ok))
+                                                     progress_ok=world.get("progress_ok", ok),
+                                                     results=(_tr or []))
     except Exception:
         pass
     try:

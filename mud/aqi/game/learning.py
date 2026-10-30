@@ -296,11 +296,13 @@ def learn_appraisal(world, results, turn_ok, progress_ok):
 def _verb(c):
     return str(c or "").split()[0].lower() if str(c or "").strip() else ""
 
-def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None):
+def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None,
+                         results=None):
     """成功/失败带来的行为、教训、意图进展、饱足、饮水收益。
 
     ok 是整轮是否全成功；progress_ok 是至少一条动作有效。eat 成功
     不能被同轮 drink 失败吃掉，但整轮计划仍算未完成。
+    results 存在时，饱足/饮水只认逐命令 known+ok；批次成功不能替未知命令作证。
     """
     progress_ok = ok if progress_ok is None else bool(progress_ok)
     try:
@@ -348,11 +350,25 @@ def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None):
     except Exception:
         pass
     try:
-        if progress_ok:
-            from aqi.mind import needs as _nd
+        from aqi.mind import needs as _nd
+        _rows = [r for r in (results or [])
+                 if isinstance(r, dict) and r.get("cmd")]
+        if _rows:
+            # 有逐命令结果时，只认 known+ok；批次 progress_ok 不能替未知作证。
+            for _r in _rows:
+                if _r.get("known") is False or not _r.get("ok"):
+                    continue
+                _l = str(_r.get("cmd") or "").lower()
+                if _l.startswith("drink") or _l.startswith("he "):
+                    _nd.satisfy("water", 0.4)
+                elif _l.startswith("eat"):
+                    _nd.satisfy("food", 0.5)
+                elif _l.startswith("sleep"):
+                    _nd.satisfy("sleep", 0.8)
+        elif progress_ok:
+            # 兼容旧调用（没有 results 的测试/离线路径）：保留原批次行为。
             for _c in (cmds or []):
                 _l = _c.lower()
-                # fill 只装满容器，不等于身体喝到水；口渴只能由 drink/he 满足
                 if _l.startswith("drink") or _l.startswith("he "):
                     _nd.satisfy("water", 0.4)
                 elif _l.startswith("eat"):
