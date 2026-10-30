@@ -29,8 +29,7 @@ def _water_line(world=None, loc=""):
     """
     world = world or {}
     loc = str(loc or "")
-    if world.get("water_here") and world.get("water_here") == loc:
-        return "此处有水源"
+    _here = bool(world.get("water_here") and world.get("water_here") == loc)
     try:
         from aqi.mind import info as _info
         rows = _info.water_places() or []
@@ -38,6 +37,8 @@ def _water_line(world=None, loc=""):
         rows = []
     if not rows:
         # 兼容旧路径（只有房间名、没有 what/来源）：说“记不清”，别给模型留白
+        if _here:
+            return "此处有水源"
         try:
             from aqi.mind import info as _info
             known = _info.known_water()
@@ -64,6 +65,8 @@ def _water_line(world=None, loc=""):
             return f"此处有{what}（{label}{tail}）"
         return f"此处有水源（{label}，记不清是什么水源）"
 
+    if _here:
+        return "此处有水源"
     best = max(rows, key=_rank)
     room = str(best.get("room") or "")
     what = str(best.get("what") or "")

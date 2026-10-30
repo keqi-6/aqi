@@ -151,7 +151,7 @@ def test_water_line_prefers_current_room():
     _fresh()
     places.learn("water", "测试谷A", source="confirmed", conf=1.0,
                  evidence="小溪(river)", extra={"how": "fill", "what": "溪水"})
-    note = selfstate._water_line({"water_here": None}, "测试谷A")
+    note = selfstate._water_line({"water_here": "测试谷A"}, "测试谷A")
     assert "此处有" in note and "溪水" in note, note
     assert "此处无水源" not in note, note
 
