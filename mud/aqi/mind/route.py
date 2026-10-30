@@ -70,6 +70,41 @@ def steps(frm, to):
             heapq.heappush(q, (nc, n + 1, nxt, acc + [(d, nxt)], u2))
     return []
 
+def probe_step(frm, to):
+    """R4 单段探路：返回“到第一条 candidate 为止”的路径。
+
+    steps() 不允许整段跨 >1 条 candidate；远目的地因此常为空。这里用
+    全图最短路径，但在第一条 candidate 处截断：这一段只探一条，执行完
+    由下一轮重新观察/规划。参考 Voyager 每轮 observation、genagents
+    长动作分解；不是放开 R4 的整段猜测。
+    """
+    if not frm or not to or str(frm) == str(to):
+        return []
+    edges, _, costs, cand = _graph()
+    import heapq
+    q = [(0, 0, frm, [])]
+    best = {frm: 0}
+    while q:
+        cost, n, cur, acc = heapq.heappop(q)
+        if cost > best.get(cur, 10**9):
+            continue
+        if cur == to:
+            _cur = frm
+            for i, (d, nxt) in enumerate(acc):
+                if f"{_cur}|{d}" in cand:
+                    return acc[:i + 1]
+                _cur = nxt
+            return acc
+        for d, nxt in (edges.get(cur) or {}).items():
+            nk = f"{cur}|{d}"
+            nc = cost + costs.get(nk, 2)
+            if nc >= best.get(nxt, 10**9):
+                continue
+            best[nxt] = nc
+            heapq.heappush(q, (nc, n + 1, nxt, acc + [(d, nxt)]))
+    return []
+
+
 def describe_steps(frm, to):
     seq = steps(frm, to)
     return "，再".join(f"往 {d} 到 {r}" for d, r in seq) if seq else ""

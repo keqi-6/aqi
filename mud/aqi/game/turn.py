@@ -86,6 +86,10 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
         try:
             from aqi.mind import route as _rt
             _seq = _rt.steps(st.get("location") or "", _dest)
+            if not _seq:
+                # R4：整段需要多条 candidate 时，先走一段到第一条 candidate，
+                # 执行完再观察/重规划；不整段盲走，也不直接放弃。
+                _seq = _rt.probe_step(st.get("location") or "", _dest)
             _dest_steps = [x[0] for x in _seq]
             if _dest_steps:
                 d["plan"] = [_dest_steps[0]]
