@@ -5086,3 +5086,49 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 本地全量：core 178/178、aqi2 185/185；
 - 与 CI 等价模拟（`git archive HEAD` + 覆盖工作树 17 个改动文件，无 `data/`、无 `mud/*.json`）：
   **core 178/178、aqi2 185/185**。
+
+## 227. M15：水事实单写、逐命令位置/状态、叙事不写事实（2026-10-30 13:17–）
+
+### 现场
+- `facts 8432`（酒铺：买酒喝）在 12:33:15 被 `feedback_learning` 的 `forget` 判成 invalid，
+  `8951`（酒铺：不能补水）反而 active —— 与 M12 的“canonical 8432 / 8951 退役”相反；
+  raw 104314 是酒铺 `fill hulu` → “这里没有地方可以装水”；
+- `brain._record` 在 :261 `pop("turn_results")`，:353 又 `get("turn_results")`，
+  `learn_supply` 永远拿 `[]`，R1 的逐命令 `loc` 在生产里没生效；
+- `selfstate.tick(world, st)` 用步前状态，13:08 `selfstate.在=缓坡`，`world.last_state=未明谷`；
+  `刚做` 读 `world.log`（计划 + 批次 ok），会把失败的 `fill` 说成刚做成；
+- `reflect3` 把自由叙事 `recent` 写成 `self:state`（importance 0.8）。12:50 仍写入
+  “我在酒铺里把葫芦灌满”（raw 无 fill 成功），说明 12:16 清理只清了旧行，没治写者。
+
+### 根因
+1. 同一事实两个写者：`learning.learn_supply` 与 `feedback_learning.learn_results`；
+   M11 只改了前者。
+2. `_tr` 已 pop 后又被 `world.get` 取，逐命令结果丢失；单测直接调 `learn_supply`，未走 `_record`。
+3. 投影用步前 `st`，且 `刚做` 用批次计划 `world.log`，不是 `last_command_results`。
+4. 自由叙事与事实没有边界；`thought` 被写成 `state`/event。
+
+### 改动
+- `feedback_learning.py`：删除 fill 分支，water 只由 `learning.learn_supply` 写；sleep 保留。
+- `brain.py`：`learn_supply(..., results=(_tr or []))`；`selfstate.tick(world, before or st)`。
+- `selfstate.py`：新增 `_did_line()`，`刚做` 优先读 `last_command_results`（逐命令 ok/loc），
+  没有才退回旧 `world.log`；`在` 由调用方传步后状态。
+- `reflect3.py`：新增 `_persist_self()`，只写 trait/focal，不写 `self:state`；
+  SYS 增“recent 只能复述材料里的动作/地点”；`gather()` 注入 `last_command_results`。
+- 数据清理（append-only）：12 条 `self:state` 假水叙事标 invalid（8961/8980/9632/9556/
+  8733/8745/9166/9204/9013/9526/9609/9451），3 条青石桥头叙事标 suspect
+  （9326/9386/9402）；`8432` 恢复 active（`fill_ok=False`），`8951` 标 invalid。
+- 快照：`data/snapshots/snap-20261030-051945-m15.tar.gz`。
+
+### 验证
+- 新测试：`test_water_facts`（feedback_learning / 两写者顺序）、
+  `test_record_state_truth`（_record 传 _tr、传 before、_did_line）、
+  `test_reflect3_memory`（不写 self:state）。
+- 全量：core 178/178、aqi2 187/187（待最终复核后更新）。
+- 真机：下一轮 `fill` 失败后 `8429/8432` 仍 active 且 `fill_ok=False`；
+  QQ 问“在干嘛”时 `selfstate.在` 与 `world.last_state` 一致。
+
+### 来源
+用户 10-30 12:03“太多错误记忆”、12:23“重新做 M0 找根因”、12:34“翻任务栏/背包”；
+上一轮 `aae11c6`（M11）、`39d0bb4`（M14）；raw 104314。
+参考：Voyager@55e45a8 `agents/action.py:36-56`、`prompts/action_template.txt:8-28`；
+generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-160`。
