@@ -17,6 +17,9 @@ LOG = "/tmp/token_usage.jsonl"
 CHAT_DB = "/opt/astrbot/data/data_v4.db"
 DSH_LOG = "/tmp/dsh_usage.jsonl"
 CAP_YUAN = float(os.environ.get("DAILY_CAP_YUAN", "1.0"))
+# 没有 side 字段的旧日志按模块名归类（安全网）：这些是 QQ 侧调用，记 chat。
+CHAT_MODULES = {"memory_judge_chat", "chat_summary", "group_style", "group_memory",
+                "reconcile", "humanize", "self_note", "world_guard"}
 GAME_CAP = float(os.environ.get("GAME_CAP_YUAN", "0.95"))
 TZ = ZoneInfo("Asia/Shanghai")
 
@@ -41,6 +44,27 @@ def _parse_t(t, now=None):
     except Exception:
         return now
 
+def _side(row):
+    """这一行该记哪份预算：显式 side 优先；旧行按模块名兜底。"""
+    s = str((row or {}).get("side") or "").strip()
+    if s in ("game", "chat"):
+        return s
+    return "chat" if str((row or {}).get("mod") or "") in CHAT_MODULES else "game"
+
+def _token_rows(now=None):
+    """今天的 token 明细（带 side），供按次计价/分组统计。"""
+    if not os.path.exists(LOG): return []
+    now = now or datetime.now(TZ)
+    day = now.strftime("%m-%d")
+    out = []
+    for line in open(LOG, encoding="utf-8"):
+        try: r = json.loads(line)
+        except Exception: continue
+        if not str(r.get("t", "")).startswith(day): continue
+        r["_side"] = _side(r)
+        out.append(r)
+    return out
+
 def _price(inp, hit, out, peak):
     """一次调用的钱（人民币）。peak 是**这次调用发生时**的价格档。"""
     inp, hit, out = int(inp or 0), int(hit or 0), int(out or 0)
@@ -51,27 +75,29 @@ def _price(inp, hit, out, peak):
     return (hit * p_hit + miss * p_miss + out * p_out) / 1_000_000
 
 def game_usage():
-    if not os.path.exists(LOG): return {"in": 0, "out": 0, "hit": 0, "calls": 0}
-    day = datetime.now(TZ).strftime("%m-%d")
     a = {"in": 0, "out": 0, "hit": 0, "calls": 0}
-    for line in open(LOG, encoding="utf-8"):
-        try: r = json.loads(line)
-        except Exception: continue
-        if not r.get("t", "").startswith(day): continue
+    for r in _token_rows():
+        if r["_side"] != "game": continue
         a["in"] += r.get("in", 0); a["out"] += r.get("out", 0)
         a["hit"] += r.get("hit", 0); a["calls"] += 1
     return a
 
 def game_cost(now=None):
-    """今天的游戏侧花费：逐条按它自己的时刻计价（不随「现在几点」变）。"""
-    if not os.path.exists(LOG): return 0.0
+    """今天的 MUD 花费：只算 side=game；逐条按它自己的时刻计价。"""
     now = now or datetime.now(TZ)
-    day = now.strftime("%m-%d")
     total = 0.0
-    for line in open(LOG, encoding="utf-8"):
-        try: r = json.loads(line)
-        except Exception: continue
-        if not str(r.get("t", "")).startswith(day): continue
+    for r in _token_rows(now):
+        if r["_side"] != "game": continue
+        total += _price(r.get("in", 0), r.get("hit", 0) or 0, r.get("out", 0),
+                        is_peak(_parse_t(r.get("t"), now)))
+    return total
+
+def llm_chat_cost(now=None):
+    """QQ 侧经 llmcfg 的调用花费（memory_judge_chat/reconcile/humanize/...）。"""
+    now = now or datetime.now(TZ)
+    total = 0.0
+    for r in _token_rows(now):
+        if r["_side"] != "chat": continue
         total += _price(r.get("in", 0), r.get("hit", 0) or 0, r.get("out", 0),
                         is_peak(_parse_t(r.get("t"), now)))
     return total
@@ -80,6 +106,10 @@ def chat_usage():
     a = {"in": 0, "out": 0, "hit": 0, "calls": 0}
     for r in _chat_rows():
         a["in"] += r["in"]; a["hit"] += r["hit"]; a["out"] += r["out"]; a["calls"] += 1
+    for r in _token_rows():
+        if r["_side"] != "chat": continue
+        a["in"] += r.get("in", 0); a["hit"] += r.get("hit", 0)
+        a["out"] += r.get("out", 0); a["calls"] += 1
     return a
 
 def _chat_rows():
@@ -97,8 +127,8 @@ def _chat_rows():
         pass
     return rows
 
-def chat_cost():
-    """聊天侧花费：按 provider_stats 每条的 start_time 计价。"""
+def chat_cost(now=None):
+    """聊天侧花费：AstrBot provider_stats（按 start_time）+ QQ 侧 llmcfg 调用。"""
     total = 0.0
     for r in _chat_rows():
         try:
@@ -106,7 +136,7 @@ def chat_cost():
         except Exception:
             at = datetime.now(TZ)
         total += _price(r["in"], r["hit"], r["out"], is_peak(at))
-    return total
+    return total + llm_chat_cost(now)
 
 def dsh_usage():
     a = {"in": 0, "out": 0, "hit": 0, "calls": 0}

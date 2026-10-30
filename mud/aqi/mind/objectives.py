@@ -13,8 +13,9 @@ EXTRACT_SYS = """你在读一个角色刚说出口的话。判断她在这段话
 - 只有她自己要做的事才算；对别人的建议不算
 - 拿不准就输出 null"""
 
-def _llm(sys, user, mx=120):
-    return llmcfg.ask_system(sys, user, temp=0.2, max_tokens=mx, module="objectives", timeout=30)
+def _llm(sys, user, mx=120, side="game"):
+    return llmcfg.ask_system(sys, user, temp=0.2, max_tokens=mx, module="objectives",
+                             timeout=30, side=side)
 
 def load():
     """视图：不再另存一份，直接映射 intentions。"""
@@ -42,10 +43,13 @@ def close(oid, outcome=""):
     from aqi.mind import intentions as I
     return I.complete(oid, outcome) if any(i["id"] == oid for i in I.all()) else None
 
-def extract(reply):
-    """模型驱动：从她的话里读出计划，直接进 intentions。"""
+def extract(reply, side="game"):
+    """模型驱动：从她的话里读出计划，直接进 intentions。
+
+    side：这段回复是在哪说的——QQ 侧传 "chat"，记账进聊天预算。
+    """
     try:
-        out = _llm(EXTRACT_SYS, reply[:800])
+        out = _llm(EXTRACT_SYS, reply[:800], side=side)
         s = out[out.find("{"):out.rfind("}") + 1]
         d = json.loads(s)
         plan = d.get("plan")

@@ -22,9 +22,10 @@ def creds():
     except Exception:
         return None
 
-def log_usage(module, usage):
+def log_usage(module, usage, side="game"):
+    """记账一行。side=game（MUD 身体）| chat（QQ 侧），决定它占哪份预算。"""
     try:
-        rec = {"t": time.strftime("%m-%d %H:%M"), "mod": module,
+        rec = {"t": time.strftime("%m-%d %H:%M"), "mod": module, "side": str(side or "game"),
                "in": (usage or {}).get("prompt_tokens", 0),
                "out": (usage or {}).get("completion_tokens", 0),
                "hit": (usage or {}).get("prompt_cache_hit_tokens") or 0}
@@ -34,7 +35,7 @@ def log_usage(module, usage):
         pass
 
 def chat(messages, temp=0.3, max_tokens=500, module="llm", model="deepseek-chat",
-         timeout=60, retries=3):
+         timeout=60, retries=3, side="game"):
     """统一调用。返回文本；失败抛最后一次异常。"""
     c = creds()
     if not c:
@@ -47,7 +48,7 @@ def chat(messages, temp=0.3, max_tokens=500, module="llm", model="deepseek-chat"
             req = urllib.request.Request(c["api"], data=body,
                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + c["key"]})
             r = json.load(urllib.request.urlopen(req, timeout=timeout))
-            log_usage(module, r.get("usage") or {})
+            log_usage(module, r.get("usage") or {}, side=side)
             return r["choices"][0]["message"]["content"].strip()
         except Exception as e:
             last = e; time.sleep(2 + i * 2)

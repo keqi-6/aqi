@@ -9,6 +9,17 @@ import sys as _sys
 if "/opt/qqbot/mud" not in _sys.path:
     _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 
+# 部署开关兜底：环境变量优先，缺的从 configs/persona_flags.json 补（见 M6）。
+# 历史事故：重启只传 TZ → 7 个 AQI_* 全丢，SelfView/屏幕 prompt/shadow 静默降级。
+try:
+    from aqi.core import deploy as _deploy
+    _APPLIED_FLAGS = _deploy.apply_env()
+    if _APPLIED_FLAGS:
+        logger.info("[deploy] flags applied from config: " + ", ".join(sorted(_APPLIED_FLAGS)))
+except Exception as _e:
+    _APPLIED_FLAGS = {}
+    logger.warning(f"[deploy] flags not applied: {_e}")
+
 _reconcile_locks = {}
 _inbox_events = {}
 
@@ -613,7 +624,7 @@ class PersonaLive(Star):
                                 "把这句话改写成一句自然的中文：保留情绪和意思，"
                                 "但改成你自己去游戏里找或问 NPC。"
                                 "只输出改写后的那句话，不要复述规则，不要解释。",
-                                t, temp=0.5, max_tokens=80, module="world_guard"), timeout=4)
+                                t, temp=0.5, max_tokens=80, module="world_guard", side="chat"), timeout=4)
                         except Exception:
                             _fix = ""
                         _fix = str(_fix or "").strip()
@@ -626,6 +637,9 @@ class PersonaLive(Star):
                     elif _viol:
                         # 守卫判定仍违规且改写失败：宁可这一轮不发，也不发规则文本
                         t = ""
+                        logger.warning(f"[drop] world_guard rewrite failed peer={event.get_sender_id()} "
+                                       f"ev={(event.get_extra('aqi_event_id','') or '')[:8]} "
+                                       f"draft={str(getattr(resp, 'completion_text', ''))[:40]!r}")
             except Exception:
                 pass
             try:
@@ -647,7 +661,7 @@ class PersonaLive(Star):
                             "把这句话改成阿栖在群里随口说的一句中文：更短、口语、可以没头没尾；"
                             "不许用首先/其次/总之/值得一提的是，不许排比，不许括号解释，不许句末总结。"
                             "只输出改写后的一句话。" + ("她平时这样说：" + _ex if _ex else ""),
-                            t, temp=0.6, max_tokens=80, module="humanize"),
+                            t, temp=0.6, max_tokens=80, module="humanize", side="chat"),
                         timeout=4)
                     _out = (_hz.clean(_out or "") or "").strip()
                     if _out and len(_out) <= max(12, len(t)):
@@ -687,6 +701,9 @@ class PersonaLive(Star):
                     _ev = _inbox_events.setdefault(_key_r, asyncio.Event())
                     _lock = _reconcile_locks.setdefault(_key_r, asyncio.Lock())
                     t = await _qd.reconcile(t, _key_r, _trigger_r, _ev, _lock)
+                    if not t:
+                        logger.info(f"[drop] empty after reconcile key={_key_r} "
+                                    f"ev={_trigger_r[:8]}")
             except Exception as e:
                 logger.debug(f"[reconcile] skipped: {e}")
             # 源头收口：单一输出契约（群 ≤2 段/私聊不限/去空行/单句句号）
@@ -696,6 +713,8 @@ class PersonaLive(Star):
             except Exception:
                 pass
             if not t:
+                logger.info(f"[drop] empty after output.prepare gid={event.get_group_id() or '-'} "
+                            f"peer={event.get_sender_id()} ev={(event.get_extra('aqi_event_id','') or '')[:8]}")
                 resp.completion_text = ""
                 return
             try:
@@ -821,14 +840,16 @@ class PersonaLive(Star):
             except Exception:
                 pass
             from aqi.mind import objectives as _obj
-            threading.Thread(target=_obj.extract, args=(text,), daemon=True).start()
+            threading.Thread(target=_obj.extract, kwargs={"side": "chat"}, args=(text,),
+                             daemon=True).start()
             if __import__("random").random() < 0.2:
                 from aqi.memory import selfmodel as _self
                 def _reflect(t=text):
                     try:
                         from aqi.memory import selfmodel as sm
                         out = llmcfg.ask_system(SELF_NOTE_SYS, t[:400], temp=0.8,
-                                                max_tokens=80, module="self_note", timeout=30)
+                                                max_tokens=80, module="self_note", timeout=30,
+                                                side="chat")
                         out = out.strip('"“” ')
                         if 6 < len(out) < 80 and "没有" not in out[:4]:
                             sm.add(out, "关于我这个人")

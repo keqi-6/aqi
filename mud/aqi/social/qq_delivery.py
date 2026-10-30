@@ -44,7 +44,7 @@ async def reconcile(text, key, trigger, event=None, lock=None, timeout=0.8):
                     llmcfg.ask_system,
                     "你是阿栖。只输出最终要发的中文；不要解释。",
                     prompt, temp=0.5, max_tokens=180,
-                    module="reconcile", timeout=20),
+                    module="reconcile", timeout=20, side="chat"),
                 timeout=20)
             return _rec.choose_final(out) or text
     except Exception:

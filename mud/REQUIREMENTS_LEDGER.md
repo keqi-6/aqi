@@ -4823,3 +4823,55 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - aqi2 172/172 全过。
 - 已存在的 4 条污染行不改写（append-only 账本 + 不批量改运行态）：11:21:29、11:22:09、
   11:26:16、11:37:30，均为 steps=1 / delta=0，读账时按本条目排除。
+
+## 216. M6 canary flag 持久化（2026-10-30 11:42–11:45）
+
+### 来源
+用户 10-30 11:48「都做」；事故现场见 §214（重启只传 TZ → 7 个 flag 全丢）。
+
+### 改动
+- `configs/persona_flags.json`：7 个 AQI_* 的持久值（含 canary 群 987654321，注明是灰度名单不是逻辑）；
+- `aqi/core/deploy.apply_env(path, env)`：只补「环境里没有」的 AQI_* 键，显式 env 优先，坏文件/缺文件不抛；
+- `persona_live` 导入时调用一次，并 `logger.info("[deploy] flags applied from config: ...")`；
+- 测试 `test_persona_flags`（4 条：补齐/环境优先/坏文件/配置 key 与代码读取方对得上）。
+
+### 验证（真实）
+- **不带任何 AQI_* 环境变量**重启 AstrBot（`/proc/<pid>/environ` AQI 计数 = 0），日志出现
+  `[deploy] flags applied from config: AQI_P3_SCREEN, AQI_P3_SCREEN_GROUPS, AQI_SELFVIEW,
+  AQI_SELFVIEW_GROUPS, AQI_SPLIT_OWNER, AQI_SURFACE_LOG, AQI_SURFACE_SHADOW`
+  → 任何启动方式都能拿到同一套开关；显式 export 仍可覆盖；
+- health 9/9（11:45:09）。
+
+## 217. M7 回复丢弃可诊断（2026-10-30 11:43）
+
+### 来源
+11:33:06 一条 12 字回复（latency 有记录）被静默丢弃，bus 无 out、napcat 无发送、无日志；
+原因无法确证（见 §214 的日志覆盖事故）。
+
+### 改动
+三处置空点各留一行日志：
+- `[drop] world_guard rewrite failed ... draft=...`（warning，带 peer/ev/草稿前 40 字）
+- `[drop] empty after reconcile key=... ev=...`
+- `[drop] empty after output.prepare gid=... peer=... ev=...`
+- 测试 `test_reply_drop_logs`（静态断言三处埋点存在）。
+- 说明：`qq_delivery` 的 policy/route 丢弃本来就有 `[qq_delivery] drop:` warning，未改。
+
+## 218. M8 预算按侧归属（QQ → chat，2026-10-30 11:43–11:45）
+
+### 来源
+用户 10-30 11:48「qq 侧调用预算归属 chat」；现场：memory_judge_chat 等经 llmcfg 的调用
+计入 `game_cost()`，按 100 条/天 ≈ 0.11 元（占 0.95 游戏额度 11%）。
+
+### 改动
+- `llmcfg.log_usage(module, usage, side="game")`、`chat(..., side="game")`：token 行新增 `side`；
+- QQ 侧调用点显式传 `side="chat"`：judge.reflect_chat、chat_summary、group_style、
+  group_memory、qq_delivery.reconcile、persona_live 的 humanize/world_guard/self_note、
+  objectives.extract(side=)（插件传 chat，MUD 侧默认 game）；
+- `budget`：`_side(row)`＝显式 side 优先，旧行按 `CHAT_MODULES` 兜底；
+  `game_usage/game_cost` 只算 game；`chat_cost` = provider_stats + `llm_chat_cost()`；
+- 测试 `test_budget_side`（4 条：chat 行不进 game、旧行按模块兜底、total 不重复计、写入带 side）。
+
+### 验证（真实）
+- 今日：游戏 **0.685/0.95**（412 次，只含 MUD），聊天 **0.329**（24 次 = provider 13 + QQ llmcfg），
+  合计 1.015，无重复计数；
+- 全量：core 178/178、aqi2 175/175；跑全量前后 `budget_rounds.jsonl` 399 行不变。

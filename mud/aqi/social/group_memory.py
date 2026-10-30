@@ -49,7 +49,7 @@ def refresh(group_id=""):
         text = "\n".join(lines)
         out = llmcfg.ask_system(
             "把这段群聊压成 2-3 句中文：群里最近在聊什么、阿栖参与了什么。只写事实，不要评论。",
-            text, temp=0.2, max_tokens=120, module="group_memory")
+            text, temp=0.2, max_tokens=120, module="group_memory", side="chat")
         if out and out.strip():
             save_block(group_id, out.strip(), len(lines))
             return out.strip()

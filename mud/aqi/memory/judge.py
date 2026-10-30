@@ -125,7 +125,8 @@ def reflect_chat(lines, group="", private=False, llm=None):
         from aqi.core import llmcfg
         llm = llmcfg.ask_system
     try:
-        out = llm(CHAT_SYS, text, temp=0.4, max_tokens=300, module="memory_judge_chat")
+        out = llm(CHAT_SYS, text, temp=0.4, max_tokens=300, module="memory_judge_chat",
+                 side="chat")
     except Exception:
         return None
     try:

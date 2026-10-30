@@ -1,0 +1,10 @@
+{
+  "_comment": "persona_live 部署开关。环境变量优先；这里只是重启后的兜底。GROUP 是灰度 canary 名单，不是代码逻辑，扩量时改这里。",
+  "AQI_SELFVIEW": "1",
+  "AQI_SELFVIEW_GROUPS": "987654321",
+  "AQI_P3_SCREEN": "1",
+  "AQI_P3_SCREEN_GROUPS": "987654321",
+  "AQI_SURFACE_SHADOW": "1",
+  "AQI_SURFACE_LOG": "/tmp/aqi_surface_shadow.jsonl",
+  "AQI_SPLIT_OWNER": "0"
+}

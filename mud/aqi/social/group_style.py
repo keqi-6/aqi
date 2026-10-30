@@ -92,7 +92,7 @@ def refresh_phrases():
         text = "\n".join(f"{t}" for _, t, _ in rows[-150:])
         out = llmcfg.ask_system(
             "从这段群聊里挑 3-5 个群友常用的口头禅/语气词，只输出词，用顿号隔开，不要解释。",
-            text, temp=0.2, max_tokens=60, module="group_style")
+            text, temp=0.2, max_tokens=60, module="group_style", side="chat")
         if out:
             words = [w.strip() for w in re.split(r"[、,，\s]+", out) if 1 <= len(w.strip()) <= 6][:5]
             if words:

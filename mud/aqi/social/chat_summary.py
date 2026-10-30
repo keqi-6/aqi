@@ -49,7 +49,7 @@ def _update(scope, uid, name):
         from aqi.core import llmcfg
         out = llmcfg.ask_system(
             "把这段聊天里关于这个人的事实压成 2 句：他是谁、聊过什么、在意什么。只写事实，不评论。",
-            f"对方：{name}\n" + "\n".join(lines), temp=0.2, max_tokens=100, module="chat_summary", timeout=20)
+            f"对方：{name}\n" + "\n".join(lines), temp=0.2, max_tokens=100, module="chat_summary", timeout=20, side="chat")
         summary = (out or "").strip()[:180]
     except Exception:
         summary = ""
