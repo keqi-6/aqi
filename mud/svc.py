@@ -193,6 +193,13 @@ def start(name):
             if not _wait_gone(name):
                 print("stop failed; refuse to start a second body")
                 return
+    else:
+        # 非 cli 服务：已存在就 no-op，避免 watchdog/boot 重复拉起 inner 等
+        # 单例服务。cli 有自己的 alive/restart 判定，不走这里。
+        hits = find(name)
+        if hits:
+            print("already running:", name, hits)
+            return
     cmd = SERVICES[name]
     lp = log_path(name)
     with open(lp, "a", encoding="utf-8") as f:

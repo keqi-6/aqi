@@ -32,7 +32,9 @@ else echo "[4/6] MUD 已在"; fi
 pgrep -f 'keepalive[.]sh' >/dev/null || (setsid bash ${AQI_ROOT:-/opt/qqbot}/mud/keepalive.sh >/dev/null 2>&1 &)
 pgrep -f 'spont[.]sh' >/dev/null || (setsid bash ${AQI_ROOT:-/opt/qqbot}/mud/spont.sh >/dev/null 2>&1 &)
 pgrep -f 'daemon[.]sh' >/dev/null || (setsid bash ${AQI_ROOT:-/opt/qqbot}/mud/daemon.sh >/dev/null 2>&1 &)
-echo "[5/6] 保活/主动说话/守护已就位"
+# inner tick：内心连续想法；svc.start 对已存在进程 no-op
+python3 ${AQI_ROOT:-/opt/qqbot}/mud/svc.py start inner >>/tmp/inner_guard.log 2>&1
+echo "[5/6] 保活/主动说话/守护/内心已就位"
 
 # 6) 面板
 pgrep -f 'panel[.]py' >/dev/null || (cd ${AQI_ROOT:-/opt/qqbot} && setsid python3 panel.py >/tmp/panel.log 2>&1 &)
