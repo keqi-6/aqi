@@ -5,6 +5,16 @@ import re
 from aqi.body import canon
 from aqi.core.num import num
 
+
+def clear_room_advice(world, loc):
+    """bad_dir 属于当前房间；换房清空，避免旧房间的方向限制被当现在。"""
+    loc = str(loc or "")
+    if (world or {}).get("_bad_dir_room") != loc:
+        world["bad_dir"] = ""
+        world["_bad_dir_room"] = loc
+    return world
+
+
 def sanitize(raw_commands, state, world):
     loc = state.get("location") or ""
     out = []
@@ -59,6 +69,7 @@ def sanitize(raw_commands, state, world):
             full = canon.DIR_ALIAS[w]
             if full not in allowed:
                 world["bad_dir"] = f"这间房没有 {w} 这个方向，能走的是 {sorted(allowed)}"
+                world["_bad_dir_room"] = loc
                 continue
         clean.append(c)
     return clean

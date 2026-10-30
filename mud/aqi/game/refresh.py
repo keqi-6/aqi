@@ -4,6 +4,11 @@ from aqi.core.num import num
 
 def context(st, world):
     try:
+        from aqi.game import commands as _cmds
+        _cmds.clear_room_advice(world, st.get("location") or "")
+    except Exception:
+        pass
+    try:
         from aqi.mind import needs, habits
         world["needs"] = needs.assess(world, st)
         world["stock"] = habits.stock(st)
