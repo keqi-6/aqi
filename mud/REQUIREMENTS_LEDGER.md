@@ -5156,6 +5156,8 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
 - 数据清理（append-only）：90 条昵称 notes invalid；36 条整句 skills invalid；
   9551/9553 invalid；9625 恢复 active/open；8664 meta.kind 归为 promise。
 - 快照：`data/snapshots/snap-20261030-053049-m16.tar.gz`。
+- 预算重置（用户本轮明确允许）：备份 `/tmp/token_usage.jsonl.bak-m16-reset`，
+  移除今日 579 条 `side=game` 行（chat 行保留），`game_cost` 归 0，用于真实跑轮验证。
 
 ### 验证
 - 新测试：`test_prune_does_not_forget_promises`、`test_forgotten_promise_is_not_open`、
