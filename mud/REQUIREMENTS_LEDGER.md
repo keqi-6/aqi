@@ -5442,3 +5442,32 @@ Voyager@55e45a8 `action.py:41`。
 live 15:07 localmap + 两个历史 look；ledger §1065。
 参考：generative_agents@fe05a71 `spatial_memory.py:17,44-99`；
 Voyager@55e45a8 `action.py:41`。
+
+## 236. Batch A1.3c：旧同名记忆只标 ambiguous，不猜（2026-10-30 15:45–）
+
+### 数据迁移
+- 备份 `data/store.db` → `/tmp/store.bak-1793346422.db`。
+- 对没有 `room_id`、文本/ meta 含 `集镇小道` 的旧行：
+  - `meta.ambiguous=true`、`meta.legacy_room="集镇小道"`、`meta.room_id=null`；
+  - `notes` 的 active → `suspect`（不再进 `_b_notes` 的 active 查询）；
+  - facts 保持 active 但标 ambiguous；events/self/lessons/belief 只加 meta。
+- 共标 **178** 行：
+  - events active 75 / invalid 26；lessons 29；
+  - notes suspect 11 / invalid 15；
+  - facts active 5 / invalid 7；self active 7 / invalid 1；belief 1；plans 1。
+- 不批量改正文，不猜这些行属于 1 还是 2；新写入才带 room_key。
+
+### 代码
+- `places._usable()` 排除 `meta.ambiguous`：旧 `集镇小道` 事实仍在 `entries()`，
+  但不再进 `load()/known()/规划`。
+- 新测试 `test_ambiguous_place_is_not_usable_for_planning`。
+
+### 验证
+- `places.load()["water"]` 只剩 `尚武堂/未明谷`，不再有 `集镇小道`。
+- notes active 含 `集镇小道` = 0；facts active 仍 5 条（供 entries/审计，不进规划）。
+- 全量：core **178/178**、aqi2 **194/194**。
+
+### 来源
+用户 10-30 15:37“确认，继续”；A1.3b 迁移；ledger §1065。
+参考：generative_agents@fe05a71 `associative_memory.py:153-235`（event/thought 分开，
+旧事实不重判）。

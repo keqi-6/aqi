@@ -91,6 +91,18 @@ def test_projection_admits_gap_when_what_unknown():
     assert "测试林C" in note and "记不清" in note, note
 
 
+def test_ambiguous_place_is_not_usable_for_planning():
+    """A1.3c：旧同名房的事实不能继续进规划。"""
+    _fresh()
+    places.learn("water", "测试歧义房", source="suspect", conf=0.8,
+                 evidence="井", extra={"how": "fill", "what": "井水"})
+    from aqi.core import store as S
+    row = next(x for x in places._rows("water") if x["room"] == "测试歧义房")
+    S.set_meta(row["id"], {"room": "测试歧义房", "ambiguous": True,
+                           "legacy_room": "集镇小道", "evidence": "井"})
+    assert "测试歧义房" not in places.load().get("water", []), places.load()
+
+
 def test_notable_no_longer_writes_water_food_noise():
     raw = "酒铺 - \n老汉说道：进来喝点酒暖暖身子吧。\n葫芦(Hulu) 三十文\n"
     facts = notable.extract(raw, room="酒铺")
@@ -180,6 +192,7 @@ if __name__ == "__main__":
     test_fill_failure_does_not_invalidate_the_fact()
     test_projection_distinguishes_firsthand_from_hearsay()
     test_projection_admits_gap_when_what_unknown()
+    test_ambiguous_place_is_not_usable_for_planning()
     test_notable_no_longer_writes_water_food_noise()
     test_feedback_learning_fill_failure_does_not_invalidate_the_fact()
     test_both_writers_fill_failure_keeps_fact()

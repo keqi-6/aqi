@@ -48,8 +48,10 @@ def _active(kind=None):
 
 
 def _usable(kind=None):
-    """规划视角：最近一次 fill 失败的地点不算可用（但事实仍在 entries() 里）。"""
-    return [r for r in _active(kind) if (r["meta"] or {}).get("fill_ok", True) is not False]
+    """规划视角：fill 失败/旧同名歧义的地点不算可用（事实仍在 entries() 里）。"""
+    return [r for r in _active(kind)
+            if (r["meta"] or {}).get("fill_ok", True) is not False
+            and not (r["meta"] or {}).get("ambiguous")]
 
 
 def _desc(kind, meta):
