@@ -5133,3 +5133,42 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 上一轮 `aae11c6`（M11）、`39d0bb4`（M14）；raw 104314。
 参考：Voyager@55e45a8 `agents/action.py:36-56`、`prompts/action_template.txt:8-28`；
 generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-160`。
+
+## 228. M16：承诺/昵称/技能/水源投影/数量记忆收口（2026-10-30 13:27–）
+
+### 现场
+- `intentions.prune(keep=5)` 把承诺 9625 在 16 分钟后标 forgotten，但
+  `commitments.open_items()` 因 `promise.status=open` 仍显示它；9516 更是在 6 分钟后被剪；
+- `notable.HINT` 对全屏跑 `(小写词)`，QQ 群聊/谣言里的 `(wxynz)(jsload)` 被写成
+  “房间：可以用 X”（notes 90 条同类）；
+- `skills_memory` 只判空格分词，中文整句计划（无空格）被写进 skills（36 条）；
+- `_water_line` 只按 source rank 取一条 best，站在未明谷溪边说“此处无水源”；
+- 9551/9553 仍写“一壶/一个/一只/一把”，与 raw `i`（×25/×3）矛盾。
+
+### 改动
+- `intentions.prune`：不再把 `kind=promise` 放进“只留 5 条”的剪枝集合；
+  `commitments._as_commitment`：intent 非 active 时不再显示 open；
+  `commitments._intents`：有 `promise` 子对象的意图都算承诺（8664 kind=other 也能显示）。
+- `notable.extract`：HINT 只跑非 `【…】` 的场景行，QQ 群聊/谣言行不抽提示。
+- `skills_memory`：拒绝 `，。；！？、`、长度 >30 或 >4 词的整句，只收命令。
+- `selfstate._water_line`：先匹配当前房间；当前房间有溪/桥时输出“此处有…”，
+  `fill_ok=False` 追加“还没亲手灌成过”，其他房间仍报 best。
+- 数据清理（append-only）：90 条昵称 notes invalid；36 条整句 skills invalid；
+  9551/9553 invalid；9625 恢复 active/open；8664 meta.kind 归为 promise。
+- 快照：`data/snapshots/snap-20261030-053049-m16.tar.gz`。
+
+### 验证
+- 新测试：`test_prune_does_not_forget_promises`、`test_forgotten_promise_is_not_open`、
+  `test_visible_when_promise_meta_exists_even_if_kind_other`、
+  `test_notable_ignores_chat_nicknames`、`test_skills_memory_rejects_prose`、
+  `test_water_line_prefers_current_room`。
+- 全量：core **178/178**、aqi2 **188/188**。
+- 真机：`commitments.open_items()` 恢复“回去找他（交剑和酒）”“翻这两样东西”；
+  `notes` active 只剩 `look/paizi/path/...` 等场景词；`skills` active 63；
+  `selfstate` 在未明谷时 `water_here` 为未明谷。
+
+### 来源
+用户本轮“把上份报告里的问题都做了，直到全部解决”；上轮 12:03/12:23/12:34；
+commit `1048207` 报告；raw 103398、最后一次 `i`。
+参考：Voyager@55e45a8 `action_template.txt:8-28`（当前 observation）；
+generative_agents@fe05a71 `associative_memory.py:13-32,199-240`（thought/event 分开）。
