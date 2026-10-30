@@ -183,5 +183,11 @@ def selfview_brief(view=None, d=None):
         bits.append("提示" + str(mud.get("任务提示"))[:60])
     if mud.get("刚做"):
         bits.append("刚做" + str(mud.get("刚做"))[:50])
+    # 背包：直接投影 last_state.inventory（单一真相源）；不另外建一份缓存
+    items = b.get("items") or mud.get("带着") or []
+    if items:
+        bits.append("带着" + "、".join(str(x) for x in list(items)[:8]))
+    if mud.get("能动") is False:
+        bits.append("身体能动：否（" + str(mud.get("动不了原因") or "现在动不了") + "）")
     body = "；".join([x for x in bits if x])
     return ("【统一此刻】" + body + "；当前事实以此为准，旧摘要/旧记忆不能覆盖") if body else ""

@@ -93,6 +93,7 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
         "updated": now, "surface": surface,
         "body": {"location": loc, "water": hp.get("water"), "food": hp.get("food"),
                  "hulu": hulu, "water_note": water_note,
+                 "items": list(state.get("inventory") or [])[:8],
                  "body_age_min": body_age, "scene_age_min": scene_age,
                  "available": bv["available"], "fresh": bv["fresh"],
                  "source": bv["source"], "look_age_s": bv["look_age_s"],
@@ -177,7 +178,9 @@ def tick(world=None, state=None, group=""):
                   "任务提示": str(world.get("jq_hint") or "")[:80],
                   "任务动作": str(_q.get("action") or "")[:40],
                   "刚做": (f"{_last.get('t','')} {str(_last.get('task') or '')[:40]}".strip() if _last else ""),
-                  "正想去": (world.get("nav") or {}).get("need", "")}
+                  "正想去": (world.get("nav") or {}).get("need", ""),
+                  # M3：背包是 last_state 的既有事实，QQ 侧过去不投影 → 她说「剑还没摸着」
+                  "带着": list(state.get("inventory") or [])[:8]}
     _obs = state.get("look_at") or state.get("observed_at") or world.get("last_observed_at")
     if _obs:
         try:
@@ -201,6 +204,15 @@ def tick(world=None, state=None, group=""):
     out["mud"]["场景新鲜"] = bool(_bv["fresh"])
     out["mud"]["身体可用"] = bool(_bv["available"])
     out["mud"]["场景来源"] = _bv["source"]
+    # 能动不能动：预算用尽是规格内暂停，说出来，免得她答应马上起身（M3b）
+    try:
+        from aqi.core import presence as _pres
+        _cy = _pres.cycle_state()
+        if _pres.cycle_verdict(_cy.get("ok"), _cy.get("reason", "")) == "paused":
+            out["mud"]["能动"] = False
+            out["mud"]["动不了原因"] = "今日预算已用完"
+    except Exception:
+        pass
     # 群聊界面：只有明确公开群才读；空串/private: 不读，防止私聊进游戏状态
     try:
         _g = str(group or "")
@@ -284,6 +296,10 @@ def brief(surface="qq", group=""):
         if m.get("观测"): _line += f"；场景观测：{m['观测']}"
         if m.get("水食旧"):
             _line += f"；水食是上次看到的（{m.get('身体观测') or '时间未知'}）"
+        if m.get("带着"):
+            _line += "；带着：" + "、".join(str(x) for x in list(m["带着"])[:8])
+        if m.get("能动") is False:
+            _line += "；身体能动：否（" + str(m.get("动不了原因") or "现在动不了") + "）"
         parts.append(_line)
     _qshow = d.get("qq") or ""
     if group:

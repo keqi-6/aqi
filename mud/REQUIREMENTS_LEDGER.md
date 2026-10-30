@@ -4702,3 +4702,72 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 ### 结论
 - 私聊不限段、群 ≤2 段、无空行、public/private 可见性均真机通过；
 - P5 收口；20 条 p95 旧样本问题留作后续观察，不影响本次可见性/形状/§143 结论。
+
+---
+
+## 210. M1 预算按次计价 + 自检三态（2026-10-30 11:05–11:20）
+
+### 现场（改前）
+- 同一批 365 次调用：`cost(g, peak=True)=1.0728`、`peak=False=0.5364`；
+- `budget_rounds.jsonl`：10-30 08:51 `game=0.519233`；10:34 `game=1.058677` 且
+  `delta_total=0.0`（没有任何新增调用）→ 09:00 进高峰后全天被重定价 → 冻结；
+- 09:02:52 阿栖账号给管理员发 `【自检异常】MUD周期`（`/tmp/napcat.log`）。
+
+### 改动
+- `budget.py`：新增 `_parse_t/_price/game_cost/chat_cost/dsh_cost`；`total()` 改按次计价；
+  `cost()` 降级为「聚合展示」并注释禁止做门禁；
+- `cli_brain._budget_ok/_snapshot`：改用 `game_cost()`；
+- `presence.cycle_verdict()`：ok / paused(budget) / failed 三态；
+- `healthcheck`：`MUD周期` 只在 failed 报红，paused 显示 `⏸ 预算暂停`，status 增
+  `mud_cycle_verdict`；预算暂停不再触发 QQ 告警。
+- 新测试：`test_budget_pricing`（3）、`test_cycle_verdict`（1）。
+
+### 验证（真实）
+- 改后真实日志：游戏 0.551/0.95（改前口径 1.073），合计 0.775/1.0，`--check-game` rc=0；
+- 11:20:24 daemon 真跑一轮（steps=3 rc=0，delta 0.029777），身体 集镇小道→酒铺，
+  `drink hulu → eat jitui`、`list` 都成功；`/tmp/aqi_mud_cycle.state` 回到 `ok/ok`；
+- `healthcheck` 11:23:18 九项全绿；09:02 的假告警路径已拆除（paused 不计 bad）。
+- 回滚：`git revert <sha>`（budget/health 无运行态依赖）。
+
+## 211. M2 QQ 对话记忆写者（threading 作用域，2026-10-30 11:10–11:23）
+
+### 现场（改前）
+- 字节码：`persona_live:778 LOAD_FAST_CHECK threading`，`816 STORE_FAST threading`；
+  `capture_intent` 的 `co_varnames` 含 `threading` → 778 必抛 UnboundLocalError 并被
+  `except Exception: pass` 吞掉；
+- 运行态：`docs(world=qq)` 自 10-29 16:14 起 `llm.judge` 仅 2 条（16:24 直测），
+  同期 bus 有 197 入站 / 79 出站；静态测试只查字符串 `"reflect_chat"` → 假绿。
+
+### 改动
+- `judge.reflect_chat_async()`：线程化收进记忆模块（spawn 可注入，便于同步测试）；
+- `persona_live`：`import threading` 提到模块级、删函数内 import、调用点改为
+  `judge.reflect_chat_async(...)`；
+- 测试：`test_qq_memory_async`（真写库/失败不写/默认回线程对象）、
+  `test_no_local_import_shadow`（全库 AST 守卫，F823 类）、
+  `test_qq_memory_single_writer` 改为断言调用形态。
+
+### 验证
+- 守卫改前只报 `main.py:778 threading` 一条，改后全库 0 条；
+- 单测：真写库断言 `events(world=qq)` 出现新记忆；全量 core 178/178、aqi2 171/171；
+- host 同步 md5 `83991cba…`（repo==host），`features.check()` issues=[]，
+  AstrBot 11:23:15 重启完成、persona_live 加载成功、QQ 适配器/登录健康；
+- 真机确认待下一条真实 QQ 消息（写入 `docs(world=qq, source=llm.judge)`）。
+
+## 212. M3 背包投影 + recent 排序 + 预算暂停告知（2026-10-30 11:15–11:23）
+
+### 现场（改前）
+- `world.last_state.inventory=['Hulu','Bone','Shaodaozi','Jitui','Gang jian']`、
+  `world.log` 08:50 `buy Gang jian ok=true`；QQ 10:19「剑买好了」vs 10:55「剑还没摸着」；
+- `S.recent('events',world='mud')` 首位是 `created 10-28 02:58`（touch 改 updated 造成）。
+
+### 改动
+- `selfstate.tick/brief`：投影 `带着`（last_state.inventory）与 `能动/动不了原因`；
+- `selfstate.build_view` + `qq_context.selfview_brief`：SelfView 也带 `带着`；
+- `store.recent`：按 `created`（事件时间）排序，`touch()` 不再影响「最近」；
+- 新测试：`test_selfstate_inventory`（3）、`test_memory_recent_order`（2）。
+
+### 验证
+- 真机数据（只读渲染）：`brief(private)` 出现「带着：Hulu、Bone、Shaodaozi、Jitui、Gang jian」；
+  `selfview_brief` 同步出现「带着…」；
+- `S.recent` 首位变成 11:20 的记忆（当天真实事件），10-28 旧事不再冒充「最近」；
+- 全量测试绿（同上）。

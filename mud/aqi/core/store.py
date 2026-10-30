@@ -158,8 +158,15 @@ def recent(ns, n=3, world=None, include=("active",)):
     if world:
         sql += " AND (world=? OR world='')"; args.append(world)
     rows = c.execute(sql, args).fetchall(); c.close()
-    # 老库 updated 是字符串、新写入是 float；SQL 混合排序会把文字排到数字前。
-    rows.sort(key=lambda r: (_ts(r[8]), r[0]), reverse=True)
+    # 「最近」按**事件发生时间**（created）排；不能按 updated——touch() 每次召回都会改
+    # updated，那样「最近」会变成「最近被想起」，把两天前的旧事当成刚发生（M3）。
+    # 老库 created 可能是字符串，统一用 _ts()；缺失/坏值退回 0，让它排在后面。
+    def _created(r):
+        try:
+            return _ts(r[7]) if r[7] not in (None, "") else 0.0
+        except Exception:
+            return 0.0
+    rows.sort(key=lambda r: (_created(r), r[0]), reverse=True)
     return [{"id": r[0], "kind": r[1], "text": r[2], "conf": r[3], "importance": r[4],
              "status": r[5], "source": r[6], "created": r[7]} for r in rows[:int(n)]]
 
