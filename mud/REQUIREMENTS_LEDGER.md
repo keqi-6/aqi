@@ -5343,3 +5343,41 @@ generative_agents@fe05a71 `scratch.py:44,121,441`（当前 `currently/act_descri
 参考：Voyager@55e45a8 `voyager/agents/action.py:133-142`、
 `voyager/prompts/action_template.txt:9-10,20`；
 generative_agents@fe05a71 `scratch.py:44,121,441`。
+
+## 233. Batch A1.1/A1.2：localmap 保键 + LLM 房间身份契约（2026-10-30 15:27–）
+
+### 现场
+- 15:07 live `localmaps` 有 13 个数字键（尚武堂1…树林13）；两个 `集镇小道` 都无数字。
+- 旧 `parse_localmap`：`_labels` 用 `re.sub(r"\d+$","")` 删数字，`byname.setdefault`
+  把两个 `集镇小道` 合成 1 个；24 房/52 边，出现跨房错误边。
+- 用户确认：localmap 已经给了键的解法；本质是让 LLM 在 map/其他记忆里区分。
+
+### 改动（只做候选层/契约，不改生产 map）
+- `aqi/world/map._labels`：保留 `label/local_key`，不再只留 name。
+- 新增 `parse_localmap_identity(raw)`：
+  - 保留数字 label；同名房按 localmap 位置给 `集镇小道1/2` 候选；
+  - `rooms` 带 `name/label/local_key/candidate`；edges 用候选 key；
+  - **只做几何候选，不写生产 map**。
+- 旧 `parse_localmap` 保持按 name 合并的兼容行为（暂不改生产）。
+- 新增 `aqi/mind/worldmap.observe_room(localmap_raw, look, known, llm)`：
+  - LLM 只看当前显示名，逐个列出图中每次出现；
+  - key 只能是原名或“原名+1~3 字符”短后缀；
+  - evidence 必须逐字出现在 localmap/look，且不能只是裸房间名；
+  - key 与 known 冲突（同名除外）拒绝；
+  - 图上同名出现多次但模型只给一条 → 整体 unknown（不猜）。
+- 真实 LLM 验证：同一份 live localmap + look B，返回
+  `集镇小道1`（evidence 铁匠铺8─集镇小道─杂货铺9）与
+  `集镇小道2`（evidence [扬州]──杏子林──集镇小道），两条都过校验。
+
+### 验证
+- 新测试：`test_localmap_identity.py`（4 条）、`test_room_identity.py`（7 条）。
+- 全量：core **178/178**、aqi2 **192/192**。
+- 实验：3 份 localmap × 2 次，主键稳定，第二键会漂；所以已知键必须回灌，
+  邻接只能当 candidate。
+- 未接线：`Observer`/`map`/`places`/`notes` 还没切到 room_key；留 A1.3/A2。
+
+### 来源
+用户 10-30 15:07“localmap 已经给了解决方案……让 LLM 在记忆 map 和其他记忆里区分”；
+15:17“更多实验、程序替 LLM 判断不合理”；15:27“去做吧”。
+参考：generative_agents@fe05a71 `spatial_memory.py:17,44-99`（稳定层级地址）；
+Voyager@55e45a8 `action.py:41`（position 作 chest key）。

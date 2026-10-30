@@ -6,6 +6,88 @@ from aqi.world.map import (
 )
 from aqi.world import map as _core
 
+def observe_room(localmap_raw, look, known=None, llm=None, timeout=60):
+    """A1.2：LLM 读完整 localmap + 当前 look，提房间键；程序只校验。
+
+    - 不调用真实模型时由测试注入 llm；
+    - evidence 必须逐字出现在 localmap/look 里；
+    - key 与已知 key 冲突（同名房除外）就拒绝；
+    - 失败返回 []，不猜、不写状态。
+    """
+    import json
+    raw = str(localmap_raw or "")
+    look = look or {}
+    name = str(look.get("room") or look.get("location") or "").strip()
+    desc = str(look.get("desc") or look.get("screen") or look.get("raw") or "")
+    exits = list(look.get("exits") or [])
+    if not raw or not name:
+        return []
+    known = {str(k): str(v) for k, v in (known or {}).items()}
+    system = (
+        "你是阿栖的感知层。只根据给定游戏回显理解，不补设定。\n"
+        f"任务：只看当前显示名“{name}”。它在整张 ASCII 地图里可能出现多次；"
+        "每次出现都要单独列出，绝对不要合并。其他房间不要输出。"
+        "为每个出现位置提一个稳定、可读的键：唯一房间用原名，同名房用"
+        "“房间名+1/2”这样的短后缀。已知键必须原样复用，不要改名。\n"
+        "evidence 必须逐字引用 raw 中包含相邻关系的整行片段（例如 “铁匠铺8─集镇小道─杂货铺9”），"
+        "不能只写房间名。\n"
+        "只输出 JSON：{\"rooms\":[{\"name\":\"...\",\"key\":\"...\","
+        "\"evidence\":\"raw 原文\",\"desc_marker\":\"...\",\"exits\":[...]}]}，不要解释。"
+    )
+    user = json.dumps({"target_name": name,
+                       "localmap": raw[:3000],
+                       "look": {"room": name, "desc": desc, "exits": exits},
+                       "known_keys": known}, ensure_ascii=False)
+    try:
+        if llm is None:
+            from aqi.core import llmcfg
+            llm = llmcfg.ask_system
+        out = llm(system, user, temp=0, max_tokens=900,
+                  module="room_identity", timeout=timeout, side="chat")
+        i, j = out.find("{"), out.rfind("}")
+        if i < 0 or j <= i:
+            return []
+        d = json.loads(out[i:j + 1])
+    except Exception:
+        return []
+    rows = d.get("rooms") or d.get("occurrences") or []
+    evidence_text = raw + "\n" + desc
+    expected = sum(1 for line in raw.splitlines()
+                   if name in line and "【" not in line
+                   and not line.strip().startswith((">>>", ">")))
+    seen = set()
+    got = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        rn = str(r.get("name") or "").strip()
+        key = str(r.get("key") or "").strip()
+        ev = str(r.get("evidence") or "").strip()
+        if rn != name or not key or not ev:
+            continue
+        if key in seen:
+            continue
+        if key in known and known[key] != rn:
+            continue
+        # key 只能是房间名本身，或“房间名+1~3 个字符”的短后缀；
+        # 拒绝把整串邻接关系塞进 key（15:33 真实模型这样干过）。
+        if not (key == rn or (key.startswith(rn) and len(key) <= len(rn) + 3)):
+            continue
+        # 只写“集镇小道”这种裸名字不算证据；必须引用相邻关系/描述片段。
+        if len(ev) < 8 or ev == rn:
+            continue
+        if ev not in evidence_text:
+            continue
+        seen.add(key)
+        got.append({"name": rn, "key": key, "evidence": ev,
+                    "desc_marker": str(r.get("desc_marker") or "")[:80],
+                    "exits": [str(x) for x in (r.get("exits") or []) if str(x).strip()][:12]})
+    # 图上同名出现多次，模型只给一条 → 不猜哪条，整体标 unknown。
+    if expected >= 2 and len(got) < 2:
+        return []
+    return got
+
+
 def see_room(m, name, desc="", exits=None, items=None, npcs=None):
     try:
         from aqi.mind import belief as _b

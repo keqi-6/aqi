@@ -234,34 +234,68 @@ def _labels(line):
         if not (name.endswith(_ROOM_END) or 2 <= len(name) <= 10): continue
         # 排除纯描述词
         if any(k in name for k in ("可以","这里","出口","图例","山庄的")): continue
-        out.append({"name": name, "x": (m.start() + m.end()) // 2, "start": m.start(), "end": m.end(), "y": 0})
+        _key = re.search(r"\d{1,2}$", raw)
+        out.append({"name": name, "label": raw,
+                    "local_key": _key.group(0) if _key else "",
+                    "x": (m.start() + m.end()) // 2, "start": m.start(), "end": m.end(), "y": 0})
     return out
 
 def _between(line, a, b):
     return line[a:b]
 
-def parse_localmap(raw):
-    """把 localmaps 文本解析成 {rooms, edges}。只做几何，不猜剧情。"""
+def _clean_localmap(raw):
     lines = [l.rstrip("\n") for l in str(raw or "").splitlines()]
-    # 去掉聊天/提示/图例之后的内容
     clean = []
     for l in lines:
         if l.strip().startswith((">>>", ">")) or "【" in l and "】" in l: continue
         clean.append(l)
         if "图例" in l: break
+    return clean
+
+
+def _parse_localmap(raw, identity=False):
+    """几何候选：identity=False 保持旧行为；True 保留 label/key/同名候选。
+
+    只做行列几何，不判断“是不是同一间房”；身份由 LLM/证据层决定。
+    """
+    clean = _clean_localmap(raw)
     labels = []
     for y, l in enumerate(clean):
         for x in _labels(l): x["y"] = y; labels.append(x)
-    # 名字去重（同一名字取最靠上的）
-    byname = {}
-    for x in labels: byname.setdefault(x["name"], x)
-    rooms = {n: {"first": "localmap", "visits": 0, "desc": "", "items": [], "npcs": [], "exits": [],
-                 "source": "localmaps", "conf": 0.5} for n in byname}
+
+    groups = {}
+    for x in labels:
+        groups.setdefault(x["name"], []).append(x)
+
+    key_of = {}
+    rooms = {}
+    if identity:
+        for name, xs in groups.items():
+            xs = sorted(xs, key=lambda z: (z["y"], z["x"]))
+            for i, x in enumerate(xs, 1):
+                key = name if len(xs) == 1 else f"{name}{i}"
+                key_of[id(x)] = key
+                rooms[key] = {"name": name, "label": x["label"],
+                              "local_key": x["local_key"], "x": x["x"], "y": x["y"],
+                              "first": "localmap", "visits": 0, "desc": "",
+                              "items": [], "npcs": [], "exits": [],
+                              "source": "localmaps", "conf": 0.5,
+                              "candidate": True}
+    else:
+        # 兼容旧 API：按 name 去重；数字键不保留，供旧调用继续工作。
+        byname = {}
+        for x in labels: byname.setdefault(x["name"], x)
+        rooms = {n: {"first": "localmap", "visits": 0, "desc": "", "items": [], "npcs": [],
+                     "exits": [], "source": "localmaps", "conf": 0.5} for n in byname}
+        for x in labels: key_of[id(x)] = x["name"]
+
     edges = {}
     def put(a, d, b):
-        if a == b: return
-        k = f"{a}|{d}"
-        if k not in edges: edges[k] = b
+        ka, kb = key_of[id(a)], key_of[id(b)]
+        if ka == kb: return
+        k = f"{ka}|{d}"
+        if k not in edges: edges[k] = kb
+
     # 横向：同一行，中间只有连接符/空白
     for y in range(len(clean)):
         row = [x for x in labels if x["y"] == y]
@@ -270,7 +304,8 @@ def parse_localmap(raw):
             seg = _between(clean[y], a["end"], b["start"])
             if not seg: continue
             if re.search(r"[─\-—]{1,}", seg) and not re.search(r"[\u4e00-\u9fa5]", seg):
-                put(a["name"], "east", b["name"]); put(b["name"], "west", a["name"])
+                put(a, "east", b); put(b, "west", a)
+
     # 纵向/斜向：看连接符所在列，选择最近的目标标签；并列取左边
     def _cols_between(a, b):
         lo, hi = min(a["x"], b["x"]) - 2, max(a["x"], b["x"]) + 2
@@ -281,27 +316,38 @@ def parse_localmap(raw):
                 if ch in "│┃╱╲/\\∧∨" and lo <= i <= hi:
                     out.append(i)
         return out
+
     for a in labels:
         below = [b for b in labels if a["y"] < b["y"] <= a["y"] + 4]
         if not below: continue
-        # 只考虑最近一行有连接符的候选
         cands = []
         for b in below:
             cols = _cols_between(a, b)
             if not cols: continue
             cx = min(cols, key=lambda x: abs(x - a["x"]))
-            # 连接符离标签越近越好；落在标签内优先
             inside = b["start"] - 1 <= cx <= b["end"] + 1
             dist = 0 if inside else min(abs(cx - b["start"]), abs(cx - b["end"]))
             cands.append((b["y"], dist, b["start"], b, cx))
         if not cands: continue
         ymin = min(c[0] for c in cands)
         same = [c for c in cands if c[0] == ymin]
-        # 先看谁真正接着连接符，再取靠左（ASCII 地图自左向右）
         same.sort(key=lambda c: (c[1], c[2]))
         b = same[0][3]
-        put(a["name"], "south", b["name"]); put(b["name"], "north", a["name"])
+        put(a, "south", b); put(b, "north", a)
     return {"rooms": rooms, "edges": edges}
+
+
+def parse_localmap(raw):
+    """兼容旧 API：按显示名合并；不要用它决定同名房身份。"""
+    return _parse_localmap(raw, identity=False)
+
+
+def parse_localmap_identity(raw):
+    """A1.1 候选层：保留 localmap 数字键；同名房按位置给出候选后缀。
+
+    只做几何候选，不写生产 map；最终身份由 LLM/证据层决定。
+    """
+    return _parse_localmap(raw, identity=True)
 
 def _merge_localmap(parsed, source="localmaps", load_fn=None, save_fn=None):
     m = (load_fn or load)()
