@@ -88,8 +88,14 @@ def ingest(group_id, who, text, ts=None):
 
 def her_said(group_id, text, ts=None):
     d = _load(); g = d.setdefault(str(group_id), {"topics": [], "questions": [], "people": {}, "mood": "", "her": []})
-    g.setdefault("her", []).append({"text": str(text)[:60], "ts": ts or time.time()})
+    now = ts or time.time()
+    g.setdefault("her", []).append({"text": str(text)[:60], "ts": now})
     g["her"] = g["her"][-5:]
+    # 她实际开口后，最近一条未答问题算作已回应；只关一条，更早的仍等过期。
+    qs = [q for q in (g.get("questions") or [])
+          if not q.get("answered") and float(q.get("ts") or 0) <= float(now)]
+    if qs:
+        max(qs, key=lambda q: float(q.get("ts") or 0))["answered"] = True
     _save(d)
 
 def expire(group_id, mins=30):
