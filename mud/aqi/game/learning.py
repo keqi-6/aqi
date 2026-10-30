@@ -32,8 +32,26 @@ def supply_evidence(cmds, allout):
     return {"fill": fill, "drink": drink}
 
 
-def learn_supply(world, st, before, cmds, allout):
-    """从 fill/drink/get 的真实结果学习水源、食物点；unknown 不改事实。"""
+def _cmd_loc(results, cmds, cmd_name, fallback=""):
+    """R1：找 cmd_name 那次执行后的房间；没有逐命令信息就退回 fallback。"""
+    cmds_l = [str(c).strip().lower() for c in (cmds or [])]
+    want = str(cmd_name).strip().lower()
+    for i, c in enumerate(cmds_l):
+        if c == want or c.startswith(want + " "):
+            try:
+                loc = (results or [])[i].get("loc")
+            except Exception:
+                loc = ""
+            return str(loc or fallback)
+    return fallback
+
+
+def learn_supply(world, st, before, cmds, allout, results=None):
+    """从 fill/drink/get 的真实结果学习水源、食物点；unknown 不改事实。
+
+    R1：`results` 给了就用**执行 fill 那条命令时所在的房间**，不再用整批结束房间。
+    （12:01 之后发现：批次里先走再灌，会把水记到错误的房间。）
+    """
     pre, post = st.get("hp_num") or {}, before.get("hp_num") or {}
     pre_inv = [str(x).lower() for x in (st.get("inventory") or [])]
     post_inv = [str(x).lower() for x in (before.get("inventory") or [])]
@@ -41,6 +59,7 @@ def learn_supply(world, st, before, cmds, allout):
     filled = ev["fill"] == "ok"
     got_food = any(str(c).lower().startswith("get") for c in (cmds or [])) and len(post_inv) > len(pre_inv)
     loc = before.get("location") or st.get("location")
+    fill_loc = _cmd_loc(results, cmds, "fill", loc)
 
     if ev["drink"] == "empty":
         try:
@@ -67,11 +86,11 @@ def learn_supply(world, st, before, cmds, allout):
         world.setdefault("notices", []).append("这里灌不上水，可能不是水源，先换个地方")
     elif filled:
         from aqi.world import places
-        places.set_here(world, "water", loc)
+        places.set_here(world, "water", fill_loc)
         try:
-            places.learn("water", loc, source="confirmed", conf=1.0)
+            places.learn("water", fill_loc, source="confirmed", conf=1.0)
             from aqi.mind import info as _info
-            _info.learn_place("water_location", "water", loc)
+            _info.learn_place("water_location", "water", fill_loc)
         except Exception:
             pass
     # fill == unknown/none：保持 water_here / place_learned 不变

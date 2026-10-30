@@ -149,6 +149,46 @@ def _hp_text(state):
     return f"水 {pair('water')} 食物 {pair('food')} 精力 {pair('jingli')} 气血 {pair('qi')}"
 
 
+def _inv_text(state):
+    """背包渲染成「名字×N」；数量 1 不写 ×1（R2：MUD 决策面也要看到数量）。"""
+    items = list((state or {}).get("inventory") or [])
+    counts = (state or {}).get("inventory_counts") or {}
+    out = []
+    for it in items:
+        try:
+            n = int((counts or {}).get(it) or 0)
+        except Exception:
+            n = 0
+        out.append(f"{it}×{n}" if n > 1 else str(it))
+    return out
+
+
+def _task_facts(world):
+    """任务的事实：要求原文 + 游戏是否确认完成（不推断能不能交差）。"""
+    q = (world or {}).get("quest") or {}
+    raw = str(q.get("raw") or (world or {}).get("jq_hint") or "")[:100]
+    out = {}
+    if raw:
+        out["任务要求"] = raw
+    if q.get("has_task"):
+        out["任务确认"] = "已完成" if q.get("finished") else "游戏还没说完成"
+    return out
+
+
+def _did_text(world, n=4):
+    """最近真的做成的事（来自每条命令的结果，不推断、不补全）。"""
+    rows = [r for r in ((world or {}).get("last_command_results") or [])
+            if isinstance(r, dict) and r.get("ok")]
+    out = []
+    for r in rows[-int(n):]:
+        loc = str(r.get("loc") or "")
+        cmd = str(r.get("cmd") or "")
+        if not cmd:
+            continue
+        out.append((f"在{loc}：" if loc else "") + cmd + " 成功")
+    return out
+
+
 def decide(state, world, drv, memory="", recent="", heard=""):
     from aqi.core import worlds
     try:
@@ -169,7 +209,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
     ctx = {"眼前的景象": (state.get("screen") or "")[-600:],
            "身体": state.get("status_words") or state.get("status_text", ""),
            "所在": state.get("location"),
-           "身上": state.get("inventory", []),
+           "身上": _inv_text(state),
            "地上": state.get("room_items", []),
            "出口": state.get("exits", []),
            "内在需求": drv,
@@ -177,6 +217,9 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "需求层级": world.get("needs", {}),
            "水壶": world.get("water_left") or "未知",
            "任务": world.get("jq_hint") or "",
+           "任务要求": _task_facts(world).get("任务要求", ""),
+           "任务确认": _task_facts(world).get("任务确认", ""),
+           "刚做成的": _did_text(world),
            "记得的地方（只是地名，不是命令）": world.get("destinations", []),
            "钱": world.get("money") or state.get("money") or "未知",
            "最近交易": world.get("last_trade") or "",

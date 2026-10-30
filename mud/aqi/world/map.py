@@ -76,6 +76,11 @@ def sync_exits(m, room, exits, now=None):
         frm, d = k.split("|", 1)
         if frm != room:
             continue
+        if not d.strip():
+            # R4：空方向边不可能出现在 look exits 里 → 直接判死，别一直留着
+            m["edge_meta"][k] = dict(m["edge_meta"].get(k) or {}, stale=True)
+            m["blocked"][k] = _t.strftime("%m-%d %H:%M", _t.localtime(now))
+            continue
         # 只校正普通方向边；climb path 这类特殊命令不在 look exits 里，
         # 不能因为 exits 列表没有它就把已观测的特殊边封掉。
         if d not in DIR_ALIAS:
@@ -119,8 +124,14 @@ def record_gate(m, frm, direction, to, ttl=15):
 
 
 def record_move(m, frm, direction, to, ok=True):
-    """记一条路：从 frm 往 direction 到 to；走不通也记，免得再撞。"""
+    """记一条路：从 frm 往 direction 到 to；走不通也记，免得再撞。
+
+    R4：没有方向/目标就不写——空方向键（`A|`）永远对不上 look exits，
+    也不会被 sync_exits 校正，只会在图里烂着。
+    """
     if not frm or frm == "未知": return m
+    if not str(direction or "").strip(): return m
+    if ok and (not to or to == "未知"): return m
     OPP = {"north": "south", "south": "north", "east": "west", "west": "east",
            "northeast": "southwest", "southwest": "northeast",
            "northwest": "southeast", "southeast": "northwest",
@@ -140,6 +151,28 @@ def record_move(m, frm, direction, to, ok=True):
     else:
         m["blocked"][f"{frm}|{direction}"] = time.strftime("%m-%d %H:%M")
     return m
+
+def prune_bad_edges(m):
+    """删掉没有方向或没有目标的边（R4 数据迁移用）；返回删除条数。"""
+    edges = m.get("edges") or {}
+    bad = [k for k, v in edges.items() if (not str(k).split("|", 1)[-1].strip()) or not str(v or "").strip()]
+    for k in bad:
+        edges.pop(k, None)
+        (m.get("edge_meta") or {}).pop(k, None)
+        (m.get("blocked") or {}).pop(k, None)
+    return len(bad)
+
+
+def mark_candidates(m):
+    """给 llm/localmaps 猜的边打 candidate 标记（只标注，不改可用性）。"""
+    n = 0
+    for k, meta in (m.get("edge_meta") or {}).items():
+        if str((meta or {}).get("source") or "") in ("llm", "localmaps"):
+            if not meta.get("candidate"):
+                meta["candidate"] = True
+                n += 1
+    return n
+
 
 def known(m, room):
     """她在这一间房里已经知道什么。"""

@@ -4987,3 +4987,40 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 ### 结果
 - active **2096**、invalid 1400；active 里 9 位以上数字串 **0 条**；
 - 全量 core 178/178、aqi2 179/179。
+
+## 224. M14 根因修复：按命令归属 / 数量回填 / MUD 任务事实 / 地图边（2026-10-30 12:25–12:31）
+
+### 快照
+- `data/snapshots/snap-20261030-043033.tar.gz`（动 map/记忆前）。
+
+### R1 位置归属（根因：整批一个地点）
+- `action_runner.run_commands` 每条 result 增 `loc`（该命令执行后的房间）；
+- `events.remember_results` 用 `r["loc"]`，缺失才退回整批值；
+- `learning.learn_supply(..., results=)` 用执行 `fill` 那条命令的房间（`_cmd_loc`）；
+  `brain._record` 传 `world["turn_results"]`。
+- 证据：12:01 批次 `buy Gang jian → east` 曾被记成「在集镇小道」（9564），
+  08:50 无移动批次记「在铁匠铺」（8196 正确）。
+- 数据修正：9564 退役并 supersedes→8196（同文本去重到正确地点那条）。
+
+### R3 数量回填（根因：M9 修在 test-only 的 aqi2/persist 上）
+- `observer.observe` 回填 `inventory_counts`（与 `inventory` 同一规则）；
+- 证据：12:01 有 `i`（`钢剑×3`），但 `last_state.inventory_counts=None`——被下一帧抹掉；
+  `aqi2/persist.record` 只被 `aqi2/loop.py`（TESY ONLY）调用。
+
+### R2 MUD 决策面事实
+- `mind._inv_text`（名字×N）、`_task_facts`（任务要求/任务确认）、`_did_text`（刚做成的）；
+- ctx 增 `任务要求/任务确认/刚做成的`，`身上` 改成带数量。
+- 证据：12:01 `jq`→`buy gang jian`（第 3 次），M10 部署后仍发生——QQ 面修好不影响 MUD 面。
+
+### R4 地图边卫生
+- `record_move` 拒绝空方向/空目标；`sync_exits` 遇空方向边直接判死；
+- 新增 `prune_bad_edges()` / `mark_candidates()`；
+- 迁移：删 2 条空方向边（`未明谷|`、`集镇小道|`），27 条 llm/localmaps 边标 `candidate`
+  （只标注，不改可用性；两级路由留到单独一轮）。
+
+### 验证
+- 新测试 4 个文件：`test_per_command_loc`(3+1)、`test_observer_inventory_counts`(3)、
+  `test_mind_task_facts`(5)、`test_map_edge_hygiene`(4)；
+- 全量 core **178/178**、aqi2 **183/183**；
+- map.json：78→76 条边，空方向边 0；水事实剩 3 条有证据的（尚武堂/酒铺=酒、未明谷=溪水、
+  青石桥头=桥下流水），铁匠铺/树林/乱石阵因 fill 从未在此成功且描述无水源而退役。

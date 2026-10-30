@@ -20,9 +20,13 @@ class Observer:
                     st[k] = []
         if not st.get("location"):
             st["location"] = _prev_loc or runtime.load("world", {}).get("last_known_location") or "未知"
-        # 背包跨房间保留
+        # 背包跨房间保留（名单 + 数量一起回填；R3）
+        # 历史：只回填名单不回填数量 → `i` 那一帧的数量被下一帧抹掉，
+        # 生产里永远看不到「钢剑×3」。
         if not st.get("inventory"):
             st["inventory"] = prev.get("inventory") or []
+        if "inventory_counts" not in st or st.get("inventory_counts") is None:
+            st["inventory_counts"] = dict(prev.get("inventory_counts") or {})
         st["hp_num"] = st.get("hp_num") or (prev.get("hp_num") or {})
         # hp_num 是权威观测；顶层水食不能因 hp 限速/空回显变 None
         for _k in ("water", "food", "max_water", "max_food", "qi", "max_qi",

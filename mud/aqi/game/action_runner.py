@@ -102,6 +102,8 @@ def run_commands(cmds, st, world, send, observe):
         results.append({"cmd": c, "ok": _r.ok, "known": _r.known, "error": _r.error,
                         "pending": _pending,
                         "pending_field": _pfield, "pending_at": _pat,
+                        # R1：这条命令执行后所在的房间，供记忆/水源按命令归属
+                        "loc": str((after or {}).get("location") or ""),
                         "changes": _r.changes, "raw": (_o or "")[-500:]})
         prev = after
         # 通用出口校正：动作后 look 的 exits 决定边是否仍可用；不写死门/方向/秒数

@@ -349,7 +349,8 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     try:
         from aqi.game.learning import learn_supply
-        world["supply_result"] = learn_supply(world, st, before, cmds, allout)
+        world["supply_result"] = learn_supply(world, st, before, cmds, allout,
+                                              results=(world.get("turn_results") or []))
     except Exception:
         pass
     try:
