@@ -55,6 +55,17 @@ def test_prompt_uses_the_new_facts():
     assert '"身上": _inv_text(state)' in src
     assert '"任务确认": _task_facts(world)' in src
     assert '"刚做成的": _did_text(world)' in src
+    assert '"答应过": _commit_text()' in src
+
+
+def test_commit_text_is_open_commitments_only():
+    from aqi.social import commitments
+    old = commitments.open_items
+    commitments.open_items = lambda: [{"what": "翻这两样东西"}, {"what": ""}]
+    try:
+        assert mind._commit_text() == ["翻这两样东西"]
+    finally:
+        commitments.open_items = old
 
 
 if __name__ == "__main__":
@@ -63,4 +74,5 @@ if __name__ == "__main__":
     test_task_facts_finished_only_from_game()
     test_did_text_lists_real_successes_with_location()
     test_prompt_uses_the_new_facts()
+    test_commit_text_is_open_commitments_only()
     print("mind task facts tests ok")

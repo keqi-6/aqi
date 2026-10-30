@@ -175,6 +175,15 @@ def _task_facts(world):
     return out
 
 
+def _commit_text():
+    """答应过的事：只给事实，不强制；由同一个 mind 自己决定做不做。"""
+    try:
+        from aqi.social import commitments as _cm
+        return [str(x.get("what") or "") for x in _cm.open_items()[:3] if x.get("what")]
+    except Exception:
+        return []
+
+
 def _did_text(world, n=4):
     """最近真的做成的事（来自每条命令的结果，不推断、不补全）。"""
     rows = [r for r in ((world or {}).get("last_command_results") or [])
@@ -219,6 +228,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "任务": world.get("jq_hint") or "",
            "任务要求": _task_facts(world).get("任务要求", ""),
            "任务确认": _task_facts(world).get("任务确认", ""),
+           "答应过": _commit_text(),
            "刚做成的": _did_text(world),
            "记得的地方（只是地名，不是命令）": world.get("destinations", []),
            "钱": world.get("money") or state.get("money") or "未知",
