@@ -8,6 +8,7 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json
 from aqi.core import llmcfg as _llmcfg
+from aqi.game.result import status_word
 try:
     _CMDS = open(MUD + "/commands.txt", encoding="utf-8").read().strip()
 except Exception:
@@ -185,16 +186,19 @@ def _commit_text():
 
 
 def _did_text(world, n=4):
-    """最近真的做成的事（来自每条命令的结果，不推断、不补全）。"""
+    """最近逐命令结果：成功/没成/结果未知都算事实，不隐藏失败。
+
+    M19a：只列成功会让“south 结果未知”从决策面消失，她只能重复同一步。
+    """
     rows = [r for r in ((world or {}).get("last_command_results") or [])
-            if isinstance(r, dict) and r.get("ok")]
+            if isinstance(r, dict) and r.get("cmd")]
     out = []
     for r in rows[-int(n):]:
         loc = str(r.get("loc") or "")
         cmd = str(r.get("cmd") or "")
         if not cmd:
             continue
-        out.append((f"在{loc}：" if loc else "") + cmd + " 成功")
+        out.append((f"在{loc}：" if loc else "") + cmd + " " + status_word(r))
     return out
 
 

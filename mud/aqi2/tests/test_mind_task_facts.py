@@ -47,7 +47,24 @@ def test_did_text_lists_real_successes_with_location():
         {"cmd": "buy Gang jian", "ok": False, "loc": "集镇小道"},
     ]}
     got = mind._did_text(w)
-    assert got == ["在铁匠铺：buy Gang jian 成功", "在集镇小道：east 成功"], got
+    assert got == [
+        "在铁匠铺：buy Gang jian 成功",
+        "在集镇小道：east 成功",
+        "在集镇小道：buy Gang jian 没成",
+    ], got
+
+
+def test_did_text_reports_unknown_after_failure():
+    """M19a：未知动作不能被当成不存在；她要看到 south 结果未知。"""
+    w = {"last_command_results": [
+        {"cmd": "south", "ok": False, "known": False, "loc": "集镇小道"},
+        {"cmd": "look", "ok": True, "known": True, "loc": "集镇小道"},
+    ]}
+    got = mind._did_text(w)
+    assert got == [
+        "在集镇小道：south 结果未知",
+        "在集镇小道：look 成功",
+    ], got
 
 
 def test_prompt_uses_the_new_facts():
@@ -73,6 +90,7 @@ if __name__ == "__main__":
     test_task_facts_say_game_has_not_confirmed()
     test_task_facts_finished_only_from_game()
     test_did_text_lists_real_successes_with_location()
+    test_did_text_reports_unknown_after_failure()
     test_prompt_uses_the_new_facts()
     test_commit_text_is_open_commitments_only()
     print("mind task facts tests ok")

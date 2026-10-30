@@ -41,6 +41,19 @@ def error_of(raw):
     return ERROR.search(str(raw or ""))
 
 
+def status_word(result):
+    """逐动作结果的唯一措辞：成功 / 没成 / 结果未知。
+
+    unknown 不是 failure，也不能被省略；投影层必须把三态都如实写出来。
+    """
+    r = result or {}
+    if bool(r.get("ok")):
+        return "成功"
+    if r.get("known") is False:
+        return "结果未知"
+    return "没成"
+
+
 def _head(cmd):
     s = str(cmd or "").strip()
     return s.split()[0].lower() if s else ""

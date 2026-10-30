@@ -100,8 +100,26 @@ def test_selfstate_did_line_prefers_per_command_results():
     assert "fill hulu" not in did, did
 
 
+def test_selfstate_did_line_keeps_unknown_before_success():
+    """M19a：最后一条 look 成功，不能把前一条 south 未知吃掉。"""
+    from aqi.mind import selfstate
+    d = selfstate.tick({
+        "last_state": {"location": "集镇小道", "hp_num": {}},
+        "last_command_results": [
+            {"cmd": "south", "ok": False, "known": False, "loc": "集镇小道"},
+            {"cmd": "look", "ok": True, "known": True, "loc": "集镇小道"},
+        ],
+        "log": [{"t": "14:38", "task": "south → look", "ok": True}],
+    }, {"location": "集镇小道", "hp_num": {}})
+    did = d["mud"]["刚做"]
+    assert "south 结果未知" in did, did
+    assert "look 成功" in did, did
+    assert "14:38" not in did, did
+
+
 if __name__ == "__main__":
     test_record_passes_turn_results_to_learn_supply()
     test_record_passes_post_turn_state_to_selfstate()
     test_selfstate_did_line_prefers_per_command_results()
+    test_selfstate_did_line_keeps_unknown_before_success()
     print("record state truth tests ok")

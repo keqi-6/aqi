@@ -5222,3 +5222,41 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`（thought/event 
 12:26 尚武堂缺 what；本轮“确认，去做”。
 参考：Voyager@55e45a8 `agents/action.py:36-56`、
 generative_agents@fe05a71 `spatial_memory.py:1-80`、`associative_memory.py:13-32,199-240`。
+
+## 230. M19a：失败/未知动作进入决策面（2026-10-30 14:42–）
+
+### 现场
+- 14:38 `world.last_command_results`：`south` 两次 `known=False/ok=False/raw=''`，
+  `look` 成功；`turn_ok=True`、`progress_ok=False`、`turn_unknown=2`；
+  她停在集镇小道，水 0、食物 0。
+- `mind._did_text` 只保留 `ok=True` 的结果，`selfstate._did_line` 只取最后一条；
+  最终她只看到“集镇小道：look 成功”，看不到 `south` 没成/未知。
+- `mud_cycle.log`/`brain.log` 把 `turn_ok` 打成 `ok=True`，但 `progress_ok=False`。
+
+### 改动
+- `aqi/game/result.status_word()`：逐动作唯一措辞 `成功/没成/结果未知`；
+  `known=False` 不能省略。
+- `mind._did_text()`：改为列出全部逐命令结果（成功、明确失败、未知），保留最后 4 条。
+- `selfstate._did_line()`：改为列出最后 3 条逐命令结果，用 `；` 连接；
+  最后一条 `look` 成功不再覆盖前一条 `south` 未知。
+- 不改 `turn_status.turn_ok` 语义、不改传输、不强制行为；`turn_status/health` 留 M19b。
+
+### 验证
+- 新测试：`test_did_text_reports_unknown_after_failure`、
+  `test_selfstate_did_line_keeps_unknown_before_success`；
+  既有 `test_did_text_lists_real_successes_with_location` 更新为三态。
+- 目标测试：`test_mind_task_facts`、`test_record_state_truth`、`test_turn_status` 全过。
+- 全量：core **178/178**、aqi2 **190/190**。
+- 真机只读：14:46 的 `last_command_results` 三条均 unknown，
+  `mind._did_text` / `selfstate._did_line` 均完整列出，不再只显示最后一条。
+- 暴露的下一层问题（不在本提交修）：
+  - `fill hulu` raw 明确“你将葫芦装满清水”，`judge` 仍 `known=False`；
+  - `nav.need=water` 的 `first=drink` 实际喝到烧刀子，水仍 0，应 `drink hulu`。
+
+### 来源
+用户 10-30 14:42“先把已经确定的一个个慢慢去做”；
+14:38/14:46 真机；02 §3（三态）、03 §1.1（失败换办法）、01 §5（进程在≠身体可用）；
+M14 `39d0bb4`、M15 `92492f4`。
+参考：Voyager@55e45a8 `voyager/agents/action.py:133-142`、
+`voyager/prompts/action_template.txt:9-10`；
+generative_agents@fe05a71 `associative_memory.py:153-235`、`scratch.py:44,121,441`。

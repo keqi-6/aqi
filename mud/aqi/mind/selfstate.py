@@ -5,6 +5,7 @@
 import sys, time
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
+from aqi.game.result import status_word
 
 KEY = "selfstate"
 FRESH_SCENE_S = 120
@@ -208,20 +209,22 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
     return view
 
 
-def _did_line(world):
+def _did_line(world, n=3):
     """「刚做」只读逐命令结果；没有结果时才退回旧 log（兼容旧测试/旧数据）。
 
     M15/P0-3：world.log 是“计划文本 + 批次 ok”，会把失败的 fill 说成刚做成；
     逐命令 last_command_results 才有 ok/loc。
+    M19a：不能只取最后一条；最后一条 look 成功时，前一条 south 未知会被吃掉。
     """
     rows = [r for r in ((world or {}).get("last_command_results") or [])
             if isinstance(r, dict) and r.get("cmd")]
     if rows:
-        r = rows[-1]
-        loc = str(r.get("loc") or "")
-        cmd = str(r.get("cmd") or "")
-        ok = bool(r.get("ok"))
-        return (f"{loc}：" if loc else "") + cmd + (" 成功" if ok else " 没成")
+        parts = []
+        for r in rows[-int(n):]:
+            loc = str(r.get("loc") or "")
+            cmd = str(r.get("cmd") or "")
+            parts.append((f"{loc}：" if loc else "") + cmd + " " + status_word(r))
+        return "；".join(parts)
     _log = (world or {}).get("log") or []
     if _log:
         last = _log[-1]
