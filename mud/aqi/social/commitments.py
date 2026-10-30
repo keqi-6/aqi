@@ -22,18 +22,30 @@ def keywords(what):
 
 def _intents():
     from aqi.mind import intentions as I
-    return [it for it in I.all() if it.get("kind") == "promise"]
+    # M16/P1-5：承诺的真相是 promise 子对象；历史数据/迁移可能把 kind
+    # 写成 other，不能因此让“答应过”消失（8664 就是这样丢掉交剑承诺的）。
+    return [it for it in I.all()
+            if it.get("kind") == "promise" or it.get("promise")]
 
 
 def _as_commitment(it):
     p = dict(it.get("promise") or {})
     what = p.get("what") or str(it.get("goal") or "").replace("答应：", "")
+    # M16/P1-5：intent 的 status 是生命周期真相源；promise.status 只是
+    # 视图字段。若 intent 已 forgotten/done，不能因为 promise.status 还是
+    # open 就继续显示“答应过”。
+    _ist = str(it.get("status") or "")
+    _pst = str(p.get("status") or "")
+    if _ist and _ist != "active":
+        _status = "done" if _pst == "done" else "forgotten"
+    else:
+        _status = _pst or ("open" if _ist == "active" else "done")
     return {"id": str(it.get("id")), "what": what,
             "kw": p.get("kw") or keywords(what),
             "to": p.get("to", ""), "when": p.get("when", ""),
             "source": p.get("source", ""),
             "ts": p.get("ts") or it.get("created") or 0,
-            "status": p.get("status") or ("open" if it.get("status") == "active" else "done"),
+            "status": _status,
             "done_note": p.get("done_note", ""),
             "meta": p.get("meta") or {},
             "intent_id": it.get("id"), "intent_goal": it.get("goal")}

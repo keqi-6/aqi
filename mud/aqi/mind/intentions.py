@@ -127,7 +127,9 @@ def _cos_dup(a, b):
 
 
 def prune(keep=5):
-    items = _active_rows()
+    # M16/P1-5：承诺不是普通意图，不能被“只留 5 条”静默忘掉；
+    # 它只由 close / TTL / 用户明确撤销来结束。
+    items = [it for it in _active_rows() if it.get("kind") != "promise"]
     items.sort(key=lambda x: (-float(x.get("progress", 0)), -x.get("last", 0)))
     out = []
     for it in items:
