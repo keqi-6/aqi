@@ -41,3 +41,15 @@ def cycle_state(path="/tmp/aqi_mud_cycle.state", max_age=1800, now=None):
         return {"ok": ok, "age_s": int(age), "reason": str(d.get("reason") or "")}
     except Exception as e:
         return {"ok": False, "age_s": None, "reason": f"bad_state:{type(e).__name__}"}
+
+
+def cycle_verdict(ok, reason=""):
+    """周期三态：ok（真跑过）/ paused（预算用尽，规格内）/ failed（真故障）。
+
+    daemon 每轮写 {"ok":false,"reason":"budget"} 是「今天不跑了」，不是坏了；
+    healthcheck 与她自己的「此刻」都按这三态说话，避免把规格内暂停报成故障。
+    来源：用户 10-29 15:07「预算只在推进需要真实样本时重置」。
+    """
+    if ok:
+        return "ok"
+    return "paused" if str(reason or "") == "budget" else "failed"

@@ -7,11 +7,11 @@ import budget
 
 
 def _with_budget(fn):
-    old_total, old_cost = budget.total, budget.cost
+    old_total, old_game_cost = budget.total, budget.game_cost
     try:
         return fn()
     finally:
-        budget.total, budget.cost = old_total, old_cost
+        budget.total, budget.game_cost = old_total, old_game_cost
 
 
 def test_chat_over_total_does_not_block_mud():
@@ -20,7 +20,7 @@ def test_chat_over_total_does_not_block_mud():
         c = {"in": 0, "out": 0, "hit": 0, "calls": 1}
         d = {"in": 0, "out": 0, "hit": 0, "calls": 0}
         budget.total = lambda: (g, c, d, 2.0)
-        budget.cost = lambda a: 0.5 if a is g else 1.5
+        budget.game_cost = lambda: 0.5
         assert cli_brain._budget_ok() is True
     _with_budget(go)
 
@@ -29,7 +29,7 @@ def test_game_over_cap_blocks():
     def go():
         g = {"in": 0, "out": 0, "hit": 0, "calls": 1}
         budget.total = lambda: (g, {}, {}, 2.0)
-        budget.cost = lambda a: 1.0
+        budget.game_cost = lambda: 1.0
         assert cli_brain._budget_ok() is False
     _with_budget(go)
 

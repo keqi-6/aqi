@@ -117,6 +117,12 @@ cli_start_age = svc_start_age("cli")
 cli_starting = bool((not cli_ok) and cli_pids
                     and cli_start_age is not None and cli_start_age <= 120)
 hb_ok, hb_age, hb_reason = mud_heartbeat()
+try:
+    sys.path.insert(0, "/opt/qqbot/mud")
+    from aqi.core import presence as _presence
+    hb_verdict = _presence.cycle_verdict(hb_ok, hb_reason)
+except Exception:
+    hb_verdict = "ok" if hb_ok else "failed"
 up_age = daemon_uptime_s()
 checks = {
     "QQ进程": bool(sh("pgrep -x qq")),
@@ -126,7 +132,8 @@ checks = {
     "面板": port(8770),
     "CLI身体": cli_ok,
     "MUD守护": bool(sh("pgrep -f 'daemon[.]sh'")),
-    "MUD周期": hb_ok,
+    # 预算用尽是规格内暂停（paused），不是故障；只有 failed 才报红
+    "MUD周期": hb_verdict != "failed",
     "模型API": model_ok(),
 }
 disk = sh("df -h / | tail -1").split()
@@ -146,6 +153,7 @@ status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "time_epoch": ti
           "cli_starting": bool(cli_starting),
           "cli_start_age_s": (round(cli_start_age, 1) if cli_start_age is not None else None),
           "mud_cycle_age_s": hb_age, "mud_cycle_reason": hb_reason,
+          "mud_cycle_verdict": hb_verdict, "mud_paused_for_budget": hb_verdict == "paused",
           "daemon_uptime_s": up_age,
           "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
 json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -154,6 +162,8 @@ print(f"{'检查项':<8} 状态")
 for k, v in checks.items():
     if k == "CLI身体" and cli_starting:
         mark = "⏳"
+    elif k == "MUD周期" and hb_verdict == "paused":
+        mark = "⏸ 预算暂停"
     else:
         mark = "✅" if v else "❌"
     print(f"{k:<10} {mark}")

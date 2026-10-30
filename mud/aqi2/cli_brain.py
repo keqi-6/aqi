@@ -21,7 +21,7 @@ def _snapshot():
     try:
         import budget
         g, c, d, spent = budget.total()
-        return {"total": round(spent, 6), "game": round(budget.cost(g), 6)}
+        return {"total": round(spent, 6), "game": round(budget.game_cost(), 6)}
     except Exception:
         return {}
 
@@ -54,11 +54,15 @@ def _service_ok():
 
 
 def _budget_ok():
-    """批处理前的预算门禁；预算不可读时放行，读得到就严格。"""
+    """批处理前的预算门禁；预算不可读时放行，读得到就严格。
+
+    口径：game_cost() 按每次调用的时刻计价；不能用 cost(聚合量)——那会随「现在
+    是否高峰」把全天重定价（09:00 翻倍误伤，10-30 现场）。
+    """
     try:
         import budget
         g, c, d, spent = budget.total()
-        gc = budget.cost(g)
+        gc = budget.game_cost()
         if gc >= budget.GAME_CAP:
             print(f"budget_blocked: game={gc:.3f}/{budget.GAME_CAP} total={spent:.3f}")
             return False
