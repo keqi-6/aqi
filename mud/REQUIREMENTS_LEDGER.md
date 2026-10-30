@@ -5548,3 +5548,43 @@ ledger §228 M16/P1-6。
 M15/P0-4 ledger §227；02 §3；03 §1.1。
 参考：generative_agents@fe05a71 `associative_memory.py:153-235`（event/thought 分开）；
 Voyager@55e45a8 `action.py:133-142`（固定字段/证据）。
+
+## 239. P0-4：QQ 群图片上下文（2026-10-30 16:20–16:30）
+
+### 根因（M0 补正）
+- 只看 `linxi.image_caption_wait_timeout` 不够；真正开关是 AstrBot
+  `provider_ltm_settings.group_icl_enable`。
+- 原值 `group_icl_enable=false` + `active_reply.enable=false`：
+  `GroupChatContext.handle_message()` 不执行，`raw_records` 为空；
+  `linxi` 的 `图片记录(待识别)` 只是它自己的 `_msg_buffer`，不是官方群上下文。
+- 所以 `image_caption=true` 也落不了 `[Image: caption]`；`ImageWait` 等 8s 也没用。
+
+### 配置（已应用）
+- `/opt/astrbot/data/cmd_config.json`：
+  `provider_ltm_settings.group_icl_enable=true`；
+  `image_caption=true`；`image_caption_provider_id="deepseek"`；
+  `provider_settings.default_image_caption_provider_id="deepseek"`；
+- `/opt/astrbot/data/config/linxi_config.json`：
+  `image_caption_wait_timeout=8.0`。
+- AstrBot 16:20 重启；备份：
+  `/tmp/cmd_config.bak-p0-4b-1793348404.json` 等。
+
+### 真机证据
+- 16:28:27 柯祁发图；16:28:39 @“能理解我发图片的心情吗”；
+  16:28:43 概率唤醒；16:28:50 LLM 响应；16:29:21 阿栖发：
+  > 图上写“我有些镇定”，底下一片光速冲刺
+- 这句话只能来自图片内容，证明 `group_icl_enable=true` 后官方群上下文
+  把图片 caption 注入了请求；不是靠文本“能理解…”猜的。
+- `ImageWait` 没有超时日志：capture 已在 `raw_records` 里，钩子无迟到记录可补，
+  所以不打印；不能把“没有 ImageWait 日志”当失败。
+- 已知噪声：`linxi` 自己的 `_msg_buffer` 仍会打印 `图片记录(待识别)`；
+  它不参与被动 prompt，P0-4 不需要改它。
+
+### 遗留
+- `healthcheck.py` 在 `MUD周期` 失败时 `ok` 变成空 set，JSON 崩溃（独立 P2）。
+- MUD 侧 CLI 登录未完成导致 `MUD周期` 红；与 P0-4 无关。
+
+### 来源
+用户 10-30 16:14/16:31 图片+文字重测；
+AstrBot 4.29.3 `group_chat_context.py:142-197`、`builtin_stars/astrbot/main.py:129-216`；
+linxi `main.py:3485-3500,4340-4413`；persona_live `main.py:127-422`。
