@@ -16,8 +16,12 @@ def test_contract():
     assert judge("drink hulu", a, c, "你喝了几口清水。").ok
     assert judge("fill hulu", a, a, "这里没有地方可以装水。").known
     assert not judge("fill hulu", a, a, "这里没有地方可以装水。").ok
-    # 没有观测到 delta 时是 unknown：不靠“装满/睡醒”短语猜成功
-    assert judge("fill hulu", a, a, "你将葫芦装满清水。").known is False
+    # 协议固定回显：fill 成功只认精确原文；不是“装满/满了”泛词
+    r_fill = judge("fill hulu", a, a, "你将葫芦装满清水。")
+    assert r_fill.ok and r_fill.known, (r_fill.ok, r_fill.known)
+    # 动作未完成仍是 unknown，不能被当成成功/失败
+    r_busy = judge("fill hulu", a, a, "你上一个动作还没有完成。")
+    assert not r_busy.ok and r_busy.known is False, (r_busy.ok, r_busy.known)
     assert judge("sleep", a, a, "你一觉醒来，精神抖擞。").known is False
     # 真机 raw：没有 hp delta 时 unknown，不是失败
     r = judge("eat jitui", a, a, "你拿起烤鸡腿咬了几口。\n> ")
@@ -42,7 +46,7 @@ def test_learning_only_known():
         # 观察/移动 unknown：不写
         assert learn.record_action(judge("look", a, a, "西厢房\n> ")) is None
         assert learn.record_action(judge("north", a, a, "你往北走。\n> ")) is None
-        # 只有 known 的动作写；用真实 location delta，不靠“装满”短语
+        # 只有 known 的动作写；这里用真实 location delta
         b = {"location": "B", "water": 0}
         assert learn.record_action(judge("north", a, b, "正厅\n> ")) == "ok"
         assert calls and calls[-1][0] == "note"

@@ -1,6 +1,7 @@
-"""R1: 动作成败必须有方向，不能“任意 delta=成功”。
+"""R1/M19c: 动作成败必须有方向/证据，不能“任意 delta=成功”。
 
-真机反例（18:34）：fill hulu changes water[66,64] food[304,303]，却 ok=True；
+fill 成功只认行首协议回显“你将葫芦装满清水”，不认身体 water/food delta；
+drink/eat 仍只认对应字段的上升。
 一手：pkuxkx feature/liquid.c do_fill 只改容器，不改玩家水/食；
 do_drink 明确 me->add("water", 30)。
 """
@@ -17,18 +18,18 @@ def _st(water=100, food=100, loc="A"):
             "hp_num": {"water": water, "food": food}}
 
 
-def test_fill_does_not_succeed_from_body_decay():
+def test_fill_succeeds_from_protocol_not_body_decay():
     a = _st(water=66, food=304)
     b = _st(water=64, food=303)
     r = judge("fill hulu", a, b, "你将葫芦装满清水。\n> ")
-    assert r.ok is False and r.known is False, r
+    assert r.ok is True and r.known is True, r
 
 
-def test_fill_does_not_claim_body_water_rise():
-    # 即使同一轮喝水让水涨了，也不是 fill 的效果
+def test_fill_success_is_raw_not_body_water_rise():
+    # 身体涨水但 raw 不是协议成功：仍 unknown，不能拿 delta 领功
     a = _st(water=66, food=304)
     b = _st(water=96, food=304)
-    r = judge("fill hulu", a, b, "你将葫芦装满清水。\n> ")
+    r = judge("fill hulu", a, b, "你晃了晃葫芦。\n> ")
     assert r.ok is False and r.known is False, r
 
 
@@ -56,8 +57,8 @@ def test_drink_with_water_up_but_food_down_is_still_ok():
 
 
 if __name__ == "__main__":
-    test_fill_does_not_succeed_from_body_decay()
-    test_fill_does_not_claim_body_water_rise()
+    test_fill_succeeds_from_protocol_not_body_decay()
+    test_fill_success_is_raw_not_body_water_rise()
     test_drink_requires_water_up()
     test_eat_requires_food_up()
     test_drink_with_water_up_but_food_down_is_still_ok()

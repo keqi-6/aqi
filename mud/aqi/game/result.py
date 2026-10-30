@@ -13,6 +13,9 @@ ERROR = re.compile(
     r"什么？|你不能|没有这样|不能进|进不去|男子的厢房|女子的厢房|走不动|不在这里|没有这个"
     r"|没有东西可以解渴|是空的|已经空|喝太多|吃太饱|没有地方可以装水|不是你能睡的地方|三分钟内睡过"
 )
+# 一手 raw（/tmp/mud_session.log）：fill hulu 成功 68 次，固定回显就是这一句。
+# 只认这一句，不扩展到“装满/满了”等泛词；其他 fill 文本继续 unknown。
+FILL_OK = "你将葫芦装满清水"
 OBSERVE = {"look", "i", "inventory", "hp", "hpbrief", "score", "sc", "skills",
            "jq", "quest", "time", "date", "localmaps", "help", "list", "who",
            "top", "mudage", "uptime", "version", "id", "finger", "news", "map",
@@ -129,10 +132,13 @@ def judge(cmd, before, after, raw):
         return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
                             ok=False, known=True, error=err.group(0), changes=changed)
 
-    # 装水只改容器；身体水/食的自然变化不是 fill 的效果，不能算它成功
+    # 装水只改容器；但协议固定回显“你将葫芦装满清水”是成功的一手证据。
+    # 其他 fill 文本（如“动作还没完成”）保持 unknown，不用泛词猜。
     if head in FILL_VERBS:
+        # 只认“行首”的协议回显；避免聊天行里出现同一句话被误判。
+        fill_ok = any(line.strip().startswith(FILL_OK) for line in text.splitlines())
         return ActionResult(cmd=str(cmd or ""), raw=text, before=before or {}, after=after or {},
-                            ok=False, known=False, changes=changed)
+                            ok=fill_ok, known=fill_ok, changes=changed)
 
     # 喝/吃：只认期望字段的正向 delta；自然衰减/别的动作不算成功
     if head in EFFECT_FIELD:

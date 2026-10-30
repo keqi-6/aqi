@@ -106,11 +106,10 @@ def test_turn_end_settle_observation_confirms():
 
 
 def test_later_command_does_not_steal_pending_delta():
-    """18:30 真机：eat 的水食 delta 被后一条 fill 的 judge 抢走。
+    """18:30 真机：eat 的水食 delta 不能被后一条 fill 的 judge 抢走。
 
-    eat 后 hp 还没刷新；fill 后刷新了，fill 的 judge 看到 food +100，
-    于是 fill 被记成功、eat 仍是 pending。确认后必须把基线补上，
-    后一条命令不能拿前一条的效果领功。
+    eat 后 hp 还没刷新；fill 后刷新了。fill 的成功只能来自协议回显，
+    不能把 eat 的 food +100 算进 fill 的 changes；eat 才拿这条 delta。
     """
     _reset()
     from aqi.game.action_runner import run_commands
@@ -133,7 +132,7 @@ def test_later_command_does_not_steal_pending_delta():
     eat, fill = results[0], results[1]
     assert eat["ok"] is True and eat["known"] is True, results
     assert eat["changes"]["food"] == (213, 313), eat
-    assert fill["ok"] is False and fill["known"] is False, fill
+    assert fill["ok"] is True and fill["known"] is True, fill
     assert "food" not in (fill.get("changes") or {}), fill
     assert not world.get(PENDING_CONFIRM), world
     assert len(_acts("eat")) == 1, _acts("eat")

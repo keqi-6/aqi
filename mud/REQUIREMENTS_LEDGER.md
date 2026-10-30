@@ -5299,3 +5299,43 @@ generative_agents@fe05a71 `associative_memory.py:153-235`、`scratch.py:44,121,4
 参考：Voyager@55e45a8 `voyager/prompts/action_template.txt:20,28`
 （按当前 Inventory 选动作，不看旧计划）；
 generative_agents@fe05a71 `scratch.py:44,121,441`（当前 `currently/act_description` 是实时字段）。
+
+## 232. M19c：fill 协议成功不再判 unknown（2026-10-30 14:57–）
+
+### 现场
+- 14:46 真机：`fill hulu` raw「你将葫芦装满清水。」；
+  `supply_result.filled=True`、`containers.peek("hulu")=满`，
+  但 `last_command_results.fill` 是 `known=False/ok=False`。
+- raw 统计：`fill hulu` 成功句 68 次；失败句「这里没有地方可以装水」27 次；
+  「你上一个动作还没有完成」3 次（应保持 unknown）。
+- 后果：`_did_text` 明明 hulu 已满，却只能说“fill hulu 结果未知”。
+
+### 改动
+- `aqi/game/result.py`：新增 `FILL_OK = "你将葫芦装满清水"`；
+  `FILL_VERBS` 分支只认**行首**这句协议回显为 `ok=True/known=True`；
+  明确失败仍走 `ERROR`；其他 fill 文本保持 unknown。
+- `aqi/game/learning.py`：`fill` 成功不再满足身体“口渴”；
+  只有 `drink/he` 才 `needs.satisfy("water")`，避免把“装满容器”当成“喝到水”。
+- 测试更新：
+  - `test_action_learning`：fill 成功 exact raw → known success；busy raw → unknown。
+  - `test_judge_direction`：fill 成功来自 raw，不来自 body delta；
+    body water 上升但 raw 不是成功句 → 仍 unknown。
+  - `test_pending_confirm`：fill 成功为 true，但 `changes` 不得包含 eat 的 food delta。
+  - 新增 `test_fill_does_not_satisfy_body_water`：fill 不 satisfy water，drink 才 satisfy。
+
+### 验证
+- 目标测试：`test_action_learning`、`test_judge_direction`、
+  `test_pending_confirm`、`test_needs_appraisal` 全过。
+- 全量：core **178/178**、aqi2 **190/190**。
+- 真机 raw 复判：`judge("fill hulu", ..., "你将葫芦装满清水。")`
+  → `ok=True/known=True`；`mind._did_text` → `["在未明谷：fill hulu 成功"]`。
+- 反例：`你上一个动作还没有完成。` → `ok=False/known=False`；
+  聊天行里出现同一句 → unknown（只认行首协议回显）。
+- 回滚：单 commit revert。
+
+### 来源
+用户 10-30 14:57“继续去做”；14:46 真机 raw；02 §3（协议固定回显可解析、必须三态）；
+03 §1.1（喝到水才是事实）；M11/M15/M19a/M19b。
+参考：Voyager@55e45a8 `voyager/agents/action.py:133-142`、
+`voyager/prompts/action_template.txt:9-10,20`；
+generative_agents@fe05a71 `scratch.py:44,121,441`。

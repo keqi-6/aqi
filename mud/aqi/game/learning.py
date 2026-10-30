@@ -352,7 +352,8 @@ def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None):
             from aqi.mind import needs as _nd
             for _c in (cmds or []):
                 _l = _c.lower()
-                if _l.startswith("drink") or _l.startswith("fill"):
+                # fill 只装满容器，不等于身体喝到水；口渴只能由 drink/he 满足
+                if _l.startswith("drink") or _l.startswith("he "):
                     _nd.satisfy("water", 0.4)
                 elif _l.startswith("eat"):
                     _nd.satisfy("food", 0.5)

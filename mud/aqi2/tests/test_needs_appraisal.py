@@ -44,6 +44,27 @@ def test_appraisal_outcome_only():
         affect.feel = old
 
 
+def test_fill_does_not_satisfy_body_water():
+    """M19c：fill 成功只装满容器，不能把“口渴”当成已经满足。"""
+    calls = []
+    from aqi.mind import needs
+    old = needs.satisfy
+    needs.satisfy = lambda key, amount=0.6: calls.append((key, amount))
+    try:
+        learning.learn_action_effects(
+            {}, {"hp_num": {}}, {"hp_num": {}}, True,
+            ["fill hulu"], "你将葫芦装满清水。\n> ", progress_ok=True)
+        assert not [x for x in calls if x[0] == "water"], calls
+        calls.clear()
+        learning.learn_action_effects(
+            {}, {"hp_num": {}}, {"hp_num": {}}, True,
+            ["drink hulu"], "你拿起葫芦咕噜噜地喝了几口清水。\n> ", progress_ok=True)
+        assert any(x[0] == "water" for x in calls), calls
+    finally:
+        needs.satisfy = old
+
+
 if __name__ == "__main__":
     test_needs_in_decide_context(); test_appraisal_outcome_only()
+    test_fill_does_not_satisfy_body_water()
     print("needs/appraisal tests ok")
