@@ -5029,3 +5029,30 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 全量 core **178/178**、aqi2 **183/183**；
 - map.json：78→76 条边，空方向边 0；水事实剩 3 条有证据的（尚武堂/酒铺=酒、未明谷=溪水、
   青石桥头=桥下流水），铁匠铺/树林/乱石阵因 fill 从未在此成功且描述无水源而退役。
+
+## 225. CI 修复：干净 checkout 下的默认策略 + 自给自足的测试（2026-10-30 12:40–12:52）
+
+### 现场
+- GitHub Actions `tests` 在 `155c42b` 失败（邮件通知）；
+- 在**干净 checkout**（git archive HEAD）里本地复现：`test_core 175/178`，失败三条：
+  `test_group_style`（读 `mud/bus.jsonl`）、`test_mapview`（读 `mud/map.json`）、
+  `test_policy_broke`（读 `mud/policy.json`）；
+- `.gitignore` 第 2 行 `mud/*.json` → 这些运行态文件从不进仓库；
+- **同一份失败在 c9a9708（我改动之前）也存在** → CI 早已红，不是本次代码引入。
+
+### 根因
+1. 产品级：`policy.aims()` 只读 `mud/policy.json`，干净部署没有它 →
+   返回 `[]` → 口渴/饿/睡/满状态/没钱 五个本能全部不存在（新建机器与这台机器行为不同）；
+2. 测试级：三条测试直接读运行态文件（违反 02 §4“测试默认临时数据”）。
+
+### 改动
+- 新增 `configs/policy.default.json`（5 条：water/food/sleep/full/broke），随仓库发布；
+- `policy._rules()`：先读运行态 `mud/policy.json`，没有再读仓库默认；
+- `test_mapview`：用 fixture 喂一张最小地图（monkeypatch `mapview.load`）；
+- `test_group_style`：在临时 MUD 目录造 6 条公开群消息再 `ingest()`；
+- 新测试 `test_policy_default`（3 条：默认随仓库、缺文件时回退、运行态优先）。
+
+### 验证
+- 本地：core 178/178、aqi2 184/184；
+- 干净 clone 模拟（`git archive HEAD` + 覆盖修复文件，无 `.git`/`data`/`mud/*.json`）：
+  **core 178/178、aqi2 183/183**（与 CI 步骤一致）。

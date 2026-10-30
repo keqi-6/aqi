@@ -7,6 +7,20 @@ from aqi.core.paths import MUD
 import json
 
 PATH = MUD + "/policy.json"
+# 仓库自带的默认策略：`mud/*.json` 是运行态（gitignore），干净部署/CI 里没有 policy.json。
+# 没有它 → aims() 返回空 → 口渴/饿/没钱这些本能全都不存在（CI 抓到的真问题）。
+DEFAULT_PATH = _os.path.join(_os.path.dirname(MUD), "configs", "policy.default.json")
+
+
+def _rules():
+    for p in (PATH, DEFAULT_PATH):
+        try:
+            rules = json.load(open(p, encoding="utf-8"))
+            if isinstance(rules, list) and rules:
+                return rules
+        except Exception:
+            continue
+    return []
 
 def _val(state, drv, key, world=None):
     if key == "broke":
@@ -23,8 +37,9 @@ def _val(state, drv, key, world=None):
     return None
 
 def aims(state, drv, world=None):
-    try: rules = json.load(open(PATH, encoding="utf-8"))
-    except Exception: return []
+    rules = _rules()
+    if not rules:
+        return []
     out = []
     for r in rules:
         ok = True

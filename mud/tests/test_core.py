@@ -1000,8 +1000,16 @@ def test_intentions():
 
 def test_mapview():
     from aqi.mind import mapview
-    t = mapview.text({"location": "集镇小道"})
-    assert "集镇小道" in t and "杂货铺" in t
+    # CI/干净部署里没有运行态 map.json：喂一张最小地图，不依赖本机数据
+    old = mapview.load
+    mapview.load = lambda: {"rooms": {"集镇小道": {"exits": ["west"]},
+                                      "杂货铺": {"exits": ["east"]}},
+                            "edges": {"集镇小道|west": "杂货铺"}}
+    try:
+        t = mapview.text({"location": "集镇小道"})
+        assert "集镇小道" in t and "杂货铺" in t, t
+    finally:
+        mapview.load = old
 
 def test_stuck_need_aware():
     from aqi.mind import explore
@@ -1325,10 +1333,24 @@ def test_context():
     assert sum(c.BLOCKS[n][0] for n in chosen) <= 320
 
 def test_group_style():
+    import json as _json, os as _os, tempfile as _tf, time as _t
     from aqi.social import group_style as gs
-    st = gs.ingest()
-    assert st and st["avg"] > 0 and "people" in st
-    assert "平均" in gs.block()
+    # 不依赖本机 bus.jsonl：造 6 条公开群消息，指向临时 MUD 目录
+    old = gs.MUD
+    d = _tf.mkdtemp(prefix="aqi-style-")
+    now = _t.time()
+    rows = [{"source": "qq", "kind": "in", "visibility": "public", "who": f"u{i % 2}",
+             "text": t, "ts": now - 60} for i, t in enumerate(
+        ["今天好热啊", "这游戏真好玩", "你们在聊什么", "好累啊", "晚饭吃啥", "明天有课吗"])]
+    with open(_os.path.join(d, "bus.jsonl"), "w", encoding="utf-8") as f:
+        f.write("\n".join(_json.dumps(r, ensure_ascii=False) for r in rows))
+    gs.MUD = d
+    try:
+        st = gs.ingest()
+        assert st and st["avg"] > 0 and "people" in st, st
+        assert "平均" in gs.block()
+    finally:
+        gs.MUD = old
 
 def test_qq_policy():
     from aqi.social import qq_policy as P
