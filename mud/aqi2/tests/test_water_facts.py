@@ -147,15 +147,12 @@ def test_both_writers_fill_failure_keeps_fact():
 
 
 def test_notable_ignores_chat_nicknames():
-    """M16/P1-6：HINT 只能从场景行抽，不能把 QQ 昵称 (wxynz)/(jsload) 当命令。"""
+    """A2：TALK/HINT 退役；聊天昵称不再被字面正则写成 notes。"""
     raw = ("【北侠QQ群】桃花岛-王牧野(wxynz)(1205623525): 我要崛起了\n"
            "【谣言】某人: 听说本笨(jsload)在百晓生任务中获得一颗风☆精金!\n"
            "这里有一条小溪(river)，你可以看看(look)。")
     facts = notable.extract(raw, "未明谷")
-    text = " ".join(f["text"] for f in facts)
-    assert "wxynz" not in text, text
-    assert "jsload" not in text, text
-    assert "river" in text or "look" in text, text
+    assert facts == [], facts
 
 
 def test_water_line_prefers_current_room():

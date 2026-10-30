@@ -5471,3 +5471,40 @@ Voyager@55e45a8 `action.py:41`。
 用户 10-30 15:37“确认，继续”；A1.3b 迁移；ledger §1065。
 参考：generative_agents@fe05a71 `associative_memory.py:153-235`（event/thought 分开，
 旧事实不重判）。
+
+## 237. Batch A2：notes 去 TALK/HINT 正则，改 LLM + evidence（2026-10-30 15:48–）
+
+### 现场
+- `notable.TALK`/`HINT` 用正则把屏幕里的对话/括号词直接写成 notes；
+  结果有 `山庄大门：可以用 wjl`、`闲聊说：...` 等噪声。
+- 用户 10-29 08:59/10:43 明确批评“if/正则冒充语义”；A2 要退役。
+
+### 改动
+- `notable.extract`：只保留结构化 `SHOP` 价格行；删除 TALK/HINT。
+- 新增 `notable.observe_notes(raw, room, llm)`：
+  - LLM 只记 NPC 话/提示/货物；
+  - 每条必须带 raw 中逐字出现的 `evidence`；`【】` 聊天行拒绝；
+  - 最多 3 条；LLM 失败返回 []。
+- `notable.save`：写 `meta.room_id`、`meta.evidence`，source=`llm_notes`；
+  货物协议 source=`protocol`。
+- `notable_facts` 插件：只保留 SHOP；出现 `说道/答道/问道/笑道/喊道` 时调用
+  `observe_notes`，不再用 TALK/HINT。
+- 数据清理：旧 notes 中 `可以用 wjl` / `闲聊说` 共 **9 条** active → suspect +
+  `ambiguous`；不批量改正文。
+
+### 验证
+- 新测试 `test_notable_llm.py`（4 条）：evidence 接受；无 evidence 拒绝；
+  聊天行 evidence 拒绝；`extract` 不再写对话/昵称。
+- 更新 `test_notable_ignores_chat_nicknames`、`test_core.test_notable`：
+  TALK 退役，只断言不含对话/昵称。
+- 全量：core **178/178**、aqi2 **195/195**。
+- 真实 LLM：`observe_notes("酒铺...老汉说道...烧刀子...")` 返回两条，
+  evidence 均逐字命中 raw。
+- 未做：旧 notes 中其他昵称（`ooolwlpluto` 等）还没逐条审；
+  旧 facts/events 已标 ambiguous，但未做 `room_id` 回填。
+
+### 来源
+用户 10-30 15:37“确认，继续”；A2；10-29 08:59/10:43“不要 if/正则冒充语义”；
+ledger §228 M16/P1-6。
+参考：generative_agents@fe05a71 `associative_memory.py:153-235`（event/thought 分开，
+证据入库）；Voyager@55e45a8 `action.py:133-142`（固定字段，不隐藏）。

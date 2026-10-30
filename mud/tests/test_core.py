@@ -101,7 +101,8 @@ def test_notable():
     raw = "│烧刀子(Shaodaozi)   │九十文铜板 │\n老汉看了你一眼，说道：对不起。"
     f = notable.extract(raw, "酒铺")
     assert any("烧刀子" in x["text"] for x in f)
-    assert any("对不起" in x["text"] for x in f)
+    # A2：TALK 字面抽取退役；对话走 LLM observe_notes，不在这里写
+    assert not any("对不起" in x["text"] for x in f)
 
 def test_chain():
     from aqi.mind import chain
