@@ -769,8 +769,16 @@ class PersonaLive(Star):
                     _rows_j = [r for r in _bus.recent(600, "qq", n=40)
                                if r.get("conversation_key") == _key_j][-6:]
                     _lines_j = []
+                    try:
+                        from aqi.social import people as _ppl_j
+                    except Exception:
+                        _ppl_j = None
                     for _r in _rows_j:
-                        _who_j = "我" if _r.get("kind") == "out" else (_r.get("who") or "对方")
+                        if _r.get("kind") == "out":
+                            _who_j = "我"
+                        else:
+                            _who_j = (_ppl_j.display(_r.get("who")) if _ppl_j else "") \
+                                or str(_r.get("who") or "对方")
                         _txt_j = str(_r.get("text") or "").strip()
                         if _txt_j:
                             _lines_j.append(f"{_who_j}: {_txt_j[:80]}")

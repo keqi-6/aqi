@@ -4771,3 +4771,36 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
   `selfview_brief` 同步出现「带着…」；
 - `S.recent` 首位变成 11:20 的记忆（当天真实事件），10-28 旧事不再冒充「最近」；
 - 全量测试绿（同上）。
+
+## 213. M4 记忆行用昵称，不写 QQ 号（2026-10-30 11:34–11:37）
+
+### 现场
+- M2 修好写入器后，11:30–11:33 的 6 条 `world=qq` 新记忆里有 3 条写成
+  「1234567890问我身体还能不能动…」；`people.json[1234567890].name = 柯祁.`。
+- 根因：bus 的 `who` 是 sender_id（供 people 查表），capture_intent 直接当人名喂给 judge。
+
+### 改动
+- `aqi/social/people.display(uid)`：有昵称用昵称，没有退回 id（唯一写法来源）；
+- `persona_live.capture_intent` 组装 `_lines_j` 时走 `people.display`；
+- 测试 `test_people_display_name`（3 条，含"不要直接把 who 当人名"的静态断言）。
+- 已写入的 3 条旧记忆不改（不批量改运行态数据）。
+
+### 验证
+- 单测红→绿；全库作用域守卫 0 条；core 178/178 + aqi2 172/172；
+- host md5 `fbd29c19…`；AstrBot 11:36 重启（带 canary env），health 9/9。
+- 真机确认：待下一条真实消息看新记忆的人名。
+
+## 214. 运维记录：重启把 canary 环境变量弄丢（2026-10-30 11:22–11:36）
+
+### 事实
+- 11:22 我第一次重启 AstrBot 时只传了 `TZ`，`AQI_SELFVIEW/AQI_SELFVIEW_GROUPS/
+  AQI_P3_SCREEN/AQI_P3_SCREEN_GROUPS/AQI_SURFACE_SHADOW/AQI_SURFACE_LOG/
+  AQI_SPLIT_OWNER` 全部丢失（旧进程 `/proc/23783/environ` 有，新进程 0 个）；
+- 后果：11:29–11:33 那段真实私聊走的是降级路径（无 SelfView/screen/shadow）；
+  `/tmp/aqi_surface_shadow.jsonl` 从 10:57 起停止增长；
+- 11:23 重启用了 `>` 覆盖 `/tmp/astrbot.log`，11:29–11:33 的诊断日志被截断丢失。
+
+### 处理
+- 11:36 用完整 7 个 flag 重启（pid 10454 已核到 7 个 AQI_*），日志改 `>>` 追加；
+- 这些 flag 在仓库里没有定义处（grep 只找到读取方）→ 下次任何重启仍会静默丢失，
+  需要落成可执行配置（`configs/persona.env` + boot/panel 读它），待批准。

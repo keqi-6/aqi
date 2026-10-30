@@ -28,6 +28,21 @@ def get(uid):
     return p
 
 
+def display(uid):
+    """对话行/记忆里「谁」的写法：有昵称用昵称，没有退回 id。
+
+    只用昵称，不拿真名（用户 10-26 23:38；03 §4）。bus 的 who 是 sender_id，
+    只用于查表，不能直接当人名写进记忆。
+    """
+    uid = str(uid or "")
+    if not uid:
+        return ""
+    try:
+        p = get(uid) or {}
+    except Exception:
+        p = {}
+    return str(p.get("name") or uid)
+
 
 def add_fact(uid, text, key="", visibility="public", source="", refs=None):
     """给人卡加一条带作用域的事实；人卡全局，fact 不全局。"""
