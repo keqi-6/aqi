@@ -53,9 +53,10 @@ def learn_supply(world, st, before, cmds, allout):
         from aqi.world import places
         places.clear_here(world, "water")
         world["supply_cooldown"] = time.time()
+        # M11：fill 失败只是「这间房不能直接 fill」，不是「没有水源」。
+        # 保留 what/evidence，只把 fill_ok 降级；没有正向事实时才退回 denied。
         try:
-            places.forget("water", loc)
-            places.mark_denied("water", loc, why="fill: 这里没有地方可以装水")
+            places.mark_fill_failed("water", loc, why="fill: 这里没有地方可以装水")
         except Exception:
             pass
         try:

@@ -47,6 +47,11 @@ def _active(kind=None):
             if r["status"] == "active" and r["meta"].get("status") != "denied"]
 
 
+def _usable(kind=None):
+    """规划视角：最近一次 fill 失败的地点不算可用（但事实仍在 entries() 里）。"""
+    return [r for r in _active(kind) if (r["meta"] or {}).get("fill_ok", True) is not False]
+
+
 def _desc(kind, meta):
     how = str(meta.get("how") or "")
     what = str(meta.get("what") or "")
@@ -71,7 +76,7 @@ def _desc(kind, meta):
 def load():
     """兼容旧 API：返回 {kind: [room, ...]}，从记忆里现算。"""
     d = {k: [] for k in KINDS}
-    for r in _active():
+    for r in _usable():
         k = r["kind"].split(":", 1)[1]
         if k in d and r["room"] not in d[k]:
             d[k].append(r["room"])
@@ -84,6 +89,7 @@ def save(_d):
 
 
 def learn(kind, room, source="observed", conf=0.7, evidence="", extra=None):
+    """记一条地点事实；**合并**而不是重建，事实只会越来越具体。"""
     if not kind or not room:
         return False
     room = str(room)
@@ -93,16 +99,66 @@ def learn(kind, room, source="observed", conf=0.7, evidence="", extra=None):
         for k, v in extra.items():
             if v is not None:
                 meta[k] = v
-    text = f"{room}：{_desc(kind, meta)}"
     old = next((r for r in _active(kind) if r["room"] == room), None)
     if old:
-        facade.update(old["id"], text=text, meta=meta,
+        # M11：新调用没给的字段（what/how/evidence）保留旧值，避免“后来的一次
+        # 粗粒度 confirmed”把“溪水 + 原文证据”抹掉；来源取更强的那个。
+        merged = dict(old["meta"] or {})
+        for k, v in meta.items():
+            if v in (None, ""):
+                continue
+            if k == "evidence" and not v:
+                continue
+            merged[k] = v
+        for k in ("what", "how", "needs_money", "evidence"):
+            if not merged.get(k) and (old["meta"] or {}).get(k):
+                merged[k] = old["meta"][k]
+        if source == "confirmed":
+            # 这次真的 fill 成功了：把上一次的失败标记清掉（否则规划永远绕开）
+            merged["fill_ok"] = True
+            merged.pop("fill_why", None)
+        src = old.get("source") or "observed"
+        if _RANK.get(source or "observed", 0) >= _RANK.get(src, 0):
+            src = source or src
+        else:
+            merged["source"] = old["meta"].get("source") or src
+        text = f"{room}：{_desc(kind, merged)}"
+        facade.update(old["id"], text=text, meta=merged,
                       conf=max(float(old.get("conf") or 0), float(conf or 0.7)),
-                      source=source or old.get("source") or "observed")
+                      source=src)
         return True
+    text = f"{room}：{_desc(kind, meta)}"
     facade.remember_fact(text, world="mud", source=source or "observed", subject=room,
                          predicate=kind, kind=PREFIX + kind, meta=meta,
                          conf=conf or 0.7, importance=0.6)
+    return True
+
+
+def entries(kind):
+    """某个 kind 的全部有效地点事实（带 what/how/source/evidence/conf）。"""
+    out = []
+    for r in _active(kind):
+        m = dict(r["meta"] or {})
+        out.append({"id": r["id"], "room": r["room"], "text": r["text"],
+                    "conf": r["conf"], "source": m.get("source") or r["source"],
+                    "evidence": m.get("evidence") or "", "what": m.get("what") or "",
+                    "how": m.get("how") or "", "fill_ok": m.get("fill_ok", True),
+                    "ts": float(m.get("ts") or 0), "meta": m})
+    return out
+
+
+def mark_fill_failed(kind, room, why=""):
+    """fill 失败只说明「这间房不能直接 fill」，**不**把水源事实整条作废。
+
+    没有正向事实时才退回旧的 denied 语义。
+    """
+    rows = [r for r in _active(kind) if r["room"] == str(room)]
+    now = time.time()
+    for r in rows:
+        S.set_meta(r["id"], {"fill_ok": False, "fill_why": str(why)[:120],
+                             "fill_at": now})
+    if not rows:
+        return mark_denied(kind, room, why=why)
     return True
 
 
@@ -148,7 +204,7 @@ def known(kind, last=True):
         return rooms
 
     def _key(r):
-        meta = next((x["meta"] for x in _active(kind) if x["room"] == r), {}) or {}
+        meta = next((x["meta"] for x in _usable(kind) if x["room"] == r), {}) or {}
         return (_RANK.get(meta.get("source"), 0), float(meta.get("ts") or 0))
 
     return max(rooms, key=_key)

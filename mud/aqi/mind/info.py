@@ -64,6 +64,14 @@ def known_water():
     from aqi.world import places
     return places.known("water")
 
+def water_places():
+    """水的地点事实（带 what/how/source/evidence）；给投影用，不再只回房间名。"""
+    try:
+        from aqi.world import places
+        return places.entries("water")
+    except Exception:
+        return []
+
 def known_food():
     from aqi.world import places
     return places.known("food")

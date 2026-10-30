@@ -18,6 +18,47 @@ def _age_s(ts, now):
         return None
 
 
+_WATER_RANK = {"confirmed": 3, "suspect": 2, "observed": 1, "npc": 0}
+
+
+def _water_line(world=None, loc=""):
+    """「水在哪」的唯一投影：亲见/亲手/听说三态分开，缺信息就承认缺。
+
+    M11：以前只回房间名（"记得：未明谷"），what/source 全丢 → 她只能编出
+    「谷里那口井」。现在把 what 和来源一起说出来。
+    """
+    world = world or {}
+    loc = str(loc or "")
+    if world.get("water_here") and world.get("water_here") == loc:
+        return "此处有水源"
+    try:
+        from aqi.mind import info as _info
+        rows = _info.water_places() or []
+    except Exception:
+        rows = []
+    if not rows:
+        # 兼容旧路径（只有房间名、没有 what/来源）：说“记不清”，别给模型留白
+        try:
+            from aqi.mind import info as _info
+            known = _info.known_water()
+        except Exception:
+            known = ""
+        if known:
+            return f"此处无水源；记得：{known}（记不清是什么水源）"
+        return "此处水源未知" if not loc else "此处无水源，也没打听到哪有"
+    best = max(rows, key=lambda r: (_WATER_RANK.get(str(r.get("source") or ""), 0),
+                                    float(r.get("ts") or 0)))
+    room = str(best.get("room") or "")
+    what = str(best.get("what") or "")
+    src = str(best.get("source") or "")
+    if src == "npc":
+        return f"听说{room}有水" + (f"（{what}）" if what else "") + "，我没亲眼见过"
+    label = "亲手试过" if src == "confirmed" else "亲眼看见"
+    if what:
+        return f"此处无水源；记得：{room}有{what}（{label}）"
+    return f"此处无水源；记得：{room}（{label}，记不清是什么水源）"
+
+
 def _fmt_items(items, counts=None):
     """把背包渲染成「名字×N」；数量 1 不写 ×1（不编数量）。"""
     counts = counts or {}
@@ -87,19 +128,7 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
         hulu = str(_h.get("level") or "")
     except Exception:
         pass
-    water_note = ""
-    try:
-        from aqi.mind import info as _info
-        _known = _info.known_water()
-        _here = world.get("water_here")
-        if _here and _here == loc:
-            water_note = "此处有水源"
-        elif _known:
-            water_note = "此处无水源；记得：" + str(_known)[:16]
-        else:
-            water_note = "此处水源未知"
-    except Exception:
-        pass
+    water_note = _water_line(world, loc)
 
     bv = body_view(world, state, now=now)
     view = {
@@ -175,16 +204,7 @@ def tick(world=None, state=None, group=""):
         _hulu = str(_h.get("level") or "")
     except Exception:
         pass
-    _water_note = ""
-    try:
-        from aqi.mind import info as _info
-        _known = _info.known_water()
-        _here = world.get("water_here")
-        if _here and _here == loc: _water_note = "此处有水源"
-        elif _known: _water_note = "此处无水源；记得：" + str(_known)[:16]
-        else: _water_note = "此处水源未知"
-    except Exception:
-        pass
+    _water_note = _water_line(world, loc)
     out["mud"] = {"在": loc, "水": hp.get("water"), "食物": hp.get("food"),
                   "葫芦": _hulu, "水源": _water_note,
                   "任务": _q.get("name", ""),

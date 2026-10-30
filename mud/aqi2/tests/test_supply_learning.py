@@ -38,7 +38,10 @@ def test_fill_no_water_forgets():
     w, r, water = _run("这里没有地方可以装水。\n> ")
     assert r["filled"] is False
     assert w["water_here"] is None
-    assert "未明谷" not in water
+    assert "未明谷" not in water, "fill 失败后规划视角不应再去这个点"
+    # M11：事实不当场作废，只降级 fill_ok（亲见的水源仍在 entries 里）
+    rows = [x for x in places.entries("water") if x["room"] == "未明谷"]
+    assert rows and rows[0].get("fill_ok") is False, rows
     assert w.get("notices")
 
 

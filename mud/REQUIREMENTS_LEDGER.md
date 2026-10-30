@@ -4912,3 +4912,32 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 ### 验证
 - 单测绿；`brief` 真实渲染：`…任务提示：帮武师去铁匠铺…；任务确认：游戏还没说完成；带着：Gang jian×2、Shaodaozi×20…`；
 - 明确不做：不按名字/正则判断「买齐了」，不把任务写成意图（10-28 00:35）。
+
+## 221. M11 水的事实带证据 + 亲见/听说区分（2026-10-30 12:02–12:10）
+
+### 现场
+- store facts **8429** 本来是对的：`未明谷：能装水（溪水）`，
+  `evidence="…一条蜿蜒的小溪(river)"`，`how=fill`，`what=溪水` —— 状态却是 `invalid`；
+- 后来的 fill 失败走了 `forget + mark_denied`，把整条事实判死；重新学回的 **8725**
+  `未明谷：有水` 没有 what/evidence → brief 只剩「记得：未明谷」→ 她编出「谷里那口井」
+  （未明谷只有小溪，井在柳秀山庄园子；已写进记忆 9517/9519 与承诺）；
+- `notable.py` 还在用「水/酒/茶…」×「钱/买卖…」共现写「饮水信息」，现存 24 条噪声。
+
+### 改动
+- `places.learn()` 改**合并**（新调用没给的 what/how/evidence 保留；来源取更强；
+  `confirmed` 会清掉旧的 `fill_ok=false`）；
+- 新增 `places.entries(kind)`（带 what/how/source/evidence/fill_ok/ts）与
+  `places.mark_fill_failed()`：fill 失败只降级 `fill_ok`，不再整条作废；
+  规划视角 `load()/known()` 只取 `fill_ok != false`（不把她再往灌不上水的点带）；
+- `info.water_places()`；`selfstate._water_line()` 统一投影三态：
+  「未明谷有溪水（亲手试过）」「…（亲眼看见）」「听说…有水，我没亲眼见过」
+  「…（亲眼看见，记不清是什么水源）」「此处有水源」「此处水源未知」；
+- `learning.py` 失败分支改调 `mark_fill_failed`；`notable.py` 退役饮水/食物共现规则。
+
+### 验证
+- 新测试 `test_water_facts`（5 条：合并保 what/证据、失败不整条作废、亲见/听说文案、
+  缺 what 时承认记不清、notable 不再产噪声）；
+- `test_supply_learning` 按新政策更新（失败后规划视角排除、但事实仍在 entries）；
+- 全量 core **178/178**、aqi2 **178/178**；
+- 真机只读渲染：`此处无水源；记得：未明谷（亲眼看见，记不清是什么水源）`
+  —— 旧数据没有 what 时明确承认缺口，不再给模型留白编「井」。
