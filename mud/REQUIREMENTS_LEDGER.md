@@ -5155,7 +5155,7 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
   `fill_ok=False` 追加“还没亲手灌成过”，其他房间仍报 best。
 - `places.learn`：新来源更弱时不覆盖已证实的 what/how/evidence（8430 的「桥下流水」
   被一次 observed 的「溪水」覆盖，已按证据恢复）。
-- 数据清理（append-only）：90 条昵称 notes invalid；36 条整句 skills invalid；
+- 数据清理（append-only）：90 条昵称 notes invalid；45 条整句/计划前缀 skills invalid；
   9551/9553 invalid；9625 恢复 active/open；8664 meta.kind 归为 promise。
 - 快照：`data/snapshots/snap-20261030-053049-m16.tar.gz`。
 - 预算重置（用户本轮明确允许）：备份 `/tmp/token_usage.jsonl.bak-m16-reset`，
@@ -5168,7 +5168,7 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
   `test_water_line_prefers_current_room`。
 - 全量：core **178/178**、aqi2 **188/188**。
 - 真机：`commitments.open_items()` 恢复“回去找他（交剑和酒）”“翻这两样东西”；
-  `notes` active 只剩 `look/paizi/path/...` 等场景词；`skills` active 64（新增 1 条合法 buy Gang jian）；
+  `notes` active 只剩 `look/paizi/path/...` 等场景词；`skills` active 55；
   `selfstate` 在未明谷时 `water_here` 为未明谷。
 
 ### 来源

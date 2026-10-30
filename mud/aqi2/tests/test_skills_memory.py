@@ -42,8 +42,14 @@ def test_rejects_short_chinese_plan():
     assert "看看四周" not in _texts(), _texts()
 
 
+def test_rejects_plan_prefixed_command():
+    _mod.on_action({"skills": skills}, {"cmd": "按计划（任务动作）：south"}, "", {}, ok=True)
+    assert "按计划（任务动作）：south" not in _texts(), _texts()
+
+
 if __name__ == "__main__":
     test_rejects_chinese_prose()
     test_accepts_command()
     test_rejects_short_chinese_plan()
+    test_rejects_plan_prefixed_command()
     print("skills memory tests ok")

@@ -11,7 +11,7 @@ def on_action(ctx, action, result, state, room="", ok=True):
         # 分词，中文整句（无空格）会整条写进 skills。
         if "→" in _c or len(_c) > 30:
             return
-        if any(ch in _c for ch in "，。；！？、"):
+        if any(ch in _c for ch in "，。；！？、（）："):
             return
         if len(_c.split()) > 4:
             return
