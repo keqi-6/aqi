@@ -5178,3 +5178,47 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
 commit `1048207` 报告；raw 103398、最后一次 `i`。
 参考：Voyager@55e45a8 `action_template.txt:8-28`（当前 observation）；
 generative_agents@fe05a71 `associative_memory.py:13-32,199-240`（thought/event 分开）。
+
+## 229. M17：R4 两级路由、尚武堂茶水、夜间只读审计（2026-10-30 13:57–）
+
+### 现场
+- R4：M14 只 `mark_candidates()` 26 条，`route._graph()` 仍把 candidate 当普通边；
+  从当铺出发，全图可达 11 个房间，verified-only 只剩 1 个——因为 `当铺|east`
+  仍是 candidate，而 13:45 她实际从山庄大门 **west** 走进当铺；
+  `record_move` 反向边只在不存在时写，不升级已有 candidate。
+- map 生产数据含 `甲/乙/A/B` 四个测试房间；`甲|east`/`乙|west` 为 candidate。
+- 尚武堂 `8428` 无 what/evidence；raw 28958/30145 明确“一壶茶水…直接饮用(drink)”。
+- 夜间链路 `consolidate.py` 只做 events 去重/过期；`hygiene.run()` 无调用者，
+  且 `hygiene.py` 旧 `if __name__` 会在直接执行时跑 `run()`（非 dry-run）。
+
+### 改动
+- `route._graph()` 返回 candidate 集合；`path/steps` 状态加 `used_candidate`，
+  **最多一次 candidate 探路**，不允许连续穿两条猜测边；`reverse` 成本 1。
+- `map.record_move()`：反向边已存在且目标匹配时，把 candidate 升级为
+  `source=reverse, candidate=False`。
+- 地图数据：删 `甲/乙/A/B` 及 `甲|east`/`乙|west`；`当铺|east` 升级为 observed。
+- 尚武堂：`8428` 补 `what=茶水/how=drink/evidence`，文本“尚武堂：能喝茶水”。
+- `hygiene.audit()`：只读输出 status 统计、water 冲突、缺证据水点、9 位数字串、
+  重复文本组；`hygiene.py audit` 只打印 JSON，不写状态；删除旧 `run()` CLI 块。
+- `daemon.sh` 凌晨 3 点链路加 `hygiene.py audit > /tmp/hygiene_audit.json`。
+- 快照：`data/snapshots/snap-20261030-055741-m17.tar.gz`。
+
+### 事故与恢复
+- 首次执行 `hygiene.py audit` 时，旧 `if __name__` 先跑了 `run(dry_run=False)`，
+  误将 27 条 active 标 invalid（dedupe/semantic/provenance）。
+- 已从快照按 id 恢复这 27 条的 `status/supersedes/updated`，保留快照后的新行；
+  active 2069 / invalid 1548 / suspect 4；随后 `audit` 只读验证不再改动。
+
+### 验证
+- 新测试：`test_route_two_level`（一次 candidate/两条拒绝/反向升级/当铺探路）、
+  `test_hygiene_audit`（冲突/缺证据/数字/重复且不改状态）。
+- 既有路由/地图测试：route_observed/priority/gate、map_reverse/edge_hygiene 全过。
+- 全量：core **178/178**、aqi2 **190/190**。
+- 真机：health 9/9；map 25 房间/74 边/23 candidate；尚武堂 `_water_line`
+  =“此处有茶水（亲眼看见）”。
+
+### 来源
+用户 10-30 12:28“确定，去修吧”（R4）；12:03“太多错误记忆”（审计）；
+12:26 尚武堂缺 what；本轮“确认，去做”。
+参考：Voyager@55e45a8 `agents/action.py:36-56`、
+generative_agents@fe05a71 `spatial_memory.py:1-80`、`associative_memory.py:13-32,199-240`。
