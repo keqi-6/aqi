@@ -52,6 +52,17 @@ def known_places(kind):
     except Exception:
         return []
 
+def _reachable(loc, places):
+    """已知地点里，至少有一个从当前房间能规划出路线（不是“名字存在”）。"""
+    if not loc or not places:
+        return False
+    try:
+        from aqi.mind import route
+        return any(route.steps(loc, p) for p in places)
+    except Exception:
+        return False
+
+
 def search_needs(state, world):
     """哪件事"已知的地方解决不了"：只列具体缺的东西。"""
     hp = state.get("hp_num") or {}
@@ -63,7 +74,9 @@ def search_needs(state, world):
     if num(hp, "food") < 150 and world.get("food_here") != loc and not known_places("food"):
         out.append("吃的")
     bed = any(k in loc for k in ("客栈", "厢房", "客房", "旅店"))
-    if (drv.get("困") or 0) > 0.85 and not bed and not known_places("sleep"):
+    _sleep = known_places("sleep")
+    # 已知床但不可达（R4/gate/断路）时仍要探索；“名字存在”不等于能去。
+    if (drv.get("困") or 0) > 0.85 and not bed and not _reachable(loc, _sleep):
         out.append("床")
     return out
 
