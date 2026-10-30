@@ -58,6 +58,20 @@ def test_async_writer_swallows_llm_failure():
     assert len(S.recent("events", 50, world="qq")) == before
 
 
+def test_backfill_can_tag_source_and_meta():
+    """回填要能和日常记忆区分开：source + extra_meta 进库。"""
+    payload = json.dumps({"remember": [
+        {"text": "柯祁昨天说他要去看演唱会", "kind": "person", "importance": 0.5,
+         "why": "他的行程"}]}, ensure_ascii=False)
+    out = judge.reflect_chat(["柯祁.: 明天去上海"], group="private:1234567890", private=True,
+                             llm=_fake(payload, []), source="backfill:bus",
+                             extra_meta={"backfill": True, "observed_at": 1_700_000_000.0})
+    assert out and out[0]["visibility"] == "private", out
+    row = S.get(out[0]["id"])
+    assert row["source"] == "backfill:bus", row["source"]
+    assert row["meta"].get("backfill") is True, row["meta"]
+
+
 def test_default_spawn_returns_a_thread():
     th = judge.reflect_chat_async(["甲: 你好"], llm=_fake('{"remember":[]}', []))
     assert hasattr(th, "join")
@@ -67,5 +81,6 @@ def test_default_spawn_returns_a_thread():
 if __name__ == "__main__":
     test_async_writer_actually_writes()
     test_async_writer_swallows_llm_failure()
+    test_backfill_can_tag_source_and_meta()
     test_default_spawn_returns_a_thread()
     print("qq memory async tests ok")

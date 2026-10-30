@@ -118,3 +118,129 @@ def run(dry_run=False):
 if __name__ == "__main__":
     import json
     print(json.dumps(run(dry_run="--dry" in sys.argv), ensure_ascii=False))
+
+
+# ---------------------------------------------------------------- 修正回填（M12）
+RETIRED_KINDS = ("chat", "饮水信息", "食物信息")
+
+
+def repair(items, dry_run=False, source="repair:mud_raw"):
+    """用证据把记忆改对：新写一条，旧条目 invalid + supersedes 指向新条目。
+
+    items: [{old_id, ns, text, kind, meta, importance, world, source}]
+    幂等：旧条目已经 invalid（被修正过）或新文本已存在 → 跳过。
+    返回 {"repaired", "applied", "new_ids", "skipped"}；dry_run 只统计不写。
+    """
+    stats = {"repaired": 0, "applied": 0, "new_ids": [], "skipped": 0}
+    for it in items or []:
+        try:
+            old_id = int(it.get("old_id") or 0)
+        except Exception:
+            stats["skipped"] += 1
+            continue
+        old = S.get(old_id)
+        if not old or old.get("status") != "active":
+            stats["skipped"] += 1
+            continue
+        text = str(it.get("text") or "").strip()
+        if not text or text == str(old.get("text") or "").strip():
+            stats["skipped"] += 1
+            continue
+        stats["repaired"] += 1
+        if dry_run:
+            continue
+        meta = dict(it.get("meta") or {})
+        meta.setdefault("repaired_from", old_id)
+        meta.setdefault("repaired_at", time.time())
+        newsrc = it.get("source") or source
+        new_id = facade.put(it.get("ns") or old.get("ns") or "events", text,
+                            kind=it.get("kind") or old.get("kind") or "",
+                            meta=meta, source=newsrc,
+                            importance=float(it.get("importance") or 0.7),
+                            world=it.get("world") or old.get("world") or "mud")
+        if not new_id:
+            stats["skipped"] += 1
+            continue
+        if int(new_id) != old_id:
+            c = S._conn()
+            c.execute("UPDATE docs SET supersedes=? WHERE id=?", (int(new_id), old_id))
+            c.commit(); c.close()
+            S.mark_status(old_id, "invalid", "corrected by %d" % int(new_id))
+        stats["applied"] += 1
+        stats["new_ids"].append(int(new_id))
+    return stats
+
+
+def retire_kinds(kinds=RETIRED_KINDS, dry_run=False, reason="retired writer"):
+    """退役已下线写者的产物（chat 流水 / 饮水信息 / 食物信息）。只标状态，不改正文。"""
+    c = S._conn()
+    marks = ",".join("?" * len(kinds))
+    if dry_run:
+        n = c.execute("SELECT count(*) FROM docs WHERE status='active' AND kind IN (%s)" % marks,
+                      list(kinds)).fetchone()[0]
+        c.close()
+        return {"retired": n, "applied": 0}
+    cur = c.execute("UPDATE docs SET status='invalid', updated=? WHERE status='active' AND kind IN (%s)"
+                    % marks, [time.time()] + list(kinds))
+    n = cur.rowcount
+    c.commit(); c.close()
+    return {"retired": int(n), "applied": int(n)}
+
+
+def _place_rows(kind="water"):
+    c = S._conn()
+    rows = c.execute("SELECT id,text,meta,source FROM docs WHERE ns='facts' AND kind=? AND status='active'",
+                     ("place:" + kind,)).fetchall()
+    c.close()
+    out = []
+    for i, t, m, src in rows:
+        try: meta = json.loads(m or "{}")
+        except Exception: meta = {}
+        out.append({"id": i, "text": t, "room": meta.get("room") or str(t).split("：")[0],
+                    "meta": meta, "source": src})
+    return out
+
+
+def resolve_place_contradictions(kind="water", keep=None, dry_run=False):
+    """同一房间多条地点事实 → 只留 canonical，其余 supersedes 到 canonical。"""
+    keep = keep or {}
+    rows = _place_rows(kind)
+    by_room = {}
+    for r in rows:
+        by_room.setdefault(r["room"], []).append(r)
+    stats = {"rooms": 0, "retired": 0, "applied": 0}
+    c = S._conn()
+    for room, items in by_room.items():
+        if len(items) < 2:
+            continue
+        stats["rooms"] += 1
+        canon = keep.get(room)
+        if canon is None:
+            canon = sorted(items, key=lambda r: (_RANK_OF.get(str(r["meta"].get("source") or r["source"]), 0),
+                                                 float(r["meta"].get("ts") or 0)))[-1]["id"]
+        for r in items:
+            if int(r["id"]) == int(canon):
+                continue
+            stats["retired"] += 1
+            if dry_run:
+                continue
+            c.execute("UPDATE docs SET supersedes=? WHERE id=?", (int(canon), int(r["id"])))
+            c.execute("UPDATE docs SET status='invalid', updated=? WHERE id=?", (time.time(), int(r["id"])))
+            stats["applied"] += 1
+    c.commit(); c.close()
+    return stats
+
+
+_RANK_OF = {"confirmed": 3, "suspect": 2, "observed": 1, "npc": 0}
+
+
+def repair_main(argv=None):
+    """CLI：python3 mud/aqi/memory/hygiene.py {audit|apply}"""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    apply_ = "apply" in argv
+    dry = not apply_
+    out = {}
+    out["retire"] = retire_kinds(dry_run=dry)
+    out["places"] = resolve_place_contradictions("water", dry_run=dry)
+    print(json.dumps({"dry_run": dry, **out}, ensure_ascii=False))
+    return out

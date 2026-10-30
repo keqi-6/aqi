@@ -5,6 +5,7 @@
       「…一条蜿蜒的小溪(river)」，却被后面的 fill 失败 forget 成 invalid；
       重新学回的 8725「未明谷：有水」没有 what/evidence → brief 只剩「记得：未明谷」
       → 她编出「谷里那口井」（未明谷只有小溪，井在柳秀山庄园子）。
+      （测试里房间名改成 测试谷A/测试桥B/测试林C，避免和其它用例共用库时互相污染。）
 参考：generative_agents@fe05a71 spatial_memory.py:1-123（房间→物件，按观察长出来）；
       Voyager@55e45a8 agents/action.py:33-60（位置→内容，只有 Invalid 才移除）。
 """
@@ -33,13 +34,13 @@ def _fresh():
 
 def test_learn_keeps_what_and_evidence_when_later_call_has_none():
     _fresh()
-    places.learn("water", "未明谷", source="suspect", conf=0.8,
+    places.learn("water", "测试谷A", source="suspect", conf=0.8,
                  evidence="耳边听到了溪水叮咚的声音，原来不远处有一条蜿蜒的小溪(river)",
                  extra={"how": "fill", "what": "溪水"})
     # 后来一次不带 extra 的 confirmed（fill 成功）不能把「溪水/证据」抹掉
-    places.learn("water", "未明谷", source="confirmed", conf=1.0)
+    places.learn("water", "测试谷A", source="confirmed", conf=1.0)
     got = places.entries("water")
-    row = next(x for x in got if x["room"] == "未明谷")
+    row = next(x for x in got if x["room"] == "测试谷A")
     assert row["what"] == "溪水", row
     assert "小溪" in (row.get("evidence") or ""), row
     assert row["source"] == "confirmed", row          # 更强的来源要保留
@@ -48,32 +49,32 @@ def test_learn_keeps_what_and_evidence_when_later_call_has_none():
 
 def test_fill_failure_does_not_invalidate_the_fact():
     _fresh()
-    places.learn("water", "未明谷", source="suspect", conf=0.8,
+    places.learn("water", "测试谷A", source="suspect", conf=0.8,
                  evidence="小溪(river)", extra={"how": "fill", "what": "溪水"})
-    places.mark_fill_failed("water", "未明谷", why="fill: 这里没有地方可以装水")
-    rows = [x for x in places.entries("water") if x["room"] == "未明谷"]
+    places.mark_fill_failed("water", "测试谷A", why="fill: 这里没有地方可以装水")
+    rows = [x for x in places.entries("water") if x["room"] == "测试谷A"]
     assert rows, "fill 失败不能把整条水的事实作废"
     row = rows[0]
     assert row.get("fill_ok") is False, row
     assert row["what"] == "溪水", row
-    assert row["text"] != "未明谷：不能补水", row["text"]
+    assert row["text"] != "测试谷A：不能补水", row["text"]
 
 
 def test_projection_distinguishes_firsthand_from_hearsay():
     _fresh()
-    places.learn("water", "未明谷", source="confirmed", conf=1.0,
+    places.learn("water", "测试谷A", source="confirmed", conf=1.0,
                  evidence="小溪(river)", extra={"how": "fill", "what": "溪水"})
     presence.cycle_state = lambda *a, **k: {"ok": True, "age_s": 1, "reason": "ok"}
     st = {"location": "酒铺", "look_at": 1_700_000_000.0, "hp_at": 1_700_000_000.0,
           "look_ok": True, "hp_num": {"water": 10, "food": 10}}
     d = selfstate.tick({"last_state": st}, st)
     note = d["mud"]["水源"]
-    assert "未明谷" in note and "溪水" in note, note
+    assert "测试谷A" in note and "溪水" in note, note
     assert "亲手" in note or "亲见" in note or "亲眼" in note, note
 
     # 听说的来源要显式说“没亲眼见过”
     _fresh()
-    places.learn("water", "青石桥头", source="npc", conf=0.6, extra={"how": "fill", "what": "河水"})
+    places.learn("water", "测试桥B", source="npc", conf=0.6, extra={"how": "fill", "what": "河水"})
     d = selfstate.tick({"last_state": st}, st)
     note = d["mud"]["水源"]
     assert "听说" in note and ("没亲眼" in note or "没见过" in note), note
@@ -81,13 +82,13 @@ def test_projection_distinguishes_firsthand_from_hearsay():
 
 def test_projection_admits_gap_when_what_unknown():
     _fresh()
-    places.learn("water", "树林", source="observed", conf=0.7)
+    places.learn("water", "测试林C", source="observed", conf=0.7)
     presence.cycle_state = lambda *a, **k: {"ok": True, "age_s": 1, "reason": "ok"}
     st = {"location": "酒铺", "look_at": 1_700_000_000.0, "hp_at": 1_700_000_000.0,
           "look_ok": True, "hp_num": {"water": 10, "food": 10}}
     d = selfstate.tick({"last_state": st}, st)
     note = d["mud"]["水源"]
-    assert "树林" in note and "记不清" in note, note
+    assert "测试林C" in note and "记不清" in note, note
 
 
 def test_notable_no_longer_writes_water_food_noise():

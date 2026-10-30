@@ -116,7 +116,8 @@ CHAT_SYS = """你在帮她回忆刚才这段群聊/私聊。只根据材料，�
 不记：技术/修复/插件话题、别人之间的闲聊、重复的话、客套。最多 2 条。"""
 
 
-def reflect_chat(lines, group="", private=False, llm=None):
+def reflect_chat(lines, group="", private=False, llm=None,
+                 source="llm.judge", extra_meta=None):
     """群聊/私聊后的记忆判断；可见性由调用方定，不交给 LLM。"""
     text = "\n".join(str(x) for x in (lines or [])[-8:])
     if len(text.strip()) < 10:
@@ -152,14 +153,17 @@ def reflect_chat(lines, group="", private=False, llm=None):
             imp = 0.5
         meta = {"why": str(it.get("why") or "")[:80], "visibility": vis,
                 "group_id": group or None, "judge": "llm"}
+        if extra_meta:
+            meta.update({k: v for k, v in extra_meta.items() if v is not None})
         i = facade.put("events", t, kind=str(it.get("kind") or "event")[:20], meta=meta,
-                  source="llm.judge", importance=imp, world="qq")
+                  source=source, importance=imp, world="qq")
         if i:
             wrote.append({"id": i, "text": t, "importance": imp, "visibility": vis})
     return wrote or []
 
 
-def reflect_chat_async(lines, group="", private=False, llm=None, spawn=None, on_done=None):
+def reflect_chat_async(lines, group="", private=False, llm=None, spawn=None, on_done=None,
+                       source="llm.judge", extra_meta=None):
     """把一次对话后的记忆判断放到后台，不让发送路径等 LLM。
 
     spawn 可注入（测试里同步执行并回传结果）；默认守护线程，返回线程对象。
@@ -170,7 +174,8 @@ def reflect_chat_async(lines, group="", private=False, llm=None, spawn=None, on_
     def _run():
         out = None
         try:
-            out = reflect_chat(lines, group=group, private=private, llm=llm)
+            out = reflect_chat(lines, group=group, private=private, llm=llm,
+                               source=source, extra_meta=extra_meta)
         except Exception:
             out = None
         if on_done is not None:
