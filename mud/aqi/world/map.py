@@ -206,6 +206,85 @@ def record_shop(name, shop):
     except Exception:
         pass
 
+def split_room_identity(m, old, parts):
+    """把一个同名房节点拆成多个带 key 的房间（纯迁移，不猜未给的事实）。
+
+    parts: [{"key","name","desc","exits","edges":{dir:{"to","meta"}}}]
+    返回 (new_map, report)。不写磁盘；调用方决定 dry-run/apply。
+    """
+    out = json.loads(json.dumps(m or {}))
+    oldr = (out.get("rooms") or {}).pop(old, None)
+    if oldr is None:
+        return out, {"ok": False, "reason": "room not found", "old": old}
+    OPP = {"north": "south", "south": "north", "east": "west", "west": "east",
+           "northeast": "southwest", "southwest": "northeast",
+           "northwest": "southeast", "southeast": "northwest",
+           "up": "down", "down": "up"}
+    out.setdefault("edges", {})
+    out.setdefault("edge_meta", {})
+    out.setdefault("blocked", {})
+    # 旧节点自己的边/封路先移除；反向边稍后按 parts 重定向。
+    for k in list(out["edges"]):
+        if str(k).split("|", 1)[0] == old:
+            out["edges"].pop(k, None)
+    for k in list(out["edge_meta"]):
+        if str(k).split("|", 1)[0] == old:
+            out["edge_meta"].pop(k, None)
+    for k in list(out["blocked"]):
+        if str(k).split("|", 1)[0] == old:
+            out["blocked"].pop(k, None)
+
+    rev_targets = {}
+    for p in parts:
+        key = str(p.get("key") or "").strip()
+        if not key:
+            continue
+        room = dict(oldr)
+        room.update({
+            "name": str(p.get("name") or old),
+            "desc": str(p.get("desc") or "")[:200],
+            "exits": list(dict.fromkeys(p.get("exits") or [])),
+            "visits": 0,
+            "items": [],
+            "npcs": [],
+            "shop": [],
+            "identity_migrated": True,
+        })
+        room.pop("last", None)
+        out["rooms"][key] = room
+        for d, spec in ((p.get("edges") or {}) or {}).items():
+            if isinstance(spec, str):
+                spec = {"to": spec}
+            to = str((spec or {}).get("to") or "").strip()
+            if not to:
+                continue
+            ek = f"{key}|{d}"
+            out["edges"][ek] = to
+            meta = (spec or {}).get("meta")
+            if not isinstance(meta, dict):
+                meta = {"source": "migration", "conf": 0.55, "candidate": True}
+            out["edge_meta"][ek] = dict(meta, ts=time.time())
+            rev = f"{to}|{OPP.get(d, '')}"
+            if out["edges"].get(rev) == old:
+                rev_targets.setdefault(rev, []).append(key)
+    for rev, keys in rev_targets.items():
+        uniq = list(dict.fromkeys(keys))
+        out["edges"][rev] = uniq[0]
+        meta = out["edge_meta"].setdefault(rev, {"source": "migration", "conf": 0.55})
+        if len(uniq) > 1:
+            meta["candidate"] = True
+            meta["ambiguous_rooms"] = uniq
+    # 其他房间若还有边指向旧节点，且没有匹配的反向 part，就清掉；
+    # 不能让地图里留一个“指向已删除房间”的假边。
+    orphans = [k for k, v in out["edges"].items() if v == old]
+    for k in orphans:
+        out["edges"].pop(k, None)
+        out["edge_meta"].pop(k, None)
+    return out, {"ok": True, "old": old, "new": [p.get("key") for p in parts],
+                 "rooms": len(out["rooms"]), "edges": len(out["edges"]),
+                 "removed_orphans": orphans}
+
+
 def summary(m, room):
     k = known(m, room)
     parts = []

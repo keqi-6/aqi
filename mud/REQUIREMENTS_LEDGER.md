@@ -5408,3 +5408,37 @@ Voyager@55e45a8 `action.py:41`（position 作 chest key）。
 用户 10-30 15:37“确认，继续”；A1.1/A1.2 契约；
 参考：generative_agents@fe05a71 `spatial_memory.py:17,44-99`；
 Voyager@55e45a8 `action.py:41`。
+
+## 235. Batch A1.3b：拆分生产 map + Observer 绑定 room_key（2026-10-30 15:41–）
+
+### 改动
+- `aqi/world/map.split_room_identity(m, old, parts)`：
+  - 纯迁移函数；拆同名房、重键边、清旧 shop/npcs/items、移除指向旧节点的 orphan 边；
+  - 两个 part 指向同一反向边时标 `candidate/ambiguous_rooms`，不静默选一个。
+- 生产 map 已应用（备份 `/tmp/map.bak-1793346174.json`）：
+  - `集镇小道` → `集镇小道1`（A：北山庄/东杂货/西铁匠/南缓坡）
+    + `集镇小道2`（B：东南酒铺/东北药铺/西杏子林；南/北先 candidate）；
+  - 旧 `集镇小道` 的 shop（铁匠铺污染）清空；旧 npcs/items 清空；
+  - 移除 5 条指向旧节点的 orphan 边；
+  - 修正 `缓坡|north`：旧值 `未明谷`（错误，缓坡描述明说往北是集镇）→
+    `集镇小道2` candidate；`缓坡|climb down -> 未明谷` 保持。
+  - 结果：26 房间 / 71 边；`route`：
+    `集镇小道1 -> 铁匠铺 [west]`、`集镇小道2 -> 酒铺 [southeast]`、
+    `集镇小道1 -> 未明谷 [south 缓坡, climb down]`。
+- `Observer.observe` 末尾调 `worldmap.bind_room`：
+  - 唯一房直接带 `room_key`；
+  - 同名房按 desc/exits 匹配；匹配不到标 `room_ambiguous`，不改 location。
+
+### 验证
+- 新测试 `test_room_split.py`（4 条）：旧房/旧 shop 清除、边重键、orphan 清除、反向歧义标记。
+- `test_observer_merge` 新增：B 描述 → `集镇小道2`。
+- 全量：core **178/178**、aqi2 **194/194**。
+- 真机只读：`bind_room` 用 A/B 历史 look 分别绑到 1/2；
+  map 26 房/71 边；health 9/9。
+- 未做：旧 facts/notes/events 的 room_id 迁移/ambiguous 标记；A2 notes 去正则。
+
+### 来源
+用户 10-30 15:37“确认，继续”；A1.1/A1.2/A1.3a；
+live 15:07 localmap + 两个历史 look；ledger §1065。
+参考：generative_agents@fe05a71 `spatial_memory.py:17,44-99`；
+Voyager@55e45a8 `action.py:41`。

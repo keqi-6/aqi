@@ -22,6 +22,31 @@ def test_observer_merges_hp_num():
         runtime.load, runtime.save = old_load, old_save
 
 
+def test_observer_binds_duplicate_room_key():
+    from aqi.mind import worldmap
+    old_load, old_rt = worldmap.load, runtime.load
+    worldmap.load = lambda: {"rooms": {
+        "集镇小道1": {"name": "集镇小道", "desc": "你到了一行不宽的道路，柳树越来越密。",
+                       "exits": ["north", "east", "south", "west"]},
+        "集镇小道2": {"name": "集镇小道", "desc": "这是个并不繁荣，却显得极为安详的小镇。",
+                       "exits": ["south", "north", "northeast", "southeast", "west"]},
+    }, "edges": {}}
+    runtime.load = lambda k, d=None: {"last_state": {}}
+    try:
+        class DupBody:
+            def snapshot(self, full=None):
+                return {"look_ok": True, "room": "集镇小道", "location": "集镇小道",
+                        "desc": "这是个并不繁荣，却显得极为安详的小镇。",
+                        "exits": ["south", "north", "northeast", "southeast", "west"],
+                        "hp_num": {"water": 0, "food": 0}}
+        st, _ = Observer(DupBody()).observe()
+        assert st["location"] == "集镇小道2", st
+        assert st["room_name"] == "集镇小道", st
+    finally:
+        worldmap.load, runtime.load = old_load, old_rt
+
+
 if __name__ == "__main__":
     test_observer_merges_hp_num()
+    test_observer_binds_duplicate_room_key()
     print("observer merge tests ok")

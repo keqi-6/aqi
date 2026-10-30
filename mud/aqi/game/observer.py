@@ -35,4 +35,11 @@ class Observer:
                 st[_k] = st["hp_num"][_k]
         st["inventory_count"] = len(st.get("inventory") or [])
         st = gstate.validate(st)
+        # A1.3b：同名房用 map 里已存的 desc/exits 绑定 room_key；绑定不了就标 ambiguous。
+        try:
+            from aqi.mind import worldmap
+            _w = runtime.load("world", {}) or {}
+            st = worldmap.bind_room(st, localmap_raw=(_w.get("localmaps_raw") or ""))
+        except Exception:
+            pass
         return st, st.get("raw", "")
