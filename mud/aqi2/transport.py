@@ -159,6 +159,9 @@ class MudCLI:
             self.read_prompt(8)
             self.logged_in = room_in(self.buf)
         if not self.logged_in:
+            # 半开连接不能留：下一次 send() 会在旧会话上等登录提示，甚至把
+            # 账号密码发进已经进游戏的回显。失败就丢弃，下一次走全新 TCP。
+            self._drop("MUD 登录未完成")
             raise RuntimeError("MUD 登录未完成")
 
     def _settle_climb(self, seconds=12):
