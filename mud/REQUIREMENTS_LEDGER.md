@@ -5018,6 +5018,11 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 迁移：删 2 条空方向边（`未明谷|`、`集镇小道|`），27 条 llm/localmaps 边标 `candidate`
   （只标注，不改可用性；两级路由留到单独一轮）。
 
+### 数据回填（有证据，不是编）
+- `last_state.inventory_counts` 按最后一次真实 `i`（raw 103195-103197）回填：
+  `烧刀子×20 / 葫芦×28 / 烤鸡腿(Bone)×11 / 钢剑×3`（Jitui 无 ×N，不写 ×1）；
+- 效果：`带着：Shaodaozi×20、Hulu×28、Bone×11、Jitui、Gang jian×3`。
+
 ### 验证
 - 新测试 4 个文件：`test_per_command_loc`(3+1)、`test_observer_inventory_counts`(3)、
   `test_mind_task_facts`(5)、`test_map_edge_hygiene`(4)；
