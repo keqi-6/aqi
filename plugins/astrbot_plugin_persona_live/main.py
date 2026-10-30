@@ -1,5 +1,5 @@
 """活体人格层：注入近况/心境/长期倾向；并支持一句话让她去江湖走走。"""
-import asyncio, json, os, subprocess, time
+import asyncio, json, os, subprocess, threading, time
 
 from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
@@ -775,9 +775,8 @@ class PersonaLive(Star):
                         if _txt_j:
                             _lines_j.append(f"{_who_j}: {_txt_j[:80]}")
                     from aqi.memory import judge as _mj
-                    threading.Thread(target=_mj.reflect_chat,
-                                     args=(_lines_j, _gid_out, _priv_out),
-                                     daemon=True).start()
+                    # 线程化收在 judge.reflect_chat_async（见 M2）；调用点不再碰 threading
+                    _mj.reflect_chat_async(_lines_j, _gid_out, _priv_out)
                 except Exception:
                     pass
                 try:
@@ -813,7 +812,6 @@ class PersonaLive(Star):
                     pass
             except Exception:
                 pass
-            import threading
             from aqi.mind import objectives as _obj
             threading.Thread(target=_obj.extract, args=(text,), daemon=True).start()
             if __import__("random").random() < 0.2:

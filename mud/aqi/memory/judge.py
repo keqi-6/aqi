@@ -156,3 +156,32 @@ def reflect_chat(lines, group="", private=False, llm=None):
         if i:
             wrote.append({"id": i, "text": t, "importance": imp, "visibility": vis})
     return wrote or []
+
+
+def reflect_chat_async(lines, group="", private=False, llm=None, spawn=None, on_done=None):
+    """把一次对话后的记忆判断放到后台，不让发送路径等 LLM。
+
+    spawn 可注入（测试里同步执行并回传结果）；默认守护线程，返回线程对象。
+    为什么单独立这层：宿主钩子是 awaitable（AstrBot@4.29.3 star_manager.py:1435），
+    阻塞调用必须离开事件循环；而调用点历史上被函数内 `import threading` 遮蔽，
+    整段记忆写入静默失效（persona_live:778/816）。线程化收在这里，调用点只留一行。
+    """
+    def _run():
+        out = None
+        try:
+            out = reflect_chat(lines, group=group, private=private, llm=llm)
+        except Exception:
+            out = None
+        if on_done is not None:
+            try:
+                on_done(out)
+            except Exception:
+                pass
+        return out
+
+    if spawn is not None:
+        return spawn(_run)
+    import threading
+    th = threading.Thread(target=_run, daemon=True)
+    th.start()
+    return th
