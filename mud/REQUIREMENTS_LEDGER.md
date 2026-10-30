@@ -5249,9 +5249,11 @@ generative_agents@fe05a71 `spatial_memory.py:1-80`、`associative_memory.py:13-3
 - 全量：core **178/178**、aqi2 **190/190**。
 - 真机只读：14:46 的 `last_command_results` 三条均 unknown，
   `mind._did_text` / `selfstate._did_line` 均完整列出，不再只显示最后一条。
+- 14:53 自然周期：`selfstate.刚做 = "未明谷：climb up 结果未知；look 成功"`，
+  证明“未知 + 成功”同时可见；`water=112/food=95`，身体恢复。
 - 暴露的下一层问题（不在本提交修）：
   - `fill hulu` raw 明确“你将葫芦装满清水”，`judge` 仍 `known=False`；
-  - `nav.need=water` 的 `first=drink` 实际喝到烧刀子，水仍 0，应 `drink hulu`。
+  - `turn_ok=True/progress_ok=False/turn_unknown=2`，health 仍显示 ok（M19c）。
 
 ### 来源
 用户 10-30 14:42“先把已经确定的一个个慢慢去做”；
@@ -5287,8 +5289,9 @@ generative_agents@fe05a71 `associative_memory.py:153-235`、`scratch.py:44,121,4
 - 真机只读（14:50，未明谷，hulu=满）：
   `navigation.advise` 返回 `first="drink hulu"`；
   `habits.best` 返回 `{"cmd":"drink hulu","strength":1.0}`。
-- 下一轮自然跑轮待观察：应 `drink hulu`，水从 0 上升；若仍裸 `drink`，
-  再查 plan 生成而不是改 `drink` 全局语义。
+- 14:52–14:53 自然周期：`drink hulu → eat ye guo → drink hulu`、
+  `drink hulu → drink hulu → look path`；`water 0 → 112`，`food 0 → 95`，
+  `selfstate.葫芦=满`、`身体可用=True`。M19b 真机生效。
 
 ### 来源
 用户 10-30 14:42“先把已经确定的一个个慢慢去做”；
