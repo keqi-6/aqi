@@ -5329,6 +5329,10 @@ generative_agents@fe05a71 `scratch.py:44,121,441`（当前 `currently/act_descri
 - 全量：core **178/178**、aqi2 **190/190**。
 - 真机 raw 复判：`judge("fill hulu", ..., "你将葫芦装满清水。")`
   → `ok=True/known=True`；`mind._did_text` → `["在未明谷：fill hulu 成功"]`。
+- 15:03 自然周期：`last_command_results` = `north 成功` + `fill hulu 成功`；
+  `turn_ok=True/progress_ok=True/turn_unknown=0`；
+  `selfstate.刚做 = "未明谷：north 成功；未明谷：fill hulu 成功"`；
+  `water=107/food=160`。M19c 真机生效。
 - 反例：`你上一个动作还没有完成。` → `ok=False/known=False`；
   聊天行里出现同一句 → unknown（只认行首协议回显）。
 - 回滚：单 commit revert。
