@@ -86,6 +86,11 @@ def add(what, to="", when="", source="", meta=None):
                      "source": str(source)[:60], "ts": time.time(),
                      "status": "open", "meta": dict(meta or {})}
     I.save([it])
+    try:
+        import wake
+        wake.request("promise:" + str(it.get("id") or ""), priority=True)
+    except Exception:
+        pass
     return _as_commitment(it)
 
 

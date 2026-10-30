@@ -11,12 +11,18 @@ import time
 
 PATH = os.environ.get("AQI_WAKE") or "/tmp/aqi_wake"
 THROTTLE = 300
+PRIORITY_THROTTLE = 30
 
 
-def request(reason=""):
+def request(reason="", priority=False):
+    """写唤醒请求；priority 请求不会被普通 qq/mud 请求覆盖。"""
     try:
+        cur = peek()
+        if cur.get("priority") and not priority:
+            return False
         with open(PATH, "w", encoding="utf-8") as f:
-            json.dump({"ts": time.time(), "reason": str(reason)[:40]}, f)
+            json.dump({"ts": time.time(), "reason": str(reason)[:40],
+                       "priority": bool(priority)}, f)
         return True
     except Exception:
         return False
@@ -31,12 +37,14 @@ def peek():
 
 
 def consume(last_cycle_ts=None, now=None):
-    """取走唤醒请求；距上一轮不足 THROTTLE 秒则保留，返回 False。"""
+    """取走唤醒请求；普通 300 秒、priority 30 秒内保留并返回 False。"""
     now = time.time() if now is None else now
-    if not peek():
+    d = peek()
+    if not d:
         return False
+    throttle = PRIORITY_THROTTLE if d.get("priority") else THROTTLE
     try:
-        if last_cycle_ts and now - float(last_cycle_ts) < THROTTLE:
+        if last_cycle_ts and now - float(last_cycle_ts) < throttle:
             return False
     except Exception:
         pass
