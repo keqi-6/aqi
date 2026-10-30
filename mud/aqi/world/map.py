@@ -148,6 +148,14 @@ def record_move(m, frm, direction, to, ok=True):
         if rk and rk not in m["edges"] and rk not in m.setdefault("blocked", {}):
             m["edges"][rk] = frm
             m["edge_meta"][rk] = {"source": "reverse", "conf": 0.8, "ts": time.time()}
+        elif rk and m["edges"].get(rk) == frm:
+            # M17/R4：反向边已存在但只是猜测（candidate）时，这次反向走过
+            # 就把它升级为 reverse/verified，否则 verified-only 会把她困死。
+            em = m.setdefault("edge_meta", {}).setdefault(rk, {})
+            if em.get("candidate"):
+                em.update({"candidate": False, "source": "reverse",
+                           "conf": max(float(em.get("conf") or 0.55), 0.8),
+                           "ts": time.time(), "upgraded_at": time.time()})
     else:
         m["blocked"][f"{frm}|{direction}"] = time.strftime("%m-%d %H:%M")
     return m
