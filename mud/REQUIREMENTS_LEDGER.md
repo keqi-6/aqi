@@ -5150,7 +5150,7 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
   `commitments._as_commitment`：intent 非 active 时不再显示 open；
   `commitments._intents`：有 `promise` 子对象的意图都算承诺（8664 kind=other 也能显示）。
 - `notable.extract`：HINT 只跑非 `【…】` 的场景行，QQ 群聊/谣言行不抽提示。
-- `skills_memory`：拒绝 `，。；！？、`、长度 >30 或 >4 词的整句，只收命令。
+- `skills_memory`：拒绝 `，。；！？、`、长度 >30、>4 词或中文首词的整句，只收命令。
 - `selfstate._water_line`：先匹配当前房间；当前房间有溪/桥时输出“此处有…”，
   `fill_ok=False` 追加“还没亲手灌成过”，其他房间仍报 best。
 - 数据清理（append-only）：90 条昵称 notes invalid；36 条整句 skills invalid；

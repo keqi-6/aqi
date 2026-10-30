@@ -37,7 +37,13 @@ def test_accepts_command():
     assert "look river" in _texts(), _texts()
 
 
+def test_rejects_short_chinese_plan():
+    _mod.on_action({"skills": skills}, {"cmd": "看看四周"}, "", {}, ok=True)
+    assert "看看四周" not in _texts(), _texts()
+
+
 if __name__ == "__main__":
     test_rejects_chinese_prose()
     test_accepts_command()
+    test_rejects_short_chinese_plan()
     print("skills memory tests ok")
