@@ -9,17 +9,9 @@ def learn_results(world, results, loc):
     for r in (results or []):
         cmd = str(r.get("cmd") or "").lower()
         raw = str(r.get("raw") or "")
-        if cmd.startswith("fill"):
-            if "没有地方可以装水" in raw:
-                places.clear_here(world, "water")
-                places.forget("water", loc)
-                places.mark_denied("water", loc, why="fill: 这里没有地方可以装水")
-                world["supply_cooldown"] = time.time()
-                out["fill"] = "not_water"
-            elif "装满清水" in raw or "灌满" in raw:
-                places.set_here(world, "water", loc)
-                places.learn("water", loc, source="confirmed", conf=1.0)
-                out["fill"] = "water"
+        # M15/P0-1：water 的单一写者是 learning.learn_supply。这里不再
+        # 处理 fill：旧实现会在失败时 forget 整条事实，把「溪水 + 证据」误杀
+        # （raw 104314，酒铺 fill 失败 → facts 8432 invalid）。
         if cmd.startswith("sleep"):
             if "一觉醒来" in raw:
                 places.set_here(world, "sleep", loc)

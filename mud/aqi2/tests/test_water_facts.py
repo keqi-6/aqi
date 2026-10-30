@@ -98,10 +98,48 @@ def test_notable_no_longer_writes_water_food_noise():
     assert "饮水信息" not in kinds and "食物信息" not in kinds, kinds
 
 
+
+def test_feedback_learning_fill_failure_does_not_invalidate_the_fact():
+    """P0-1：feedback_learning 也是 water 写者，fill 失败不能整条 forget。
+
+    来源：用户 10-30 12:03「太多错误记忆」；上一轮 M11 只改了 learning.py。
+    现场 raw 104314：酒铺 fill hulu -> 「这里没有地方可以装水。」
+    """
+    _fresh()
+    places.learn("water", "测试谷A", source="confirmed", conf=1.0,
+                 evidence="小溪(river)", extra={"how": "fill", "what": "溪水"})
+    from aqi.game.feedback_learning import learn_results
+    learn_results({}, [{"cmd": "fill hulu", "raw": "这里没有地方可以装水。"}], "测试谷A")
+    rows = [x for x in places.entries("water") if x["room"] == "测试谷A"]
+    assert rows, "feedback_learning 不能把整条水事实作废"
+    assert rows[0]["what"] == "溪水", rows
+
+
+def test_both_writers_fill_failure_keeps_fact():
+    """生产顺序：learn_supply 先 mark_fill_failed，feedback_learning 后跑。
+
+    旧 feedback_learning 的 forget 会覆盖前者（raw 104314 的真实顺序）。
+    """
+    _fresh()
+    places.learn("water", "测试谷A", source="confirmed", conf=1.0,
+                 evidence="小溪(river)", extra={"how": "fill", "what": "溪水"})
+    from aqi.game.learning import learn_supply
+    from aqi.game.feedback_learning import learn_results
+    learn_supply({}, {"location": "测试谷A", "inventory": ["Hulu"]},
+                 {"location": "测试谷A"}, ["fill hulu"],
+                 "这里没有地方可以装水。\n")
+    learn_results({}, [{"cmd": "fill hulu", "raw": "这里没有地方可以装水。"}], "测试谷A")
+    rows = [x for x in places.entries("water") if x["room"] == "测试谷A"]
+    assert rows and rows[0]["what"] == "溪水", rows
+    assert rows[0]["fill_ok"] is False, rows
+
+
 if __name__ == "__main__":
     test_learn_keeps_what_and_evidence_when_later_call_has_none()
     test_fill_failure_does_not_invalidate_the_fact()
     test_projection_distinguishes_firsthand_from_hearsay()
     test_projection_admits_gap_when_what_unknown()
     test_notable_no_longer_writes_water_food_noise()
+    test_feedback_learning_fill_failure_does_not_invalidate_the_fact()
+    test_both_writers_fill_failure_keeps_fact()
     print("water fact tests ok")

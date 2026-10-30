@@ -808,8 +808,10 @@ def test_feedback_learning():
     _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
     try:
         w = {}
+        # M15/P0-1：fill 由 learning.learn_supply 单写；feedback_learning 不再
+        # 处理 fill（旧实现会把整条 water 事实 forget）。
         out = learn_results(w, [{"cmd": "fill hulu", "raw": "这里没有地方可以装水。"}], "厅")
-        assert out["fill"] == "not_water" and w["water_here"] is None
+        assert "fill" not in out and w.get("water_here") is None
         out = learn_results(w, [{"cmd": "sleep", "raw": "你一觉醒来，精神抖擞。"}], "厅")
         assert out["sleep"] == "ok" and "厅" in places.known("sleep", last=False)
     finally:
