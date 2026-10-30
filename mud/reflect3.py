@@ -34,6 +34,7 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
 - 群里聊程序/插件/记忆修复/接入这些技术话题的，不是你的经历，不要写进 self_facts
 - 你是阿栖，不是"别人游戏里的角色"；不要把自己说成程序或系统
 - self_facts 必须是**从经历里推出来的**（比如"遇到饿会先去摘果子，不慌"），不要复述事件
+- recent 只能复述材料里出现过的动作/地点；材料里没有的 fill/买/走/喝，绝不能写
 - recent 里不要出现"深夜/凌晨/清早"这类时间词，只写发生了什么
 - 没有足够材料就留空，不要编"""
 
@@ -67,6 +68,11 @@ def gather():
     log = w.get("log", [])[-12:]
     if log:
         lines.append("游戏里做的事：" + "；".join(f"{e.get('t')} {e.get('task')}({'成' if e.get('ok') else '败'})" for e in log))
+    _tr = w.get("last_command_results") or []
+    if _tr:
+        lines.append("可引用的动作（只能写这些）: " + "；".join(
+            f"{r.get('cmd')}@{r.get('loc') or '?'}({'成' if r.get('ok') else '败'})"
+            for r in _tr[-8:]))
     qa = w.get("last_qa")
     if qa:
         lines.append("她自问自答：" + "；".join(f"{q}→{a}" for q, a in qa))
@@ -106,6 +112,22 @@ def gather():
         lines.append("她的目标：" + "；".join(f"{o['text']}({o['status']})" for o in ob))
     return "\n".join(lines)
 
+def _persist_self(d, state):
+    """只写自我模型（trait/focal），不把自由叙事 recent 写成 state 事实。
+
+    M15/P0-4：`recent` 是 3-4 句叙事，不是逐命令事实；把它写进 store 的
+    `self:state` 会被 recall 当经历，模型会把没发生的 fill 说成真的
+    （9632「在酒铺把葫芦灌满」，raw 104314 却是 fill 失败）。
+    参考 generative_agents：thought / event 分开，反思不能当 event。
+    """
+    from aqi.core import store as S
+    _facts_main = _self_facts(d)
+    for t, _imp in (_facts_main or [(x, 0.7) for x in (state.get("traits") or [])]):
+        S.put("self", t, kind="trait", importance=_imp)
+    for f in (state.get("focal") or []):
+        S.put("self", f, kind="focal", importance=0.6)
+
+
 def main():
     from aqi.core import runtime
     old = runtime.load("state", {})
@@ -142,17 +164,7 @@ def main():
              "updated": time.strftime("%Y-%m-%d %H:%M")}
     runtime.save("state", state)
     try:
-        from aqi.core import store as S
-        S.put("self", state.get("recent", ""), kind="state",
-              meta={"mood": state.get("mood", ""), "traits": state.get("traits", []),
-                    "source": "reflect3", "refs": [],
-                    "observed_at": time.time()},
-              importance=0.8)
-        _facts_main = _self_facts(d)
-        for t, _imp in (_facts_main or [(x, 0.7) for x in (state.get("traits") or [])]):
-            S.put("self", t, kind="trait", importance=_imp)
-        for f in (state.get("focal") or []):
-            S.put("self", f, kind="focal", importance=0.6)
+        _persist_self(d, state)
     except Exception:
         pass
     try:
