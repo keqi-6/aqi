@@ -145,23 +145,17 @@ def record_move(m, frm, direction, to, ok=True):
         m["blocked"].pop(k, None)
         rev = OPP.get(str(direction).lower())
         rk = f"{to}|{rev}" if rev else ""
-        if rk and (rk not in m["edges"] or m["edges"].get(rk) == frm):
-            # 反向真实走过：这条反向边已经由行动证实，旧 blocked/stale/
-            # unknown/candidate 都不能继续挡住它。
-            # M17/R4 只处理了 candidate；M20d 补 stale/unknown/blocked，
-            # 否则 `山庄大门|north` 会永久切断上半张图。
-            m.setdefault("blocked", {}).pop(rk, None)
-            if rk not in m["edges"]:
-                m["edges"][rk] = frm
-                m["edge_meta"][rk] = {"source": "reverse", "conf": 0.8, "ts": time.time()}
-            else:
-                em = m.setdefault("edge_meta", {}).setdefault(rk, {})
-                if (em.get("candidate") or em.get("stale")
-                        or str(em.get("source") or "") == "unknown"):
-                    em.pop("stale", None)
-                    em.update({"candidate": False, "source": "reverse",
-                               "conf": max(float(em.get("conf") or 0.55), 0.8),
-                               "ts": time.time(), "upgraded_at": time.time()})
+        if rk and rk not in m["edges"] and rk not in m.setdefault("blocked", {}):
+            m["edges"][rk] = frm
+            m["edge_meta"][rk] = {"source": "reverse", "conf": 0.8, "ts": time.time()}
+        elif rk and m["edges"].get(rk) == frm:
+            # M17/R4：反向边已存在但只是猜测（candidate）时，这次反向走过
+            # 就把它升级为 reverse/verified，否则 verified-only 会把她困死。
+            em = m.setdefault("edge_meta", {}).setdefault(rk, {})
+            if em.get("candidate"):
+                em.update({"candidate": False, "source": "reverse",
+                           "conf": max(float(em.get("conf") or 0.55), 0.8),
+                           "ts": time.time(), "upgraded_at": time.time()})
     else:
         m["blocked"][f"{frm}|{direction}"] = time.strftime("%m-%d %H:%M")
     return m
