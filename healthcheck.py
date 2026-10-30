@@ -124,6 +124,15 @@ try:
 except Exception:
     hb_verdict = "ok" if hb_ok else "failed"
 up_age = daemon_uptime_s()
+
+
+def log_age(path):
+    try:
+        return max(0.0, time.time() - os.path.getmtime(path))
+    except Exception:
+        return None
+
+
 checks = {
     "QQ进程": bool(sh("pgrep -x qq")),
     "QQ登录": bool(login.get("isLogin")),
@@ -136,6 +145,11 @@ checks = {
     "MUD周期": hb_verdict != "failed",
     "模型API": model_ok(),
 }
+# AstrBot 重启时 6185/6199 有 1-3 秒不可用；这段时间不算故障，避免自检误报。
+_ast_proc = bool(sh("pgrep -f 'bin/astrbot ru[n]'"))
+_ast_age = log_age("/tmp/astrbot.log")
+astrbot_starting = bool((not checks["AstrBot"] or not checks["适配器"])
+                        and _ast_proc and _ast_age is not None and _ast_age <= 90)
 disk = sh("df -h / | tail -1").split()
 free_gb = disk[3] if len(disk) > 3 else "?"
 mem = sh("free -m | awk '/Mem:/{print $7}'") or "?"
@@ -145,13 +159,20 @@ errors = {k: v for k, v in {
     "cli": cli_err,
 }.items() if v}
 
-ok = all(checks.values()) or (cli_starting and all(
-    v for k, v in checks.items() if k != "CLI身体"))
+_allowed = set()
+if cli_starting:
+    _allowed.add("CLI身体")
+if astrbot_starting:
+    _allowed.update({"AstrBot", "适配器"})
+ok = all(checks.values()) or (_allowed and all(
+    v for k, v in checks.items() if k not in _allowed))
 status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "time_epoch": time.time(), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
           "cli_pids": cli_pids, "cli_probe": cli_probe, "cli_error": cli_err,
           "cli_starting": bool(cli_starting),
           "cli_start_age_s": (round(cli_start_age, 1) if cli_start_age is not None else None),
+          "astrbot_starting": bool(astrbot_starting),
+          "astrbot_log_age_s": (round(_ast_age, 1) if _ast_age is not None else None),
           "mud_cycle_age_s": hb_age, "mud_cycle_reason": hb_reason,
           "mud_cycle_verdict": hb_verdict, "mud_paused_for_budget": hb_verdict == "paused",
           "daemon_uptime_s": up_age,
@@ -161,6 +182,8 @@ json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1
 print(f"{'检查项':<8} 状态")
 for k, v in checks.items():
     if k == "CLI身体" and cli_starting:
+        mark = "⏳"
+    elif k in ("AstrBot", "适配器") and astrbot_starting:
         mark = "⏳"
     elif k == "MUD周期" and hb_verdict == "paused":
         mark = "⏸ 预算暂停"
