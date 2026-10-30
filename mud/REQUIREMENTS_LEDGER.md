@@ -5167,9 +5167,9 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
   `test_notable_ignores_chat_nicknames`、`test_skills_memory_rejects_prose`、
   `test_water_line_prefers_current_room`。
 - 全量：core **178/178**、aqi2 **188/188**。
-- 真机：`commitments.open_items()` 恢复“回去找他（交剑和酒）”“翻这两样东西”；
-  `notes` active 只剩 `look/paizi/path/...` 等场景词；`skills` active 55；
-  `selfstate` 在未明谷时 `water_here` 为未明谷。
+- 真机 13:45：`selfstate.在=当铺`、`world.last_state=当铺`、
+  `刚做=当铺：look 成功`；`承诺` 恢复“回去找他（交剑和酒）”“翻这两样东西”；
+  `notes` active 153（只剩场景词）；`skills` active 55；`9551/9553` invalid。
 
 ### 来源
 用户本轮“把上份报告里的问题都做了，直到全部解决”；上轮 12:03/12:23/12:34；
