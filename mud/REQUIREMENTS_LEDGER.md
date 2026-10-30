@@ -5153,6 +5153,8 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
 - `skills_memory`：拒绝 `，。；！？、`、长度 >30、>4 词或中文首词的整句，只收命令。
 - `selfstate._water_line`：先匹配当前房间；当前房间有溪/桥时输出“此处有…”，
   `fill_ok=False` 追加“还没亲手灌成过”，其他房间仍报 best。
+- `places.learn`：新来源更弱时不覆盖已证实的 what/how/evidence（8430 的「桥下流水」
+  被一次 observed 的「溪水」覆盖，已按证据恢复）。
 - 数据清理（append-only）：90 条昵称 notes invalid；36 条整句 skills invalid；
   9551/9553 invalid；9625 恢复 active/open；8664 meta.kind 归为 promise。
 - 快照：`data/snapshots/snap-20261030-053049-m16.tar.gz`。

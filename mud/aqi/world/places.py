@@ -104,10 +104,18 @@ def learn(kind, room, source="observed", conf=0.7, evidence="", extra=None):
         # M11：新调用没给的字段（what/how/evidence）保留旧值，避免“后来的一次
         # 粗粒度 confirmed”把“溪水 + 原文证据”抹掉；来源取更强的那个。
         merged = dict(old["meta"] or {})
+        _osrc = str((old["meta"] or {}).get("source") or old.get("source") or "")
+        _new_rank = _RANK.get(source or "observed", 0)
+        _old_rank = _RANK.get(_osrc, 0)
         for k, v in meta.items():
             if v in (None, ""):
                 continue
             if k == "evidence" and not v:
+                continue
+            # M16：新来源更弱时，保留已证实的 what/how/evidence，不能被
+            # 一次 observed 覆盖掉 suspect 的「桥下流水」。
+            if (k in ("what", "how", "needs_money", "evidence")
+                    and merged.get(k) and _new_rank < _old_rank):
                 continue
             merged[k] = v
         for k in ("what", "how", "needs_money", "evidence"):

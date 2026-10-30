@@ -164,6 +164,17 @@ def test_water_line_prefers_current_room():
     assert "此处无水源" not in note, note
 
 
+def test_weaker_source_does_not_overwrite_specific_what():
+    """M16：新来源更弱时，不能把 already-evidenced 的 what 覆盖掉。"""
+    _fresh()
+    places.learn("water", "测试桥B", source="suspect", conf=0.8,
+                 evidence="桥下流水缓缓流过", extra={"how": "fill", "what": "桥下流水"})
+    places.learn("water", "测试桥B", source="observed", conf=0.7,
+                 extra={"what": "溪水"})
+    row = next(x for x in places.entries("water") if x["room"] == "测试桥B")
+    assert row["what"] == "桥下流水", row
+
+
 if __name__ == "__main__":
     test_learn_keeps_what_and_evidence_when_later_call_has_none()
     test_fill_failure_does_not_invalidate_the_fact()
@@ -174,4 +185,5 @@ if __name__ == "__main__":
     test_both_writers_fill_failure_keeps_fact()
     test_notable_ignores_chat_nicknames()
     test_water_line_prefers_current_room()
+    test_weaker_source_does_not_overwrite_specific_what()
     print("water fact tests ok")
