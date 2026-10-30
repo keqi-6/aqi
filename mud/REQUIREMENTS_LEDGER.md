@@ -5123,9 +5123,10 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 新测试：`test_water_facts`（feedback_learning / 两写者顺序）、
   `test_record_state_truth`（_record 传 _tr、传 before、_did_line）、
   `test_reflect3_memory`（不写 self:state）。
-- 全量：core 178/178、aqi2 187/187（待最终复核后更新）。
-- 真机：下一轮 `fill` 失败后 `8429/8432` 仍 active 且 `fill_ok=False`；
-  QQ 问“在干嘛”时 `selfstate.在` 与 `world.last_state` 一致。
+- 全量：core **178/178**、aqi2 **187/187**。
+- 真机（13:22）：`selfstate.在=未明谷`、`刚做=未明谷：north 成功`，
+  与 `world.last_state` / `last_command_results` 一致；
+  `8432` 已恢复 active（`fill_ok=False`），`8951` invalid。
 
 ### 来源
 用户 10-30 12:03“太多错误记忆”、12:23“重新做 M0 找根因”、12:34“翻任务栏/背包”；
