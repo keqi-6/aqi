@@ -4804,3 +4804,22 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 11:36 用完整 7 个 flag 重启（pid 10454 已核到 7 个 AQI_*），日志改 `>>` 追加；
 - 这些 flag 在仓库里没有定义处（grep 只找到读取方）→ 下次任何重启仍会静默丢失，
   需要落成可执行配置（`configs/persona.env` + boot/panel 读它），待批准。
+
+## 215. 测试不再写生产账本（2026-10-30 11:38–11:40）
+
+### 现场
+- 11:21–11:37 出现 4 条 `steps=1 / delta=0` 的 `budget_rounds` 记录，与三次跑全量测试的时刻
+  完全重合；当时找不到调用者（日志里没有对应 cycle）。
+- 根因：`test_cli_body.test_runner_injects_body` 真调 `cli_brain.run(1)`（只替换了 brain.main /
+  service / budget），`_record_batch` 用的是默认 `mud/budget_rounds.jsonl` → 测试写生产账本。
+  违反 02 §4「测试默认临时 AQI_RUNTIME/AQI_DATA，不覆盖生产」。
+
+### 改动
+- 该用例把 `cli_brain._BUDGET_LOG` 指到临时文件，并断言批次账确实写进临时文件
+  （顺带覆盖 `_record_batch` 的接线）。
+
+### 验证
+- 跑全量前 `budget_rounds.jsonl` 399 行，跑完仍 399 行（之前每次 +1/+2）；
+- aqi2 172/172 全过。
+- 已存在的 4 条污染行不改写（append-only 账本 + 不批量改运行态）：11:21:29、11:22:09、
+  11:26:16、11:37:30，均为 steps=1 / delta=0，读账时按本条目排除。

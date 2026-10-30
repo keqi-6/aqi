@@ -100,6 +100,10 @@ def test_runner_injects_body():
     import brain
     old_main, old_body = brain.main, brain.BODY
     old_service, old_budget = cli_brain._service_ok, cli_brain._budget_ok
+    # 测试不得写生产账本：_record_batch 默认写 mud/budget_rounds.jsonl
+    old_blog = cli_brain._BUDGET_LOG
+    blog = os.path.join(tempfile.mkdtemp(prefix="aqi-runlog-"), "budget.jsonl")
+    cli_brain._BUDGET_LOG = blog
     from aqi.core import driver
     old_path = driver.PATH
     driver.PATH = os.path.join(tempfile.mkdtemp(), "driver.lock")
@@ -113,9 +117,15 @@ def test_runner_injects_body():
     try:
         cli_brain.run(1)
         assert isinstance(seen["body"], cli_body.CLIBody)
+        # 批次账要落到临时文件，且不碰生产账本
+        assert os.path.exists(blog), "run() 应写批次账（写到了临时文件）"
+        import json as _json
+        row = _json.loads(open(blog, encoding="utf-8").read().strip().splitlines()[-1])
+        assert row["steps"] == 1 and row["delta_game"] == 0.0, row
     finally:
         brain.main, brain.BODY = old_main, old_body
         cli_brain._service_ok, cli_brain._budget_ok = old_service, old_budget
+        cli_brain._BUDGET_LOG = old_blog
         driver.PATH = old_path
 
 
