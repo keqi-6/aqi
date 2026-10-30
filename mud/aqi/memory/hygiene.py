@@ -3,7 +3,7 @@
 - 低价值旧事件/笔记/计划 → 衰减
 - 不碰 self（人格经历）和 skills（程序记忆）
 """
-import sys, re, time, sqlite3
+import sys, re, time, sqlite3, json
 sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
 from aqi.memory import facade
@@ -114,11 +114,6 @@ def run(dry_run=False):
     stats.update(clean_provenance(dry_run=dry_run))
     stats.update(semantic(dry_run=dry_run))
     return stats
-
-if __name__ == "__main__":
-    import json
-    print(json.dumps(run(dry_run="--dry" in sys.argv), ensure_ascii=False))
-
 
 # ---------------------------------------------------------------- 修正回填（M12）
 # 已下线写者的产物：chat/饮水/食物（旧机械写者），in/out（bus_recovery 导入的逐条流水）。
@@ -233,6 +228,45 @@ def resolve_place_contradictions(kind="water", keep=None, dry_run=False):
     return stats
 
 
+def audit():
+    """只读审计：给夜间链路出报告，不改任何事实。
+
+    M17：先把 deterministic 的冲突/缺证据/数字串/重复统计跑起来；
+    LLM 语义审计以后只作为 suspect 候选，不在这里自动删。
+    """
+    c = S._conn()
+    out = {"status": [], "water_conflicts": [], "water_no_evidence": [],
+           "numeric_active": 0, "duplicate_text_groups": 0,
+           "active_total": 0}
+    for ns, st, n in c.execute(
+            "SELECT ns,status,count(*) FROM docs GROUP BY ns,status ORDER BY ns,status"):
+        out["status"].append({"ns": ns, "status": st, "n": int(n)})
+        if st == "active":
+            out["active_total"] += int(n)
+    rows = c.execute(
+        "SELECT id,text,meta,source FROM docs WHERE ns='facts' AND kind='place:water' AND status='active'").fetchall()
+    by_room = {}
+    for i, t, m, src in rows:
+        try: meta = json.loads(m or "{}")
+        except Exception: meta = {}
+        room = meta.get("room") or str(t).split("：")[0]
+        denied = (meta.get("status") == "denied") or ("不能补水" in str(t))
+        by_room.setdefault(room, {"pos": [], "denied": []})
+        by_room[room]["denied" if denied else "pos"].append(i)
+        if not denied and (not meta.get("what") or not meta.get("evidence")):
+            out["water_no_evidence"].append({"id": i, "room": room, "text": str(t)[:50]})
+    out["water_conflicts"] = sorted(
+        r for r, v in by_room.items() if v["pos"] and v["denied"])
+    out["numeric_active"] = c.execute(
+        "SELECT count(*) FROM docs WHERE status='active' AND text GLOB '*[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]*'"
+    ).fetchone()[0]
+    out["duplicate_text_groups"] = c.execute(
+        "SELECT count(*) FROM (SELECT text FROM docs WHERE status='active' GROUP BY text HAVING count(*)>1)"
+    ).fetchone()[0]
+    c.close()
+    return out
+
+
 _RANK_OF = {"confirmed": 3, "suspect": 2, "observed": 1, "npc": 0}
 
 
@@ -246,3 +280,10 @@ def repair_main(argv=None):
     out["places"] = resolve_place_contradictions("water", dry_run=dry)
     print(json.dumps({"dry_run": dry, **out}, ensure_ascii=False))
     return out
+
+
+if __name__ == "__main__":
+    if "audit" in sys.argv[1:]:
+        print(json.dumps(audit(), ensure_ascii=False, indent=1))
+    else:
+        repair_main()

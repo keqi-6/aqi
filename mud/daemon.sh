@@ -51,6 +51,8 @@ while true; do
   D=$(date +%F)
   if [ "$(date +%H)" -ge 3 ] && [ "$(cat /tmp/consolidate.date 2>/dev/null)" != "$D" ]; then
     python3 ${AQI_ROOT:-/opt/qqbot}/mud/consolidate.py >> /tmp/consolidate.log 2>&1 && echo "$D" > /tmp/consolidate.date
+    # M17：夜间只读审计（冲突/缺证据/数字串/重复），不改任何记忆状态
+    python3 ${AQI_ROOT:-/opt/qqbot}/mud/aqi/memory/hygiene.py audit > /tmp/hygiene_audit.json 2>>/tmp/hygiene_audit.log
     python3 ${AQI_ROOT:-/opt/qqbot}/mud/memory_os.py --commit >> /tmp/memory_os.log 2>&1
     mkdir -p ${AQI_ROOT:-/opt/qqbot}/data/backup
     python3 -c "import sys;sys.path.insert(0,'${AQI_ROOT:-/opt/qqbot}/mud');from aqi.core import store as S;S.export_jsonl('${AQI_ROOT:-/opt/qqbot}/data/backup/store-'+__import__('time').strftime('%Y%m%d')+'.jsonl')"
