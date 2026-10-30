@@ -30,8 +30,19 @@ def decide(now, fails, last_restart_ts, restarts, brain_running, pids):
     return ""
 
 
+def _mud_path():
+    """watchdog.sh 以脚本方式运行时 sys.path[0] 是 aqi/core；这里显式回到 mud。"""
+    p = os.environ.get("AQI_MUD")
+    if p:
+        return os.path.abspath(p)
+    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
 def _pids():
     try:
+        p = _mud_path()
+        if p not in sys.path:
+            sys.path.insert(0, p)
         from aqi.core import procs
         return procs.cli_pids()
     except Exception:
@@ -82,7 +93,12 @@ def main():
     action = decide(now, fails, last, restarts, brain, pids)
     if action:
         cmd = [sys.executable, "/opt/qqbot/mud/svc.py", action, "cli"]
-        subprocess.run(cmd, timeout=60)
+        try:
+            subprocess.run(cmd, timeout=60)
+        except Exception as e:
+            with open("/tmp/watchdog.log", "a") as f:
+                f.write(f"[{time.strftime('%H:%M:%S')}] CLI {action} exec failed: "
+                        f"{type(e).__name__}: {e}\n")
         time.sleep(2)
         after = _pids()
         if after:

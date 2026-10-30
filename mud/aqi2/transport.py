@@ -192,6 +192,11 @@ class MudCLI:
             raw = self.read_prompt(timeout)
             if str(cmd).strip().lower().startswith("climb"):
                 raw = self._settle_climb(12)
+            elif not (PROMPT.search(raw) or "未完继续" in raw or "下一页" in raw):
+                # 读到超时也没有 prompt：命令可能已到达服务器，结果未知。
+                # 标断线、不更新 last_ok_at、绝不自动重放。
+                self._drop(f"timeout: no prompt after {str(cmd)[:40]}")
+                raise BodyDisconnected(self.last_error)
         except BodyDisconnected:
             raise
         except (BrokenPipeError, ConnectionResetError, OSError) as e:

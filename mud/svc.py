@@ -66,6 +66,22 @@ def stop(name):
         except OSError: pass
     time.sleep(1)
 
+
+def _wait_gone(name, timeout=10):
+    """SIGTERM 后确认进程真的退出；不退就按精确 PID SIGKILL，避免双身体。"""
+    end = time.time() + timeout
+    while time.time() < end:
+        if not find(name):
+            return True
+        time.sleep(0.2)
+    for pid in find(name):
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    time.sleep(0.5)
+    return not find(name)
+
 def health():
     import json, os, time, urllib.request
     now = time.time()
@@ -139,12 +155,44 @@ def last_error(path, n=400):
     return ""
 
 
+def cli_state(pids, alive, start_age_s):
+    """CLI 决策纯函数：0→start；1 且身体死→restart；启动中/活着→不动；>1→人工。"""
+    n = len(pids or [])
+    if n == 0:
+        return "start"
+    if n > 1:
+        return "manual"
+    if start_age_s is not None and start_age_s <= 120:
+        return "starting"
+    return "running" if alive else "restart"
+
+
 def start(name):
     if name == "cli":
         hits = find("cli")
+        alive = False
         if hits:
+            try:
+                from aqi2 import cli as _cli
+                alive = bool(_cli.alive(timeout=3).get("ok"))
+            except Exception:
+                alive = False
+        act = cli_state(hits, alive, start_age(log_path("cli")))
+        if act == "running":
             print("already running:", name, hits)
             return
+        if act == "starting":
+            print("already starting:", name, hits)
+            return
+        if act == "manual":
+            print("multiple cli bodies, refuse to auto-start:", hits)
+            return
+        if act == "restart":
+            print("cli body unavailable, restarting:", hits)
+            stop(name)
+            if not _wait_gone(name):
+                print("stop failed; refuse to start a second body")
+                return
     cmd = SERVICES[name]
     lp = log_path(name)
     with open(lp, "a", encoding="utf-8") as f:
@@ -166,4 +214,4 @@ if __name__ == "__main__":
     elif action == "health": health()
     elif action == "stop": stop(name)
     elif action == "start": start(name)
-    elif action == "restart": stop(name); start(name)
+    elif action == "restart": stop(name); _wait_gone(name); start(name)
