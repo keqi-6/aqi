@@ -5508,3 +5508,43 @@ Voyager@55e45a8 `action.py:41`。
 ledger §228 M16/P1-6。
 参考：generative_agents@fe05a71 `associative_memory.py:153-235`（event/thought 分开，
 证据入库）；Voyager@55e45a8 `action.py:133-142`（固定字段，不隐藏）。
+
+## 238. P0-3：reflect3 的 chapter/self_story 必须有材料证据（2026-10-30 15:55–）
+
+### 现场
+- `reflect3.main` 用 `d.get("chapter") or d.get("title")` 直接写 `chapter`；
+  `narrative.update` 再把它拼成 `self_story`。
+- 14:22 的 `state.recent` 明说“葫芦之前没灌满，试了一回也没成”，
+  但 `chapter` 写“在酒铺里灌满葫芦”；后续 `self_story` 仍带这句。
+- 15:54 新 self_story 又把“第二人格”技术聊天带进叙事。
+- 旧 docs 9764/9765/9789/9806（假 fill）、9842/9843/9861（技术聊天）、9660（假地点）active。
+
+### 改动
+- `reflect3.SYS`：新增 `chapter` / `chapter_evidence`；chapter 只能用材料地点/主题，
+  必须给材料原文证据，否则留空。
+- `gather()`：`last_command_results` 附带 raw 片段 + `last_out`，让证据可核验。
+- `reflect3.chapter_ok(chapter, evidence, material)`：
+  - evidence 必须逐字出现在 material；
+  - chapter 点名的已知房间必须也在 material 出现；
+  - 失败则 chapter/self_story 不写。
+- `main`：
+  - 不再用 `title` 当 chapter；
+  - `card_delta.chapter` 未验证时移除；
+  - 只有 `chapter_ok` 才 `card.merge_delta({"chapter":...})` / `narrative.update(chapter)`。
+- 数据清理（备份 `/tmp/store.bak-narr-1793347027.db`）：
+  - 9764/9765/9789/9806/9660 invalid；
+  - 9842/9843/9861 suspect；
+  - 不批量改正文。
+
+### 验证
+- 新测试 `test_reflect3_evidence.py`：真证据接受；地点不符/假证据/短证据拒绝。
+- 全量：core **178/178**、aqi2 **196/196**。
+- 清理后 `narrative.brief()` 不再出现“酒铺里灌满葫芦”，也不再出现“第二人格”；
+  只剩“未明谷灌满葫芦/摸路”等有材料支撑的句子。
+- 未做：下一次真实 reflect3 跑轮待观察（会写 `chapter_evidence`）。
+
+### 来源
+用户 10-30 14:42“先把已经确定的一个个慢慢去做”；P0-3 报告；
+M15/P0-4 ledger §227；02 §3；03 §1.1。
+参考：generative_agents@fe05a71 `associative_memory.py:153-235`（event/thought 分开）；
+Voyager@55e45a8 `action.py:133-142`（固定字段/证据）。

@@ -17,7 +17,9 @@ STATE = MUD + "/state.json"
 
 SYS = """你要给她写一份「这段时间的总结」，材料是她在游戏里和聊天里的真实经历。
 输出 JSON：
-{"title":"一句话概括这段时间",
+{"title":"一句话概括这段时间（只能是主题，不写具体动作）",
+ "chapter":"这一章的主题/地点，不写没证据的具体动作",
+ "chapter_evidence":"chapter 依据的材料原文，必须逐字出现在材料里；没有就空",
  "recent":"3-4 句近况，用她的口吻，别写流水账",
  "mood":"此刻心境，8 个字以内",
  "self_facts":[{"text":"从这些经历里得出的、关于她自己的新认识","importance":0.0-1.0}],最多 2 条，没有就空数组
@@ -35,6 +37,7 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
 - 你是阿栖，不是"别人游戏里的角色"；不要把自己说成程序或系统
 - self_facts 必须是**从经历里推出来的**（比如"遇到饿会先去摘果子，不慌"），不要复述事件
 - recent 只能复述材料里出现过的动作/地点；材料里没有的 fill/买/走/喝，绝不能写
+- chapter/title 也只能用材料里出现过的地点/主题；chapter 必须给 chapter_evidence（材料原文），没有证据就留空
 - recent 里不要出现"深夜/凌晨/清早"这类时间词，只写发生了什么
 - 没有足够材料就留空，不要编"""
 
@@ -72,7 +75,10 @@ def gather():
     if _tr:
         lines.append("可引用的动作（只能写这些）: " + "；".join(
             f"{r.get('cmd')}@{r.get('loc') or '?'}({'成' if r.get('ok') else '败'})"
+            + (f"|{str(r.get('raw') or '')[:80]}" if r.get("raw") else "")
             for r in _tr[-8:]))
+    if w.get("last_out"):
+        lines.append("最后回显：" + str(w.get("last_out"))[:300])
     qa = w.get("last_qa")
     if qa:
         lines.append("她自问自答：" + "；".join(f"{q}→{a}" for q, a in qa))
@@ -128,10 +134,30 @@ def _persist_self(d, state):
         S.put("self", f, kind="focal", importance=0.6)
 
 
+def chapter_ok(chapter, evidence, material):
+    """chapter 只能引用材料里逐字出现的证据；地点也必须在材料里出现。"""
+    ch = str(chapter or "").strip()
+    ev = str(evidence or "").strip()
+    mat = str(material or "")
+    if not ch or len(ev) < 6 or ev not in mat:
+        return False
+    # 保守防串房：chapter 点名的已知房间，必须也出现在材料里。
+    try:
+        from aqi.world import map as _wm
+        rooms = [str(x) for x in ((_wm.load() or {}).get("rooms") or {}) if len(str(x)) >= 2]
+        for room in rooms:
+            if room in ch and room not in mat:
+                return False
+    except Exception:
+        pass
+    return True
+
+
 def main():
     from aqi.core import runtime
     old = runtime.load("state", {})
-    out = llm(gather())
+    material = gather()
+    out = llm(material)
     try:
         d = json.loads(out[out.find("{"):out.rfind("}") + 1])
     except Exception:
@@ -157,8 +183,12 @@ def main():
         pass
     focal = [str(x)[:20] for x in (d.get("focal") or []) if str(x).strip()][:3]
     insights = [i for i in (d.get("insights") or []) if isinstance(i, dict) and i.get("thought")][:3]
+    _chapter = str(d.get("chapter") or "").strip()
+    _chapter_ev = str(d.get("chapter_evidence") or "").strip()
+    _chapter_ok = chapter_ok(_chapter, _chapter_ev, material)
     state = {"recent": d["recent"], "mood": d.get("mood", ""),
-             "chapter": (d.get("chapter") or d.get("title") or "")[:16],
+             "chapter": _chapter[:16] if _chapter_ok else "",
+             "chapter_evidence": _chapter_ev if _chapter_ok else "",
              "traits": traits[-8:], "title": d.get("title", ""),
              "focal": focal, "insights": insights,
              "updated": time.strftime("%Y-%m-%d %H:%M")}
@@ -186,12 +216,15 @@ def main():
         pass
     try:
         from aqi.mind import card as _card
-        _card.merge_delta(d.get("card_delta") or {})
-        if d.get("chapter"): _card.merge_delta({"chapter": d["chapter"]})
+        _cd = dict(d.get("card_delta") or {})
+        _cd.pop("chapter", None)  # 未验证的 chapter 不能借 card_delta 混进来
+        _card.merge_delta(_cd)
+        if _chapter_ok:
+            _card.merge_delta({"chapter": _chapter})
         _card.sync_state()
         try:
             from aqi.mind import narrative as _nar
-            _nar.update(d.get("chapter") or d.get("title") or "", traits, insights,
+            _nar.update(_chapter if _chapter_ok else "", traits, insights,
                         values=d.get("values"))
         except Exception:
             pass
