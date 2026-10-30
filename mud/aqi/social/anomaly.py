@@ -42,5 +42,6 @@ def record(notes):
     return n
 
 if __name__ == "__main__":
-    w = json.load(open(MUD + "/world.json"))
+    from aqi.core.paths import rt
+    w = json.load(open(rt("world.json")))
     print(detect(w, w.get("last_state", {})))

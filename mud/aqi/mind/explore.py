@@ -9,7 +9,8 @@ from aqi.core import runtime
 from aqi.core.num import num
 
 VISITS = "room_visits"
-MAP = os.path.join(os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json")
+from aqi.core.paths import rt
+MAP = rt("map.json")
 
 def load_map():
     try: return json.load(open(MAP, encoding="utf-8"))

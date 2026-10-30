@@ -4,13 +4,14 @@
 import sys, json, collections
 sys.path.insert(0, "/opt/qqbot/mud")
 try:
-    from aqi.core.paths import MUD as _MUD
+    from aqi.core.paths import MUD as _MUD, rt as _rt
 except Exception:
     _MUD = "/opt/qqbot/mud"
+    def _rt(name): return _MUD + "/" + name
 
 def _rows(n=500):
     try:
-        return [json.loads(l) for l in open(_MUD + "/bus.jsonl", encoding="utf-8")][-n:]
+        return [json.loads(l) for l in open(_rt("bus.jsonl"), encoding="utf-8")][-n:]
     except Exception:
         return []
 
@@ -24,7 +25,8 @@ def compute():
     gaps = runtime.load("info_gaps", {})
     seqs = runtime.load("behavior_seqs", {})
     try:
-        rooms = (json.load(open(_MUD + "/map.json", encoding="utf-8")).get("rooms") or {})
+        from aqi.world import map as _wmap
+        rooms = (_wmap.load().get("rooms") or {})
     except Exception:
         rooms = {}
     revives = [r for r in _rows(2000) if r.get("kind") == "revive"]

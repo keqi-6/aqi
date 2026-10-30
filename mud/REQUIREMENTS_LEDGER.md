@@ -5056,3 +5056,33 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 本地：core 178/178、aqi2 184/184；
 - 干净 clone 模拟（`git archive HEAD` + 覆盖修复文件，无 `.git`/`data`/`mud/*.json`）：
   **core 178/178、aqi2 183/183**（与 CI 步骤一致）。
+
+## 226. 运行态路径收口：测试/CI 不再读本机数据（2026-10-30 12:44–12:51）
+
+### 现场
+- 修完三条 CI 失败后，用 `open()` 钩子扫 `test_core` 的 178 个用例，仍有 13 个在读
+  本机运行态：`map.json`（mapview/explore/utility/quest/jq_exp/context/mind_ctx…）、
+  `bus.jsonl`（drives/inner/interview/metrics）、`self.md`（context/mind_ctx）、
+  `policy.json`（policy_broke）；
+- 这些在干净 checkout 里"空着也能过"，在真机上读真实数据 → 环境相关、真假绿混在一起；
+- 根因：同一个事实有多个路径定义——`world/map.PATH` 跟随 AQI_RUNTIME，而
+  `explore.MAP`、`bus.BUS`、`selfmodel.PATH`、`notable.PATH`、`understand`/`npc_ask`
+  各写死 `MUD + "/xxx"`。
+
+### 改动
+- `paths.rt(name)`：运行态路径统一（AQI_RUNTIME 优先，未设退回 mud/）；
+- 迁移到 rt()：`explore.MAP`、`bus.BUS`、`selfmodel.PATH`、`notable.PATH`、
+  `policy.PATH`、`affect.PATH`、`skills.LEGACY`、`body.STATE`、`anomaly`/`chain` 的 world 读取、
+  `behavior_metrics` 的 bus/map；
+- `understand` / `npc_ask` 改成走 `aqi.world.map.load()`（地图唯一读取入口）；
+- `group_style._rows` 改读 `bus.BUS`；
+- `paths` 在**测试进程**（argv 含 `/tests/`）里默认把 AQI_RUNTIME/AQI_DATA 指到临时目录、
+  关嵌入 —— 本地手跑测试也碰不到生产运行态；
+- 新测试 `test_runtime_paths`（3 条：rt 跟随环境、模块里禁止硬编码运行态路径、测试进程自动隔离）。
+
+### 验证
+- 钩子重扫：`test_core` 对 `/opt/qqbot/mud/*.json|jsonl|md|db` 的读取 **0 次**
+  （只剩 tracked 的 `plugins/*/plugin.json` 与 `commonsense.md`）；
+- 本地全量：core 178/178、aqi2 185/185；
+- 与 CI 等价模拟（`git archive HEAD` + 覆盖工作树 17 个改动文件，无 `data/`、无 `mud/*.json`）：
+  **core 178/178、aqi2 185/185**。

@@ -1334,23 +1334,26 @@ def test_context():
 
 def test_group_style():
     import json as _json, os as _os, tempfile as _tf, time as _t
+    import bus as _bus
     from aqi.social import group_style as gs
-    # 不依赖本机 bus.jsonl：造 6 条公开群消息，指向临时 MUD 目录
-    old = gs.MUD
+    # 不依赖本机 bus.jsonl：造 6 条公开群消息，指向临时 bus 文件
+    old = _bus.BUS
     d = _tf.mkdtemp(prefix="aqi-style-")
     now = _t.time()
     rows = [{"source": "qq", "kind": "in", "visibility": "public", "who": f"u{i % 2}",
              "text": t, "ts": now - 60} for i, t in enumerate(
         ["今天好热啊", "这游戏真好玩", "你们在聊什么", "好累啊", "晚饭吃啥", "明天有课吗"])]
-    with open(_os.path.join(d, "bus.jsonl"), "w", encoding="utf-8") as f:
+    p = _os.path.join(d, "bus.jsonl")
+    with open(p, "w", encoding="utf-8") as f:
         f.write("\n".join(_json.dumps(r, ensure_ascii=False) for r in rows))
-    gs.MUD = d
+    _bus.BUS = p
     try:
         st = gs.ingest()
         assert st and st["avg"] > 0 and "people" in st, st
         assert "平均" in gs.block()
     finally:
-        gs.MUD = old
+        _bus.BUS = old
+
 
 def test_qq_policy():
     from aqi.social import qq_policy as P

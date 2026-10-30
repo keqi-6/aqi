@@ -181,7 +181,8 @@ def _context(state, world):
     try:
         import json as _j
         from aqi.core.paths import MUD
-        m = _j.load(open(MUD + "/map.json", encoding="utf-8"))
+        from aqi.world import map as _wmap
+        m = _wmap.load()
         rooms = list((m.get("rooms") or {}).keys())[:40]
     except Exception:
         rooms = []

@@ -16,7 +16,8 @@ from aqi.transport.mud import MudCLI
 LOCK = os.environ.get("AQI_BODY_LOCK") or "/tmp/aqi_body.lock"
 LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
 IN = "/tmp/mud_in.txt"
-STATE = MUD + "/world.json"
+from aqi.core.paths import rt
+STATE = rt("world.json")
 
 def _mark():
     try: return os.path.getsize(LOG)

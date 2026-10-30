@@ -9,7 +9,8 @@ from aqi.core.paths import MUD
 import time
 from aqi.core import runtime
 
-PATH = MUD + "/affect.json"
+from aqi.core.paths import rt
+PATH = rt("affect.json")
 BASE = {"valence": 0.0, "arousal": 0.3}          # 兼容旧字段
 SYS = {"seeking": 0.35, "play": 0.2, "care": 0.2, "panic": 0.1, "fear": 0.1, "rage": 0.0}
 HALF = {"seeking": 30, "play": 20, "care": 120, "panic": 60, "fear": 20, "rage": 30}  # 分钟

@@ -93,6 +93,7 @@ def describe(goal, world):
     return "；".join(parts)
 
 if __name__ == "__main__":
-    w = json.load(open(MUD + "/world.json"))
+    from aqi.core.paths import rt
+    w = json.load(open(rt("world.json")))
     for g in ("food", "water", "money", "sleep"):
         print(g, "->", describe(g, w))

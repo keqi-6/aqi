@@ -6,7 +6,8 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json
 
-PATH = MUD + "/policy.json"
+from aqi.core.paths import rt
+PATH = rt("policy.json")
 # 仓库自带的默认策略：`mud/*.json` 是运行态（gitignore），干净部署/CI 里没有 policy.json。
 # 没有它 → aims() 返回空 → 口渴/饿/没钱这些本能全都不存在（CI 抓到的真问题）。
 DEFAULT_PATH = _os.path.join(_os.path.dirname(MUD), "configs", "policy.default.json")

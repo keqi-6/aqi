@@ -10,7 +10,8 @@ from aqi.memory import facade
 from aqi.memory.action_words import expand
 
 NS = "skills"
-LEGACY = MUD + "/skills.json"
+from aqi.core.paths import rt
+LEGACY = rt("skills.json")
 
 def _all():
     c = sqlite3.connect(S.DB)

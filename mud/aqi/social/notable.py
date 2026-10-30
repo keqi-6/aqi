@@ -6,7 +6,8 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json, os, re
 
-PATH = MUD + "/notes.jsonl"
+from aqi.core.paths import rt
+PATH = rt("notes.jsonl")
 
 SHOP = re.compile(r"([\u4e00-\u9fa5]{1,10})\(([A-Za-z][A-Za-z ]{1,16})\)\s*[│|]\s*([^\n│|]{2,16})")
 TALK = re.compile(r"([\u4e00-\u9fa5]{2,8})[^\n]{0,6}(?:说道|答道|问道|笑道|喊道)[:：]\s*([^\n]{2,80})")

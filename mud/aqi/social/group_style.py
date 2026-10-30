@@ -17,7 +17,8 @@ STOP = set("的了是在我你他她它们这那有和与就不都也还很更�
 def _rows(days=7):
     out = []
     try:
-        for line in open(MUD + "/bus.jsonl", encoding="utf-8"):
+        import bus as _bus_mod
+        for line in open(_bus_mod.BUS, encoding="utf-8"):
             try: r = __import__("json").loads(line)
             except Exception: continue
             if r.get("source") != "qq" or r.get("kind") != "in": continue

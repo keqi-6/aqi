@@ -4,7 +4,8 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import json, os, time, threading, uuid
 
-BUS = MUD + "/bus.jsonl"
+from aqi.core.paths import rt
+BUS = rt("bus.jsonl")
 _lock = threading.Lock()
 
 def conversation_key(group_id="", private=False, peer_id=""):

@@ -36,7 +36,8 @@ def _substantive(text):
     if len(t) < 8: return False
     try:
         import json, os
-        m = json.load(open(os.path.join(os.environ.get("AQI_MUD", "/opt/qqbot/mud"), "map.json"), encoding="utf-8"))
+        from aqi.world import map as _wmap
+        m = _wmap.load()
         rooms = [r for r in (m.get("rooms") or {}) if len(r) >= 2]
     except Exception:
         rooms = []

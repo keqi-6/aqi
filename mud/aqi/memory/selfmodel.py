@@ -8,7 +8,8 @@ _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
 import os
 
-PATH = MUD + "/self.md"
+from aqi.core.paths import rt
+PATH = rt("self.md")
 MAX_CHARS = 2400
 
 HEADER = "# 我自己的本子\n\n（这是阿栖自己写的。她说得对就留着，说错了她会自己划掉。）\n"
