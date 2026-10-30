@@ -88,6 +88,67 @@ def observe_room(localmap_raw, look, known=None, llm=None, timeout=60):
     return got
 
 
+def _norm_room_text(text):
+    return "".join(str(text or "").split())[:160]
+
+
+def bind_room(st, map_data=None, localmap_raw="", llm=None):
+    """把当前 look 绑定到 map 里已有的 room_key。
+
+    唯一候选：直接绑；同名候选：先按 desc/exits 事实匹配，
+    匹配不到才让 LLM 提 key；LLM key 必须在候选里，否则标 ambiguous。
+    不写 map、不调 MUD。
+    """
+    out = dict(st or {})
+    name = str(out.get("location") or out.get("room") or "").strip()
+    if not name:
+        return out
+    m = map_data if map_data is not None else load()
+    cands = {k: r for k, r in ((m or {}).get("rooms") or {}).items()
+             if str((r or {}).get("name") or k) == name}
+    if not cands:
+        return out
+    if len(cands) == 1:
+        key = next(iter(cands))
+        out["room_key"] = key
+        out["room_name"] = name
+        if key != name:
+            out["location"] = key
+        return out
+
+    desc = _norm_room_text(out.get("desc") or out.get("screen") or "")
+    exits = {str(x) for x in (out.get("exits") or []) if str(x).strip()}
+    matches = []
+    for key, r in cands.items():
+        rdesc = _norm_room_text((r or {}).get("desc") or "")
+        rex = {str(x) for x in ((r or {}).get("exits") or [])}
+        if desc and rdesc and (desc in rdesc or rdesc in desc):
+            matches.append(key)
+        elif exits and rex and exits == rex:
+            matches.append(key)
+    if len(matches) == 1:
+        key = matches[0]
+        out["room_key"] = key
+        out["room_name"] = name
+        out["location"] = key
+        return out
+
+    if localmap_raw:
+        obs = observe_room(localmap_raw,
+                           {"room": name, "desc": desc, "exits": sorted(exits)},
+                           known={k: name for k in cands}, llm=llm)
+        for o in obs:
+            if o.get("name") == name and o.get("key") in cands:
+                out["room_key"] = o["key"]
+                out["room_name"] = name
+                out["location"] = o["key"]
+                out["room_evidence"] = o.get("evidence", "")
+                return out
+
+    out["room_ambiguous"] = True
+    return out
+
+
 def see_room(m, name, desc="", exits=None, items=None, npcs=None):
     try:
         from aqi.mind import belief as _b

@@ -5381,3 +5381,30 @@ generative_agents@fe05a71 `scratch.py:44,121,441`。
 15:17“更多实验、程序替 LLM 判断不合理”；15:27“去做吧”。
 参考：generative_agents@fe05a71 `spatial_memory.py:17,44-99`（稳定层级地址）；
 Voyager@55e45a8 `action.py:41`（position 作 chest key）。
+
+## 234. Batch A1.3a：room_key 绑定纯函数（2026-10-30 15:37–）
+
+### 现场
+- A1.1/A1.2 已有候选键和 LLM 契约，但当前 look 仍只带显示名，map/places 无法知道
+  此刻是 `集镇小道1` 还是 `集镇小道2`。
+- 不能直接让 LLM 每次 look 都跑；先用 map 里的 desc/exits 做事实匹配，失败才 LLM。
+
+### 改动
+- `aqi/mind/worldmap.bind_room(st, map_data=None, localmap_raw="", llm=None)`：
+  - 唯一候选：直接 `room_key`；
+  - 同名候选：先按 `look.desc`/`exits` 与 map 房间事实匹配；
+  - 匹配唯一：绑定；
+  - 匹配不到且有 localmap：调 `observe_room`，LLM key 必须在候选里；
+  - 仍不行：`room_ambiguous=True`，不改 location，不猜。
+- 纯函数：不写 map、不调 MUD；生产接入留 A1.3b。
+
+### 验证
+- 新测试 `test_room_binding.py`（6 条）：唯一房、A/B 描述匹配、无匹配不猜、
+  LLM 合法 key、LLM 未知 key 拒绝。
+- 全量：core **178/178**、aqi2 **193/193**。
+- 未接线：`Observer` 尚未调用 `bind_room`；生产 map 尚未拆分 `集镇小道1/2`。
+
+### 来源
+用户 10-30 15:37“确认，继续”；A1.1/A1.2 契约；
+参考：generative_agents@fe05a71 `spatial_memory.py:17,44-99`；
+Voyager@55e45a8 `action.py:41`。
