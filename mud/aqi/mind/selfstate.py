@@ -18,6 +18,19 @@ def _age_s(ts, now):
         return None
 
 
+def _fmt_items(items, counts=None):
+    """把背包渲染成「名字×N」；数量 1 不写 ×1（不编数量）。"""
+    counts = counts or {}
+    out = []
+    for it in list(items or [])[:8]:
+        try:
+            n = int((counts or {}).get(it) or 0)
+        except Exception:
+            n = 0
+        out.append(f"{it}×{n}" if n > 1 else str(it))
+    return out
+
+
 def body_view(world=None, state=None, now=None):
     """身体/场景的唯一新鲜度真相。
 
@@ -93,7 +106,7 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
         "updated": now, "surface": surface,
         "body": {"location": loc, "water": hp.get("water"), "food": hp.get("food"),
                  "hulu": hulu, "water_note": water_note,
-                 "items": list(state.get("inventory") or [])[:8],
+                 "items": _fmt_items(state.get("inventory"), state.get("inventory_counts")),
                  "body_age_min": body_age, "scene_age_min": scene_age,
                  "available": bv["available"], "fresh": bv["fresh"],
                  "source": bv["source"], "look_age_s": bv["look_age_s"],
@@ -179,8 +192,12 @@ def tick(world=None, state=None, group=""):
                   "任务动作": str(_q.get("action") or "")[:40],
                   "刚做": (f"{_last.get('t','')} {str(_last.get('task') or '')[:40]}".strip() if _last else ""),
                   "正想去": (world.get("nav") or {}).get("need", ""),
-                  # M3：背包是 last_state 的既有事实，QQ 侧过去不投影 → 她说「剑还没摸着」
-                  "带着": list(state.get("inventory") or [])[:8]}
+                  # M3/M9：背包是 last_state 的既有事实，数量来自 raw 的 ×N
+                  "带着": _fmt_items(state.get("inventory"), state.get("inventory_counts")),
+                  # M10：任务要求与「游戏是否确认完成」并列，是否达成由模型判断，不写死
+                  "任务要求": str(_q.get("raw") or world.get("jq_hint") or "")[:100]}
+    if _q.get("has_task"):
+        out["mud"]["任务确认"] = "已完成" if _q.get("finished") else "游戏还没说完成"
     _obs = state.get("look_at") or state.get("observed_at") or world.get("last_observed_at")
     if _obs:
         try:
@@ -291,6 +308,9 @@ def brief(surface="qq", group=""):
         if m.get("水源"): _line += f"；水源：{m['水源']}"
         if m.get("任务"): _line += f"；手头任务：{m['任务']}"
         if m.get("任务提示"): _line += f"；任务提示：{m['任务提示']}"
+        if m.get("任务要求") and m.get("任务要求") != m.get("任务提示"):
+            _line += f"；任务要求：{m['任务要求']}"
+        if m.get("任务确认"): _line += f"；任务确认：{m['任务确认']}"
         if m.get("刚做"): _line += f"；刚在游戏里：{m['刚做']}"
         if m.get("正想去"): _line += f"；正想去：{m['正想去']}"
         if m.get("观测"): _line += f"；场景观测：{m['观测']}"

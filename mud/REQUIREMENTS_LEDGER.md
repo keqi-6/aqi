@@ -4875,3 +4875,40 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 今日：游戏 **0.685/0.95**（412 次，只含 MUD），聊天 **0.329**（24 次 = provider 13 + QQ llmcfg），
   合计 1.015，无重复计数；
 - 全量：core 178/178、aqi2 175/175；跑全量前后 `budget_rounds.jsonl` 399 行不变。
+
+## 219. M9 背包数量进「此刻」（2026-10-30 11:56–11:59）
+
+### 现场
+- QQ 11:51 用户问「你背包里有多少东西啊」；她答「烧刀子一壶、葫芦一个、鸡腿一只、…一把钢剑」；
+- raw 真实值（101985–101997）：`烧刀子×20 / 葫芦×28 / 烤鸡腿(Bone)×11 / 烤鸡腿(Jitui) / 钢剑×2`；
+- 根因链：`parse.inventory_counts`（×N）存在 → `inventory_detail` 不挂载 → aqi2 `_merge_last_state`
+  的 "i" 分支只写名单（`inventory_count=len`）→ `last_state` 无数量 → 投影只剩裸名。
+
+### 改动
+- `parse.inventory_detail` 增 `counts`（复用既有 `inventory_counts`，仍单写者）；
+- `persist._merge_last_state` 的 i/inventory 分支落 `inventory_counts`（无 ×N 时清空，避免旧数残留）；
+- `selfstate._fmt_items()`：渲染「名字×N」，数量 1 不写 ×1；`tick`/`build_view`/`brief` 全部走它；
+- 测试 `test_inventory_counts`（解析/落盘/渲染 3 条）。
+
+### 验证
+- 真实 raw 渲染：`['Shaodaozi×20','Hulu×28','Bone×11','Jitui','Gang jian×2']`；
+- 全量 core 178/178、aqi2 177/177；
+- AstrBot 11:59:48 重启加载新投影，health 9/9；下一条 `i` 之后 `last_state.inventory_counts` 会有值。
+
+## 220. M10 任务要求与背包事实并列（2026-10-30 11:56–11:59）
+
+### 现场
+- 11:51 她说「剑在手里了，铁匠铺还没摸到」；实际 08:50 她就在铁匠铺买过（raw 98721 ×1 → 99003 ×2）；
+- 11:52 用户只好提醒「你再看看任务栏？说不定就可以回去交差呢」；
+- `world.quest` 只有 raw/action/tags/finished；`jq` 原始回显也只有任务原句（102387–102388）
+  → 程序没有任何「子项已完成」的事实，她只能自己在两个事实间圆。
+
+### 改动（不做判定，只并列事实）
+- `selfstate.tick` 增 `任务要求`（quest.raw/jq_hint，≤100 字）与 `任务确认`
+  （`已完成` / `游戏还没说完成`，直接来自 quest.finished）；
+- `brief` 与 `qq_context.selfview_brief` 同步渲染这两项，紧挨着「带着：…×N」；
+- 测试 `test_task_facts`（并列/不自作判断/finished 才说已完成 3 条）。
+
+### 验证
+- 单测绿；`brief` 真实渲染：`…任务提示：帮武师去铁匠铺…；任务确认：游戏还没说完成；带着：Gang jian×2、Shaodaozi×20…`；
+- 明确不做：不按名字/正则判断「买齐了」，不把任务写成意图（10-28 00:35）。

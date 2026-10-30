@@ -169,6 +169,13 @@ def inventory_detail(raw):
         if en and en not in items:
             items.append(en)
     out = {"inventory": items}
+    # 数量是背包的一部分（raw 的 ×N）；单写者仍是 inventory_counts，这里只做挂载
+    try:
+        counts = inventory_counts(text)
+    except Exception:
+        counts = {}
+    if counts:
+        out["counts"] = counts
     w = wealth(text)
     if w:
         out["wealth"] = w

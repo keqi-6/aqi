@@ -72,6 +72,10 @@ def _merge_last_state(st, obs):
         if "inventory" in p:
             st["inventory"] = list(p.get("inventory") or [])
             st["inventory_count"] = len(st["inventory"])
+            # 数量一起落盘：raw 的 ×N；没有 ×N 的就是 1，别留上一次的旧数量
+            counts = p.get("counts")
+            st["inventory_counts"] = ({str(k): int(v) for k, v in counts.items()}
+                                      if isinstance(counts, dict) else {})
         if "equipment" in p:
             st["equipment"] = list(p.get("equipment") or [])
         if "carry" in p:

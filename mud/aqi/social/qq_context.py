@@ -181,6 +181,10 @@ def selfview_brief(view=None, d=None):
         bits.append("任务" + str(mud.get("任务")))
     if mud.get("任务提示"):
         bits.append("提示" + str(mud.get("任务提示"))[:60])
+    if mud.get("任务要求") and mud.get("任务要求") != mud.get("任务提示"):
+        bits.append("要求" + str(mud.get("任务要求"))[:80])
+    if mud.get("任务确认"):
+        bits.append("任务状态" + str(mud.get("任务确认")))
     if mud.get("刚做"):
         bits.append("刚做" + str(mud.get("刚做"))[:50])
     # 背包：直接投影 last_state.inventory（单一真相源）；不另外建一份缓存
