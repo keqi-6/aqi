@@ -335,7 +335,9 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         from aqi.mind import selfstate as _ss
         from aqi.social import qq_mind as _qm
-        _ss.tick(world, st, group=_qm.latest_group()); world["self_brief"] = _ss.brief()
+        # M15/P0-3：投影必须用**步后**状态；用 st（步前）会让她在 QQ 里
+        # 说“在缓坡”，身体其实已经走到未明谷。
+        _ss.tick(world, before or st, group=_qm.latest_group()); world["self_brief"] = _ss.brief()
     except Exception:
         world["self_brief"] = ""
     try:
@@ -349,8 +351,9 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         pass
     try:
         from aqi.game.learning import learn_supply
+        # M15/P0-2：turn_results 在 :261 已 pop 成 _tr；这里不能再读 world。
         world["supply_result"] = learn_supply(world, st, before, cmds, allout,
-                                              results=(world.get("turn_results") or []))
+                                              results=(_tr or []))
     except Exception:
         pass
     try:

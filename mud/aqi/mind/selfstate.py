@@ -188,6 +188,27 @@ def build_view(world=None, state=None, group="", surface="mud", now=None):
     return view
 
 
+def _did_line(world):
+    """「刚做」只读逐命令结果；没有结果时才退回旧 log（兼容旧测试/旧数据）。
+
+    M15/P0-3：world.log 是“计划文本 + 批次 ok”，会把失败的 fill 说成刚做成；
+    逐命令 last_command_results 才有 ok/loc。
+    """
+    rows = [r for r in ((world or {}).get("last_command_results") or [])
+            if isinstance(r, dict) and r.get("cmd")]
+    if rows:
+        r = rows[-1]
+        loc = str(r.get("loc") or "")
+        cmd = str(r.get("cmd") or "")
+        ok = bool(r.get("ok"))
+        return (f"{loc}：" if loc else "") + cmd + (" 成功" if ok else " 没成")
+    _log = (world or {}).get("log") or []
+    if _log:
+        last = _log[-1]
+        return f"{last.get('t','')} {str(last.get('task') or '')[:40]}".strip()
+    return ""
+
+
 def tick(world=None, state=None, group=""):
     world = world or {}; state = state or (world.get("last_state") or {})
     loc = state.get("location") or ""
@@ -195,8 +216,6 @@ def tick(world=None, state=None, group=""):
     out = {"updated": time.time()}
     # 游戏界面
     _q = world.get("quest") or {}
-    _log = (world.get("log") or [])
-    _last = _log[-1] if _log else {}
     _hulu = ""
     try:
         from aqi.body import containers as _ct
@@ -210,7 +229,7 @@ def tick(world=None, state=None, group=""):
                   "任务": _q.get("name", ""),
                   "任务提示": str(world.get("jq_hint") or "")[:80],
                   "任务动作": str(_q.get("action") or "")[:40],
-                  "刚做": (f"{_last.get('t','')} {str(_last.get('task') or '')[:40]}".strip() if _last else ""),
+                  "刚做": _did_line(world),
                   "正想去": (world.get("nav") or {}).get("need", ""),
                   # M3/M9：背包是 last_state 的既有事实，数量来自 raw 的 ×N
                   "带着": _fmt_items(state.get("inventory"), state.get("inventory_counts")),
