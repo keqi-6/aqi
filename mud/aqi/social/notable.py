@@ -26,8 +26,13 @@ def extract(raw, room="", npcs=None):
         facts.append({"kind": "货物", "text": f"{room}有{m.group(1)}({m.group(2)})，{price}", "value": 0.85})
     for m in TALK.finditer(raw):
         facts.append({"kind": "对话", "text": f"{m.group(1)}说：{m.group(2)[:60]}", "value": 0.7})
-    for m in HINT.finditer(raw):
-        facts.append({"kind": "提示", "text": f"{room}：可以用 {m.group(1)}", "value": 0.6})
+    # M16/P1-6：HINT 只看场景行。QQ 群聊/谣言行里的 (wxynz)(jsload) 是
+    # 玩家昵称，不是命令；旧实现用全屏正则，把它们写成“房间：可以用 X”。
+    for line in str(raw or "").splitlines():
+        if "【" in line or "】" in line:
+            continue
+        for m in HINT.finditer(line):
+            facts.append({"kind": "提示", "text": f"{room}：可以用 {m.group(1)}", "value": 0.6})
     # M11 退役：原来用「水/酒/茶…」×「钱/买卖…」共现猜「饮水/食物信息」，
     # 存进来的是「酒铺：卖酒老汉…」这类噪声。水的知识统一走 place_sense（LLM
     # 读描述 + 证据必须命中原文）→ places，不再有第二套。

@@ -46,8 +46,25 @@ def _water_line(world=None, loc=""):
         if known:
             return f"此处无水源；记得：{known}（记不清是什么水源）"
         return "此处水源未知" if not loc else "此处无水源，也没打听到哪有"
-    best = max(rows, key=lambda r: (_WATER_RANK.get(str(r.get("source") or ""), 0),
-                                    float(r.get("ts") or 0)))
+    def _rank(r):
+        return (_WATER_RANK.get(str(r.get("source") or ""), 0), float(r.get("ts") or 0))
+
+    # M16/P2-8：先看当前房间。站在溪边/桥头时不能再说“此处无水源”。
+    cur = [r for r in rows if str(r.get("room") or "") == loc]
+    if cur:
+        best = max(cur, key=_rank)
+        what = str(best.get("what") or "")
+        src = str(best.get("source") or "")
+        if src == "npc":
+            return ("听说此处有水" + (f"（{what}）" if what else "")
+                    + "，我没亲眼见过")
+        label = "亲手试过" if src == "confirmed" else "亲眼看见"
+        if what:
+            tail = "" if best.get("fill_ok", True) else "，还没亲手灌成过"
+            return f"此处有{what}（{label}{tail}）"
+        return f"此处有水源（{label}，记不清是什么水源）"
+
+    best = max(rows, key=_rank)
     room = str(best.get("room") or "")
     what = str(best.get("what") or "")
     src = str(best.get("source") or "")

@@ -134,6 +134,36 @@ def test_both_writers_fill_failure_keeps_fact():
     assert rows[0]["fill_ok"] is False, rows
 
 
+def test_notable_ignores_chat_nicknames():
+    """M16/P1-6：HINT 只能从场景行抽，不能把 QQ 昵称 (wxynz)/(jsload) 当命令。"""
+    raw = ("【北侠QQ群】桃花岛-王牧野(wxynz)(1205623525): 我要崛起了\n"
+           "【谣言】某人: 听说本笨(jsload)在百晓生任务中获得一颗风☆精金!\n"
+           "这里有一条小溪(river)，你可以看看(look)。")
+    facts = notable.extract(raw, "未明谷")
+    text = " ".join(f["text"] for f in facts)
+    assert "wxynz" not in text, text
+    assert "jsload" not in text, text
+    assert "river" in text or "look" in text, text
+
+
+def test_water_line_prefers_current_room():
+    """M16/P2-8：站在水源房间时不能说“此处无水源”。"""
+    _fresh()
+    places.learn("water", "测试谷A", source="confirmed", conf=1.0,
+                 evidence="小溪(river)", extra={"how": "fill", "what": "溪水"})
+    note = selfstate._water_line({"water_here": None}, "测试谷A")
+    assert "此处有" in note and "溪水" in note, note
+    assert "此处无水源" not in note, note
+
+    _fresh()
+    places.learn("water", "测试桥B", source="suspect", conf=0.8,
+                 evidence="桥下流水", extra={"how": "fill", "what": "桥下流水"})
+    places.mark_fill_failed("water", "测试桥B", why="fill: 这里没有地方可以装水")
+    note = selfstate._water_line({"water_here": None}, "测试桥B")
+    assert "桥下流水" in note, note
+    assert "此处无水源" not in note, note
+
+
 if __name__ == "__main__":
     test_learn_keeps_what_and_evidence_when_later_call_has_none()
     test_fill_failure_does_not_invalidate_the_fact()
@@ -142,4 +172,6 @@ if __name__ == "__main__":
     test_notable_no_longer_writes_water_food_noise()
     test_feedback_learning_fill_failure_does_not_invalidate_the_fact()
     test_both_writers_fill_failure_keeps_fact()
+    test_notable_ignores_chat_nicknames()
+    test_water_line_prefers_current_room()
     print("water fact tests ok")
