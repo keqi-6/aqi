@@ -164,8 +164,11 @@ def selfview_brief(view=None, d=None):
         bits.append("葫芦" + str(b.get("hulu")))
     if b.get("water_note"):
         bits.append(str(b.get("water_note")))
-    if b.get("fresh") is False:
+    # 位置只看场景 available；水食旧单独说，不能用水食否掉位置。
+    if b.get("available") is False:
         bits.append("位置已旧")
+    elif b.get("stale"):
+        bits.append("水食已旧")
     if view.get("mood"):
         bits.append(str(view.get("mood")))
     plans = view.get("plans") or {}

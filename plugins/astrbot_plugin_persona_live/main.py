@@ -131,7 +131,7 @@ class PersonaLive(Star):
             if not os.path.exists(STATE):
                 return
             d = json.load(open(STATE, encoding="utf-8"))
-            # 位置只能来自 body_view 的 fresh 判定；旧 world 位置不当当前。
+            # 位置看场景 available；水食新鲜度用 fresh/stale，不能互相否掉。
             _where0 = ""
             live_s = ""
             _bv = None
@@ -143,10 +143,10 @@ class PersonaLive(Star):
                 _gid0 = event.get_group_id() or ("private:" + str(event.get_sender_id()))
                 _ss0.tick(_wj, _wj.get("last_state") or {}, group=_gid0)
                 _bv = _ss0.body_view(_wj, _wj.get("last_state") or {}, now=time.time())
-                # 只有 fresh 才允许把 location 当“现在”；stale 只能“最后看到”。
-                _where0 = _bv["location"] if _bv.get("fresh") else ""
+                # 场景仍当前（available）就可以说位置；水食旧不否掉位置。
+                _where0 = _bv["location"] if _bv.get("available") else ""
                 live_s = _ss0.brief("private" if not event.get_group_id() else "qq", _gid0)
-                if not _bv.get("fresh"):
+                if not _bv.get("available"):
                     _seen = _bv.get("location") or "未知"
                     _age = _bv.get("look_age_s")
                     _age_s = "刚刚" if _age is not None and _age < 5 else (

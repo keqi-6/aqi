@@ -280,9 +280,10 @@ def tick(world=None, state=None, group=""):
     out["mud"]["水食旧"] = bool(state.get("hp_throttled") or state.get("hp_pending")
                                or _body_age is None or _body_age >= 10)
     _bv = body_view(world, state, now=time.time())
-    out["mud"]["场景新鲜"] = bool(_bv["fresh"])
+    # 场景新鲜只看 available；水食新鲜是另一个维度（fresh）。
+    out["mud"]["场景新鲜"] = bool(_bv["available"])
     out["mud"]["身体可用"] = bool(_bv["available"])
-    out["mud"]["场景来源"] = _bv["source"]
+    out["mud"]["场景来源"] = "observed" if _bv["available"] else _bv["source"]
     # 能动不能动：预算用尽是规格内暂停，说出来，免得她答应马上起身（M3b）
     try:
         from aqi.core import presence as _pres
