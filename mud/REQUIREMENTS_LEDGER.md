@@ -5166,7 +5166,7 @@ generative_agents@fe05a71 `associative_memory.py:13-32,199-240`、`scratch.py:1-
   `test_water_line_prefers_current_room`。
 - 全量：core **178/178**、aqi2 **188/188**。
 - 真机：`commitments.open_items()` 恢复“回去找他（交剑和酒）”“翻这两样东西”；
-  `notes` active 只剩 `look/paizi/path/...` 等场景词；`skills` active 63；
+  `notes` active 只剩 `look/paizi/path/...` 等场景词；`skills` active 64（新增 1 条合法 buy Gang jian）；
   `selfstate` 在未明谷时 `water_here` 为未明谷。
 
 ### 来源
