@@ -67,6 +67,7 @@ def test_repair_dry_run_changes_nothing():
 def test_retire_noise_kinds():
     facade.put("events", "蓝色大肥鱼说：哈喽", kind="chat", source="qq:in", importance=0.35)
     facade.put("notes", "酒铺：卖酒老汉笑咪咪", kind="饮水信息", importance=0.85)
+    facade.put("events", "午觉都装睡，挺会演", kind="in", source="bus_recovery", importance=0.35)
     stats = hygiene.retire_kinds()
     assert stats["retired"] >= 2, stats
     c = S._conn()
@@ -74,6 +75,10 @@ def test_retire_noise_kinds():
                      "('chat','饮水信息','食物信息')").fetchone()[0]
     c.close()
     assert left == 0, left
+    c = S._conn()
+    left2 = c.execute("select count(*) from docs where status='active' and kind in ('in','out')").fetchone()[0]
+    c.close()
+    assert left2 == 0, left2
 
 
 def test_canonical_water_keeps_one_row_per_room():

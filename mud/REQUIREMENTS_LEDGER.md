@@ -4971,3 +4971,19 @@ persona_live 自己 `qq_policy.allow → mark_reply → Envelope → route`；ro
 - 真机投影：`记得：未明谷有溪水（亲手试过）`；承诺：`…退回未明谷小溪边补`；
 - 活着提到「井」的记忆只剩**正当**的（山庄园子里的井、打听水井的经历、通用常识）；
 - 全量 core 178/178、aqi2 179/179；health 9/9（12:17:51）。
+
+## 223. M13 清理收尾：bus_recovery 流水 + 号码承诺（2026-10-30 12:18–12:21）
+
+### 现场（M12 之后的复查）
+- `kind='in'` 90 条 + `kind='out'` 21 条仍 active，来源 `bus_recovery`
+  （旧导入的逐条 QQ 流水，含 @昵称(QQ号) 原文）；它们不是 `chat`，没被 M12 的退役名单覆盖；
+- 3 条承诺把 QQ 号写进正文：8645 `card_bonds:跟1234567890说…`、8668、9518。
+
+### 改动
+- `hygiene.RETIRED_KINDS` 扩到 `chat/饮水信息/食物信息/in/out`，并注明 bus.jsonl 仍是证据流；
+- 退役 111 行（90 in + 21 out）；
+- `hygiene.repair` 改写 3 条号码承诺 → 柯祁（supersedes 9599–9601）。
+
+### 结果
+- active **2096**、invalid 1400；active 里 9 位以上数字串 **0 条**；
+- 全量 core 178/178、aqi2 179/179。

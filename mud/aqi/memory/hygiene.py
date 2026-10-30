@@ -121,7 +121,9 @@ if __name__ == "__main__":
 
 
 # ---------------------------------------------------------------- 修正回填（M12）
-RETIRED_KINDS = ("chat", "饮水信息", "食物信息")
+# 已下线写者的产物：chat/饮水/食物（旧机械写者），in/out（bus_recovery 导入的逐条流水）。
+# bus.jsonl 仍是证据流；记忆层只留 LLM 判断过的内容。
+RETIRED_KINDS = ("chat", "饮水信息", "食物信息", "in", "out")
 
 
 def repair(items, dry_run=False, source="repair:mud_raw"):
