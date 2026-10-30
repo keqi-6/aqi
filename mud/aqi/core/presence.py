@@ -53,3 +53,46 @@ def cycle_verdict(ok, reason=""):
     if ok:
         return "ok"
     return "paused" if str(reason or "") == "budget" else "failed"
+
+
+def overall_ok(checks, allowed=()):
+    """体检总判定：必须是 bool。
+
+    allowed 是启动宽限项（CLI 登录/AstrBot 重启的 1-90 秒窗口）：
+    - 全绿 → True；
+    - 有失败且没有宽限 → False；
+    - 有失败但失败项都在 allowed 内 → True。
+    绝不返回集合/None。来源：2026-10-30 17:01 空 set 导致 status.json 被截断；
+    参考 systemd service_enter_dead（失败是明确状态，不是假值）。
+    """
+    checks = checks or {}
+    if all(bool(v) for v in checks.values()):
+        return True
+    allow = set(allowed or ())
+    if not allow:
+        return False
+    return all(bool(v) for k, v in checks.items() if k not in allow)
+
+
+def write_json(path, data, ensure_ascii=False, indent=1):
+    """原子写 JSON：临时文件成功后 os.replace，失败不破坏旧快照。
+
+    参考 redis@7.2 src/rdb.c:1521-1534：temp-<pid>.rdb → rename。
+    体检 status 是 watchdog 的唯一输入；直接 open(path,"w") 会在序列化失败时
+    留下半截文件（2026-10-30 17:01 现场）。
+    """
+    import json as _json
+    import os as _os
+    tmp = f"{path}.tmp.{_os.getpid()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            _json.dump(data, f, ensure_ascii=ensure_ascii, indent=indent)
+            f.flush()
+            _os.fsync(f.fileno())
+        _os.replace(tmp, path)
+    except Exception:
+        try:
+            _os.unlink(tmp)
+        except OSError:
+            pass
+        raise

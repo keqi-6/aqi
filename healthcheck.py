@@ -5,9 +5,12 @@ try: _time.tzset()
 except Exception: pass
 import json, os, socket, subprocess, sys, time, urllib.request, hashlib
 
-OUT = "/opt/qqbot/status.json"
-ALERT_STATE = "/opt/qqbot/.alert_state.json"
+OUT = os.environ.get("AQI_STATUS_FILE", "/opt/qqbot/status.json")
+ALERT_STATE = os.environ.get("AQI_ALERT_STATE", "/opt/qqbot/.alert_state.json")
 ADMIN = 1234567890
+
+sys.path.insert(0, "/opt/qqbot/mud")
+from aqi.core.presence import overall_ok, write_json
 
 def sh(cmd):
     try: return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=15).stdout.strip()
@@ -164,8 +167,7 @@ if cli_starting:
     _allowed.add("CLI身体")
 if astrbot_starting:
     _allowed.update({"AstrBot", "适配器"})
-ok = all(checks.values()) or (_allowed and all(
-    v for k, v in checks.items() if k not in _allowed))
+ok = overall_ok(checks, _allowed)
 status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "time_epoch": time.time(), "checks": checks,
           "disk_free": free_gb, "mem_avail_mb": mem, "errors": errors,
           "cli_pids": cli_pids, "cli_probe": cli_probe, "cli_error": cli_err,
@@ -177,7 +179,7 @@ status = {"ok": ok, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "time_epoch": ti
           "mud_cycle_verdict": hb_verdict, "mud_paused_for_budget": hb_verdict == "paused",
           "daemon_uptime_s": up_age,
           "login_phase": login.get("loginPhase", ""), "login_err": login.get("err", "")}
-json.dump(status, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+write_json(OUT, status)
 
 print(f"{'检查项':<8} 状态")
 for k, v in checks.items():
@@ -215,4 +217,4 @@ if not ok and prev.get("ok", True) and port(3000):
         print("已告警到 QQ")
     except Exception as e:
         print("告警失败:", e)
-json.dump({"ok": ok, "t": time.time()}, open(ALERT_STATE, "w"))
+write_json(ALERT_STATE, {"ok": ok, "t": time.time()})
