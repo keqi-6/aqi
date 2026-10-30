@@ -5260,3 +5260,39 @@ M14 `39d0bb4`、M15 `92492f4`。
 参考：Voyager@55e45a8 `voyager/agents/action.py:133-142`、
 `voyager/prompts/action_template.txt:9-10`；
 generative_agents@fe05a71 `associative_memory.py:153-235`、`scratch.py:44,121,441`。
+
+## 231. M19b：fill 型水源要喝 hulu，不能裸 `drink`（2026-10-30 14:49–）
+
+### 现场
+- 14:46 她在未明谷：`fill hulu` raw「你将葫芦装满清水。」；随后计划
+  `fill hulu → drink → get ye guo`。
+- 但 `nav.need=water` 的 `first=drink`，`drink` raw 是「你拿起烧刀子咕噜噜地喝了几口烈酒。」，
+  水仍 0；`fill` 已经把葫芦灌满，却没有 `drink hulu`。
+- `commands.sanitize` 只在 hulu 空且本地有水时把 `drink hulu` 改成 `drink`；
+  hulu 满时应保留 `drink hulu`。
+
+### 改动
+- `navigation._here_water_action(how)`：
+  - `how=fill` + hulu 非空 → `drink hulu` / “喝葫芦里的清水”；
+  - `how=fill` + hulu 空/未知 → `fill hulu` / “先灌满葫芦”；
+  - 其他 `how`（如尚武堂 `drink`）保持 `drink` / “就在这儿喝”。
+- 不写死 未明谷/水源房；只按 `places.info("water", here).how` 与 hulu 实际等级分支。
+
+### 验证
+- 新测试：`test_fill_water_with_full_hulu_says_drink_hulu`、
+  `test_fill_water_with_empty_hulu_says_fill_hulu`；
+  既有 `test_local_water_source_is_visible`（drink 型）和
+  `test_empty_hulu_becomes_plain_drink_at_water` 保持通过。
+- 全量：core **178/178**、aqi2 **190/190**。
+- 真机只读（14:50，未明谷，hulu=满）：
+  `navigation.advise` 返回 `first="drink hulu"`；
+  `habits.best` 返回 `{"cmd":"drink hulu","strength":1.0}`。
+- 下一轮自然跑轮待观察：应 `drink hulu`，水从 0 上升；若仍裸 `drink`，
+  再查 plan 生成而不是改 `drink` 全局语义。
+
+### 来源
+用户 10-30 14:42“先把已经确定的一个个慢慢去做”；
+14:46 真机 raw；03 §1.1（渴了先找水/喝对东西）、01 §5（进程在≠身体可用）。
+参考：Voyager@55e45a8 `voyager/prompts/action_template.txt:20,28`
+（按当前 Inventory 选动作，不看旧计划）；
+generative_agents@fe05a71 `scratch.py:44,121,441`（当前 `currently/act_description` 是实时字段）。

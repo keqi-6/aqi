@@ -109,6 +109,21 @@ def places(kind, start, map_data=None):
                           "needs_money": bool(_m.get("needs_money"))})
     return found[:3]
 
+def _here_water_action(how):
+    """当前就在水源：fill 型水源要落到 hulu，不能裸喝（可能先喝到酒）。"""
+    how = str(how or "drink")
+    if how != "fill":
+        return "drink", "就在这儿喝"
+    try:
+        from aqi.body import containers as _ct
+        level = str((_ct.peek("hulu") or {}).get("level") or "")
+    except Exception:
+        level = ""
+    if level not in ("", "空"):
+        return "drink hulu", "喝葫芦里的清水"
+    return "fill hulu", "先灌满葫芦"
+
+
 def advise(state, world):
     from aqi.mind import homeostasis as _h
     here = state.get("location") or ""
@@ -120,11 +135,13 @@ def advise(state, world):
             if here and _info.known_water() == here:
                 from aqi.world import places as _pl
                 _m = _pl.info("water", here) or {}
+                _how = _m.get("how") or "drink"
+                _first, _route = _here_water_action(_how)
                 return {"need": "water", "here": here, "unknown": False,
                         "options": [{"room": here, "here": True,
-                                     "first": "drink", "steps": [],
-                                     "route": "就在这儿喝",
-                                     "how": _m.get("how") or "drink",
+                                     "first": _first, "steps": [],
+                                     "route": _route,
+                                     "how": _how,
                                      "what": _m.get("what") or "",
                                      "needs_money": bool(_m.get("needs_money"))}]}
         except Exception:
