@@ -7,11 +7,24 @@
 - 参考 systemd service_enter_dead（失败进入 dead，下一次重新 start）、
   gunicorn arbiter reap_workers/manage_workers（worker 失败要收尸再补）。
 """
+import json
 import os
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from aqi2 import transport
+
+
+def _fake_mud_dir():
+    """自带凭据：CI 上没有 `mud_creds.json`（gitignored），测试不能依赖本地文件。
+
+    本测试要验的是「登录未完成时丢弃半连接」，必须先过掉凭据检查那一步。
+    """
+    d = tempfile.mkdtemp(prefix="aqi-creds-")
+    with open(os.path.join(d, "_creds.json"), "w", encoding="utf-8") as f:
+        json.dump({"english": "test", "password": "test"}, f)
+    return d
 
 
 def _dead_cli():
@@ -29,12 +42,20 @@ def _dead_cli():
 
 def test_login_failure_drops_half_open_connection():
     c = _dead_cli()
+    old_mud = os.environ.get("AQI_MUD")
+    os.environ["AQI_MUD"] = _fake_mud_dir()
     try:
-        c.login()
-    except RuntimeError as e:
-        assert "MUD 登录未完成" in str(e), e
-    else:
-        raise AssertionError("登录未完成必须抛 RuntimeError")
+        try:
+            c.login()
+        except RuntimeError as e:
+            assert "MUD 登录未完成" in str(e), e
+        else:
+            raise AssertionError("登录未完成必须抛 RuntimeError")
+    finally:
+        if old_mud is None:
+            os.environ.pop("AQI_MUD", None)
+        else:
+            os.environ["AQI_MUD"] = old_mud
     assert c.connected is False, "失败后必须丢弃旧连接"
     assert c.logged_in is False
 
