@@ -1,6 +1,8 @@
 # 用户要求对照表
 
 > **历史快照（2026-10-28 08:32）。** 部分“被静默丢失”条目已被后续提交修复；最新对照见 [`REQUIREMENTS_LEDGER.md`](REQUIREMENTS_LEDGER.md)。本文件保留用于追溯当时的判断，不再作为事实源。
+>
+> **2026-11-03 更正（第 10/11 条）**：这两条曾互相矛盾，直接导致“群聊不影响操作”被反复误读。正确语义以 [`REQUIREMENTS_LEDGER.md`](REQUIREMENTS_LEDGER.md) §6.2 为准：**聊天与游戏同时实时推进、互不阻塞**；群聊内容作为上下文可见、可影响判断，但不直接产生游戏动作；**聊天里做出的承诺必须在游戏侧兑现，是义务而非候选意图**。
 
 状态：完成 / 部分 / 未完成 / 被静默丢失
 最后核对：2026-10-28
@@ -16,8 +18,8 @@
 | 7 | 足够复杂、囊括所有情况的行为机制 | `utility`, `homeostasis`, `needs` | 未完成 | 仍是候选+权重，覆盖不足 |
 | 8 | 行为/经历反哺角色卡 | `reflect3.py:137` `card_delta` | 被静默丢失 | 只有夜间反思 LLM 输出；没有动作级/确定性反哺 |
 | 9 | 向真实玩家学习“怎么知道” | `info`, `places`, `npc_ask` | 部分 | 仍依赖 jq/地图/固定话题；没有完整的观察→假设→验证 |
-| 10 | 群聊和游戏统一心智 | `selfstate`, `workspace` | 被静默丢失 | `brain._decide` 仍 `workspace.tick(..., qq=[])`；QQ 不进游戏注意力 |
-| 11 | 群聊不影响游戏内操作 | `mind.decide` | 被静默丢失 | `_refresh.social` 把 `heard` 传给游戏决策，QQ 会进入“别人的话” |
+| 10 | 群聊和游戏统一心智：共享记忆/自我，**彼此看得见**（≠ 两边互相驱动动作） | `selfstate`, `workspace` | 部分 | QQ 事件应作为上下文进入同一心智；`workspace.tick(..., qq=[])` 整类排除是错的（见 [`REQUIREMENTS_LEDGER.md`](REQUIREMENTS_LEDGER.md) §6.2） |
+| 11 | 群聊不影响游戏内操作（**= 两边并行推进、互不阻塞**；不是“QQ 不可见”，见 `REQUIREMENTS_LEDGER.md` §6.2） | `mind.decide` | 部分 | 原写法把“不阻塞”误读成“不参与”；承诺例外见 [`REQUIREMENTS_LEDGER.md`](REQUIREMENTS_LEDGER.md) §6.2 |
 | 12 | 私聊不受群聊限制 | `linxi` config/splitter | 部分 | 配置/分段改过；长回归未完成 |
 | 13 | 问问题是决策，不是反射 | `info.choose` | 部分 | 仍由候选自动生成 ask；没有单独的“要不要问”判断 |
 | 14 | 不违背她意愿 | `reflexes`, `habits` | 部分 | 计划/指引/习惯仍自动执行；需要明确“她自己选的”边界 |
@@ -32,8 +34,8 @@
 
 ## 被静默丢失最严重的三条
 
-1. **统一心智**：`workspace.tick(..., qq=[])` 直接把 QQ 排除在游戏注意力之外。
-2. **群聊不影响游戏操作**：`heard` 仍进入游戏决策 prompt。
+1. **统一心智**：曾误判为“`qq=[]` 正确”。正确说法是 QQ 事件应作为上下文进入同一心智，`workspace.tick(..., qq=[])` 整类排除是错的（见 [`REQUIREMENTS_LEDGER.md`](REQUIREMENTS_LEDGER.md) §6.2）。
+2. **群聊不影响游戏操作**：曾误判为“`heard` 不能进游戏决策”。正确说法是**两边并行推进、互不阻塞**，内容不作动作驱动，但**承诺必须在游戏侧兑现**（见 [`REQUIREMENTS_LEDGER.md`](REQUIREMENTS_LEDGER.md) §6.2）。
 3. **经历反哺角色卡**：只有夜间 LLM 反思，没有动作级沉淀。
 
 ## 处理原则

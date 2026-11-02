@@ -29,16 +29,32 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 
 通过标准就是**全绿**；不写数量，数字会过期。CI 跑的是同一组命令（`.github/workflows/test.yml`）。
 
-跑 MUD 身体需要自己的 `mud_creds.json`（不入库），入口看 `mud/svc.py` 与 `v2/README.md`。
+跑 MUD 身体需要自己的 `mud_creds.json`（不入库），入口看 `mud/svc.py` 与 `mud/aqi2/cli_brain.py`。
 全栈（QQ + 游戏）依赖 Linux QQ / NapCat / AstrBot / Xvfb，都不在仓库里；怎么接线看 `boot_all.sh` 和 `/opt/astrbot`。
+
+## 代数与路线（唯一权威，其他文档与此冲突时以此为准）
+
+| 代号 | 目录 | 角色 | 状态 |
+|---|---|---|---|
+| **v1** | `mud/aqi/` | 能力库：身体 / 记忆 / 心智 / 社交 | **在用**，就地重构，不归档 |
+| **CLI 身体** | `mud/aqi2/` | 传输与观察：用 CLI 取代 MCP | **目标**，生产链在此 |
+| **v2** | `v2/` | 独立重写：自建身体 + 把 DSH 会话当心智 | **已否决**：成本过高 |
+
+生产链：`mud/daemon.sh` → `mud/aqi2/cli_brain.py` → `mud/brain.py` → `aqi.*`
+
+三条硬规则：
+
+1. **不再在 `aqi2/` 里新建 mind / memory / social**——判断、记忆、社交留在 `aqi`，就地重构。`aqi2` 只做「怎么和世界说话」（连接、登录、发送、提示符、raw→Observation）。
+2. **`v2/` 不再扩展**，DSH 会话不作为她的心智；只留作协议参考。
+3. **游戏 raw 必须进决策上下文**。解析层只负责三件事：回包边界、三态（成功/明确失败/未知）、会被判分的数字；**不做语义猜测**（不从散文推断房间名、出口、物品身份）。
 
 ## 目录
 
 | 路径 | 是什么 |
 |---|---|
-| `mud/aqi/` | 旧内核：身体 / 记忆 / 心智 / 社交 |
-| `mud/aqi2/` | CLI 身体：观察 → 解析 → 动作 → 学习 |
-| `v2/` | 干净的独立重写（身体 + CLI），见 `v2/README.md` |
+| `mud/aqi/` | **能力库（v1）**：身体 / 记忆 / 心智 / 社交。重构对象，不是归档物 |
+| `mud/aqi2/` | **目标应用层**：CLI 身体（transport / cli / cli_body / cli_service / observe / catalog），复用 `aqi` 能力 |
+| `v2/` | **已否决的独立重写**（见上表）。只作协议参考，不再扩展 |
 | `plugins/`、`patches/` | AstrBot 插件与第三方补丁 |
 | `configs/` | AstrBot 配置模板 |
 | `data/`、`mud/*.json` | 运行态，不入库 |
