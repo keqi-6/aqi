@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""v2 统一 CLI：只通过 /tmp/aqi_v2.sock 访问身体。"""
+import argparse, json, socket, sys
+
+SOCK = "/tmp/aqi_v2.sock"
+
+
+def request(payload, timeout=30):
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(timeout)
+    try:
+        s.connect(SOCK)
+        s.sendall((json.dumps(payload, ensure_ascii=False) + "\n").encode())
+        data = b""
+        while not data.endswith(b"\n"):
+            chunk = s.recv(65536)
+            if not chunk:
+                break
+            data += chunk
+        return json.loads(data.decode("utf-8"))
+    finally:
+        s.close()
+
+
+def out(obj, code=0):
+    print(json.dumps(obj, ensure_ascii=False, indent=1))
+    raise SystemExit(code)
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="aqi")
+    sub = ap.add_subparsers(dest="area", required=True)
+    mud = sub.add_parser("mud")
+    m = mud.add_subparsers(dest="action", required=True)
+    s = m.add_parser("status"); s.set_defaults(op="status")
+    p = m.add_parser("perceive"); p.set_defaults(op="perceive")
+    a = m.add_parser("act"); a.add_argument("command"); a.set_defaults(op="act")
+    mem = sub.add_parser("memory")
+    mm = mem.add_subparsers(dest="action", required=True)
+    r = mm.add_parser("recall"); r.add_argument("text"); r.set_defaults(op="memory")
+    q = sub.add_parser("qq"); q.add_argument("action", nargs="?", default="status"); q.set_defaults(op="qq")
+    args = ap.parse_args()
+    if args.op == "memory":
+        out({"ok": False, "error": "not_implemented"}, 4)
+    if args.op == "qq":
+        out({"ok": False, "error": "qq_not_implemented"}, 4)
+    payload = {"op": args.op}
+    if args.op == "act":
+        payload["cmd"] = args.command
+    try:
+        resp = request(payload)
+    except Exception as e:
+        out({"ok": False, "error": "cli_unavailable", "detail": f"{type(e).__name__}: {e}"}, 3)
+    out(resp, 0 if resp.get("ok") else 3)
+
+
+if __name__ == "__main__":
+    main()
