@@ -11,10 +11,15 @@ import json
 import os
 import sys
 import tempfile
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-side-"))
 import budget
+
+# 固定时钟：`game_cost()/chat_cost()/total()` 只算「今天」的行，用真实日期会随日历翻红。
+NOW = datetime(2026, 10, 30, 23, 0, tzinfo=ZoneInfo("Asia/Shanghai"))
 
 
 def _log(rows):
@@ -42,7 +47,7 @@ def test_chat_side_rows_do_not_touch_game_cost():
         {"t": "10-30 20:00", "mod": "memory_judge_chat", "in": 1_000_000,
          "out": 0, "hit": 0, "side": "chat"},
     ]
-    g, c = _with(rows, lambda: (budget.game_cost(), budget.chat_cost()))
+    g, c = _with(rows, lambda: (budget.game_cost(now=NOW), budget.chat_cost(now=NOW)))
     assert abs(g - 1.0) < 1e-9, g          # 只有游戏侧那条
     assert abs(c - 1.0) < 1e-9, c          # 聊天侧那条进了 chat
 
@@ -53,7 +58,7 @@ def test_legacy_rows_without_side_still_classified_by_module():
         {"t": "10-30 20:00", "mod": "humanize", "in": 1_000_000, "out": 0, "hit": 0},
         {"t": "10-30 20:00", "mod": "understand", "in": 1_000_000, "out": 0, "hit": 0},
     ]
-    g, c = _with(rows, lambda: (budget.game_cost(), budget.chat_cost()))
+    g, c = _with(rows, lambda: (budget.game_cost(now=NOW), budget.chat_cost(now=NOW)))
     assert abs(c - 1.0) < 1e-9, c
     assert abs(g - 1.0) < 1e-9, g
 
@@ -62,7 +67,7 @@ def test_total_does_not_double_count():
     rows = [{"t": "10-30 20:00", "mod": "memory_judge_chat", "in": 1_000_000,
              "out": 0, "hit": 0, "side": "chat"}]
     def go():
-        g, c, d, spent = budget.total()
+        g, c, d, spent = budget.total(now=NOW)
         return spent
     assert abs(_with(rows, go) - 1.0) < 1e-9
 

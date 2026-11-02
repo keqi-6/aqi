@@ -171,9 +171,10 @@ def cost(a, peak=None):
     peak = is_peak() if peak is None else peak
     return _price(a.get("in", 0), a.get("hit", 0), a.get("out", 0), peak)
 
-def total():
+def total(now=None):
+    """(游戏用量, 聊天用量, DSH 用量, 当天总花费)。now 可注入，测试用固定时钟。"""
     g, c, d = game_usage(), chat_usage(), dsh_usage()
-    return g, c, d, game_cost() + chat_cost() + dsh_cost()
+    return g, c, d, game_cost(now) + chat_cost(now) + dsh_cost(now)
 
 def by_module(day_only=True):
     from collections import defaultdict

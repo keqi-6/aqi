@@ -10,10 +10,16 @@ import json
 import os
 import sys
 import tempfile
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-bp-"))
 import budget
+
+# 固定时钟：`game_cost()` 只算「今天」的行，用真实日期会让测试随日历翻红。
+# 测试要断言的是「按每条明细自己的时刻计价」，与哪天跑无关。
+NOW = datetime(2026, 10, 30, 23, 0, tzinfo=ZoneInfo("Asia/Shanghai"))
 
 
 def _log(rows):
@@ -39,7 +45,7 @@ def test_each_row_priced_at_its_own_hour():
             {"t": "10-30 10:00", "mod": "x", "in": 1_000_000, "out": 0, "hit": 0},
             {"t": "10-30 20:00", "mod": "x", "in": 1_000_000, "out": 0, "hit": 0},
         ])
-        cost = budget.game_cost()
+        cost = budget.game_cost(now=NOW)
         want = _price_at(1_000_000, 0, 0, True) + _price_at(1_000_000, 0, 0, False)
         assert abs(cost - want) < 1e-9, (cost, want)
         # 反例：若按「现在」重定价，全天的钱会随钟点翻倍/减半
@@ -50,15 +56,13 @@ def test_each_row_priced_at_its_own_hour():
 
 def test_day_total_does_not_move_when_clock_moves():
     """同一批 token，在高峰和空闲两个时刻读出来必须一样（只由明细决定）。"""
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
     old = budget.LOG
     try:
         budget.LOG = _log([
             {"t": "10-30 08:00", "mod": "x", "in": 500_000, "out": 1000, "hit": 100_000},
             {"t": "10-30 15:00", "mod": "x", "in": 500_000, "out": 1000, "hit": 100_000},
         ])
-        tz = ZoneInfo("Asia/Shanghai")
+        tz = NOW.tzinfo
         morning = budget.game_cost(now=datetime(2026, 10, 30, 10, 0, tzinfo=tz))
         night = budget.game_cost(now=datetime(2026, 10, 30, 22, 0, tzinfo=tz))
         assert abs(morning - night) < 1e-9, (morning, night)
@@ -75,7 +79,8 @@ def test_other_days_are_ignored():
         budget.LOG = _log([
             {"t": "01-01 10:00", "mod": "x", "in": 9_000_000, "out": 0, "hit": 0},
         ])
-        assert budget.game_cost() == 0.0
+        # 固定时钟：否则 1 月 1 日当天跑会翻红（同一类日历炸弹）
+        assert budget.game_cost(now=NOW) == 0.0
     finally:
         budget.LOG = old
 
