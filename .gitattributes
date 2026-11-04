@@ -1,0 +1,4 @@
+# 跨系统协作：Windows 克隆后 shell 脚本保持 LF，避免 entrypoint 被 CRLF 打断
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
