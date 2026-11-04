@@ -25,8 +25,21 @@ fi
 
 if [ ! -f /opt/astrbot/data/.aqi-bootstrapped ]; then
   log "首次初始化：bootstrap（配置模板/插件克隆/补丁/自检）"
-  bash "$ROOT/bootstrap.sh" || log "bootstrap 未全部成功，继续启动；详见上方输出"
-  touch /opt/astrbot/data/.aqi-bootstrapped
+  # bootstrap.sh 会 export AQI_DATA=$ROOT/data 并跑测试；在临时副本里跑，
+  # 避免测试碰到宿主仓库里的真实记忆（AGENTS：测试不得写生产）。
+  BOOT="$(mktemp -d)"
+  rsync -a \
+    --exclude=.git --exclude=.env --exclude=data --exclude=emb --exclude=NapCat \
+    --exclude='*.deb' --exclude='*.zip' --exclude='__pycache__' \
+    --include='mud/project.json' --exclude='mud/*.json' --exclude='mud/*.jsonl' \
+    "$ROOT"/ "$BOOT"/
+  AQI_ROOT="$BOOT" bash "$BOOT/bootstrap.sh" || log "bootstrap 未全部成功，继续启动；详见上方输出"
+  rm -rf "$BOOT"
+  if [ -f /opt/astrbot/data/cmd_config.json ]; then
+    touch /opt/astrbot/data/.aqi-bootstrapped
+  else
+    log "未生成 cmd_config.json（DEEPSEEK_API_KEY 为空？），下次启动会重试 bootstrap"
+  fi
 fi
 
 # 仓库插件同步到 AstrBot 宿主：复制而不是 symlink（改前备份、改后 md5 是宿主侧规则）
