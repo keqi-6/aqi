@@ -95,4 +95,5 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 | `DEV.md` | 跨设备与依赖：一宿主一实例、什么能跑、什么不入库；**实例模型变化时必须更新** |
 | `TAKEOVER.md` | 2026-10-28 的接手快照，只作历史参考，不要当现状 |
 | `docs/archive/2026-11-04-audit.md` | 2026-11-04 只读审计快照；**归档材料，不作为现状依据**，到期/结构问题消失即可整体删除 |
+| `docs/archive/2026-10-31-architecture/` | 2026-10-31 架构审计与目标设计快照；**归档材料，不作为现状依据** |
 | `docs/references.md` | 外部参考项目与钉住的 commit；第三方源码不入库 |

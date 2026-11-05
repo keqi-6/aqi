@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Prototype unified CLI: aqi mud ... (CLI body via Unix socket)."""
+import argparse, json, os, sys
+
+MUD = "/opt/qqbot/mud"
+sys.path.insert(0, MUD)
+from aqi2 import cli as body
+from aqi.core import driver
+
+def out(obj, code=0):
+    print(json.dumps(obj, ensure_ascii=False, indent=1))
+    sys.exit(code)
+
+def _call(cmd, timeout=15, token="", parse=True):
+    r = body.send(cmd, timeout=timeout, token=token, parse=parse)
+    if r.get("error"):
+        return r
+    return r
+
+def cmd_status(args):
+    r = body.alive(timeout=args.timeout)
+    out({"ok": bool(r.get("ok")), "body": r}, 0 if r.get("ok") else 3)
+
+def cmd_perceive(args):
+    look = _call("look", timeout=args.timeout)
+    if look.get("error"):
+        out({"ok": False, "stage": "look", "error": look.get("error")}, 3)
+    hp = _call("hp", timeout=args.timeout)
+    inv = _call("i", timeout=args.timeout)
+    lp = look.get("parsed") or {}
+    hpp = hp.get("parsed") or {}
+    ivp = inv.get("parsed") or {}
+    data = {
+        "ok": True,
+        "room": lp.get("room"),
+        "exits": lp.get("exits") or [],
+        "items": lp.get("items") or [],
+        "npcs": lp.get("npcs") or [],
+        "desc": (lp.get("desc") or "")[:800],
+        "hp": {k: hpp.get(k) for k in ("water", "food", "qi", "jing", "jingli", "max_jingli", "status_text") if hpp.get(k) is not None},
+        "inventory": ivp.get("inventory") or [],
+        "counts": ivp.get("counts") or {},
+        "carry": ivp.get("carry") or "",
+        "raw_len": {k: len(v.get("raw") or "") for k, v in (("look", look), ("hp", hp), ("i", inv))},
+    }
+    out(data)
+
+def cmd_act(args):
+    lease = driver.acquire()
+    if lease is None:
+        out({"ok": False, "error": "driver_busy", "detail": "另一个驱动者持有 lease"}, 2)
+    try:
+        r = _call(args.command, timeout=args.timeout, token=lease.token)
+        if r.get("error"):
+            out({"ok": False, "error": r.get("error"), "cmd": args.command}, 3)
+        out({"ok": True, "cmd": args.command,
+             "parsed": r.get("parsed") or {},
+             "raw_tail": (r.get("raw") or "")[-600:],
+             "raw_len": len(r.get("raw") or "")})
+    finally:
+        lease.release()
+
+def cmd_memory(args):
+    from aqi.core import store as S
+    if args.action == "recall":
+        hits = []
+        for ns in ("facts", "events", "self"):
+            for h in S.query(ns, args.text, k=args.k):
+                hits.append({"from": ns, "text": h["text"][:160]})
+        out({"ok": True, "hits": hits[:args.k * 2]})
+    elif args.action == "note":
+        i = S.put("events", args.text, kind="cli_note", importance=0.6, source="aqi_cli")
+        out({"ok": bool(i), "id": i})
+    else:
+        out({"ok": False, "error": "unsupported"}, 2)
+
+def cmd_qq(args):
+    out({"ok": False, "error": "qq_not_implemented", "detail": "QQ side comes later"}, 4)
+
+def main():
+    ap = argparse.ArgumentParser(prog="aqi")
+    sub = ap.add_subparsers(dest="area", required=True)
+    mud = sub.add_parser("mud")
+    msub = mud.add_subparsers(dest="action", required=True)
+    s = msub.add_parser("status"); s.add_argument("--timeout", type=float, default=10); s.set_defaults(fn=cmd_status)
+    p = msub.add_parser("perceive"); p.add_argument("--timeout", type=float, default=15); p.set_defaults(fn=cmd_perceive)
+    a = msub.add_parser("act"); a.add_argument("command"); a.add_argument("--timeout", type=float, default=20); a.set_defaults(fn=cmd_act)
+    mem = sub.add_parser("memory")
+    m2 = mem.add_subparsers(dest="action", required=True)
+    r = m2.add_parser("recall"); r.add_argument("text"); r.add_argument("--k", type=int, default=5); r.set_defaults(fn=cmd_memory)
+    n = m2.add_parser("note"); n.add_argument("text"); n.set_defaults(fn=cmd_memory)
+    q = sub.add_parser("qq"); q.add_argument("action", nargs="?"); q.set_defaults(fn=cmd_qq)
+    args = ap.parse_args()
+    args.fn(args)
+
+if __name__ == "__main__":
+    main()
