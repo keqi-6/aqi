@@ -9,7 +9,7 @@
 3. 至少读 2 个成熟项目的**实际源码 + 架构**（分层/模块边界/数据流/扩展点），钉 commit，不是 README；分别写清架构层与代码层的抄/改/拒；
 4. 查官方文档/规范/论文；游戏机制以游戏源码/真实回显为准；
 5. **做实验**：命令/反馈/游戏机制必须在真实游戏或群里做受控实验，记录假设、命令、raw、分类、反例、状态变化；不能只看源码/README 就下结论；
-6. 加载/安装相关 skill 与公认方法（`aqi-learning-gate`、superpowers、codebase-analysis、code-archaeologist、SDD/spec-kit）；
+6. 加载/安装相关 skill 与公认方法（项目内 [`skills/aqi-learning-gate`](skills/README.md)，克隆后按说明装到 `~/.dsh/skills`；superpowers、codebase-analysis、code-archaeologist、SDD/spec-kit 按 `skills/README.md` 钉的 commit 安装）；
 7. 写清抄/改/拒 + ADR + 验证方案，然后才允许动手。
 
 **三档分析（缺一不可）：**
@@ -32,7 +32,7 @@
 
 改动完成后，commit message 必须回引同一来源（用户原话时间或需求条目），让下一次能追到。**台账只记决定，不抄简报正文。**
 
-细节与简报模板见 `mud/REQUIREMENTS_LEDGER.md` 的 M0（模板供对话使用）；执行 skill 为 `aqi-learning-gate`。
+细节与简报模板见 `mud/REQUIREMENTS_LEDGER.md` 的 M0（模板供对话使用）；执行 skill 为 [`skills/aqi-learning-gate`](skills/README.md)（先按该目录 README 安装到 `~/.dsh/skills`）。
 
 ### 0.2 简报与文档的边界
 

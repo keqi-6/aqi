@@ -401,7 +401,7 @@ PR 描述建议模板：
 
 ### 10.1 必须遵守
 
-- AI agent 开工前加载 `using-superpowers` 和与任务匹配的 skill；`/opt/qqbot` 内行为改动先过 `aqi-learning-gate`。
+- AI agent 开工前加载 `using-superpowers` 和与任务匹配的 skill；`/opt/qqbot` 内行为改动先过 `aqi-learning-gate`（仓库内 [`skills/aqi-learning-gate`](skills/README.md)，按说明安装到 `~/.dsh/skills`）。
 - 遵守 `AGENTS.md` 的学习门槛、真相源、禁止项；不因为“模型觉得简单”跳过简报。
 - 不伪造测试结果、raw、commit、评审意见；不把“计划”写成“现状”。
 - 不自动重放结果未知的操作；先观察真实状态，再决定下一步。
