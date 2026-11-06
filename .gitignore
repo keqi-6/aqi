@@ -26,3 +26,4 @@ creds.json
 .env
 
 *.lock
+napcat.env

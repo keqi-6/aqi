@@ -36,4 +36,5 @@ export AQI_DATA=$AQI_ROOT/data
 ## 凭据
 
 - `mud_creds.json`：游戏账号，自己放，不入库。
+- `napcat.env`：QQ 快速登录的账号与密码 MD5，**不入库**，只留在本机；换密码后重新生成。
 - 别把运行态、凭据、安装包提交进来；`.gitignore` 已经挡了大部分。
