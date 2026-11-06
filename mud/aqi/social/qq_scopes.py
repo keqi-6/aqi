@@ -1,6 +1,5 @@
 """QQ 会话注册表：新群/新私聊第一次到达就 active，不依赖群号清单。"""
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "qq_scopes"

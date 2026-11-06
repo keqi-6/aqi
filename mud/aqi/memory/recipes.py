@@ -2,7 +2,6 @@
 比裸命令串更像"经验"，也省提示词。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
 from aqi.memory import facade
 from aqi.core.num import num

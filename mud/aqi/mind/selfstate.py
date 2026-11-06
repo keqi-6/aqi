@@ -3,7 +3,6 @@
 不替任何一边做决定，只提供同一份"当下"。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.game.result import status_word
 

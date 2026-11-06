@@ -3,7 +3,6 @@
 情绪映射到 Panksepp 系统：seeking/play/care/panic/fear/rage。
 """
 import sys
-sys.path.insert(0, "/opt/qqbot/mud")
 
 STOP = set("的了是在我你他她它们这那有和与就不都也还很更最一个些什么怎么可以没有")
 

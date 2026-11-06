@@ -2,7 +2,6 @@
 不假设命令存在，不假设效果；学过的才用。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "cmd_help"

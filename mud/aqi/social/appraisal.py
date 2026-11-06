@@ -1,6 +1,5 @@
 """评价：群聊里被接住 / 被晾着，会变成她的情绪与社交需求。"""
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 def check_group(group=""):

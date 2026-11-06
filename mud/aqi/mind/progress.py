@@ -2,7 +2,6 @@
 不主动挑事，不假设自己会什么。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.core.num import num
 

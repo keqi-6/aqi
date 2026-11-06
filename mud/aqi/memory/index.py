@@ -2,7 +2,6 @@
 索引来自 facts / notes / self，按重要度和新近取前 N 条。
 """
 import sys, time, re
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "memory_index"

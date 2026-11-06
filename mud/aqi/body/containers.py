@@ -3,7 +3,6 @@
 - 每喝一口，记一次；状态栏的水涨了多少也记下来（经验值）
 """
 import sys, re, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "containers"

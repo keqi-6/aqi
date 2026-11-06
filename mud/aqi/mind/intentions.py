@@ -10,7 +10,6 @@ import sys
 import time
 import uuid
 
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
 from aqi.memory import facade
 

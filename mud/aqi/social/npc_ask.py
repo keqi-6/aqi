@@ -4,7 +4,6 @@
 - 之后只问它真答过的话题
 """
 import sys, re, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "npc_topics"

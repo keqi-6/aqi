@@ -2,7 +2,6 @@
 拿不到就返回空，让她说"不知道"，而不是编。
 """
 import sys
-sys.path.insert(0, "/opt/qqbot/mud")
 
 async def search(query, count=5, timeout=6):
     try:

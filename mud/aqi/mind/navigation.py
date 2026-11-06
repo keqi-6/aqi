@@ -3,7 +3,6 @@
 """
 import sys
 import time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.core.paths import MUD
 from aqi.world import map as worldmap

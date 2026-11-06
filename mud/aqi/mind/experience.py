@@ -2,7 +2,6 @@
 不是新存储，只是读已有的 lessons/skills/recipes/behavior。
 """
 import sys
-sys.path.insert(0, "/opt/qqbot/mud")
 
 def brief(state=None, world=None, n=2):
     state = state or {}; world = world or {}

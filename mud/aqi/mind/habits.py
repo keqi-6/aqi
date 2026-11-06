@@ -2,7 +2,6 @@
 阈值来自她自己的经验（状态栏可见），不是源码常数。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 
 CHECK_EVERY = 600        # 每 10 分钟看一次 hp/i
 FOOD_ITEMS = ("ye guo", "yeguo", "ganliang", "gunfu", "mantou", "jiaozi", "rou")

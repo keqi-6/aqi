@@ -8,7 +8,6 @@ L5 自我实现：好奇、探索、任务、武学
 """
 import sys
 from aqi.core.num import num
-sys.path.insert(0, "/opt/qqbot/mud")
 
 LEVELS = [
     {"name": "生理", "keys": ("口渴", "饥饿", "困", "疲惫")},

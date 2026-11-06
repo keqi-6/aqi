@@ -2,7 +2,6 @@
 只记游戏自己给出的拒绝理由，不猜。
 """
 import sys, json
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
 from aqi.memory import facade
 

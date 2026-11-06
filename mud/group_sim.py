@@ -1,7 +1,6 @@
 """大群策略模拟：不接真实群，也能验证限流/观察模式。
 """
 import sys
-sys.path.insert(0, "/opt/qqbot/mud")
 
 def simulate(n=120, interval_s=5, group=""):
     if not group:

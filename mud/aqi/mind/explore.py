@@ -4,7 +4,6 @@
 - 判断当前是否"卡住"（缺东西且附近没有补给）
 """
 import sys, json, os
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.core.num import num
 

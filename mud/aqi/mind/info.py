@@ -3,7 +3,6 @@
 动作：查记忆 → 问没问过的人 → 探索未知 → 看 jq → 看看四周。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.core.paths import MUD
 import json

@@ -1,6 +1,6 @@
 """把现有 JSONL 一次性迁进统一存储。幂等：按文本去重。"""
 import json, os, sys
-sys.path.insert(0, "/opt/qqbot/mud")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from aqi.core import store as S
 
 def load(p):

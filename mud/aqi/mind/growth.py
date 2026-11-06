@@ -4,7 +4,6 @@
 - 学会技能/挣到第一笔钱/完成第一条任务 → 里程碑
 """
 import sys, time, re
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 DEATH = ("你死了", "你已死亡", "你已经死亡", "鬼门关", "黑白无常", "你被杀死")
