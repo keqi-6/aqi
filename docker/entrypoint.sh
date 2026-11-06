@@ -33,7 +33,7 @@ if [ ! -f /opt/astrbot/data/.aqi-bootstrapped ]; then
     --exclude='*.deb' --exclude='*.zip' --exclude='__pycache__' \
     --include='mud/project.json' --exclude='mud/*.json' --exclude='mud/*.jsonl' \
     "$ROOT"/ "$BOOT"/
-  AQI_ROOT="$BOOT" bash "$BOOT/bootstrap.sh" || log "bootstrap 未全部成功，继续启动；详见上方输出"
+  AQI_ROOT="$BOOT" bash "$BOOT/scripts/bootstrap.sh" || log "bootstrap 未全部成功，继续启动；详见上方输出"
   rm -rf "$BOOT"
   if [ -f /opt/astrbot/data/cmd_config.json ]; then
     touch /opt/astrbot/data/.aqi-bootstrapped

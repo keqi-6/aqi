@@ -2,7 +2,7 @@
 
 > 本文件收三类东西：**游戏一手源码**、**QQ 宿主生态**、**从历史会话里捞出的候选**。
 > 除标注“精读/概念”的以外，都只是候选：没有读过源码，不能作为学习门槛的参考来源。
-> 索引与状态定义见 [../references.md](../references.md)、[README.md](README.md)。
+> 索引与状态定义见 [../references.md](references.md)、[README.md](README.md)。
 
 ## 1. 游戏一手源码（机制以它为准）
 
@@ -11,7 +11,7 @@
 - **上游**：[ly19811105/pkuxkx-utf8](https://github.com/ly19811105/pkuxkx-utf8) @ `0eaf237`（2021-04-09），**未声明许可证**。
 - **是什么**：北大侠客行 MUD 的 LIB（FluffOS v2019 驱动）；5555 是 GBK，6666 是 UTF-8，8888 是 WebSocket。
 - **怎么用**：读命令回显、房间/出口、物品、NPC、任务、状态字段的**真实实现**，不靠猜；只读，不复制进本仓库。
-- **和 `GAME_SOURCE.md` 的关系**：`mud/GAME_SOURCE.md` 记的是我们核实过的机制结论；本仓库只记“源码在哪、哪个 pin”。
+- **和 `GAME_SOURCE.md` 的关系**：仓库里已归档到 `docs/archive/2026-10-28-notes/GAME_SOURCE.md`（快照），记的是我们核实过的机制结论；本仓库只记“源码在哪、哪个 pin”。
 
 ### pkuxkx 机器人（TinTin++）
 

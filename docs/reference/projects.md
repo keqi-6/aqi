@@ -2,7 +2,7 @@
 
 > 每个项目只回答四件事：上游/pin、读什么、我们怎么用、边界。
 > 引用格式：`Learned from: <repo>@<commit>, <path>:<line>`。
-> 许可证与复核规则见 [README.md](README.md)；索引见 [../references.md](../references.md)。
+> 许可证与复核规则见 [README.md](README.md)；索引见 [../references.md](references.md)。
 
 ## ProjectBEA
 
@@ -151,7 +151,7 @@
 
 **我们怎么用**
 
-- `mud/MIND_RESEARCH.md:83-96` 引用 MemGPT 的“分层记忆与中断”；目前是**概念级**，没有代码级移植。
+- `docs/archive/2026-10-28-notes/MIND_RESEARCH.md:83-96` 引用 MemGPT 的“分层记忆与中断”；目前是**概念级**，没有代码级移植。
 - 可借：上下文压缩的阈值/摘要边界；不借“所有记忆都塞进 core blocks”的做法（阿栖的记忆对象是世界事实，不是对话摘要）。
 
 **边界**：Apache-2.0；V1 与当前 TS 版语义不同，引用时必须写清是哪个 pin。

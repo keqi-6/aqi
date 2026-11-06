@@ -1,7 +1,7 @@
 # 阿栖当前架构（只读审计，2026-10-31）
 
 > 本目录是**对现状的逆向文档**，不是目标设计。所有结论来自 `/opt/qqbot` 当前代码与运行态，未修改项目文件。
-> 逐文件逐函数表见 [`INDEX.md`](current/INDEX.md)；函数总表见 [`functions_status.tsv`](current/functions_status.tsv)；模块证据见 [`module_evidence.tsv`](current/module_evidence.tsv)。
+> 逐文件逐函数表（`current/`，259 篇）已于 2026-11-06 删除：它是 10-31 的静态快照，代码已改过多轮；需要时按当时方法重跑。本文件只保留总览。
 
 ## 0. 规模与方法
 
@@ -122,9 +122,6 @@ AstrBot 收到消息
 ## 6. 阅读顺序
 
 1. 本文件：分层/主链/真相源。
-2. [`current/INDEX.md`](current/INDEX.md)：259 个生产文件，逐文件逐函数表（签名、作用、调用、被调用、状态）。
-3. [`00-dependencies.md`](current/00-dependencies.md)：import 边与唯一环。
-4. [`functions_status.tsv`](current/functions_status.tsv)：2,394 行函数总表。
-5. [`module_evidence.tsv`](current/module_evidence.tsv)：259 个模块的最后提交/最后运行证据/写入产物。
+2. 逐文件表（`current/INDEX.md`，259 个生产文件的签名/调用/状态）、`current/00-dependencies.md`、`current/functions_status.tsv`、`current/module_evidence.tsv`：**已于 2026-11-06 删除，见上方说明**。
 
 > 注意：当前架构文档描述的是“代码现在是什么”，包括坏掉和没接线的部分；它不是应然设计。

@@ -85,7 +85,7 @@
 
 1. [`README.md`](README.md)：代数与路线、三条边界、目录职责。
 2. [`AGENTS.md`](AGENTS.md)：学习门槛、架构优先、真相源、禁止项。
-3. [`mud/REQUIREMENTS_LEDGER.md`](mud/REQUIREMENTS_LEDGER.md)：相关需求、ADR、已否决路线、历史实验。
+3. [`docs/decisions/`](docs/decisions/) 与 [`docs/requirements.md`](docs/requirements.md)：相关 ADR、需求原话、已否决路线；历史细节查 [`docs/archive/2026-11-03-ledger.md`](docs/archive/2026-11-03-ledger.md)（只读）。
 4. 相关代码、调用方、测试、状态文件；给得出 `file:line`。
 5. `git log` / `git show` / `git log -S`：确认做过没有、回退没有、静默丢没有。
 6. 会话原话：尤其实时需求和否定意见。
@@ -428,9 +428,9 @@ PR 描述建议模板：
 - 文档只写不变量：规则、边界、路线、已否决的做法、验收口径。
 - 不写“现在哪块在跑、多少行、第几行坏了、几个测试绿着”；这些会过期，也会误导下一位贡献者。
 - 不随意新增文档；分析、报告、M0、审计过程写在对话里，只有用户明确要求才落文件。
-- 新文档必须从 [`README.md`](README.md) 的文档表可达；移动/重命名要同步更新链接。
-- 历史快照类文档必须标日期并明说“不再维护”，只作追溯。
-- 文档改动也要评审；至少检查相对链接、命令、路径是否仍然有效。
+- 新文档必须从 [`docs/README.md`](docs/README.md) 的文档地图可达；按“活 / 决策 / 快照”归类，移动或重命名要同步更新链接。
+- 历史快照类文档统一放 `docs/archive/YYYY-MM-DD-*`，开头写明日期并明说“不再维护”，只作追溯。
+- 文档改动也要评审；至少检查相对链接、命令、路径是否仍然有效（`python3 tools/check_docs.py`）。
 
 ## 12. 合并、发布与回滚
 
@@ -438,7 +438,7 @@ PR 描述建议模板：
 - 合并前确认：CI 绿、独立评审、风险评审、无未决 `[blocking]`、无敏感/运行态文件。
 - 合并后：看 CI 与 healthcheck；涉及产品行为的，补一次真实样本；需要时更新台账/ADR。
 - 回滚用 `git revert`，不要 `reset --hard`；回滚提交要写清原因和影响面。
-- 发布/部署按 [`README.md`](README.md) 与 `boot_all.sh` / `ops.sh` 的实际脚本走；文档不抄端口、日志路径、配置项。
+- 发布/部署按 [`README.md`](README.md) 与 `scripts/boot_all.sh` / `scripts/ops.sh` 的实际脚本走；文档不抄端口、日志路径、配置项。
 
 ## 13. 借鉴与取舍
 
