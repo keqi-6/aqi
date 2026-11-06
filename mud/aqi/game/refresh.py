@@ -191,7 +191,7 @@ def quest(st, world, read_jq):
         if prev.get("action") and q.get("action") and not questflow.same(prev.get("action"), q.get("action")):
             questflow.clear(world)
         if _quest.completed(prev, q):
-            from aqi.mind import affect
+            from aqi.social import affect
             questflow.clear(world)
             jqexp.on_done()
             world["quest_done"] = int(world.get("quest_done") or 0) + 1
