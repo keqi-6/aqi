@@ -46,3 +46,15 @@ export AQI_DATA=$AQI_ROOT/data
 - `mud_creds.json`：游戏账号，自己放，不入库。
 - `napcat.env`：QQ 快速登录的账号与密码 MD5，**不入库**，只留在本机；换密码后重新生成。
 - 别把运行态、凭据、安装包提交进来；`.gitignore` 已经挡了大部分。
+
+## 已知环境局限
+
+### Android 宿主没有 `/dev/shm`
+
+Android 侧的开发容器跑在 proot 里，`/dev` 是 `root:root 755` 的 tmpfs，系统默认不提供 `/dev/shm`；容器进程以非 root uid 运行、系统目录只读，既不能补建该目录，也不允许用挂载补齐。这是 Android 系统默认行为导致的（不是本仓库代码或部署配置的问题）。
+
+影响与处理：
+
+- `mud/aqi2/tests/test_budget_ledger.py` 里两个 `multiprocessing` 用例（`Barrier`/`Queue` 依赖 POSIX 共享内存）会报 `FileNotFoundError: '/dev/shm'`；其余测试不受影响。
+- 生产循环不依赖 `/dev/shm`；GitHub Actions 的 Ubuntu Runner 有该目录，这两个用例以 CI 结果为准。
+- 本地遇到这条失败按“环境缺件”处理：不改生产代码，也不为了让本地变绿而放宽测试。需要本地验证这两个用例时，换一台有 `/dev/shm` 的 Linux 或 Docker 容器运行。
