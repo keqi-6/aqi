@@ -55,6 +55,6 @@ Android 侧的开发容器跑在 proot 里，`/dev` 是 `root:root 755` 的 tmpf
 
 影响与处理：
 
-- `mud/aqi2/tests/test_budget_ledger.py` 里两个 `multiprocessing` 用例（`Barrier`/`Queue` 依赖 POSIX 共享内存）会报 `FileNotFoundError: '/dev/shm'`；其余测试不受影响。
-- 生产循环不依赖 `/dev/shm`；GitHub Actions 的 Ubuntu Runner 有该目录，这两个用例以 CI 结果为准。
-- 本地遇到这条失败按“环境缺件”处理：不改生产代码，也不为了让本地变绿而放宽测试。需要本地验证这两个用例时，换一台有 `/dev/shm` 的 Linux 或 Docker 容器运行。
+- `mud/aqi2/tests/test_budget_ledger.py` 里的 `test_two_processes_cannot_spend_same_balance`（`Barrier`/`Queue` 依赖 POSIX 共享内存）会报 `FileNotFoundError: '/dev/shm'`；同文件的进程崩溃用例走 `Pipe`，不受影响。
+- 生产循环不依赖 `/dev/shm`；GitHub Actions 的 Ubuntu Runner 有该目录。
+- 本地遇到这条失败按“环境缺件”处理：不改生产代码，也不为了让本地变绿而放宽测试。需要本地验证时，换一台有 `/dev/shm` 的 Linux 或 Docker 容器运行。
