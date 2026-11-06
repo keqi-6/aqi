@@ -4,7 +4,6 @@
 - 不碰 self（人格经历）和 skills（程序记忆）
 """
 import sys, re, time, sqlite3, json
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import store as S
 from aqi.memory import facade
 

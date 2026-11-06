@@ -6,7 +6,6 @@
 - 气氛（简单情绪词）
 """
 import sys, re, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "qq_mind"

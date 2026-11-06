@@ -8,7 +8,6 @@ import sys
 import time
 from aqi.memory import facade
 
-sys.path.insert(0, "/opt/qqbot/mud")
 
 STOP = set("的了是我你他她它这那有和与就不都也还很更最一个些什么怎么可以回头帮你看看去来到在过说吧呢啊")
 

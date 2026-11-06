@@ -2,7 +2,6 @@
 只用她学过的（喝一口涨多少、吃一口涨多少、走过的路），不查源码。
 """
 import sys
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 from aqi.world import map as worldmap
 

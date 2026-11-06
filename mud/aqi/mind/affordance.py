@@ -2,7 +2,6 @@
 游戏会把可交互动作写在括号里，例如 (knock gate)；这是格式，不是语义猜测。
 """
 import sys, re
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "affordances"

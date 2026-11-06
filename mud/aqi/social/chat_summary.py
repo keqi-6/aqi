@@ -5,7 +5,6 @@
 - 旧调用无 key 时归入 legacy:<uid>，不冒充具体群/私聊。
 """
 import sys, time, threading
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 STORE = "chat_summary"

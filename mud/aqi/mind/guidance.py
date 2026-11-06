@@ -4,7 +4,6 @@
 - 走通后才把边记进地图
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "guidance"

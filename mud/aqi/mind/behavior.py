@@ -3,7 +3,6 @@
 - 意图需要下一步时，先查配方
 """
 import sys, re, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "behavior_seqs"

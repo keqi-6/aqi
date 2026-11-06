@@ -4,7 +4,6 @@
 - 旧的单 focus 文件会自动迁移
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "workspace"

@@ -2,7 +2,6 @@
 她看到通知后自己决定要不要做——不替她做决定。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "automations"

@@ -4,7 +4,6 @@
 - 这些只影响她选不选 jq，不生成意图
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "jq_exp"

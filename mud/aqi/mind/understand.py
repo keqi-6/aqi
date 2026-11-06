@@ -3,7 +3,6 @@
 返回结构化结果；失败就返回 None，由调用方决定是否退回规则解析。
 """
 import sys, json, re
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import llmcfg
 
 SPECS = {

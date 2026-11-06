@@ -4,7 +4,6 @@
 """
 import sys
 from aqi.world import map as worldmap
-sys.path.insert(0, "/opt/qqbot/mud")
 
 DIRS = {"north","south","east","west","northeast","northwest","southeast","southwest",
         "up","down","enter","out","n","s","e","w","ne","nw","se","sw"}

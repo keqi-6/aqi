@@ -3,7 +3,6 @@
 - 结果按人存，供 practices/人格注入使用。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 KEY = "mindreading"

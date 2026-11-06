@@ -2,7 +2,6 @@
 只读统一状态，不写；用于评估一致性，不用于生成回复。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 
 def snapshot(world=None):
     from aqi.mind import selfstate

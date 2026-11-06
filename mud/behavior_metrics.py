@@ -2,7 +2,6 @@
 用法：python3 behavior_metrics.py [--json]
 """
 import sys, json, collections
-sys.path.insert(0, "/opt/qqbot/mud")
 try:
     from aqi.core.paths import MUD as _MUD, rt as _rt
 except Exception:

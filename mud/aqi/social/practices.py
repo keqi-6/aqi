@@ -3,7 +3,6 @@
 不做的事：不生成台词、不判断话题真假。
 """
 import sys
-sys.path.insert(0, "/opt/qqbot/mud")
 
 MOVES = {
     "回答": "先答他最后问的那件事，答完就停",

@@ -2,7 +2,6 @@
 参考 Estrella：超限静默不发，不报错；模式按群配置。
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 from aqi.core import runtime
 
 DEFAULT_GROUP = {"mode": "normal", "min_interval": 8, "per_min": 3, "per_hour": 20}

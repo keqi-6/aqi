@@ -5,7 +5,6 @@ import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD, DATA
 import json, os, sys, time
-sys.path.insert(0, '/opt/qqbot/mud')
 
 def _age_h(path):
     try: return (time.time() - os.path.getmtime(path)) / 3600

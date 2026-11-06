@@ -3,7 +3,6 @@
 - jq 不再要求跟随 / 超时 / 目标消失 → 结束
 """
 import sys, time
-sys.path.insert(0, "/opt/qqbot/mud")
 
 MAX_SECONDS = 15 * 60
 
