@@ -2,7 +2,7 @@
 
 > 这张表回答：改某个机制时，先看哪个上游文件、阿栖现在落在哪、状态是什么。
 > 状态：**已接线** = 生产路径在用；**部分** = 有实现但未全覆盖；**目标设计** = 只在 target 文档；**候选** = 已登记、未实现（是否精读见表内备注）；**已否决** = 明确不做。
-> 引用到源码时仍要写 `Learned from: repo@commit, path:line`。索引见 [../references.md](../references.md)。
+> 引用到源码时仍要写 `Learned from: repo@commit, path:line`。索引见 [../references.md](references.md)。
 
 | 机制 | 阿栖落点 | 上游来源 | 状态 |
 |---|---|---|---|

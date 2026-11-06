@@ -21,6 +21,7 @@ NapCat/
 avatars/
 *.deb
 mud_creds.json
+creds.json
 .git-credentials
 .env
 

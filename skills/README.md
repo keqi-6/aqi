@@ -30,7 +30,7 @@ cp -R skills/aqi-learning-gate ~/.dsh/skills/
 | `code-archaeologist` | [udaybandaru/code-archaeologist](https://github.com/udaybandaru/code-archaeologist) | `fc4bf4c` |
 | `spec-kit`（参考副本，不是 skill） | [github/spec-kit](https://github.com/github/spec-kit) | `222a973` |
 
-外部项目清单（含研究参考仓库）见 [`docs/references.md`](../docs/references.md)。
+外部项目清单（含研究参考仓库）见 [`docs/reference/references.md`](../docs/reference/references.md)。
 
 ## 约束
 

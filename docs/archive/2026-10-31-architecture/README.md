@@ -10,13 +10,11 @@
 
 | 文档 | 内容 |
 |---|---|
-| [`00-current-overview.md`](00-current-overview.md) | 当前分层、入口、主链、真相源、结构性问题 |
-| [`current/INDEX.md`](current/INDEX.md) | **259 个生产文件**，逐文件逐函数表：签名、作用、调用谁、被谁调用、状态 |
-| [`current/00-dependencies.md`](current/00-dependencies.md) | 模块 import 边与唯一的环 |
-| [`current/functions_status.tsv`](current/functions_status.tsv) | 2,394 个非 dunder 函数的状态/异常计数总表 |
-| [`current/module_evidence.tsv`](current/module_evidence.tsv) | 259 个模块的最后提交、最后运行证据、写入产物 |
+| [`00-current-overview.md`](00-current-overview.md) | 当时的分层、入口、主链、真相源、结构性问题 |
 | [`01-target-overview.md`](01-target-overview.md) | 目标架构：原则、运行时拓扑、状态所有权、迁移批次、语言决策 |
 | [`target/INDEX.md`](target/INDEX.md) | **目标 55 文件 / 291 函数**，逐文件逐函数表（签名、作用、调用、被调用） |
+
+> **2026-11-06 清理**：生成时的逐文件表（`current/`，259 篇 md + 2 个 tsv）已删除。它是 10-31 的静态 AST 快照，之后代码已改过多轮，留着会被当成现状；需要时按当时方法重跑，不要从历史版本里翻回来引用。
 
 ## 语言结论
 

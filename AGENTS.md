@@ -1,5 +1,7 @@
 # 项目维护规则
 
+> 文档地图见 [`docs/README.md`](docs/README.md)：活文档、决策、快照三类，别在规矩之外另建第三套说明。
+
 ## 0. 学习门槛（高于一切）
 
 **没有学习简报，不许改代码。** 任何 edit/write 前：
@@ -32,7 +34,7 @@
 
 改动完成后，commit message 必须回引同一来源（用户原话时间或需求条目），让下一次能追到。**台账只记决定，不抄简报正文。**
 
-细节与简报模板见 `mud/REQUIREMENTS_LEDGER.md` 的 M0（模板供对话使用）；执行 skill 为 [`skills/aqi-learning-gate`](skills/README.md)（先按该目录 README 安装到 `~/.dsh/skills`）。
+细节与简报模板见 [`docs/archive/2026-11-03-ledger.md`](docs/archive/2026-11-03-ledger.md) 的 M0（只读模板，供对话使用，不要再往台账追加）；执行 skill 为 [`skills/aqi-learning-gate`](skills/README.md)（先按该目录 README 安装到 `~/.dsh/skills`）。
 
 ### 0.2 简报与文档的边界
 
@@ -44,7 +46,7 @@
 
 - **简报不落文件。** 三档分析、`file:line`、实验记录一律写在对话里；台账只记决定（ADR）与需求原话，不抄简报正文。
 - **文档不记现状。** 不写「现在哪块在跑、多少行、第几行坏了、几个测试绿着」——这些会过期，也会误导下一位代理去改错地方。要知道现状：读代码、`git log`、`mud/svc.py status`。
-- 唯一例外：**历史快照类文档**（`TAKEOVER.md`、`mud/REQUIREMENTS.md` 等）显式标注日期、明说不再维护，只作追溯。
+- 唯一例外：**历史快照类文档**（如 `docs/archive/2026-10-28-takeover.md`、`docs/archive/2026-10-28-notes/`）显式标注日期、明说不再维护，只作追溯。
 
 ## 架构优先（高于局部修复）
 
@@ -56,7 +58,7 @@
 ## 动代码前必须做的
 
 1. **先读已有实现**
-   - 先看 `REQUIREMENTS_LEDGER.md`、`TAKEOVER.md`，再看相关代码/旧会话/git
+   - 先看 [`docs/decisions/`](docs/decisions/)、[`docs/requirements.md`](docs/requirements.md)，再查历史快照（`docs/archive/2026-11-03-ledger.md`、`docs/archive/2026-10-28-takeover.md`），最后看相关代码/旧会话/git
    - 搜一遍相关模块/调用点，确认这件事是不是已经有模块在做
    - 能改现有实现，就不新建平行模块
 
@@ -75,7 +77,7 @@
 - 测试不得写真实 store/runtime 数据；用内存替身或临时库
 - 禁止用 sleep / job wait timeout / 轮询获取测试/验证信息或推进项目；用事件、回调、条件变量或假时钟，并说明在等哪个事件
 - 新机制至少有一个单测
-- 改完跑 `python3 tests/test_core.py`
+- 改完跑 `python3 mud/tests/test_core.py`
 - 涉及行为的改动，跑一次真实游戏/群聊验证，并看 `behavior_metrics.py`
 - 不在测试里依赖本机服务/网络
 
@@ -85,7 +87,7 @@
 
 ## 改完后
 
-- 更新 `ARCH.md` / `RETRO.md` 里对应的职责或重复项
+- 若改动改变了不变量（分层、真相源、边界），写一条 [`docs/decisions/`](docs/decisions/) 的 ADR；日常实现细节不写文档
 - 检查有没有产生第二份状态、死循环、假记忆、任务脚本化
 - 提交信息写清楚：是新增、修复，还是合并/退役
 
@@ -106,4 +108,4 @@
 4. 测试会不会写真实数据？
 5. 改完怎么验证（单测 + 实跑 + 指标）？
 
-没有这份审查，不允许新建平行模块。参考 `mud/MIND_AUDIT.md` 与 `mud/MIND_RESEARCH.md`。
+没有这份审查，不允许新建平行模块。参考 [`docs/archive/2026-10-28-notes/MIND_AUDIT.md`](docs/archive/2026-10-28-notes/MIND_AUDIT.md) 与 [`docs/archive/2026-10-28-notes/MIND_RESEARCH.md`](docs/archive/2026-10-28-notes/MIND_RESEARCH.md)（快照，只作追溯）。

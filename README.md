@@ -8,18 +8,18 @@
 ## 跑起来（本机）
 
 ```bash
-bash boot_all.sh        # 全量拉起
-bash ops.sh status      # 体检
-bash ops.sh restart     # 重启
+bash scripts/boot_all.sh        # 全量拉起
+bash scripts/ops.sh status      # 体检
+bash scripts/ops.sh restart     # 重启
 ```
 
-启动顺序与依赖都在脚本里，别照文档猜。
+启动顺序与依赖都在脚本里，别照文档猜。脚本清单见 [scripts/README.md](scripts/README.md)。
 
-容器方式（QQ/NapCat/AstrBot 一起起来）：见 [docs/docker.md](docs/docker.md)。一个宿主只跑一个实例，边界见 [DEV.md](DEV.md)。
+容器方式（QQ/NapCat/AstrBot 一起起来）：见 [docs/deploy/docker.md](docs/deploy/docker.md)。一个宿主只跑一个实例，边界见 [DEV.md](DEV.md)。
 
 ## 手动部署（不用 Docker，Linux/WSL2）
 
-macOS / Windows 原生跑不了 Linux QQ，用上面的 Docker 方式。Linux 或 WSL2 按下面准备，完整命令见 [docs/manual-deploy.md](docs/manual-deploy.md)。
+macOS / Windows 原生跑不了 Linux QQ，用上面的 Docker 方式。Linux 或 WSL2 按下面准备，完整命令见 [docs/deploy/manual-deploy.md](docs/deploy/manual-deploy.md)。
 
 | 项 | 要求 |
 |---|---|
@@ -33,7 +33,7 @@ macOS / Windows 原生跑不了 Linux QQ，用上面的 Docker 方式。Linux �
 | 资源 | 磁盘 ≥ 5GB、内存 ≥ 4GB；首次要拉插件与约 500MB 嵌入模型 |
 | 网络 | GitHub（插件）、HuggingFace（模型） |
 
-一个宿主只跑一个实例；不要直接用 `start.sh`（写死了开发机的 QQ 号），按手册的启动顺序来。
+一个宿主只跑一个实例；不要直接用 `scripts/start.sh`（写死了开发机的 QQ 号），按手册的启动顺序来。
 
 ## 在电脑上写代码
 
@@ -50,7 +50,7 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 通过标准就是**全绿**；不写数量，数字会过期。CI 跑的是同一组命令（`.github/workflows/test.yml`）。
 
 跑 MUD 身体需要自己的 `mud_creds.json`（不入库），入口看 `mud/svc.py` 与 `mud/aqi2/cli_brain.py`。
-全栈（QQ + 游戏）依赖 Linux QQ / NapCat / AstrBot / Xvfb，都不在仓库里；怎么接线看 `boot_all.sh` 和 `/opt/astrbot`。
+全栈（QQ + 游戏）依赖 Linux QQ / NapCat / AstrBot / Xvfb，都不在仓库里；怎么接线看 `scripts/boot_all.sh` 和 `/opt/astrbot`。
 
 ## 代数与路线（唯一权威，其他文档与此冲突时以此为准）
 
@@ -60,7 +60,7 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 | **CLI 身体** | `mud/aqi2/` | 传输与观察：用 CLI 取代 MCP | **目标** |
 | **v2** | `v2/` | 独立重写：自建身体 + 把 DSH 会话当心智 | **已否决**：成本过高 |
 
-生产链、谁调用谁：读 `mud/svc.py` 与 `mud/daemon.sh`。本文只记边界，不记现状。
+生产链、谁调用谁：读 `mud/svc.py` 与 `mud/daemon.sh`。本文只记边界，不记现状。决定全文见 [ADR-001](docs/decisions/ADR-001-cli-first.md)。
 
 三条边界：
 
@@ -77,25 +77,23 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 | `mud/aqi/` | **能力库（v1）**：身体 / 记忆 / 心智 / 社交。重构对象，不是归档物 |
 | `mud/aqi2/` | **目标应用层**：CLI 身体（transport / cli / cli_body / cli_service / observe / catalog），复用 `aqi` 能力 |
 | `v2/` | **已否决的独立重写**（见上表）。只作协议参考，不再扩展 |
+| `scripts/` | 运维脚本：启动、体检、守护、二维码、一次性工具。清单见 [scripts/README.md](scripts/README.md) |
 | `plugins/`、`patches/` | AstrBot 插件与第三方补丁 |
 | `configs/` | AstrBot 配置模板 |
 | `skills/` | 随仓库版本化的项目 skill；克隆后按 [`skills/README.md`](skills/README.md) 安装到 `~/.dsh/skills` |
+| `docs/` | 文档：规则、部署、外部参考、决策、快照。地图见 [docs/README.md](docs/README.md) |
 | `data/`、`mud/*.json` | 运行态，不入库 |
 
-端口、日志、配置项一律以代码和配置为准，本文不抄。
+根目录只放仓库级文件：本 README、`AGENTS.md`、`CONTRIBUTING.md`、`DEV.md`、`compose.yaml`、`requirements.txt` 与点文件；可执行脚本一律进 `scripts/`。端口、日志、配置项一律以代码和配置为准，本文不抄。
 
 ## 文档
 
+完整地图见 [docs/README.md](docs/README.md)。先读这三份：
+
 | 文件 | 用途 |
 |---|---|
-| `AGENTS.md` | 改代码前的规则（学习门槛、真相源、禁止项），**先读这个** |
-| `CONTRIBUTING.md` | 团队协作规则：角色、开工简报、分支、提交、测试、评审、AI 披露 |
-| `docs/rules/` | 规则全文：01 接手 / 02 工程实践 / 03 硬需求；`AGENTS.md`、`CONTRIBUTING.md` 是执行摘要 |
-| `skills/` | 项目内 skill（`aqi-learning-gate`）；安装见 `skills/README.md` |
-| `docs/docker.md`、`docs/manual-deploy.md` | 部署：Docker 全栈 / 手动 Linux-WSL2 |
-| `mud/REQUIREMENTS_LEDGER.md` | 需求、历史、决策与实验记录 |
-| `DEV.md` | 跨设备与依赖：一宿主一实例、什么能跑、什么不入库；**实例模型变化时必须更新** |
-| `TAKEOVER.md` | 2026-10-28 的接手快照，只作历史参考，不要当现状 |
-| `docs/archive/2026-11-04-audit.md` | 2026-11-04 只读审计快照；**归档材料，不作为现状依据**，到期/结构问题消失即可整体删除 |
-| `docs/archive/2026-10-31-architecture/` | 2026-10-31 架构审计与目标设计快照；**归档材料，不作为现状依据** |
-| `docs/references.md` | 外部参考项目与钉住的 commit；第三方源码不入库 |
+| [`AGENTS.md`](AGENTS.md) | 改代码前的规则（学习门槛、真相源、禁止项），**先读这个** |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | 团队协作规则：角色、开工简报、分支、提交、测试、评审、AI 披露 |
+| [`docs/rules/`](docs/rules/) | 规则全文：01 接手 / 02 工程实践 / 03 硬需求；`AGENTS.md`、`CONTRIBUTING.md` 是执行摘要 |
+
+其余：需求原话见 [`docs/requirements.md`](docs/requirements.md)，长期决定见 [`docs/decisions/`](docs/decisions/)，部署见 [`docs/deploy/`](docs/deploy/)，外部参考见 [`docs/reference/`](docs/reference/)。历史材料在 [`docs/archive/`](docs/archive/)，**只作追溯，不是现状依据**。

@@ -1,7 +1,7 @@
 # aqi v2（已否决，仅作协议参考）
 
 > **状态：已否决（2026-11-03）。** 把它当心智（DSH 会话）成本过高，QQ 侧从未做完。
-> 当前路线见 [`../README.md`](../README.md) 与 [`../mud/REQUIREMENTS_LEDGER.md`](../mud/REQUIREMENTS_LEDGER.md) §0.1：**v1 就地重构，`mud/aqi2/` 做 CLI 身体**。
+> 当前路线见 [`../README.md`](../README.md) 与 [`../docs/archive/2026-11-03-ledger.md`](../docs/archive/2026-11-03-ledger.md) §0.1：**v1 就地重构，`mud/aqi2/` 做 CLI 身体**。
 > 本目录冻结，不再扩展。唯一保留价值：`parse.py` 里「Frame 保留 raw」这个做法值得沿用。
 
 新文件夹的边界：**不 import 旧 `aqi`/`aqi2`**。旧的 `/opt/qqbot/mud` 保持只读参考。

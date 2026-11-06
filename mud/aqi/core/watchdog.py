@@ -31,7 +31,7 @@ def decide(now, fails, last_restart_ts, restarts, brain_running, pids):
 
 
 def _mud_path():
-    """watchdog.sh 以脚本方式运行时 sys.path[0] 是 aqi/core；这里显式回到 mud。"""
+    """scripts/watchdog.sh 以脚本方式运行时 sys.path[0] 是 aqi/core；这里显式回到 mud。"""
     p = os.environ.get("AQI_MUD")
     if p:
         return os.path.abspath(p)
