@@ -9,7 +9,7 @@ try:
     _time0.tzset()
 except Exception:
     pass
-from aqi.core.paths import ROOT, MUD
+from aqi.core.paths import ROOT, MUD, INSTANCE, rt
 import os, signal, subprocess, sys, time
 
 SERVICES = {
@@ -48,6 +48,9 @@ def find(name):
     key = target.split("/")[-1]
     hits = []
     for pid, argv in procs().items():
+        from aqi.core.procs import same_instance
+        if not same_instance(pid):
+            continue
         line = " ".join(argv)
         if "svc.py" in line: continue
         if target in line or (key and key in line and name in line):
@@ -83,6 +86,8 @@ def _wait_gone(name, timeout=10):
     return not find(name)
 
 def health():
+    if INSTANCE:
+        raise RuntimeError("旧 health 包含 QQ 与全局状态；新实例请检查独立 CLI 与运行目录")
     import json, os, time, urllib.request
     now = time.time()
     print("== services ==")
@@ -108,7 +113,7 @@ def health():
 
 def log_path(name):
     """每个服务的子进程输出落盘：崩溃时留下 traceback，不再 DEVNULL。"""
-    return f"/tmp/aqi_svc_{name}.log"
+    return rt(f"aqi_svc_{name}.log") if INSTANCE else f"/tmp/aqi_svc_{name}.log"
 
 
 def start_marker(name):
@@ -168,6 +173,8 @@ def cli_state(pids, alive, start_age_s):
 
 
 def start(name):
+    if INSTANCE and name != "cli":
+        raise RuntimeError("新实例暂只支持独立 CLI 身体；旧常驻/QQ 服务未迁移，拒绝启动")
     if name == "cli":
         hits = find("cli")
         alive = False

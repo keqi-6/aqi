@@ -5,7 +5,7 @@
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import MUD
+from aqi.core.paths import MUD, rt, resource, MUD_LOG, TOKEN_USAGE, INSTANCE
 import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
@@ -17,12 +17,14 @@ from aqi.memory import actions, skills as skills_module
 from aqi.core import loop as cogloop
 from aqi.memory import memory_os
 from aqi.core.registry import Registry
-from aqi.core import runtime
+from aqi.core import runtime, presence
 import bus
 from aqi.mind import objectives, status as gstatus, worldmap
 
-LOG = "/tmp/mud_session.log"; IN = "/tmp/mud_in.txt"
-STATE = MUD + "/world.json"; BLOG = "/tmp/brain.log"
+LOG = MUD_LOG
+IN = resource("AQI_MUD_IN", "mud_in.txt", "/tmp/mud_in.txt")
+STATE = rt("world.json")
+BLOG = resource("AQI_BRAIN_LOG", "brain.log", "/tmp/brain.log")
 from aqi.core import llmcfg
 from aqi.core.num import num
 from aqi.game.result import judge
@@ -39,10 +41,12 @@ _CALLS = {"n": 0}
 
 def llm(sys, user, temp=0.3, mx=500):
     if _CALLS["n"] >= BUDGET:
+        if presence.active():
+            raise presence.RunStopped("call_limit")
         raise RuntimeError("本轮模型调用预算用尽")
     _CALLS["n"] += 1
     return llmcfg.ask_system(sys, user, temp=temp, max_tokens=mx, module="brain")
-USAGE_LOG = "/tmp/token_usage.jsonl"
+USAGE_LOG = TOKEN_USAGE
 
 def _log_usage(mod, u):
     try:
@@ -80,6 +84,10 @@ def _merge_world(cur, fresh):
     cur = dict(cur or {})
     out = dict(cur)
     out.update(fresh or {})
+    # 这些字段由brain独占；缺失表示已清理，不能从上次快照复活。
+    for key in ("quest_record_pending", "quest_report", "quest_report_action", "quest_report_ts", "jq_receipt"):
+        if key not in (fresh or {}):
+            out.pop(key, None)
     # 观测时间：谁新听谁的
     if float(cur.get("last_observed_at") or 0) > float(out.get("last_observed_at") or 0):
         out["last_observed_at"] = cur.get("last_observed_at")
@@ -141,24 +149,26 @@ class Skills:
         return {r["cmd"]: r for r in skills_module._all()}
 
 
-def read_jq():
-    """游戏自己的任务提示（它会把该做的事写在括号里）。"""
+def read_jq(with_receipt=False):
+    """默认仍返回展示文字；主循环另取已提交回执的紧凑引用。"""
     try:
         out = send_wait("jq", timeout=8)
-        if any(k in out for k in ("请输入密码", "英文名字", "Input 1 for GBK", "编码已改为")):
-            return ""
-        keep = []
-        for l in out.splitlines():
-            t = l.strip()
-            if not t or t.startswith((">>>", ">")): continue
-            if any(k in t for k in ("【北侠QQ群】", "【闲聊】", "【图片", "【表情", "【动画表情")): continue
-            keep.append(t)
-        if keep:
-            from aqi.mind import hint as _hint
-            return _hint.clean("\n".join(keep))
+    except Exception:
+        return {"hint": ""} if with_receipt else ""
+    # 完整可用回执先于展示过滤落库；存储故障不可伪装成“没有任务”。
+    from aqi.game.events import remember_task_receipt
+    receipt = {"raw": out}
+    remember_task_receipt(receipt)
+    hint = ""
+    try:
+        from aqi.mind import hint as _hint
+        hint = _hint.query_text(out)
     except Exception:
         pass
-    return ""
+    if with_receipt:
+        return dict({k: receipt[k] for k in ("event_id", "memory_id", "received_at") if k in receipt},
+                    hint=hint)
+    return hint
 
 
 REG = Registry().load({"store": None})
@@ -166,6 +176,11 @@ REG = Registry().load({"store": None})
 
 def _observe_ctx(world, skills):
     st, _ = observe()
+    from aqi.game.events import remember_observation
+    remember_observation(st)
+    if presence.active() and world.get("needs_reconcile") and not st.get("look_ok"):
+        # Observer may fill a missing room from history; that is not a fresh reconciliation.
+        raise presence.RunStopped("observation_fault", "fresh room observation required")
     # 上一轮喝/吃没读到新鲜 hp 的，等这一帧再确认；确认不了就继续等/过期。
     try:
         from aqi.game.learning import confirm_pending
@@ -206,7 +221,7 @@ def _refresh(st, world):
         _ctx(st, world)
     except Exception:
         pass
-    hint = _quest(st, world, read_jq)
+    hint = _quest(st, world, lambda: read_jq(with_receipt=True))
     pending, heard = _social(world)
     return hint, pending, heard
     return hint, pending, heard
@@ -253,77 +268,74 @@ def _decide(st, world, skills, drv, pending, hint, heard):
     return _take_turn(st, world, drv, pending, hint, heard, pathmem, send_wait, observe)
 
 
+@presence.finish_call
 def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     """动作之后：记账、学经验、落盘。"""
     _tr = None
     _judged = None
     try:
         _tr = world.pop("turn_results", None)
-        if _tr is not None:
-            world["last_command_results"] = _tr[-8:]
-            try:
-                from aqi.game.turn import turn_status
-                _stt = turn_status(_tr)
-            except Exception:
-                from aqi.game.turn import turn_status as _ts
-                _stt = _ts(_tr)
-            world["turn_ok"] = _stt["turn_ok"]
-            world["progress_ok"] = _stt["progress_ok"]
-            world["turn_unknown"] = int(_stt.get("unknown", 0))
-            try:
-                from aqi.game.feedback_learning import learn_results
-                world["feedback_learned"] = learn_results(world, _tr,
-                    (before or {}).get("location") or (st or {}).get("location") or "")
-            except Exception:
-                pass
-            try:
-                from aqi.mind import effects
-                for _r in _tr:
-                    if _r.get("changes"):
-                        effects.observe_delta(_r.get("cmd"), _r["changes"])
-            except Exception:
-                pass
-            ok = _stt["turn_ok"]
-        else:
-            _res = judge(cmds[0] if cmds else what, st, before, allout)
-            _judged = _res
-            _known = bool(getattr(_res, "known", True))
-            # unknown 不是 failure；只有已知失败才让 turn_ok=False
-            ok = bool(getattr(_res, "ok", False) or not _known)
-            world["turn_ok"] = bool(ok)
-            world["progress_ok"] = bool(getattr(_res, "ok", False))
-            world["turn_unknown"] = 0 if _known else 1
-        if _tr:
-            _pick = next((r for r in _tr if not r.get("ok")), _tr[0])
-            world["last_result"] = {"cmd": _pick.get("cmd", ""), "ok": _pick.get("ok"),
-                                    "error": _pick.get("error", ""),
-                                    "changes": _pick.get("changes", {}),
-                                    "raw": (allout or "")[-300:]}
-        else:
-            world["last_result"] = {"cmd": (cmds[0] if cmds else what), "ok": ok,
-                                    "raw": (allout or "")[-300:]}
+        if _tr is None:
+            _judged = judge(cmds[0] if cmds else what, st, before, allout)
     except Exception:
         pass
+    from aqi.game.result import learning_results
+    from aqi.game.turn import turn_status
+    _loc = (before or {}).get("location") or (st or {}).get("location") or ""
+    _actions = _tr
+    if _actions is None and _judged:
+        _actions = [{"cmd": cmds[0] if cmds else what,
+                     "ok": bool(getattr(_judged, "ok", False)),
+                     "known": bool(getattr(_judged, "known", False)),
+                     "changes": getattr(_judged, "changes", {}) or {},
+                     "raw": allout or "", "loc": _loc}]
+    # AQI-LIFE-20261102：缺结果也显式传 []，不回退为“整轮 ok 就成功”。
+    _actions = learning_results(cmds, _actions if _actions is not None else [])
+    # 说话回显是动作来源，不是房间/死亡/奖励事实；原文仍随逐命令记录完整保存。
+    _speech_only = bool(_actions) and all(
+        str(r.get("cmd") or "").strip().lower().split()[:1] == ["say"] for r in _actions)
+    _learning_out = "" if _speech_only else allout
+    _status = turn_status(_actions)
+    ok = _status["turn_ok"]
+    _complete = bool(_actions) and all(r["known"] and r["ok"] for r in _actions)
+    world.update(turn_ok=ok, progress_ok=_status["progress_ok"],
+                 turn_unknown=_status["unknown"],
+                 last_command_results=_actions[-8:])
+    if _actions:
+        _pick = next((r for r in _actions if not r["ok"]), _actions[0])
+        world["last_result"] = dict(_pick)
+    else:
+        world["last_result"] = {"cmd": what, "ok": False, "known": False, "raw": allout or ""}
     try:
-        from aqi.game.events import remember_results
-        _loc = (before or {}).get("location") or (st or {}).get("location") or ""
-        _actions = _tr
-        if not _actions and _judged:
-            _actions = [{"cmd": cmds[0] if cmds else what,
-                         "ok": bool(getattr(_judged, "ok", False)),
-                         "known": bool(getattr(_judged, "known", False)),
-                         "changes": getattr(_judged, "changes", {}) or {},
-                         "raw": allout or ""}]
-        remember_results(world, _actions or [], _loc)
+        if runtime.database_states():
+            from aqi.game.events import remember_social_action
+            remember_social_action(world, st, before, what, cmds, _learning_out, _loc, REG, _actions)
+        else:
+            from aqi.game.events import remember_results
+            remember_results(world, _actions, _loc)
     except Exception:
         pass
+    # 新实例必须先持久化来源和社会消费输入，再进行可能改变目标的学习。
+    if _tr is not None:
+        try:
+            from aqi.game.feedback_learning import learn_results
+            world["feedback_learned"] = learn_results(world, _tr, _loc)
+        except Exception:
+            pass
+        try:
+            from aqi.mind import effects
+            for _r in _tr:
+                if _r.get("changes"):
+                    effects.observe_delta(_r.get("cmd"), _r["changes"])
+        except Exception:
+            pass
     try:
         from aqi.game.learning import learn_appraisal
-        learn_appraisal(world, list(_tr or []), bool(world.get("turn_ok", ok)),
-                        bool(world.get("progress_ok", ok)))
+        if _actions:
+            learn_appraisal(world, _actions, ok, _status["progress_ok"])
     except Exception:
         pass
-    if ok and pending:
+    if _complete and pending:
         for o in objectives.pending():
             if o["text"][:8] in what or what[:8] in o["text"]:
                 objectives.close(o["id"], "做完了")
@@ -352,15 +364,15 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         from aqi.game.learning import learn_supply
         # M15/P0-2：turn_results 在 :261 已 pop 成 _tr；这里不能再读 world。
-        world["supply_result"] = learn_supply(world, st, before, cmds, allout,
+        world["supply_result"] = learn_supply(world, st, before, cmds, _learning_out,
                                               results=(_tr or []))
     except Exception:
         pass
     try:
         from aqi.game.learning import learn_action_effects
-        world["learn_result"] = learn_action_effects(world, st, before, ok, cmds, allout,
+        world["learn_result"] = learn_action_effects(world, st, before, ok, cmds, _learning_out,
                                                      progress_ok=world.get("progress_ok", ok),
-                                                     results=(_tr or []))
+                                                     results=_actions)
     except Exception:
         pass
     try:
@@ -373,17 +385,19 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     world["last_action_ts"] = time.time()
     try:
         from aqi.game.context_learning import learn_context
-        world["context_learned"] = learn_context(world, st, before, ok, what, cmds, allout, loc, REG)
+        world["context_learned"] = learn_context(world, st, before, ok, what, cmds, _learning_out, loc, REG,
+                                                 results=_actions)
     except Exception:
         pass
     try:
         from aqi.game.progress import record_progress
-        world["progress_result"] = record_progress(world, st, before, ok, what, cmds, allout, loc)
+        world["progress_result"] = record_progress(world, st, before, ok, what, cmds, _learning_out, loc,
+                                                    results=_actions)
     except Exception:
         pass
     try:
         from aqi.game.events import publish_action
-        publish_action(world, ok, what, cmds, loc, allout)
+        publish_action(world, ok, what, cmds, loc, allout, results=_actions)
     except Exception:
         pass
     if before.get("status_text"):
@@ -404,19 +418,23 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         world["loop_warn"] = "你已经连续三次做同一件事，没有进展；换个地方或者换个办法"
     world["last_plan"] = cmds or [what]
     world["log"] = (world.get("log", []) + [{"t": datetime.datetime.now().strftime("%H:%M"),
-                    "task": what, "ok": ok}])[-40:]
+                    "task": what, "ok": _complete,
+                    "known": bool(_actions) and not _status["unknown"]}])[-40:]
     try:
-        _save_world(world)
+        if presence.active():
+            presence.checkpoint()
+        else:
+            _save_world(world)
     except Exception as e:
         print("world merge save failed, fallback full save:", e)
         jsave(STATE, world)
     return ok
 
 
-def main(steps):
-    world = jload(STATE, {})
+def _run_loop(steps, world):
     skills = Skills()
     for i in range(steps):
+        presence.boundary()
         if world.get("dead") and time.time() - world.get("dead_ts", 0) < 150:
             time.sleep(60); continue
         if world.get("dead"):
@@ -427,17 +445,24 @@ def main(steps):
         except Exception:
             world["focal"] = []
         st = _observe_ctx(world, skills)
+        if presence.active():
+            world["needs_reconcile"] = False
+            world["last_state"] = st
+            presence.checkpoint()
         drv = world.get("drives") or {}
         try:
             hint, pending, heard = _refresh(st, world)
             ok, what, before, cmds, allout = _decide(st, world, skills, drv, pending, hint, heard)
             ok = _record(world, st, before, ok, what, cmds, allout, pending, hint)
         except RuntimeError as e:
+            if presence.active():
+                raise presence.RunStopped("brain_fault", type(e).__name__) from e
             print("停止：", e); break
         d0 = world.get("drives", {})
         print(f"[{i}] {what[:36]} | ok={ok} unknown={world.get('turn_unknown', 0)} | 需求 {d0}")
         open(BLOG, "a", encoding="utf-8").write(f"{datetime.datetime.now():%H:%M} {what} ok={ok} {d0}\n")
     # 整轮结束后由 LLM 判断值得记住什么（每轮一次，不逐命令写日记）
+    presence.boundary()
     try:
         from aqi.memory import judge as _mj
         world["memory_judge"] = _mj.reflect_turn(
@@ -447,6 +472,52 @@ def main(steps):
         _save_world(world)
     except Exception:
         world["memory_judge"] = None
+
+
+def main(steps):
+    if not INSTANCE:
+        return _run_loop(steps, jload(STATE, {}))
+    try:
+        world = runtime.load("world", {}, strict=True)
+        if not isinstance(world, dict):
+            raise ValueError("invalid world")
+    except Exception as e:
+        raise presence.RunStopped("storage_fault", type(e).__name__) from e
+    from aqi.mind import plan
+    with presence.run_scope(world, lambda: _save_world(world)):
+        try:
+            # 先补提交已存的固定输入，再恢复状态；不重跑_record、不触发网络/模型。
+            from aqi.game.events import replay_social, resume_social_record, resume_task_record
+            resume_social_record(world)
+            replay_social()
+            resume_task_record(world)
+            # Never replay an interrupted short plan or learning pass on restart.
+            if world.get("transport_pending") or world.get("turn_results"):
+                world["interrupted_activity"] = {
+                    "transport": world.get("transport_pending"),
+                    "results": world.get("turn_results") or world.get("last_command_results")}
+            plan.clear(world)
+            world.update(turn_results=None, transport_pending=None, needs_reconcile=True)
+            presence.checkpoint()
+            _run_loop(steps, world)
+            presence.checkpoint()
+        except BaseException as error:
+            if isinstance(error, presence.RunStopped):
+                stopped = error
+            else:
+                stopped = presence.RunStopped(
+                    "interrupted" if isinstance(error, KeyboardInterrupt) else "brain_fault",
+                    type(error).__name__)
+            plan.clear(world)
+            world["needs_reconcile"] = True
+            try:
+                presence.checkpoint()
+                stopped.saved = True
+            except presence.RunStopped as save_error:
+                stopped.save_error = save_error.reason
+            if stopped is error:
+                raise
+            raise stopped from error
 
 
 if __name__ == "__main__":

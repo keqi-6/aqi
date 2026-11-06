@@ -58,6 +58,9 @@ def _brain_running():
 
 
 def main():
+    from aqi.core.paths import INSTANCE
+    if INSTANCE:
+        raise RuntimeError("新实例不使用旧全局 watchdog")
     try:
         st = json.load(open("/opt/qqbot/status.json", encoding="utf-8"))
     except Exception:

@@ -275,9 +275,37 @@ def learn_move(world, st, before, cmds):
     world["last_dir"] = dirs[0] if dirs else ""
     return {"from": prev, "to": loc, "dir": world["last_dir"]}
 
+def appraisal_ops(turn_ok, progress_ok):
+    """原有动作情绪数值的纯计算，供即时消费和固定输入恢复共用。"""
+    changes = []
+    if progress_ok:
+        changes.extend([("play", 0.03, "做到了一点"), ("seeking", 0.02, "还有得做")])
+    if not turn_ok:
+        changes.append(("panic", 0.02, "没完全做成"))
+        if not progress_ok:
+            changes.append(("fear", 0.01, "卡住了"))
+    return [{"op": "feel", "args": {"system": k, "delta": v, "why": why}}
+            for k, v, why in changes]
+
+
 def learn_appraisal(world, results, turn_ok, progress_ok):
     """动作结果→情绪：只按 outcome，不按具体命令/词表。"""
+    from aqi.core import runtime
+    if runtime.database_states() and results is not None:
+        from aqi.game.turn import turn_status
+        from aqi.game.events import project_social_input
+        status = turn_status(results)
+        turn_ok, progress_ok = not status["failures"], status["progress_ok"]
+        project_social_input(results, "mud.action.appraisal.v1",
+                             {"turn_ok": turn_ok, "progress_ok": progress_ok})
+        world["appraisal"] = {"turn_ok": bool(turn_ok), "progress_ok": bool(progress_ok),
+                              "n": len(results)}
+        return world["appraisal"]
     try:
+        if results is not None:
+            from aqi.game.turn import turn_status
+            status = turn_status(results)
+            turn_ok, progress_ok = not status["failures"], status["progress_ok"]
         from aqi.social import affect
         if progress_ok:
             affect.feel("play", 0.03, "做到了一点")
@@ -300,13 +328,19 @@ def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None,
                          results=None):
     """成功/失败带来的行为、教训、意图进展、饱足、饮水收益。
 
-    ok 是整轮是否全成功；progress_ok 是至少一条动作有效。eat 成功
-    不能被同轮 drink 失败吃掉，但整轮计划仍算未完成。
-    results 存在时，饱足/饮水只认逐命令 known+ok；批次成功不能替未知命令作证。
+    results 存在时，所有强化/惩罚只认逐命令 known；未知既不奖也不罚。
+    ok/progress_ok 仅用于不传 results 的旧接口兼容。
     """
     progress_ok = ok if progress_ok is None else bool(progress_ok)
+    from aqi.game.result import learning_results
+    rows = learning_results(cmds, results, ok=ok, raw=allout,
+                            loc=before.get("location") or "")
+    successful = [r for r in rows if r["known"] and r["ok"]]
+    failed = [r for r in rows if r["known"] and not r["ok"]]
+    succeeded_cmds = [r["cmd"] for r in successful]
+    complete = bool(rows) and len(successful) == len(rows)
     try:
-        if ok and not world.get("plan") and len(cmds or []) >= 2:
+        if complete and not world.get("plan") and len(cmds or []) >= 2:
             from aqi.mind import behavior as _bh, intentions as _I
             _it = _I.current()
             _goal = (_it or {}).get("goal") or ((world.get("quest") or {}).get("name")
@@ -315,49 +349,48 @@ def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None,
     except Exception:
         pass
     try:
-        if not ok and cmds:
+        for failed_row in failed:
             from aqi.memory import lessons as _ls
-            _ls.record(cmds[0], allout, before.get("location") or "")
+            cmd = failed_row["cmd"]
+            raw = failed_row.get("raw") or ""
+            _ls.record(cmd, raw, failed_row.get("loc") or before.get("location") or "")
             from aqi.mind import intentions as _I
             _it = _I.current()
-            if _it and _it.get("next") and _verb(cmds[0]) == _verb(_it["next"]):
-                _kind = "info" if re.search(r"不知道|没听说|打听|问", allout or "") else "ability"
-                _I.fail(_it["id"], (allout or "")[:60], _kind)
+            if _it and _it.get("next") and str(cmd).strip() == str(_it["next"]).strip():
+                _kind = "info" if re.search(r"不知道|没听说|打听|问", raw) else "ability"
+                _I.fail(_it["id"], raw[:60], _kind)
     except Exception:
         pass
     try:
-        _eats = sum(1 for c in (cmds or []) if c.lower().startswith("eat "))
-        if _eats and progress_ok:
+        _eats = sum(1 for c in succeeded_cmds if c.lower().startswith("eat "))
+        _all_eats = sum(1 for c in (cmds or []) if c.lower().startswith("eat "))
+        if _eats and _eats == _all_eats:
             from aqi.mind import outcome as _oc
             _oc.learn_food(st.get("hp_num"), before.get("hp_num"), _eats)
     except Exception:
         pass
     try:
         from aqi.mind import intentions as _I, outcome as _oc
-        _it = _I.current()
+        _it = _I.current() if successful else None
         if _it:
             _pr = 0.0
-            for _c in (cmds or []):
+            for _c in succeeded_cmds:
                 _pr = max(_pr, _oc.progress_toward(_c, st, world, _it))
             _newp = min(1.0, float(_it.get("progress", 0)) + _pr * 0.25)
             _nxt = _it.get("next")
-            if _nxt and any(_verb(_c) == _verb(_nxt) for _c in (cmds or [])):
-                _nxt = None
+            if _nxt and any(str(_c).strip() == str(_nxt).strip() for _c in succeeded_cmds):
+                _nxt = ""
             _I.touch(_it["id"], progress=_newp, next_step=_nxt,
-                     note=("做了 " + " → ".join(cmds or []))[:40])
-            if _newp >= 0.9:
+                     note=("做了 " + " → ".join(succeeded_cmds))[:40])
+            if complete and _pr > 0 and _newp >= 0.9:
                 _I.complete(_it["id"], "做成了")
     except Exception:
         pass
     try:
         from aqi.mind import needs as _nd
-        _rows = [r for r in (results or [])
-                 if isinstance(r, dict) and r.get("cmd")]
-        if _rows:
+        if results is not None:
             # 有逐命令结果时，只认 known+ok；批次 progress_ok 不能替未知作证。
-            for _r in _rows:
-                if _r.get("known") is False or not _r.get("ok"):
-                    continue
+            for _r in successful:
                 _l = str(_r.get("cmd") or "").lower()
                 if _l.startswith("drink") or _l.startswith("he "):
                     _nd.satisfy("water", 0.4)
@@ -378,8 +411,9 @@ def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None,
     except Exception:
         pass
     try:
-        _drinks = sum(1 for c in (cmds or []) if c.lower().startswith(("drink ", "he ")))
-        if _drinks and progress_ok:
+        _drinks = sum(1 for c in succeeded_cmds if c.lower().startswith(("drink ", "he ")))
+        _all_drinks = sum(1 for c in (cmds or []) if c.lower().startswith(("drink ", "he ")))
+        if _drinks and _drinks == _all_drinks:
             from aqi.body import containers as _ct
             _g = _ct.learn_sip_gain(st.get("hp_num"), before.get("hp_num"), _drinks)
             if _g:
@@ -388,7 +422,7 @@ def learn_action_effects(world, st, before, ok, cmds, allout, progress_ok=None,
         pass
     try:
         # 逐命令效果由 _record 的 turn_results 学习；这里只在没有逐命令结果时兜底
-        if len(cmds or []) == 1 and not world.get("last_command_results"):
+        if results is None and complete and len(cmds or []) == 1 and not world.get("last_command_results"):
             from aqi.mind import effects
             effects.observe(cmds[0], st, before)
     except Exception:

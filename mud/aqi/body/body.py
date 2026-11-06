@@ -13,10 +13,10 @@ from aqi.body import effects
 from aqi.body import canon
 from aqi.body import state as gstate
 from aqi.transport.mud import MudCLI
-LOCK = os.environ.get("AQI_BODY_LOCK") or "/tmp/aqi_body.lock"
-LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
-IN = "/tmp/mud_in.txt"
-from aqi.core.paths import rt
+from aqi.core.paths import rt, resource, MUD_LOG
+LOCK = resource("AQI_BODY_LOCK", "aqi_body.lock", "/tmp/aqi_body.lock")
+LOG = MUD_LOG
+IN = resource("AQI_MUD_IN", "mud_in.txt", "/tmp/mud_in.txt")
 STATE = rt("world.json")
 
 def _mark():
@@ -147,7 +147,7 @@ class Body:
                 inv_raw, inv_p = self.inventory()
 
         st = {}
-        st["look_ok"] = bool(look_p)
+        st["look_ok"] = bool(look_p.get("room"))
         st.update(look_p)
         st["location"] = st.get("room")
         st.update(hp_p)

@@ -50,11 +50,33 @@ def status_word(result):
     unknown 不是 failure，也不能被省略；投影层必须把三态都如实写出来。
     """
     r = result or {}
-    if bool(r.get("ok")):
-        return "成功"
     if r.get("known") is False:
         return "结果未知"
+    if bool(r.get("ok")):
+        return "成功"
     return "没成"
+
+
+def learning_results(cmds, results=None, ok=False, raw="", loc=""):
+    """学习用逐命令证据；缺行/错位/未知不得由整轮 ok 补成成功。
+
+    results=None 仅兼容旧的已判定调用；生产入口总是传列表。
+    缺 known 的旧结果兼容为已判定，显式 known=False 永远优先于 ok。
+    """
+    rows = list(results or [])
+    out = []
+    for i, cmd in enumerate(cmds or []):
+        if results is None:
+            r = {"cmd": cmd, "ok": bool(ok), "known": True, "raw": raw, "loc": loc}
+        elif (i < len(rows) and isinstance(rows[i], dict)
+              and str(rows[i].get("cmd") or "").strip() == str(cmd).strip()):
+            r = dict(rows[i])
+        else:
+            r = {"cmd": cmd, "ok": False, "known": False}
+        r["known"] = bool(r.get("known", True))
+        r["ok"] = r["known"] and bool(r.get("ok"))
+        out.append(r)
+    return out
 
 
 def _head(cmd):

@@ -1,7 +1,8 @@
 """aqi2 CLI：连接、登录、发送、提示符。不解析游戏内容。"""
 import codecs, json, os, re, select, socket, time
+from aqi.core.paths import MUD_LOG, credential_paths
 
-LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
+LOG = MUD_LOG
 HOST, PORT = "mud.pkuxkx.net", 8080
 
 
@@ -102,6 +103,19 @@ class MudCLI:
                 break
         return self.buf
 
+    def receive_idle(self):
+        """读现有连接的一个可用片段；不等prompt、不发送、不重连。
+
+        buf属于同步命令；空闲片段单独交给宿主保存，增量解码器保留跨包字符。
+        """
+        if not self.connected or self.sock is None:
+            return ""
+        self.buf = ""
+        try:
+            return self._recv(0)
+        finally:
+            self.buf = ""
+
     def read_prompt(self, timeout=15):
         return self.read_until(lambda b: bool(PROMPT.search(b)), timeout)
 
@@ -125,12 +139,12 @@ class MudCLI:
             self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
             self.read_until(lambda b: "您的英文名字" in b or "英文名字" in b or "密码" in b, 10)
         creds = {}
-        for p in (os.path.join(MUD, "_creds.json"), "/opt/qqbot/mud_creds.json"):
+        for p in credential_paths():
             try:
                 creds = json.load(open(p, encoding="utf-8")); break
             except Exception:
                 continue
-        if not creds:
+        if not creds or not creds.get("english") or not creds.get("password"):
             raise RuntimeError("没有 MUD 凭据，无法自动登录")
         if "您的英文名字" in self.buf or "英文名字" in self.buf:
             self._send_raw(str(creds.get("english") or ""))
@@ -236,3 +250,19 @@ class MudCLI:
 
     def close(self):
         self._drop("closed")
+
+    def disconnect_once(self, timeout=2):
+        """仅在现有已登录连接尝试一次quit；拒绝/超时也关闭TCP，不重连。"""
+        attempted, server_closed, error = False, not self.connected, ""
+        try:
+            if self.connected and self.logged_in:
+                attempted = True
+                self._send_raw("quit")
+                self.read_until(lambda _: not self.connected, timeout=timeout)
+                server_closed = not self.connected
+        except Exception as e:
+            error = type(e).__name__
+        finally:
+            self.close()
+        return {"quit_attempted": attempted, "server_closed": server_closed,
+                "socket_closed": not self.connected, "error": error}

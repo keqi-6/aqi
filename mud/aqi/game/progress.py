@@ -1,10 +1,15 @@
 """动作后的进度：承诺、自主意图、任务推进。"""
 import re
 
-def record_progress(world, st, before, ok, what, cmds, allout, loc=""):
+def record_progress(world, st, before, ok, what, cmds, allout, loc="", results=None):
+    from aqi.game.result import learning_results
+    rows = learning_results(cmds, results, ok=ok, raw=allout, loc=loc)
+    successful = [r for r in rows if r["known"] and r["ok"]]
+    ok = bool(rows) and len(successful) == len(rows)
     try:
         from aqi.social import commitments
-        commitments.match_action(cmds, before.get("location") or st.get("location") or "")
+        for r in successful:
+            commitments.match_action([r["cmd"]], r.get("loc") or before.get("location") or st.get("location") or "")
     except Exception:
         pass
     try:
@@ -31,14 +36,15 @@ def record_progress(world, st, before, ok, what, cmds, allout, loc=""):
     try:
         from aqi.mind import questflow as _qf
         qa = (world.get("quest") or {}).get("action") or ""
-        if (ok and qa and any(_qf.same(c, qa) for c in (cmds or []))
-                and not re.search(r"什么？|你不能|没有这样|对不起|不知道", allout or "")):
+        matched = [r for r in successful if qa and _qf.same(r["cmd"], qa)]
+        if (matched
+                and not re.search(r"什么？|你不能|没有这样|对不起|不知道", matched[0].get("raw") or "")):
             tops = (world.get("quest") or {}).get("topics") or []
             done = True
             if tops:
                 try:
                     from aqi.social import npc_ask as _na
-                    cmd = next((x for x in (cmds or []) if _qf.same(x, qa)), "")
+                    cmd = matched[0]["cmd"]
                     who = cmd[4:].split(" about ")[0].strip() if cmd.lower().startswith("ask ") else ""
                     done = all(t in set(_na.topics(who) or []) for t in tops)
                 except Exception:

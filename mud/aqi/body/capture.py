@@ -3,8 +3,9 @@
 不碰基础设施，纯读取、纯函数。
 """
 import os, re
+from aqi.core.paths import MUD_LOG
 
-LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
+LOG = MUD_LOG
 SEG = re.compile(r"^>>> (.+)$", re.M)
 ANSI = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]|\x1b\[[0-9]*z|<[^>]+>")
 

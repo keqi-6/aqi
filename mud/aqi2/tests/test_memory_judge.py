@@ -69,7 +69,8 @@ def test_llm_can_learn_a_working_action():
     payload = json.dumps({"remember": [], "learn": [
         {"cmd": "buy shaodaozi", "works": True,
          "lesson": "酒铺买酒喝能补水，渴了可以先买", "confidence": 0.9}]}, ensure_ascii=False)
-    out = judge.reflect_turn({}, _results(), "酒铺", "你买下了一壶烧刀子，喝了几口清水。",
+    out = judge.reflect_turn({}, [{"cmd": "buy shaodaozi", "known": True, "ok": True}],
+                             "酒铺", "你买下了一壶烧刀子，喝了几口清水。",
                              llm=_fake(payload, []))
     sk = S.query("skills", "shaodaozi", k=5)
     assert any(r["text"] == "buy shaodaozi" for r in sk), sk

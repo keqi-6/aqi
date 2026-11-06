@@ -22,9 +22,17 @@ def _rel(text, world):
     need = max([float(v) for v in d.values()] or [0.0])
     return max(rel, need)
 
-def outcome(ok, what, out, state, world, cmds=None, source="mud"):
-    rel = _rel(what, world)
-    surprise = float((world or {}).get("last_surprise") or 0)
+def snapshot(what, world):
+    """在动作记录边界固定评价输入；恢复不再读取当前意图。"""
+    return {"relevance": _rel(what, world),
+            "surprise": float((world or {}).get("last_surprise") or 0),
+            "quest_finished": bool((world or {}).get("quest", {}).get("finished"))}
+
+
+def outcome(ok, what, out, state, world, cmds=None, source="mud", frozen=None):
+    inputs = snapshot(what, world) if frozen is None else frozen
+    rel = float(inputs["relevance"])
+    surprise = float(inputs["surprise"])
     agency = "self" if cmds else "world"
     dims = {"相关": round(rel, 2), "一致": 1.0 if ok else -1.0,
             "能动": agency, "确定": 0.7 if ok else 0.35, "新颖": round(surprise, 2)}
@@ -32,7 +40,7 @@ def outcome(ok, what, out, state, world, cmds=None, source="mud"):
     if ok and rel > 0.2:
         emo["play"] = 0.03 + 0.05 * rel
         emo["seeking"] = 0.02 + 0.03 * rel
-        if (world or {}).get("quest", {}).get("finished"): emo["play"] = emo.get("play", 0) + 0.1
+        if inputs["quest_finished"]: emo["play"] = emo.get("play", 0) + 0.1
     if not ok and rel > 0.2:
         if agency == "self": emo["rage"] = 0.03 + 0.04 * rel
         else: emo["panic"] = 0.03 + 0.05 * rel
