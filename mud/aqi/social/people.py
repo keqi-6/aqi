@@ -9,6 +9,9 @@ from aqi.core import runtime
 
 HALF = {"warmth": 7 * 86400.0, "trust": 14 * 86400.0, "familiarity": 60 * 86400.0, "weight": 90 * 86400.0}
 
+def _now():
+    return runtime.state_time(time.time())
+
 def _load():
     return runtime.load("people", {})
 
@@ -21,10 +24,10 @@ def _decay(v, dt, half):
 def get(uid):
     d = _load(); p = d.get(str(uid))
     if not p: return None
-    dt = time.time() - p.get("at", p.get("warmth_at", time.time()))
+    dt = _now() - p.get("at", p.get("warmth_at", _now()))
     for k, half in HALF.items():
         p[k] = round(_decay(float(p.get(k, 0.0)), dt, half), 3)
-    p["at"] = time.time()
+    p["at"] = _now()
     return p
 
 
@@ -44,6 +47,7 @@ def display(uid):
     return str(p.get("name") or uid)
 
 
+@runtime.atomic_state
 def add_fact(uid, text, key="", visibility="public", source="", refs=None):
     """给人卡加一条带作用域的事实；人卡全局，fact 不全局。"""
     text = str(text or "").strip()[:200]
@@ -51,7 +55,7 @@ def add_fact(uid, text, key="", visibility="public", source="", refs=None):
         return None
     d = _load(); pid = str(uid)
     p = d.setdefault(pid, {"name": "", "warmth": 0.0, "trust": 0.3, "familiarity": 0.0,
-                           "weight": 0.2, "notes": [], "count": 0, "at": time.time()})
+                           "weight": 0.2, "notes": [], "count": 0, "at": _now()})
     facts = p.setdefault("facts", [])
     clean_key = str(key or "")
     vis = "private" if str(visibility or "") == "private" else "public"
@@ -59,7 +63,7 @@ def add_fact(uid, text, key="", visibility="public", source="", refs=None):
         return p
     facts.append({"text": text, "key": clean_key, "visibility": vis,
                   "source": str(source or ""), "refs": list(refs or []),
-                  "ts": time.time()})
+                  "ts": _now()})
     p["facts"] = facts[-30:]
     _save(d); return p
 
@@ -84,22 +88,24 @@ def facts_for(uid, key="", include_public=True):
     return uniq
 
 
+@runtime.atomic_state
 def set_summary(uid, summary):
     d = _load(); key = str(uid)
     p = d.setdefault(key, {"name": "", "warmth": 0.0, "trust": 0.3, "familiarity": 0.0,
-                           "weight": 0.2, "notes": [], "count": 0, "at": time.time()})
-    p["summary"] = str(summary or "")[:200]; p["summary_ts"] = time.time()
+                           "weight": 0.2, "notes": [], "count": 0, "at": _now()})
+    p["summary"] = str(summary or "")[:200]; p["summary_ts"] = _now()
     _save(d); return p
 
 def summary(uid):
     p = get(uid) or {}
     return p.get("summary") or ""
 
+@runtime.atomic_state
 def touch(uid, name="", warmth=0.0, trust=0.0, weight=0.0, note="", attitude=None):
     d = _load(); key = str(uid)
     p = d.setdefault(key, {"name": name or "", "warmth": 0.0, "trust": 0.3,
-                           "familiarity": 0.0, "weight": 0.2, "notes": [], "count": 0, "at": time.time()})
-    dt = time.time() - p.get("at", time.time())
+                           "familiarity": 0.0, "weight": 0.2, "notes": [], "count": 0, "at": _now()})
+    dt = _now() - p.get("at", _now())
     for k, half in HALF.items():
         p[k] = _decay(float(p.get(k, 0.0)), dt, half)
     p["warmth"] = max(-1.0, min(1.0, p["warmth"] + warmth))
@@ -107,7 +113,7 @@ def touch(uid, name="", warmth=0.0, trust=0.0, weight=0.0, note="", attitude=Non
     p["weight"] = max(0.0, min(1.0, p["weight"] + weight))
     p["familiarity"] = min(1.0, p["familiarity"] + 1.0 / (10.0 + p["count"]))
     p["count"] = p.get("count", 0) + 1
-    p["at"] = time.time()
+    p["at"] = _now()
     if name and str(name).strip(): p["name"] = str(name).strip()
     if note: p["notes"] = (p.get("notes", []) + [str(note)[:60]])[-8:]
     if attitude: p["attitude"] = attitude

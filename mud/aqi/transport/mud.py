@@ -3,7 +3,8 @@
 """
 import codecs, json, os, re, select, socket, time
 
-LOG = os.environ.get("AQI_MUD_LOG") or "/tmp/mud_session.log"
+from aqi.core.paths import MUD_LOG, credential_paths
+LOG = MUD_LOG
 HOST, PORT = "mud.pkuxkx.net", 8080
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]|\x1b\][^\x07]*\x07")
 PROMPT = re.compile(r"(?m)^>\s*$")
@@ -72,7 +73,7 @@ class MudCLI:
             self._decoder = codecs.getincrementaldecoder("utf-8")("replace")
             self.read_until(lambda b: "您的英文名字" in b or "英文名字" in b or "密码" in b, 10)
         creds = {}
-        for p in (os.path.join(MUD, "_creds.json"), "/opt/qqbot/mud_creds.json"):
+        for p in credential_paths():
             try:
                 creds = json.load(open(p, encoding="utf-8")); break
             except Exception:

@@ -2,7 +2,7 @@
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import MUD
-import json, os, time, threading, uuid
+import fcntl, json, os, time, threading, uuid
 
 from aqi.core.paths import rt
 BUS = rt("bus.jsonl")
@@ -48,15 +48,41 @@ def private_refs(seconds=86400):
             if r.get("id") and r.get("visibility") == "private"}
 
 
-def push(source, kind, text, who="", **fields):
+def _sync_notification(stream):
+    """重复行也须补同步：可读并不能证明上次fsync已经成功。"""
+    stream.flush()
+    os.fsync(stream.fileno())
+    directory = os.open(os.path.dirname(BUS) or ".", os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def push(source, kind, text, who="", once=False, **fields):
     """所有经历的统一入口。fields 可带 type/refs/salience/confidence/world 等结构化信息。"""
+    if once and not fields.get("id"):
+        raise ValueError("durable notification requires an explicit id")
     rec = {"id": fields.pop("id", None) or uuid.uuid4().hex,
            "ts": time.time(), "t": time.strftime("%m-%d %H:%M"), "source": source,
            "kind": kind, "who": who, "text": str(text)[:300]}
     rec.update({k: v for k, v in fields.items() if v is not None})
     with _lock:
-        with open(BUS, "a", encoding="utf-8") as f:
+        with open(BUS, "a+", encoding="utf-8") as f:
+            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+            if once:
+                f.seek(0)
+                for line in f:
+                    previous = json.loads(line)  # 截断/损坏时闭锁，不能猜测是否已发送。
+                    if previous.get("id") == rec["id"]:
+                        stable = lambda row: {k: v for k, v in row.items() if k not in ("ts", "t")}
+                        if stable(previous) != stable(rec):
+                            raise ValueError("conflicting notification identity")
+                        _sync_notification(f)
+                        return previous
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            if once:
+                _sync_notification(f)
     return rec
 
 def recent(seconds=3600, source=None, n=20):

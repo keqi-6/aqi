@@ -10,6 +10,7 @@ import time
 
 from aqi.core import store as S
 from aqi.memory import facade
+from aqi.core.paths import INSTANCE
 
 NS = "self"
 TTL = 5.0
@@ -22,6 +23,12 @@ DEFAULT = {
     "chapter": "",
     "updated": 0,
 }
+if INSTANCE:
+    DEFAULT["core"] = {
+        "name": "阿栖",
+        "identity": "初入这个文字游戏世界，尚无私人经历。好奇、愿意交往、重视自主；有基本自保倾向，也愿为在意的事情冒险。",
+        "voice": "自然、简短地表达自己的想法；不知道的事就说不知道。",
+    }
 VOICE = (
     "短句，常省主语，句末一般不加句号。"
     "骨架是现代口语，掺一点旧词和旧节奏（不必、倒也不、免得、罢了），不堆四字成语。"
@@ -204,10 +211,14 @@ def sync_state():
 
 
 def register(surface=""):
+    if INSTANCE:
+        return load()["core"]["voice"]
     return VOICE
 
 
 def examples():
+    if INSTANCE:
+        return ""
     return "；".join(f"「{x}」" for x in EXAMPLES)
 
 

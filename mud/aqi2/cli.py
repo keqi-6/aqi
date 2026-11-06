@@ -1,12 +1,29 @@
 #!/usr/bin/env python3
 """DSH CLI 客户端：把一条命令发给常驻 MUD CLI 服务。"""
 import json, os, socket, sys, time
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from aqi.core.paths import CLI_SOCK
 
-SOCK = os.environ.get("AQI2_CLI_SOCK", "/tmp/aqi2_cli.sock")
+SOCK = CLI_SOCK
+
+def control(operation, token="", timeout=8):
+    """身体控制协议；不伪装成游戏命令，不自行重试。"""
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.settimeout(timeout)
+        s.connect(SOCK)
+        s.sendall((json.dumps({"control": operation, "token": token}) + "\n").encode())
+        data = b""
+        while not data.endswith(b"\n"):
+            chunk = s.recv(65536)
+            if not chunk:
+                break
+            data += chunk
+        return json.loads(data.decode("utf-8"))
 
 def send(cmd, timeout=15, persist=False, token=None, parse=True):
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
+        s.settimeout(float(timeout) + 3)
         s.connect(SOCK)
         s.sendall((json.dumps({"cmd": cmd, "timeout": timeout, "persist": bool(persist),
                                "token": token or "", "parse": bool(parse)}) + "\n").encode())

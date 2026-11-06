@@ -34,7 +34,7 @@ def _with(rows, fn, chat_rows=None):
     old_log, old_chat, old_dsh = budget.LOG, budget._chat_rows, budget.DSH_LOG
     try:
         budget.LOG = _log(rows)
-        budget._chat_rows = lambda: list(chat_rows or [])
+        budget._chat_rows = lambda now=None: list(chat_rows or [])
         budget.DSH_LOG = "/nonexistent/dsh.jsonl"
         return fn()
     finally:

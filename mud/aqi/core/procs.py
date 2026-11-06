@@ -4,6 +4,19 @@
 导致 health 误报双身体、watchdog 误判 already running。
 """
 import os
+from aqi.core.paths import INSTANCE
+
+
+def same_instance(pid):
+    """旧实例只匹配无 AQI_INSTANCE 的进程，新实例只匹配自己的根目录。"""
+    try:
+        with open(f"/proc/{pid}/environ", "rb") as f:
+            entries = f.read().split(b"\0")
+        env = dict(x.split(b"=", 1) for x in entries if b"=" in x)
+        root = os.fsdecode(env.get(b"AQI_INSTANCE", b""))
+        return (os.path.realpath(root) if root else "") == INSTANCE
+    except OSError:
+        return False
 
 
 def _argv(pid):
@@ -25,6 +38,6 @@ def cli_pids():
             continue
         if not argv[0].endswith("python3"):
             continue
-        if argv[1].rstrip("/").endswith("/aqi2/cli_service.py"):
+        if argv[1].rstrip("/").endswith("/aqi2/cli_service.py") and same_instance(p):
             out.append(int(p))
     return out

@@ -8,8 +8,9 @@ import json
 import os
 import sys
 import time
+from aqi.core.paths import resource
 
-PATH = os.environ.get("AQI_WAKE") or "/tmp/aqi_wake"
+PATH = resource("AQI_WAKE", "aqi_wake", "/tmp/aqi_wake")
 THROTTLE = 300
 PRIORITY_THROTTLE = 30
 

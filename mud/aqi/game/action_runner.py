@@ -1,5 +1,8 @@
 """执行一批命令：只负责发送、解析回显副作用、观察结束状态。"""
 import re
+import time
+from uuid import uuid4
+from aqi.core import presence
 
 # 只有可能改变背包的命令才需要 full（look+hp+i）；移动/问话只需要 look+hp。
 _FULL_VERBS = ("get", "eat", "drink", "fill")
@@ -52,18 +55,44 @@ def _baseline_with_confirmed(prev, conf):
     out["hp_num"] = hp
     return out
 
+
+def send_recorded(cmd, world, send, results):
+    """共用发送边界：编号先落检查点，回显原文后落检查点；不重发命令。"""
+    presence.boundary()
+    row = {"cmd": cmd, "known": False, "ok": False, "raw": "",
+           "stage": "prepared", "changes": {},
+           "event_id": uuid4().hex, "observed_at": time.time()}
+    results.append(row)
+    if presence.active():
+        world["last_command_results"] = results
+        presence.checkpoint()
+    raw = send(cmd)
+    row.update(raw=raw or "", stage="received")
+    presence.checkpoint()
+    return row
+
+
+@presence.finish_call
 def run_commands(cmds, st, world, send, observe):
     from aqi.game.result import judge
     allout = ""
     results = []
+    controlled = presence.active()
+    if controlled:
+        world["last_command_results"] = results
     prev = st
     for c in (cmds or []):
-        _o = send(c[:40])
+        partial = send_recorded(c, world, lambda cmd: send(cmd[:40]), results)
+        event_id, observed_at = partial["event_id"], partial["observed_at"]
+        _o = partial["raw"]
         allout += _o
         try:
             after, _ = observe(full=_needs_full(c))
         except Exception:
             after = prev
+        if controlled:
+            world["last_state"] = after
+            presence.checkpoint()
         try:
             from aqi.game.learning import confirm_pending
             _conf = confirm_pending(world, after)
@@ -73,6 +102,11 @@ def run_commands(cmds, st, world, send, observe):
             _apply_confirmed(results, _conf)
         _judge_prev = _baseline_with_confirmed(prev, _conf)
         _r = judge(c, _judge_prev, after, _o)
+        if controlled:
+            partial.update(known=_r.known, ok=_r.ok, error=_r.error,
+                           changes=_r.changes, stage="judged",
+                           loc=str((after or {}).get("location") or ""))
+            presence.checkpoint()
         _pending = False
         _pfield, _pat = "", 0.0
         if (not _r.known) and not _r.error:
@@ -99,12 +133,18 @@ def run_commands(cmds, st, world, send, observe):
                 habits.learn(c, prev, world)
         except Exception:
             pass
-        results.append({"cmd": c, "ok": _r.ok, "known": _r.known, "error": _r.error,
+        result = {"cmd": c, "ok": _r.ok, "known": _r.known, "error": _r.error,
+                        "event_id": event_id, "observed_at": observed_at,
                         "pending": _pending,
                         "pending_field": _pfield, "pending_at": _pat,
                         # R1：这条命令执行后所在的房间，供记忆/水源按命令归属
                         "loc": str((after or {}).get("location") or ""),
-                        "changes": _r.changes, "raw": (_o or "")[-500:]})
+                        "changes": _r.changes, "raw": _o or ""}
+        if controlled:
+            partial.update(result, stage="judged")
+            presence.checkpoint()
+        else:
+            results[-1] = result
         prev = after
         # 通用出口校正：动作后 look 的 exits 决定边是否仍可用；不写死门/方向/秒数
         try:
@@ -230,4 +270,6 @@ def run_commands(cmds, st, world, send, observe):
         except Exception:
             pass
     before = prev
+    if controlled:
+        presence.checkpoint()
     return before, allout, results

@@ -1,4 +1,8 @@
 #!/bin/bash
+if [ -n "${AQI_INSTANCE:-}" ]; then
+  echo '新实例不使用旧全局 watchdog' >&2
+  exit 2
+fi
 ROOT="${AQI_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 # 运维 watchdog：每 5 分钟体检一次；CLI 连续不可用且无 brain 时才做有界恢复
 while true; do

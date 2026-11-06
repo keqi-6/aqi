@@ -159,12 +159,21 @@ def quest_route(loc, q):
 
 
 def quest(st, world, read_jq):
+    from aqi.game.events import task_receipt_source, remember_task_completion, complete_task
+    from aqi.core import runtime
     hint = world.get("jq_hint") or ""
     age = time.time() - float(world.get("jq_ts") or 0)
     # 缓存只省“重新发 jq”，不省“解析 quest”：hint 变了必须更新任务
     if age > 600 or not hint:
-        hint = read_jq()
+        result = read_jq()
+        receipt = result if isinstance(result, dict) else None
+        hint = (result.get("hint") or "") if receipt is not None else result
         if hint:
+            # 查询身份跟随本次提示；旧字符串接口绝不能继承上一条来源。
+            if receipt is None:
+                world.pop("jq_receipt", None)
+            else:
+                world["jq_receipt"] = dict(receipt)
             world["jq_hint"] = hint
             world["jq_ts"] = time.time()
             try:
@@ -172,10 +181,16 @@ def quest(st, world, read_jq):
                 _jq.on_jq(True)
             except Exception:
                 pass
+    cached_receipt = world.get("jq_receipt")
+    if cached_receipt and (not isinstance(cached_receipt, dict) or cached_receipt.get("hint") != hint):
+        world.pop("jq_receipt", None)
+        cached_receipt = None
+    source = task_receipt_source(cached_receipt, hint)
     try:
         from aqi.mind import quest as _quest, understand, questflow, jqexp
         prev = world.get("quest") or {}
         q = None
+        method = "model"
         try:
             u = understand.parse("jq", hint, st, world)
             if u and (u.get("has_task") is not None):
@@ -188,9 +203,20 @@ def quest(st, world, read_jq):
             q = None
         if not q:
             q = _quest.parse(hint)
+            method = "fallback"
+        q["interpretation_kind"] = method
+        q["provenance_status"] = "linked" if source else "legacy_unlinked"
+        if source:
+            q["source"] = source
+        done = _quest.completed(prev, q)
+        durable = bool(source and runtime.database_states() and done)
+        if durable:
+            q = complete_task(world, q)
+        # 旧实例与无来源缓存保留兼容路径；不得伪造固定来源。
+        completion_id = remember_task_completion(q) if source and done and not durable else None
         if prev.get("action") and q.get("action") and not questflow.same(prev.get("action"), q.get("action")):
             questflow.clear(world)
-        if _quest.completed(prev, q):
+        if done and not durable:
             from aqi.social import affect
             questflow.clear(world)
             jqexp.on_done()
@@ -201,13 +227,15 @@ def quest(st, world, read_jq):
                 affect.feel("seeking", 0.05, "任务做完了")
             except Exception:
                 pass
-            try:
-                from aqi.memory import memories
-                memories.remember(f"完成了一次任务：{q.get('name')}", 0.75)
-            except Exception:
-                pass
+            if completion_id is None:
+                try:
+                    from aqi.memory import memories
+                    memories.remember(f"完成了一次任务：{q.get('name')}", 0.75)
+                except Exception:
+                    pass
             import bus
-            bus.push("mud", "quest_done", q.get("name", ""), type="task", salience=0.8)
+            refs = {"refs": [completion_id], "source_refs": [source["memory_id"]]} if completion_id else {}
+            bus.push("mud", "quest_done", q.get("name", ""), type="task", salience=0.8, **refs)
         world["quest"] = q
         act = str(q.get("action") or "")
         if act.lower().startswith("ask ") and " about " in act:
@@ -235,7 +263,8 @@ def social(world):
         try:
             import bus
             from aqi.social import qq_event
-            world["heard_qq"] = qq_event.heard(bus.recent(3600, "qq"), current="mud", k=3)
+            from aqi.core.paths import INSTANCE
+            world["heard_qq"] = [] if INSTANCE else qq_event.heard(bus.recent(3600, "qq"), current="mud", k=3)
         except Exception:
             world["heard_qq"] = []
         return pending, ""

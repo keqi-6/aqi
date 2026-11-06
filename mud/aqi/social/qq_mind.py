@@ -7,6 +7,7 @@
 """
 import sys, re, time
 from aqi.core import runtime
+from aqi.core.paths import INSTANCE
 
 KEY = "qq_mind"
 QWORDS = ("？", "?", "吗", "呢", "怎么", "为什么", "哪", "谁", "多少", "多久", "能不能", "是不是")
@@ -30,6 +31,8 @@ def scope(group_id="", private=False, who=""):
 
 def latest_group(seconds=86400):
     """最近一个公开群号；只从 bus 的显式 group_id/visibility 取，不猜。"""
+    if INSTANCE:
+        return ""
     try:
         import bus
         for m in reversed(bus.recent(seconds, "qq")):

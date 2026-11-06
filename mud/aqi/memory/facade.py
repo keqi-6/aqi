@@ -7,6 +7,7 @@
 """
 import json
 import time
+from uuid import uuid4
 
 from aqi.core import store as S
 
@@ -110,24 +111,53 @@ def _meta(base=None, **kw):
 
 
 def remember_event(text, world="mud", source="", refs=None, importance=0.5,
-                   ts=None, kind="event", meta=None):
-    m = _meta(meta, refs=list(refs or []) or None, observed_at=float(ts or time.time()))
+                   ts=None, kind="event", meta=None, event_id=None, conn=None):
+    m = dict(meta or {})
+    legacy_id = m.pop("event_id", None)
+    if event_id is not None and legacy_id is not None and event_id != legacy_id:
+        raise ValueError("conflicting event_id arguments")
+    identity = event_id if event_id is not None else legacy_id
+    if identity is None:
+        identity = uuid4().hex
+    m = _meta(m, refs=list(refs or []) or None,
+              observed_at=float(ts if ts is not None else time.time()))
     return _put("events", text, kind=kind, meta=m, source=source,
-                 importance=importance, ts=ts, world=world)
+                 importance=importance, ts=ts, world=world, event_id=identity,
+                 **({"conn": conn} if conn is not None else {}))
 
 
 def remember_action(cmd, ok=False, known=True, changes=None, raw="", loc="",
-                    world="mud", refs=None, importance=0.5):
+                    world="mud", refs=None, importance=0.5, event_id=None, ts=None, conn=None):
     """逐命令情景：known 才写成败；unknown 只写“试过”。"""
     cmd = str(cmd or "").strip()
     if not cmd:
         return None
+    ok = bool(known) and bool(ok)
     state = ("成功" if ok else "失败") if known else "结果未知"
     text = f"在{loc}：{cmd} {state}" if loc else f"{cmd} {state}"
     meta = {"cmd": cmd, "ok": bool(ok), "known": bool(known),
-            "changes": changes or {}, "loc": loc, "raw": str(raw or "")[-200:]}
+            "changes": changes or {}, "loc": loc, "raw": str(raw or ""),
+            "evidence_kind": "action_receipt"}
     return remember_event(text, world=world, source=cmd, refs=refs,
-                          importance=importance, kind="action", meta=meta)
+                          importance=importance, kind="action", meta=meta,
+                          event_id=event_id, ts=ts, conn=conn)
+
+
+def remember_transport_receipt(receipt):
+    """空闲传输来源，不宣称完整话语或游戏事实；帧身份可序列化重投。"""
+    raw = str(receipt.get("raw") or "")
+    if not raw:
+        return None
+    receipt.setdefault("event_id", uuid4().hex)
+    receipt.setdefault("received_at", time.time())
+    memory_id = remember_event(
+        "空闲连接回显（接收片段，混合来源未分类）：" + raw,
+        world="mud", source="mud.idle", kind="receipt",
+        meta={"raw": raw, "evidence_kind": "transport_receipt",
+              "source_kind": "mixed_unclassified", "boundary": "recv_chunk"},
+        event_id=receipt["event_id"], ts=receipt["received_at"])
+    receipt["memory_id"] = memory_id
+    return memory_id
 
 
 def remember_fact(text, world="mud", source="", subject="", predicate="", object="",
@@ -187,6 +217,7 @@ def recall(query, world=None, k=5, ns=("facts", "events", "self"), budget_chars=
         except Exception:
             age_days = None
         out.append({"id": r.get("id"), "ns": g.get("ns"), "text": text,
+                    "event_id": g.get("event_id"),
                     "world": g.get("world") or "", "source": g.get("source") or "",
                     "conf": g.get("conf"), "score": r.get("score"),
                     "age_days": age_days,

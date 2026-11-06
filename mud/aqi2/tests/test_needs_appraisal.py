@@ -32,13 +32,16 @@ def test_appraisal_outcome_only():
     old = affect.feel
     affect.feel = lambda system, delta, why="": calls.append((system, delta, why))
     try:
-        learning.learn_appraisal({}, [], turn_ok=True, progress_ok=True)
+        # AQI-LIFE-20261102：有逐条证据才能奖励，空结果不能充当成功。
+        success = {"cmd": "north", "known": True, "ok": True}
+        failure = {"cmd": "east", "known": True, "ok": False}
+        learning.learn_appraisal({}, [success], turn_ok=True, progress_ok=True)
         assert calls and all(d > 0 for _, d, _ in calls)
         calls.clear()
-        learning.learn_appraisal({}, [], turn_ok=False, progress_ok=False)
+        learning.learn_appraisal({}, [failure], turn_ok=False, progress_ok=False)
         assert calls and any(s in ("panic", "fear") for s, _, _ in calls)
         calls.clear()
-        learning.learn_appraisal({}, [], turn_ok=False, progress_ok=True)
+        learning.learn_appraisal({}, [success, failure], turn_ok=False, progress_ok=True)
         assert any(s in ("play", "seeking") for s, _, _ in calls)
     finally:
         affect.feel = old

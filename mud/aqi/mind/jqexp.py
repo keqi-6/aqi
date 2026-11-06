@@ -14,16 +14,19 @@ def load():
 def save(d):
     runtime.save(KEY, d)
 
+@runtime.atomic_state
 def on_jq(has_hint):
     d = load(); d["checks"] = int(d.get("checks", 0)) + 1
     if has_hint: d["hints"] = int(d.get("hints", 0)) + 1
-    d["ts"] = time.time(); save(d)
+    d["ts"] = runtime.state_time(time.time()); save(d)
 
+@runtime.atomic_state
 def on_done():
-    d = load(); d["done"] = int(d.get("done", 0)) + 1; d["ts"] = time.time(); save(d)
+    d = load(); d["done"] = int(d.get("done", 0)) + 1; d["ts"] = runtime.state_time(time.time()); save(d)
 
+@runtime.atomic_state
 def on_reward():
-    d = load(); d["rewards"] = int(d.get("rewards", 0)) + 1; d["ts"] = time.time(); save(d)
+    d = load(); d["rewards"] = int(d.get("rewards", 0)) + 1; d["ts"] = runtime.state_time(time.time()); save(d)
 
 def value(idle=True):
     """没头绪时，jq 值多少。兑现过越高；从没兑现过也不会为 0（至少给线索）。"""

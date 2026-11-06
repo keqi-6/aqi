@@ -20,7 +20,7 @@ def turn_status(results):
 def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     from aqi.mind import mind, plan as plan_mod
     from aqi.game.commands import sanitize
-    from aqi.game.action_runner import run_commands
+    from aqi.game.action_runner import run_commands, send_recorded
     from aqi.game.result import judge
     import bus
 
@@ -77,9 +77,20 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
         _txt = str(d["text"])[:80]
         if not _drop("say", _txt):
             return False, what, st, [], ""
-        send("say " + _txt)
+        from aqi.core import presence
+        cmds, results = ["say " + _txt], []
+        row = send_recorded(cmds[0], world, send, results)
+        # 已知发送正文的字面回显不能作为协议错误；完整raw仍保留在来源记录中。
+        judged = judge(cmds[0], st, st, row["raw"].replace(_txt, ""))
+        row.update(known=judged.known, ok=judged.ok, error=judged.error,
+                   changes=judged.changes, loc=st.get("location") or "", stage="judged")
+        status = turn_status(results)
+        world.update(turn_results=results, last_command_results=results,
+                     last_result=dict(row), turn_ok=status["turn_ok"],
+                     progress_ok=status["progress_ok"])
         world["last_talk_ts"] = time.time()
-        return True, what, st, [], ""
+        presence.checkpoint()
+        return status["turn_ok"], what, st, cmds, row["raw"]
     _dest = str(d.get("dest") or "").strip()
     _dest_steps = []
     if act == "mud" and _dest and not (d.get("plan") or d.get("cmd")):
@@ -128,7 +139,7 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
     stt = turn_status(results)
     ok = stt["turn_ok"]
     if planned:
-        if results and all(r.get("ok") for r in results):
+        if results and all(r.get("known", True) and r.get("ok") for r in results):
             plan_mod.advance(world, _loc_after)
         else:
             plan_mod.clear(world)

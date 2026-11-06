@@ -2,7 +2,7 @@
 对齐 projectBEA 的 dreamer（self_facts / people / carry_over）。"""
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
-from aqi.core.paths import MUD
+from aqi.core.paths import MUD, rt, INSTANCE
 import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
@@ -13,7 +13,7 @@ sys.path.insert(0, MUD + "")
 from aqi.social import people
 from aqi.mind import objectives
 from aqi.core import llmcfg
-STATE = MUD + "/state.json"
+STATE = rt("state.json")
 
 SYS = """你要给她写一份「这段时间的总结」，材料是她在游戏里和聊天里的真实经历。
 输出 JSON：
@@ -42,7 +42,8 @@ SYS = """你要给她写一份「这段时间的总结」，材料是她在游�
 - 没有足够材料就留空，不要编"""
 
 def llm(user, mx=600):
-    return llmcfg.ask_system(SYS, user, temp=0.6, max_tokens=mx, module="reflect3", timeout=60)
+    return llmcfg.ask_system(SYS, user, temp=0.6, max_tokens=mx, module="reflect3", timeout=60,
+                            profile="deep")
 
 def _self_facts(d):
     """兼容旧格式（纯字符串）与新格式（{text, importance}）。"""
@@ -63,18 +64,20 @@ def _self_facts(d):
 
 
 def gather():
-    w = json.load(open(MUD + "/world.json", encoding="utf-8"))
+    from aqi.core import runtime
+    from aqi.game.result import status_word
+    w = runtime.load("world", {})
     st = w.get("last_state", {})
     hn = st.get("hp_num") or {}
     lines = [f"位置：{st.get('location','未知')}；食物 {hn.get('food')}/300，饮水 {hn.get('water')}/300",
              f"背包：{','.join(st.get('inventory', [])) or '空'}"]
     log = w.get("log", [])[-12:]
     if log:
-        lines.append("游戏里做的事：" + "；".join(f"{e.get('t')} {e.get('task')}({'成' if e.get('ok') else '败'})" for e in log))
+        lines.append("游戏里做的事：" + "；".join(f"{e.get('t')} {e.get('task')}({status_word(e)})" for e in log))
     _tr = w.get("last_command_results") or []
     if _tr:
         lines.append("可引用的动作（只能写这些）: " + "；".join(
-            f"{r.get('cmd')}@{r.get('loc') or '?'}({'成' if r.get('ok') else '败'})"
+            f"{r.get('cmd')}@{r.get('loc') or '?'}({status_word(r)})"
             + (f"|{str(r.get('raw') or '')[:80]}" if r.get("raw") else "")
             for r in _tr[-8:]))
     if w.get("last_out"):
@@ -83,12 +86,12 @@ def gather():
     if qa:
         lines.append("她自问自答：" + "；".join(f"{q}→{a}" for q, a in qa))
     try:
-        bus = [json.loads(l) for l in open(MUD + "/bus.jsonl", encoding="utf-8")][-15:]
+        bus = [json.loads(l) for l in open(rt("bus.jsonl"), encoding="utf-8")][-15:]
     except Exception:
         bus = []
     # 隐私过滤（private 不进反思材料）是安全边界，保留；
     # 但“这条是不是技术话题/算不算她的经历”交给 LLM（SYS 已明确），不再用词表替它筛。
-    qq = [b for b in bus if b.get("source") == "qq"
+    qq = [b for b in bus if not INSTANCE and b.get("source") == "qq"
           and b.get("visibility") != "private"]
     if qq:
         lines.append("聊天：" + "；".join(f"{b.get('who','')}:{b.get('text','')[:40]}" for b in qq[-6:]))
@@ -177,7 +180,7 @@ def main():
             _card0.add("traits", t)
     traits = list((_card0.load().get("grown") or {}).get("traits") or [])
     try:
-        with open(MUD + "/persona_history.jsonl", "a", encoding="utf-8") as _h:
+        with open(rt("persona_history.jsonl"), "a", encoding="utf-8") as _h:
             _h.write(json.dumps({"ts": time.strftime("%Y-%m-%d %H:%M"), "old": old}, ensure_ascii=False) + "\n")
     except Exception:
         pass

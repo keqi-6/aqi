@@ -42,6 +42,7 @@
 | [`archive/2026-10-31-architecture/`](archive/2026-10-31-architecture/) | 10-31 架构审计（只留总览与目标设计；逐文件表已删，见该目录 README） |
 | [`archive/2026-11-03-ledger.md`](archive/2026-11-03-ledger.md) | 10-28→11-03 的追加式需求台账（冻结，不再追加） |
 | [`archive/2026-11-04-audit.md`](archive/2026-11-04-audit.md) | 11-04 只读审计：拓扑、真相源、乱点、测试 |
+| [`archive/2026-11-06-life-stages/`](archive/2026-11-06-life-stages/) | 阶段0至1f-2b-2h的新角色隔离、预算、可靠经历与动作反思交付记录（冻结快照） |
 
 ## 新文档怎么加
 

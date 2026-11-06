@@ -14,6 +14,9 @@ DB = DATA + "/store.db"
 ACT_D = 0.5
 STOP = set("的了是在我你他她它们这那有和与就不都也还很更最一个些".split())
 
+class EventConflict(ValueError):
+    """同一事件身份被用于不同内容；不得静默覆盖历史。"""
+
 def _tok(s):
     out = set()
     for run in re.findall(r"[A-Za-z_]+|[\u4e00-\u9fa5]+", s or ""):
@@ -44,6 +47,19 @@ def _conn():
         c.execute("ALTER TABLE docs ADD COLUMN embedding TEXT DEFAULT ''")
     if "world" not in cols:
         c.execute("ALTER TABLE docs ADD COLUMN world TEXT DEFAULT ''")
+    if "event_id" not in cols:
+        # 多进程第一次打开同一个旧库时，在迁移锁内重新检查。
+        c.execute("BEGIN IMMEDIATE")
+        try:
+            if "event_id" not in [r[1] for r in c.execute("PRAGMA table_info(docs)")]:
+                c.execute("ALTER TABLE docs ADD COLUMN event_id TEXT")
+            c.commit()
+        except BaseException:
+            c.rollback()
+            c.close()
+            raise
+    c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_docs_event_identity "
+              "ON docs(world, event_id) WHERE ns='events' AND event_id IS NOT NULL")
     return c
 
 def _ts(v):
@@ -54,12 +70,59 @@ def _ts(v):
             except Exception: continue
     return time.time()
 
-def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=None, world=""):
+def put(ns, text, kind="", meta=None, source="", conf=None, importance=0.5, ts=None, world="",
+        event_id=None, conn=None):
     text = re.sub(r"\s+", " ", str(text)).strip()
     if len(text) < 2: return None
-    now = _ts(ts) if ts else time.time()
-    c = _conn()
-    row = c.execute("SELECT id,importance,world,status FROM docs WHERE ns=? AND text=?", (ns, text)).fetchone()
+    now = _ts(ts) if ts is not None else time.time()
+    if event_id is not None and (ns != "events" or not isinstance(event_id, str)
+                                 or not event_id.strip() or len(event_id) > 200
+                                 or not isinstance(world, str)):
+        raise ValueError("event_id requires events namespace and a nonempty string <=200 chars")
+    if conn is not None and (event_id is None or not conn.in_transaction):
+        raise ValueError("shared connection requires an identified event and active transaction")
+    own = conn is None
+    c = _conn() if own else conn
+    if event_id is not None:
+        # 身份与内容在同一事务核验。重复投递不 touch、不复活已作废记忆。
+        try:
+            if own:
+                c.execute("BEGIN IMMEDIATE")
+            row = c.execute("SELECT id,text,kind,source,meta,created FROM docs "
+                            "WHERE ns='events' AND world=? AND event_id=?",
+                            (world, event_id)).fetchone()
+            payload = json.loads(json.dumps(meta or {}, ensure_ascii=False))
+            if row:
+                previous = json.loads(row[4] or "{}")
+                # 未指定时间的重投可沿用首次时间；显式时间必须一致。
+                previous.pop("observed_at", None)
+                comparable = dict(payload)
+                comparable.pop("observed_at", None)
+                if ((row[1], row[2], row[3], previous) != (text, kind, source, comparable)
+                        or (ts is not None and float(row[5]) != now)):
+                    raise EventConflict("conflicting event identity: " + event_id)
+                if own:
+                    c.commit()
+                return row[0]
+            cur = c.execute("""INSERT INTO docs
+                (ns,kind,text,meta,source,conf,importance,created,updated,access,status,world,event_id)
+                VALUES(?,?,?,?,?,?,?,?,?,?,'active',?,?)""",
+                (ns, kind, text, json.dumps(payload, ensure_ascii=False), source,
+                 conf if conf is not None else 0.6, importance, now, now,
+                 json.dumps([now]), world, event_id))
+            if own:
+                c.commit()
+            return cur.lastrowid
+        except BaseException:
+            if own:
+                c.rollback()
+            raise
+        finally:
+            if own:
+                c.close()
+    # 旧接口不允许按同文更新已经具备稳定身份的事件。
+    row = c.execute("SELECT id,importance,world,status FROM docs WHERE ns=? AND text=? "
+                    "AND event_id IS NULL", (ns, text)).fetchone()
     if row:
         # 重新写入要把作废/可疑的记忆复活，否则"再次想起"永远读不到
         c.execute("""UPDATE docs SET updated=?, access=?, status='active',
@@ -194,13 +257,13 @@ def set_meta(i, patch):
 
 def get(i):
     c = _conn()
-    r = c.execute("SELECT id,ns,kind,text,meta,conf,importance,status,world,source "
+    r = c.execute("SELECT id,ns,kind,text,meta,conf,importance,status,world,source,event_id "
                   "FROM docs WHERE id=?", (i,)).fetchone()
     c.close()
     if not r: return None
     return {"id": r[0], "ns": r[1], "kind": r[2], "text": r[3],
             "meta": json.loads(r[4] or "{}"), "conf": r[5], "importance": r[6],
-            "status": r[7], "world": r[8], "source": r[9] or ""}
+            "status": r[7], "world": r[8], "source": r[9] or "", "event_id": r[10]}
 
 def related(i, k=2, min_sim=0.5):
     """A-MEM 式关联：找语义相近的同类记忆。"""
@@ -253,7 +316,7 @@ def stats():
 
 def export_jsonl(path, ns=None):
     c = _conn()
-    q = "SELECT ns,kind,text,meta,source,conf,importance,created,updated,access,status FROM docs"
+    q = "SELECT ns,kind,text,meta,source,conf,importance,created,updated,access,status,event_id,world FROM docs"
     args = ()
     if ns: q += " WHERE ns=?"; args = (ns,)
     with open(path, "w", encoding="utf-8") as f:
@@ -261,7 +324,8 @@ def export_jsonl(path, ns=None):
             f.write(json.dumps({"ns": r[0], "kind": r[1], "text": r[2], "meta": json.loads(r[3] or "{}"),
                                 "source": r[4], "conf": r[5], "importance": r[6],
                                 "created": r[7], "updated": r[8],
-                                "access": json.loads(r[9] or "[]"), "status": r[10]},
+                                "access": json.loads(r[9] or "[]"), "status": r[10],
+                                "event_id": r[11], "world": r[12]},
                                ensure_ascii=False) + "\n")
     c.close()
 

@@ -5,6 +5,7 @@
 import os
 from aqi.body import body as gbody
 from aqi2 import cli
+from aqi.core import presence
 
 
 class CLIClient:
@@ -13,10 +14,23 @@ class CLIClient:
         self.token = os.environ.get("AQI_DRIVER_TOKEN", "")
 
     def send(self, cmd, timeout=None):
-        r = cli.send(cmd, timeout=timeout or self.timeout, persist=False,
-                     token=self.token, parse=False)
+        presence.boundary()
+        presence.transport_event(cmd, "dispatching")
+        try:
+            r = cli.send(cmd, timeout=timeout or self.timeout, persist=False,
+                         token=self.token, parse=False)
+        except Exception as e:
+            if presence.active():
+                presence.transport_event(cmd, "unknown", error=type(e).__name__)
+                raise presence.RunStopped("service_fault", type(e).__name__) from e
+            raise
         if r.get("error"):
+            if presence.active():
+                presence.transport_event(cmd, "unknown", error=r["error"])
+                reason = "disconnected" if r["error"] == "body_disconnected" else r.get("stop_reason", "service_fault")
+                raise presence.RunStopped(reason, r["error"])
             raise RuntimeError(str(r["error"]))
+        presence.transport_event(cmd, "received", raw=r.get("raw", ""))
         return str(r.get("raw") or "")
 
 

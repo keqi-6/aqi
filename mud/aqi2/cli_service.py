@@ -1,13 +1,15 @@
 """常驻 CLI 服务：DSH/本地通过 Unix socket 直接发 MUD 命令。"""
-import argparse, fcntl, json, os, socket, sys, time
+import argparse, fcntl, json, os, select, socket, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from aqi2.transport import MudCLI, BodyDisconnected
 from aqi2.observe import parse
 from aqi2 import catalog
-from aqi.core import driver
+from aqi.core import driver, presence
+from aqi.memory import facade
+from aqi.core.paths import CLI_SOCK, CLI_LOCK, INSTANCE
 
-SOCK = "/tmp/aqi2_cli.sock"
-LOCK = "/tmp/aqi2_cli.lock"
+SOCK = CLI_SOCK
+LOCK = CLI_LOCK
 HP_MIN_INTERVAL = 2.0
 
 
@@ -77,6 +79,59 @@ def _should_wake(raw):
     return any(p in t for p in _WAKE_PAT)
 
 
+def _receive_idle(cli):
+    """只有宿主在命令之间调用；来源提交后才通知，失败先断开身体。"""
+    if INSTANCE:
+        try:
+            running = (presence.lifecycle_read()["state"] == "running"
+                       and bool(getattr(cli, "_run_token", None)))
+        except Exception:
+            cli._run_token = None
+            cli.close()
+            raise
+        if not running:
+            cli._run_token = None
+            cli.close()
+            return
+    try:
+        raw = cli.receive_idle()
+    except BodyDisconnected:
+        return
+    if not cli.connected:
+        cli._idle_wake_tail = ""
+    if not raw:
+        return
+    try:
+        facade.remember_transport_receipt({"raw": raw})
+    except Exception:
+        cli._run_token = None
+        cli.close()
+        if INSTANCE:
+            presence.lifecycle_write("failed", "storage_fault")
+        raise
+    # 只拼接有界格式尾巴以识别跨接收边界的旧唤醒格式；不解析含义。
+    tail = getattr(cli, "_idle_wake_tail", "")
+    wake_text = tail + raw
+    new_match = any(p in wake_text[max(0, len(tail) - len(p) + 1):] for p in _WAKE_PAT)
+    cli._idle_wake_tail = wake_text[-(max(map(len, _WAKE_PAT)) - 1):]
+    try:
+        if new_match:
+            import wake
+            wake.request("mud")
+    except Exception:
+        pass
+
+
+def _wait_request(srv, cli):
+    """等本地请求或现有游戏socket就绪；每次最多收一块，避免请求饥饿。"""
+    body_socket = cli.sock if cli.connected else None
+    readers = [srv] + ([body_socket] if body_socket is not None else [])
+    ready, _, _ = select.select(readers, [], [])
+    if body_socket is not None and body_socket in ready:
+        _receive_idle(cli)
+    return srv in ready
+
+
 def _disconnect_response(cli, cmd, err):
     """断线是显式状态，不是空 raw；写命令结果未知，不重放。"""
     return {"error": "body_disconnected", "detail": str(err)[:200],
@@ -106,7 +161,66 @@ def _driver_reject(req):
 def _driver_busy(req):
     return bool(_driver_reject(req))
 
+def _instance_request(cli, req):
+    """实例控制门禁；None 表示可在现有连接上执行普通命令。"""
+    op = req.get("control")
+    if op == "status":
+        try:
+            state = presence.lifecycle_read()
+        except Exception:
+            state = {"state": "failed", "reason": "storage_fault"}
+        return {"lifecycle": state, "transport": cli.health()}
+    token = str(req.get("token") or "")
+    if not token or not driver.held() or token != driver.current_token():
+        return {"error": "invalid_driver", "stop_reason": "service_fault"}
+    if op == "pause":
+        cli._idle_wake_tail = ""
+        cli._run_token = None
+        return {"error": "", "cleanup": cli.disconnect_once(), "transport": cli.health()}
+    try:
+        state = presence.lifecycle_read()
+        if state["state"] != "running":
+            raise presence.RunStopped(state.get("reason") or "paused")
+        import budget
+        from aqi.core.llmcfg import creds
+        config = creds()
+        if not config:
+            raise presence.RunStopped("model_config")
+        try:
+            budget.preflight(config, allow_finish=(not op and state.get("phase") == "finishing"))
+        except budget.BudgetError as e:
+            raise presence.budget_stop(e) from e
+        if op == "resume":
+            cli._idle_wake_tail = ""
+            cli.disconnect_once()
+            cli.connect()
+            cli._run_token = token
+            return {"error": "", "transport": cli.health()}
+        if op:
+            raise presence.RunStopped("service_fault", "unknown control")
+        if getattr(cli, "_run_token", None) != token:
+            raise presence.RunStopped("resume_required")
+        if not cli.connected or not cli.logged_in:
+            raise presence.RunStopped("disconnected")
+        return None
+    except presence.RunStopped as e:
+        reason, detail = e.reason, e.detail
+    except Exception as e:
+        reason = "service_fault" if op == "resume" else "storage_fault"
+        detail = type(e).__name__
+    cli._run_token = None
+    cli.close()
+    return {"error": reason, "detail": detail, "stop_reason": reason,
+            "transport": cli.health(), "action": {"known": False, "ok": False}}
+
+
 def serve(sock_path=SOCK):
+    if INSTANCE and sock_path != SOCK:
+        raise ValueError("新实例 socket 请通过 AQI2_CLI_SOCK 配置，客户端与服务必须一致")
+    if len(os.fsencode(sock_path)) > 103:
+        raise ValueError("Unix socket 路径过长")
+    os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+    os.makedirs(os.path.dirname(sock_path), exist_ok=True)
     lock = acquire_lock()
     if lock is None:
         print(f"cli_service already running (lock busy: {LOCK})", file=sys.stderr)
@@ -116,7 +230,8 @@ def serve(sock_path=SOCK):
     try:
         cli = MudCLI()
         try:
-            cli.connect()
+            if not INSTANCE:
+                cli.connect()
         except Exception as ce:
             # 启动时身体不可用也要把服务拉起来：下一次请求会再试重连；
             # 不再因为一次登录失败就让整个 Unix socket 消失。
@@ -128,6 +243,8 @@ def serve(sock_path=SOCK):
         srv.bind(sock_path); os.chmod(sock_path, 0o600); srv.listen(8)
         last_hp_at = 0.0
         while True:
+            if not _wait_request(srv, cli):
+                continue
             conn, _ = srv.accept()
             try:
                 data = b""
@@ -137,6 +254,11 @@ def serve(sock_path=SOCK):
                     data += chunk
                 req = json.loads(data.decode("utf-8"))
                 cmd = str(req.get("cmd") or "")
+                if INSTANCE:
+                    resp = _instance_request(cli, req)
+                    if resp is not None:
+                        conn.sendall((json.dumps(resp, ensure_ascii=False) + "\n").encode())
+                        continue
                 _reject = _driver_reject(req)
                 if _reject:
                     resp = {"error": _reject, "driver": True,
@@ -151,6 +273,8 @@ def serve(sock_path=SOCK):
                     continue
                 do_parse = _parse_requested(req)
                 try:
+                    # 状态/拒绝请求不切断空闲来话；实际命令才建立新的回显边界。
+                    cli._idle_wake_tail = ""
                     raw = cli.send(cmd, timeout=float(req.get("timeout") or 15))
                 except BodyDisconnected as be:
                     resp = _disconnect_response(cli, cmd, be)

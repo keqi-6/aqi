@@ -4,6 +4,15 @@ set -e
 ROOT="${AQI_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 export AQI_ROOT="$ROOT"
 export AQI_MUD="$ROOT/mud"
+if [ "${1:-}" = "--instance" ]; then
+  [ "$#" -eq 2 ] || { echo '用法: bootstrap.sh --instance /绝对路径' >&2; exit 2; }
+  export AQI_INSTANCE="$2"
+  exec python3 "$AQI_MUD/aqi/core/paths.py" --init-instance
+fi
+if [ -n "${AQI_INSTANCE:-}" ]; then
+  echo '新角色初始化请使用 --instance；拒绝运行旧 QQ bootstrap' >&2
+  exit 2
+fi
 export AQI_DATA="$ROOT/data"
 echo "使用根目录: $ROOT"
 mkdir -p "$AQI_DATA/backup" "$ROOT/logs"

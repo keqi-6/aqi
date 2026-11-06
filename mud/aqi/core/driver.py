@@ -7,9 +7,10 @@
 import fcntl
 import os
 import uuid
+from aqi.core.paths import resource
 
-PATH = os.environ.get("AQI_DRIVER_LOCK", "/tmp/aqi_driver.lock")
-TOKEN_PATH = os.environ.get("AQI_DRIVER_TOKEN_FILE", "/tmp/aqi_driver.token")
+PATH = resource("AQI_DRIVER_LOCK", "aqi_driver.lock", "/tmp/aqi_driver.lock")
+TOKEN_PATH = resource("AQI_DRIVER_TOKEN_FILE", "aqi_driver.token", "/tmp/aqi_driver.token")
 
 
 class Lease:
@@ -48,6 +49,8 @@ class Lease:
 def acquire(path=None):
     path = path or PATH
     try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        os.makedirs(os.path.dirname(TOKEN_PATH), exist_ok=True)
         fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o600)
     except Exception:
         return None
@@ -62,7 +65,9 @@ def acquire(path=None):
             f.write(token)
         os.chmod(TOKEN_PATH, 0o600)
     except Exception:
-        pass
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+        return None
     return Lease(fd, path, token)
 
 

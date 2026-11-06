@@ -1,4 +1,8 @@
 #!/bin/bash
+if [ -n "${AQI_INSTANCE:-}" ]; then
+  echo '新实例只使用独立 CLI 身体，不运行旧 session boot' >&2
+  exit 2
+fi
 # CLI 模式：长连接由 Body(MudCLI) 自己建立，boot 不再启动 session.py
 if [ "${AQI_MUD_CLI:-1}" = "1" ]; then
   echo "CLI 模式：跳过旧 session boot"

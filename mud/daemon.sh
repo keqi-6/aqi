@@ -1,4 +1,8 @@
 #!/bin/bash
+if [ -n "${AQI_INSTANCE:-}" ]; then
+  echo '新实例不运行旧批处理 daemon；等待独立预算与生活调度接入' >&2
+  exit 2
+fi
 export TZ=Asia/Shanghai
 # 她的游戏循环：空闲 10 分钟/轮、高峰 20 分钟/轮；游戏预算另算
 cd ${AQI_ROOT:-/opt/qqbot}/mud

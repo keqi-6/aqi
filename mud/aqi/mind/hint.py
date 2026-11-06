@@ -5,6 +5,21 @@ DROP = ("【北侠QQ群】", "【闲聊】", "【图片", "【表情", "【动�
         "明显的出口", "这里明显的出口", "你可以看看", "你可以用jobquery", "jobquery",
         "※", "｜", "|", "你走进", "这里明显", "兵器架", "八仙桌", "梅花桩")
 
+def query_text(raw):
+    """复用原read_jq展示过滤；来源验证也从持久化raw走同一入口。"""
+    if any(k in raw for k in ("请输入密码", "英文名字", "Input 1 for GBK", "编码已改为")):
+        return ""
+    keep = []
+    for line in raw.splitlines():
+        text = line.strip()
+        if not text or text.startswith((">>>", ">")):
+            continue
+        if any(k in text for k in ("【北侠QQ群】", "【闲聊】", "【图片", "【表情", "【动画表情")):
+            continue
+        keep.append(text)
+    return clean("\n".join(keep)) if keep else ""
+
+
 def clean(raw):
     lines = [l.strip() for l in str(raw or "").splitlines() if l.strip()]
     out = []
