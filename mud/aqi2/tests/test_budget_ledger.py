@@ -25,13 +25,15 @@ def config(hard=1, wind=1):
                 'input_token_limit': 100_000, 'output_token_limit': 100_000}}}
 
 
-def reserve_worker(db, instance, barrier, queue):
+def reserve_worker(db, instance, ready, go, result):
+    """走 Pipe 同步，不依赖 POSIX 共享内存（Android 宿主没有 /dev/shm）。"""
     budget.LEDGER, budget.INSTANCE = db, instance
-    barrier.wait()
+    ready.send('ready')
+    go.recv()
     try:
-        queue.put(('ok', budget.reserve(config(), 'cheap', 'worker', 62_500)))
+        result.send(('ok', budget.reserve(config(), 'cheap', 'worker', 62_500)))
     except budget.BudgetPaused:
-        queue.put(('paused', ''))
+        result.send(('paused', ''))
 
 
 def crash_worker(db, instance, pipe):
@@ -219,18 +221,36 @@ class BudgetLedgerTest(unittest.TestCase):
         self.assertEqual(self.rows(), [])
 
     def test_two_processes_cannot_spend_same_balance(self):
+        # 同步用 Pipe 而不是 Barrier/Queue：后者要 POSIX 共享内存，
+        # Android 宿主没有 /dev/shm（见 DEV.md「已知环境局限」）。
         ctx = multiprocessing.get_context('spawn')
-        barrier, queue = ctx.Barrier(2), ctx.Queue()
-        children = [ctx.Process(target=reserve_worker, args=(str(self.db), str(self.root), barrier, queue)) for _ in range(2)]
-        for child in children:
+        workers = []
+        for _ in range(2):
+            ready = ctx.Pipe(duplex=False)   # (recv, send)
+            go = ctx.Pipe(duplex=False)
+            result = ctx.Pipe(duplex=False)
+            child = ctx.Process(target=reserve_worker,
+                                args=(str(self.db), str(self.root),
+                                      ready[1], go[0], result[1]))
             child.start()
-        results = [queue.get(timeout=10) for _ in children]
-        for child in children:
+            ready[1].close(); go[0].close(); result[1].close()
+            workers.append((child, ready[0], go[1], result[0]))
+        for child, ready, _, _ in workers:
+            self.assertTrue(ready.poll(10), 'worker did not become ready')
+            self.assertEqual(ready.recv(), 'ready')
+        for _, _, go, _ in workers:
+            go.send('go')
+        results = []
+        for child, _, go, result in workers:
+            self.assertTrue(result.poll(10), 'worker did not report a result')
+            results.append(result.recv())
+            go.close()
+            result.close()
+        for child, _, _, _ in workers:
             child.join(timeout=10)
             self.assertEqual(child.exitcode, 0)
         self.assertEqual(sorted(x[0] for x in results), ['ok', 'paused'])
         self.assertEqual(self.summary()['held_nano'], 700_000_000)
-        queue.close()
 
     def test_process_crash_after_reserve_preserves_liability(self):
         ctx = multiprocessing.get_context('spawn')
