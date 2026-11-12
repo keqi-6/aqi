@@ -24,25 +24,6 @@ def visit(loc):
     if len(d) > 500: d = dict(list(d.items())[-500:])
     runtime.save(VISITS, d)
 
-def unexplored(map_data, loc):
-    room = (map_data.get("rooms") or {}).get(loc) or {}
-    exits = room.get("exits") or []
-    edges = map_data.get("edges") or {}
-    known = {k.split("|", 1)[1] for k in edges if k.startswith(loc + "|")}
-    return [d for d in exits if d not in known]
-
-def novel_direction(state, map_data):
-    """没有未探索出口时：去最少去的相邻房间（新鲜感）。"""
-    loc = state.get("location") or ""
-    edges = map_data.get("edges") or {}
-    v = visits()
-    opts = []
-    for k, dst in edges.items():
-        a, d = k.split("|", 1)
-        if a == loc: opts.append((v.get(dst, 0), d, dst))
-    opts.sort()
-    return opts[0][1] if opts else None
-
 def known_places(kind):
     # 地点记忆的唯一真源是 store（places 门面）；旧的 place_learned.json 已停写
     try:

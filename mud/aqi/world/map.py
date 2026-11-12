@@ -112,17 +112,6 @@ def step_usable(m, room, step):
     return k in (m.get("edges") or {}) and edge_usable(m, k)
 
 
-def record_gate(m, frm, direction, to, ttl=15):
-    """开门成功后写一条有时效的动态边；过期自动不可导航。"""
-    k = f"{frm}|{direction}"
-    m["edges"][k] = to
-    m.setdefault("edge_meta", {})[k] = {"source": "observed", "conf": 1.0,
-                                        "ts": time.time(), "dynamic": "gate",
-                                        "expires": time.time() + float(ttl)}
-    m.setdefault("blocked", {}).pop(k, None)
-    return m
-
-
 def record_move(m, frm, direction, to, ok=True):
     """记一条路：从 frm 往 direction 到 to；走不通也记，免得再撞。
 

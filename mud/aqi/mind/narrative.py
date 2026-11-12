@@ -141,14 +141,3 @@ def brief():
     return "；".join(parts)
 
 
-def value_weight(cons, world=None):
-    v = set(load().get("values") or [])
-    if not cons or not v:
-        return cons
-    if "好奇" in v:
-        cons["好奇"] = cons.get("好奇", 0) + 0.05
-    if "谨慎" in v and "风险" in cons:
-        cons["风险"] = cons["风险"] - 0.05
-    if "义气" in v:
-        cons["社交"] = cons.get("社交", 0) + 0.05
-    return cons
