@@ -11,9 +11,10 @@ sys.path.insert(0, BASE)
 
 def modules():
     out = []
-    for p in glob.glob(BASE + "/*.py") + glob.glob(BASE + "/aqi/*/*.py"):
-        if "__init__" in p: continue
-        out.append(os.path.basename(p)[:-3])
+    for pat in ("/*.py", "/aqi/*/*.py", "/aqi2/*.py"):
+        for p in glob.glob(BASE + pat):
+            if "__init__" in p: continue
+            out.append(os.path.basename(p)[:-3])
     return sorted(out)
 
 def src_text():
@@ -22,17 +23,26 @@ def src_text():
     以前只扫 mud/*.py、mud/aqi/*/*.py、mud/plugins/*/*.py，漏掉仓库根的
     plugins/（AstrBot 插件，最大的调用方）和 mud/aqi2/，于是 aqi.social 的
     模块被报成“没人引用”，而 persona_live/main.py 里引了十几次。
+
+    后来发现同一个坑还有一半没补：**shell 也是调用方**。daemon.sh 调
+    snapshot.py / wake.py、svc.py 调 aqi2/cli_service.py、watchdog.sh 调
+    aqi/core/watchdog.py，这些名字一个都不在 .py 里，于是它们只能靠
+    project.json 的 entrypoints 白名单豁免——白名单一长，真死码就藏进去了。
+    现在把 shell 和 yml 一起扫，白名单只留给扫描器确实看不见的手工工具。
     """
     t = {}
     for pat in ("/*.py", "/aqi/*/*.py", "/aqi2/*.py", "/aqi2/*/*.py",
-                "/plugins/*/*.py", "/plugins/*/*/*.py"):
+                "/plugins/*/*.py", "/plugins/*/*/*.py",
+                "/*.sh", "/aqi/*/*.py", "/*.yml", "/*.yaml"):
         for p in glob.glob(BASE + pat):
             try: t[p] = open(p, encoding="utf-8").read()
             except Exception: pass
     repo = os.path.dirname(BASE)
-    for p in glob.glob(repo + "/plugins/*/*.py") + glob.glob(repo + "/scripts/*.py"):
-        try: t[p] = open(p, encoding="utf-8").read()
-        except Exception: pass
+    for pat in ("/plugins/*/*.py", "/scripts/*.py", "/scripts/*.sh",
+                "/docker/*.sh", "/docker/*.yml", "/*.sh", "/compose.yaml"):
+        for p in glob.glob(repo + pat):
+            try: t[p] = open(p, encoding="utf-8").read()
+            except Exception: pass
     return t
 
 def refs(name, texts, self_path=None):
@@ -53,10 +63,12 @@ def main():
     texts = src_text()
     try: manifest = json.load(open(BASE + "/project.json", encoding="utf-8"))
     except Exception: manifest = {}
-    entries = set(manifest.get("entrypoints", {}).values()) | set(manifest.get("tools", {}).values())
+    # 只豁免 tools：那些是手工跑的一次性工具，本来就没有调用方。
+    # entrypoints 不再豁免——它们被 shell 调，shell 已经在扫描范围内；
+    # 再豁免一次，就等于「登记了但没人调」也能过，真死码就藏进白名单里了。
+    exempt = {e[:-3] for e in manifest.get("tools", {}).values() if e.endswith(".py")}
     mods = [m for m in modules() if m not in ("audit",)]
-    entry_mods = {e[:-3] for e in entries if e.endswith(".py")}
-    dead = [m for m in mods if m not in entry_mods and refs(m, texts, self_path=f"{m}.py") == 0 and m != "__init__"]
+    dead = [m for m in mods if m not in exempt and refs(m, texts, self_path=f"{m}.py") == 0 and m != "__init__"]
     print("== 没人引用的模块 ==")
     for m in dead: print("  -", m)
 

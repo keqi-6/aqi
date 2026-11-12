@@ -18,7 +18,14 @@
   "mcp_qq": "mcp_qq.py",
   "pilot_run": "pilot_run.py",
   "memory_os": "memory_os.py",
-  "inner_tick": "inner_tick.py"
+  "inner_tick": "inner_tick.py",
+  "cli_brain": "aqi2/cli_brain.py",
+  "cli_service": "aqi2/cli_service.py",
+  "snapshot": "snapshot.py",
+  "wake": "wake.py",
+  "audit": "audit.py",
+  "hygiene": "aqi/memory/hygiene.py",
+  "watchdog": "aqi/core/watchdog.py"
  },
  "data": {
   "data/store.db": {
@@ -91,6 +98,7 @@
   "qq_metrics": "qq_metrics.py",
   "probe_worlds": "probe_worlds.py",
   "embed_backfill": "embed_backfill.py",
-  "fetch_history": "fetch_history.py"
+  "fetch_history": "fetch_history.py",
+  "behavior_metrics": "behavior_metrics.py"
  }
 }
