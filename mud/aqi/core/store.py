@@ -209,7 +209,7 @@ def query(ns, q, k=5, min_conf=0.2, include=("active", "suspect"), world=None,
         out.append({"id": r[0], "kind": r[1], "text": r[2], "conf": r[3],
                     "importance": r[4], "status": r[6], "source": r[7], "score": round(sc, 3),
                     "created": r[8] if len(r) > 8 else None})
-        touch(r[0])
+    touch_many([o["id"] for o in out])
     return out
 
 def recent(ns, n=3, world=None, include=("active",)):
@@ -232,16 +232,36 @@ def recent(ns, n=3, world=None, include=("active",)):
     return [{"id": r[0], "kind": r[1], "text": r[2], "conf": r[3], "importance": r[4],
              "status": r[5], "source": r[6], "created": r[7]} for r in rows[:int(n)]]
 
-def touch(i):
+def touch_many(ids):
+    """记一次「被想起」。只写 access，绝不写 updated。
+
+    updated 是**内容**最后修改时间，召回时间只有一个真相源：access。
+    早期这里顺带写 updated，导致 lessons/index/recipes 那些按 updated 排序的
+    读者把「最近被想起」当成「最近发生」（events 里 69% 的行被这样改写）。
+    """
+    ids = [i for i in dict.fromkeys(ids or []) if i is not None]
+    if not ids:
+        return 0
     c = _conn()
-    row = c.execute("SELECT access FROM docs WHERE id=?", (i,)).fetchone()
-    if row:
-        try: acc = json.loads(row[0] or "[]")
-        except Exception: acc = []
-        acc.append(time.time()); acc = acc[-30:]
-        c.execute("UPDATE docs SET access=?, updated=? WHERE id=?", (json.dumps(acc), time.time(), i))
-        c.commit()
-    c.close()
+    try:
+        qs = ",".join("?" * len(ids))
+        rows = c.execute("SELECT id,access FROM docs WHERE id IN (%s)" % qs, ids).fetchall()
+        now = time.time()
+        upd = []
+        for i, a in rows:
+            try: acc = json.loads(a or "[]")
+            except Exception: acc = []
+            acc.append(now)
+            upd.append((json.dumps(acc[-30:]), i))
+        if upd:
+            c.executemany("UPDATE docs SET access=? WHERE id=?", upd)
+            c.commit()
+        return len(upd)
+    finally:
+        c.close()
+
+def touch(i):
+    return touch_many([i])
 
 def set_meta(i, patch):
     c = _conn()
