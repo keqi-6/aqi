@@ -189,13 +189,28 @@ def _context(state, world):
             "inventory": (state or {}).get("inventory") or [],
             "drives": (world or {}).get("drives") or {}}
 
+CACHE_TTL = 86400        # 24 小时：写入裁剪与读取校验必须用同一个数
+
 def _cache_get(kind, raw):
+    """命中要同时满足"有这条"和"没过期"。
+
+    只按 hash 查表不看 ts 是不够的：_cache_put 的裁剪只在有写入时执行，
+    一旦写入路径停下（例如换了 v 前缀、或某类回显不再出现），过期条目就
+    永久留在盘上，parse() 会把它当成此刻的理解直接返回，跳过模型调用。
+    生产 understand_cache.json 曾积到 503 条全部过期、最新一条停在 13 天前。
+    """
     try:
         from aqi.core import runtime
-        import hashlib
+        import hashlib, time
         h = hashlib.md5(("v8|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
-        return d.get(h)
+        v = d.get(h)
+        if not isinstance(v, dict):
+            return None
+        # 没有 ts 的老格式条目无法证明新鲜，按过期处理
+        if time.time() - float(v.get("ts", 0)) >= CACHE_TTL:
+            return None
+        return v
     except Exception:
         return None
 
@@ -206,7 +221,7 @@ def _cache_put(kind, raw, out):
         h = hashlib.md5(("v8|" + kind + "|" + raw[:600]).encode("utf-8", "ignore")).hexdigest()[:16]
         d = runtime.load("understand_cache", {})
         d[h] = {"out": out, "ts": time.time()}
-        d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < 86400}
+        d = {k: v for k, v in d.items() if time.time() - float(v.get("ts", 0)) < CACHE_TTL}
         runtime.save("understand_cache", d)
     except Exception:
         pass
