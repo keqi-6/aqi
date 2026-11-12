@@ -67,44 +67,21 @@ def jsave(p, o):
     if p == STATE: return runtime.save("world", o)
     json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
-def _ts_state(st):
-    st = st or {}
-    try:
-        return max(float(st.get("observed_at") or 0), float(st.get("look_at") or 0),
-                   float(st.get("body_at") or 0))
-    except Exception:
-        return 0.0
-
 def _merge_world(cur, fresh):
-    """brain 只写自己这一回合的字段；不整文件覆盖别的写者。
+    """world 只有一个写者：内存就是真相，磁盘旧值一律让位。
 
-    保留：更新的观测时间/来源、更新的 last_state、
-    command_log/help_cache 里更新的条目。
+    10-29（bcd9fef）时还有第二写者 aqi2/persist.py，它在同一个 world 文件里写
+    last_observed_at / last_state / command_log / help_cache，所以这里要按时间戳
+    挑新的。persist.py 已在 ad27ec9 删掉，生产路径上写 world 的只剩 _save_world
+    自己；而它落盘后立刻 world.clear(); world.update(merged)，内存与磁盘本来就
+    恒等。此时再“合并旧盘”只有一个效果：把内存里 pop 掉的键复活——真机顺序
+    turn.py:146 写 turn_results → checkpoint → brain.py:280 pop → brain.py:426
+    落盘，合并让 turn_results 回到内存，下一轮 _record 把上一轮结果又消费一遍。
+
+    cur 仍然接住：runtime.update 的读-改-写在同一把文件锁内，用来防止落盘期间
+    被外部整文件覆盖；但它的内容不参与结果。
     """
-    cur = dict(cur or {})
-    out = dict(cur)
-    out.update(fresh or {})
-    # 这些字段由brain独占；缺失表示已清理，不能从上次快照复活。
-    for key in ("quest_record_pending", "quest_report", "quest_report_action", "quest_report_ts", "jq_receipt"):
-        if key not in (fresh or {}):
-            out.pop(key, None)
-    # 观测时间：谁新听谁的
-    if float(cur.get("last_observed_at") or 0) > float(out.get("last_observed_at") or 0):
-        out["last_observed_at"] = cur.get("last_observed_at")
-        if cur.get("last_observation_source"):
-            out["last_observation_source"] = cur.get("last_observation_source")
-    # 状态帧：用观测时间更新的一帧
-    if _ts_state(cur.get("last_state")) > _ts_state(out.get("last_state")):
-        out["last_state"] = cur.get("last_state")
-    # 命令/help 缓存：按各自 at 合并，不丢另一写者的新条目
-    for k in ("command_log", "help_cache"):
-        merged = dict(out.get(k) or {})
-        for name, ent in (cur.get(k) or {}).items():
-            old = merged.get(name) or {}
-            if float((ent or {}).get("at") or 0) > float((old or {}).get("at") or 0):
-                merged[name] = ent
-        out[k] = merged
-    return out
+    return dict(fresh or {})
 
 def _save_world(world):
     merged = runtime.update("world", lambda cur: _merge_world(cur, world))
