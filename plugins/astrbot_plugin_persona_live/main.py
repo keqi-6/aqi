@@ -35,7 +35,6 @@ def _has_image(event):
 
 
 STATE = "/opt/qqbot/mud/state.json"
-JOURNAL = "/opt/qqbot/legacy/journal.jsonl"
 AGENT = "/opt/qqbot/mud/aqi2/cli_brain.py"
 
 

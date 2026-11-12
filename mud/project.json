@@ -82,10 +82,7 @@
    "desc": "world/state/map/affect 原子读写"
   }
  },
- "archived": [
-  "archive/",
-  "legacy/"
- ],
+ "archived": [],
  "packages": {
   "aqi.core": "存储/注册/回路/模型入口",
   "aqi.body": "感知与动作",

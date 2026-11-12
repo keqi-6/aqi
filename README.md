@@ -57,15 +57,14 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 | 代号 | 目录 | 角色 | 状态 |
 |---|---|---|---|
 | **v1** | `mud/aqi/` | 能力库：身体 / 记忆 / 心智 / 社交 | **在用**，就地重构，不归档 |
-| **CLI 身体** | `mud/aqi2/` | 传输与观察：用 CLI 取代 MCP | **目标** |
-| **v2** | `v2/` | 独立重写：自建身体 + 把 DSH 会话当心智 | **已否决**：成本过高 |
+| **CLI 身体** | `mud/aqi2/` | 传输与观察：用 CLI 取代 MCP | **在用** |
 
 生产链、谁调用谁：读 `mud/svc.py` 与 `mud/daemon.sh`。本文只记边界，不记现状。决定全文见 [ADR-001](docs/decisions/ADR-001-cli-first.md)。
 
 三条边界：
 
 1. **`aqi2` 只做「怎么和世界说话」**——连接、登录、发送、提示符 framing、raw → Observation。判断、记忆、社交留在 `aqi`，就地重构，**不要在 `aqi2` 里另起一套**。
-2. **`v2/` 不再扩展**，DSH 会话不作为她的心智；只留作协议参考。
+2. **没有第三代。** `v2/`（自建身体 + DSH 会话当心智）已于 2026-11-12 删除，只作过协议参考；DSH 会话不作为她的心智。
 3. **游戏 raw 进决策上下文**。解析只负责回包边界、三态（成功/明确失败/未知）、会被判分的数字；**不做语义猜测**（不从散文推断房间名、出口、物品身份）。
 
 运行不变量：**一个宿主只有一个她**。同机只允许一套实例（一份 checkout、一份运行态、一个身体）；不同宿主上的开发实例各自独立，记忆与状态不共享、不合并。边界与依赖见 [DEV.md](DEV.md)。
@@ -76,7 +75,6 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 |---|---|
 | `mud/aqi/` | **能力库（v1）**：身体 / 记忆 / 心智 / 社交。重构对象，不是归档物 |
 | `mud/aqi2/` | **目标应用层**：CLI 身体（transport / cli / cli_body / cli_service / observe / catalog），复用 `aqi` 能力 |
-| `v2/` | **已否决的独立重写**（见上表）。只作协议参考，不再扩展 |
 | `scripts/` | 运维脚本：启动、体检、守护、二维码、一次性工具。清单见 [scripts/README.md](scripts/README.md) |
 | `plugins/`、`patches/` | AstrBot 插件与第三方补丁 |
 | `configs/` | AstrBot 配置模板 |

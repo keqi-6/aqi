@@ -1,5 +1,5 @@
-"""项目体检：模块、数据文件、引用、漂移。
-输出三类问题：没人用的模块 / 被多处读写的文件 / 新旧两套账不一致。
+"""项目体检：模块、数据文件、引用。
+输出两类问题：没人用的模块 / 被多处读写的文件。
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
@@ -59,13 +59,6 @@ def main():
         from aqi.core import store as S
         st = S.stats()
         print("\n== 统一存储 ==", st)
-        legacy = {"knowledge.jsonl": "facts", "memories.jsonl": "events", "notes.jsonl": "notes"}
-        for f, ns in legacy.items():
-            p = os.path.join(BASE, f)
-            if os.path.exists(p):
-                n = sum(1 for _ in open(p, encoding="utf-8"))
-                print(f"  旧文件 {f}: {n} 行 | 库内 {ns}: {sum(st.get(ns, {}).values())} 条"
-                      f"{'  ← 可能已漂移' if abs(n - sum(st.get(ns, {}).values())) > 5 else ''}")
     except Exception as e:
         print("存储检查失败:", e)
 

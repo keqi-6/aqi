@@ -18,7 +18,7 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 CODE_RE = re.compile(r"`([A-Za-z0-9_./-]+\.(?:py|sh|md|json|ya?ml))`")
 CMD_RE = re.compile(r"`(?:bash|sh|python3?)\s+([A-Za-z0-9_./-]+\.(?:sh|py))`")
 TOP_LEVEL = ("mud/", "docs/", "scripts/", "plugins/", "configs/", "docker/",
-             "skills/", "v2/", "patches/", "legacy/", "emb/", "tools/")
+             "skills/", "patches/", "emb/", "tools/")
 
 
 def tracked(pattern):
