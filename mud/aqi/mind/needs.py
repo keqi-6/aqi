@@ -71,18 +71,3 @@ def satiation(key):
     if not e: return 0.0
     age = max(0.0, (time.time() - float(e.get("ts") or 0)) / 60.0)
     return max(0.0, min(1.0, float(e.get("lvl") or 0) * (0.5 ** (age / SAT_HALF_MIN))))
-
-def weight_for(cons, world, state):
-    """给效用里的需求项乘层级权重（只压非主导层，不硬删）。"""
-    if not cons: return cons
-    a = assess(world, state); w = a["weights"]
-    m = {"渴": "生理", "饿": "生理", "困": "生理", "疲惫": "生理", "风险": "安全",
-         "关系": "归属", "社交": "归属", "胜任": "尊重", "钱": "尊重",
-         "好奇": "自我实现", "探索": "自我实现", "任务": "自我实现", "进展": "自我实现"}
-    for k in list(cons.keys()):
-        lv = m.get(k)
-        if lv and cons[k] != 0:
-            _w = w.get(lv, 0.6)
-            if k == "任务": _w = max(0.8, _w)   # 已接的任务是承诺，不该被压没
-            cons[k] = cons[k] * _w
-    return cons
