@@ -8,13 +8,39 @@ import ast, glob, os, re
 BASE = MUD + ""
 EXTRA = ["/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py",
          "/opt/astrbot/data/plugins/astrbot_plugin_timeaware/main.py"]
+
+
 def files():
+    """被检查的对象：mud/ 下的实现 + 部署侧插件。
+
+    扫描范围曾经只有 mud/*.py、mud/aqi/*/、mud/plugins/*/，于是 aqi2/ 和仓库根
+    plugins/ 里的调用方全被当成不存在：presence.transport_event 的真实调用方是
+    aqi2/cli_body.py，qq_context 那一大批的真实调用方是仓库根
+    plugins/astrbot_plugin_persona_live/main.py（AstrBot 插件）。93 条报告里 35 条
+    是这么来的假死码（R#16）。
+
+    但“被检查对象”不能无限扩：aqi2/ 和根 plugins/ 是**使用方**，它们自己的顶层
+    函数由各自的契约测试覆盖，混进来只会多出没人读的条目。所以这里只把使用方
+    补进 callers()，被检查集合仍是 mud/ 下的实现。
+    """
     out = glob.glob(BASE + "/*.py") + glob.glob(BASE + "/aqi/*/*.py") + glob.glob(BASE + "/plugins/*/*.py")
     out += [f for f in EXTRA if os.path.exists(f)]
     return [f for f in out if not f.endswith(("__init__.py",)) and "tests/" not in f]
-def parse_all():
+
+
+def callers():
+    """谁算“使用方”：mud/ 全部实现 + aqi2/ + 仓库根 plugins/。
+
+    这部分只用来收集名字，不产出报告条目。
+    """
+    out = list(files())
+    out += glob.glob(BASE + "/aqi2/*.py") + glob.glob(BASE + "/aqi2/*/*.py")
+    out += glob.glob(ROOT + "/plugins/*/*.py") + glob.glob(ROOT + "/plugins/*/*/*.py")
+    out += glob.glob(ROOT + "/scripts/*.py")
+    return [f for f in out if not f.endswith("__init__.py") and "/tests/" not in f and "tests/" not in f]
+def parse_all(paths=None):
     out = {}
-    for f in files():
+    for f in (paths if paths is not None else files()):
         try: out[f] = ast.parse(open(f, encoding="utf-8").read())
         except Exception as e:
             print("解析失败", f, e)
@@ -36,27 +62,69 @@ def imports(tree):
         elif isinstance(n, ast.ImportFrom):
             for a in n.names: out.append((a.asname or a.name, n.lineno))
     return out
+
+
+def unused_defs_in_source(path, source, other_sources):
+    """一个源文件里，既没被别的文件当名字用过、也没在本文件内用过的顶层定义。
+
+    抽成纯函数是为了能被测：范围出错时报告会整片失真，而要证明“范围对了”必须
+    能拿构造样本验，不能只看真实仓库碰巧报了几条。
+    """
+    tree = ast.parse(source)
+    names = idents(tree)
+    others = {}
+    for p, t in other_sources.items():
+        try:
+            others[p] = idents(ast.parse(t))
+        except Exception:
+            continue
+    out = []
+    for d in defs(tree):
+        if d.startswith("_") or d.startswith(("on_", "stage_")):
+            continue
+        used_elsewhere = any(d in s for s in others.values())
+        used_here = d in names
+        if not used_elsewhere and not used_here:
+            out.append(d)
+    return out
+
+
+def dead_functions():
+    """[(文件, 顶层定义名)]，供测试断言某条具体条目不在里面。"""
+    trees = parse_all()
+    callers_trees = parse_all(callers())
+    allnames = {f: idents(t) for f, t in callers_trees.items()}
+    report = []
+    for f, t in trees.items():
+        names = idents(t)
+        for d in defs(t):
+            if d.startswith("_") or d.startswith(("on_", "stage_")):
+                continue
+            others = any(d in allnames[g] for g in allnames if g != f)
+            inner = d in names
+            if not others and not inner:
+                report.append((os.path.relpath(f, BASE), d))
+    return report
+
+
 def main():
     trees = parse_all()
+    # 使用方要包括 aqi2/ 与仓库根 plugins/：它们是真实调用方（见 callers()）。
+    callers_trees = parse_all(callers())
     allnames = {}
     for f, t in trees.items():
+        allnames[f] = idents(t)
+    for f, t in callers_trees.items():
         allnames[f] = idents(t)
     # 全库名字使用（含 shell 脚本里 python 调用）
     used = set()
     for f, s in allnames.items(): used |= s
-    for sh in glob.glob(ROOT + "/*.sh") + glob.glob(BASE + "/*.sh"):
+    for sh in glob.glob(ROOT + "/*.sh") + glob.glob(BASE + "/*.sh") + glob.glob(ROOT + "/docker/*.sh"):
         try: used |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", open(sh, encoding="utf-8").read()))
         except Exception: pass
     print("== 可能没人调用的顶层定义 ==")
-    for f, t in trees.items():
-        own = os.path.basename(f)[:-3]
-        for d in defs(t):
-            if d.startswith("_") or d.startswith(("on_", "stage_")): continue
-            # 自己被别的文件引用，或本文件内被用（含插件钩子约定）
-            others = any(d in allnames[g] for g in allnames if g != f)
-            inner = d in {n.id for n in ast.walk(t) if isinstance(n, ast.Name)}
-            if not others and not inner:
-                print(f"  {os.path.relpath(f, BASE)}: {d}")
+    for f, d in dead_functions():
+        print(f"  {f}: {d}")
     print("\n== 未使用的 import ==")
     for f, t in trees.items():
         names = idents(t)
