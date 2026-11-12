@@ -705,7 +705,7 @@ class PersonaLive(Star):
                                     f"ev={_trigger_r[:8]}")
             except Exception as e:
                 logger.debug(f"[reconcile] skipped: {e}")
-            # 源头收口：单一输出契约（群 ≤2 段/私聊不限/去空行/单句句号）
+            # 源头收口：单一输出契约（群 ≤3 段/私聊不限/去空行/单句句号）
             try:
                 from aqi.social import output as _out
                 t = _out.prepare(t, group=bool(event.get_group_id()))
