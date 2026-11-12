@@ -46,13 +46,6 @@ def src_text():
             except Exception: pass
     return t
 
-def refs(name, texts, self_path=None):
-    n = 0
-    for p, t in texts.items():
-        if self_path and p.endswith(self_path): continue
-        if re.search(rf"\b{re.escape(name)}\b", t): n += 1
-    return n
-
 def data_files():
     out = []
     for pat in ("*.json", "*.jsonl", "*.md", "*.db"):
@@ -235,6 +228,9 @@ def module_is_referenced(name, texts):
         if name in _python_file_refs(tree):
             return True
     # shell 也是调用方：`python3 snapshot.py` / `python3 -m aqi.core.watchdog`。
+    # 这里用文本匹配，不是语义判定——shell 没有 AST 可解析，只能看字面。
+    # 性质是"近似"：可能把注释里提过名字的也算活（漏报死码），但不会把真调用
+    # 判成死码（误报）。方向与 §3 要求一致：宁可漏报，不可误报。
     for p, t in texts.items():
         if not p.endswith((".sh", ".yml", ".yaml")):
             continue
