@@ -4,7 +4,6 @@
 - 从她发出的消息里抽取"我帮你/回头/明天/去看看"这类承诺
 - 未完成的持续注入；过期/被兑现后关闭
 """
-import sys
 import time
 from aqi.memory import facade
 

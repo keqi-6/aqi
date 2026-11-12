@@ -1,5 +1,5 @@
 """评价：群聊里被接住 / 被晾着，会变成她的情绪与社交需求。"""
-import sys, time
+import time
 from aqi.core import runtime
 
 def check_group(group=""):

@@ -1,7 +1,6 @@
 """查一下：不知道的事，用 DeepSeek 官方 Search 接口查（只读，按次计费）。
 拿不到就返回空，让她说"不知道"，而不是编。
 """
-import sys
 
 async def search(query, count=5, timeout=6):
     try:

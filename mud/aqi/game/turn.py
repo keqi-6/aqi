@@ -1,5 +1,5 @@
 """一回合：LLM 选择 → 清理命令 → 建立计划 → 执行 → 判定。"""
-import re, time
+import time
 
 
 def turn_status(results):

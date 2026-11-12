@@ -10,10 +10,10 @@ import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"
 try: _time.tzset()
 except Exception: pass
-import json, os, re, sys, time, datetime
+import json, os, sys, time, datetime
 sys.path.insert(0, MUD + "")
 from aqi.body import body as gbody
-from aqi.memory import actions, skills as skills_module
+from aqi.memory import skills as skills_module
 from aqi.core import loop as cogloop
 from aqi.memory import memory_os
 from aqi.core.registry import Registry
@@ -26,7 +26,6 @@ IN = resource("AQI_MUD_IN", "mud_in.txt", "/tmp/mud_in.txt")
 STATE = rt("world.json")
 BLOG = resource("AQI_BRAIN_LOG", "brain.log", "/tmp/brain.log")
 from aqi.core import llmcfg
-from aqi.core.num import num
 from aqi.game.result import judge
 def load_commands():
     try:

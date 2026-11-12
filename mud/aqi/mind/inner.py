@@ -1,7 +1,7 @@
 """内心 tick：不调模型，把"时间感/惦记/状态变化"写成连续的想法。
 让两次决策之间不再是空白。
 """
-import sys, time
+import time
 from aqi.core import runtime
 
 KEY = "inner"

@@ -3,7 +3,7 @@
 - 每步执行前只做低成本校验（方向还在、没濒死）
 - 到了/路断了/出现生存危机 → 取消，回到正常决策
 """
-import hashlib, os, time
+import hashlib, time
 
 
 def _route_version():

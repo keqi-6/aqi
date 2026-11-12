@@ -268,7 +268,6 @@ def reflect_chat(lines, group="", private=False, llm=None,
     items = d.get("remember")
     if not isinstance(items, list):
         return None
-    from aqi.core import store as S
     from aqi.memory import facade
     vis = "private" if private else "public"
     wrote = []

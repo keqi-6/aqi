@@ -2,7 +2,7 @@
 - 一条路线/做法连续成功 2 次 → 编译成配方（Soar chunking）
 - 意图需要下一步时，先查配方
 """
-import sys, re, time
+import re, time
 from aqi.core import runtime
 
 KEY = "behavior_seqs"

@@ -5,7 +5,6 @@
 - 探索用"信息气味"排序，不是随机
 """
 import json
-import sys
 import time
 
 from aqi.core import store as S

@@ -1,10 +1,7 @@
 """看地图的时机：当前地点满足不了需求时，才找地点 + 规划路线。
 路线用已知地图（BFS 只用于"去已知目的地"，不替她决定去哪）。
 """
-import sys
 import time
-from aqi.core import runtime
-from aqi.core.paths import MUD
 from aqi.world import map as worldmap
 
 
@@ -20,7 +17,6 @@ def find_item(item, start, map_data=None):
     """记忆里哪间房地上有过这个物品，返回第一步路线。"""
     from aqi.mind import route
     if map_data is None:
-        import json
         try: map_data = worldmap.load()
         except Exception: map_data = {}
     item = str(item or "").strip().lower()

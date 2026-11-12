@@ -2,7 +2,7 @@
 只在"需要理解一段话"时调用：jq 提示、店货、NPC 回答。
 返回结构化结果；失败就返回 None，由调用方决定是否退回规则解析。
 """
-import sys, json, re
+import json, re
 from aqi.core import llmcfg
 
 SPECS = {
@@ -178,8 +178,6 @@ def _norm(kind, out):
 
 def _context(state, world):
     try:
-        import json as _j
-        from aqi.core.paths import MUD
         from aqi.world import map as _wmap
         m = _wmap.load()
         rooms = list((m.get("rooms") or {}).keys())[:40]

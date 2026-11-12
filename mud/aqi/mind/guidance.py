@@ -3,8 +3,7 @@
 - 不符就停，标记低置信，回去再问；不硬走
 - 走通后才把边记进地图
 """
-import sys, time
-from aqi.core import runtime
+import time
 
 KEY = "guidance"
 

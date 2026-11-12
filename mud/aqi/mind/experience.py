@@ -1,7 +1,6 @@
 """经验回灌：把教训、失败命令、已验证配方带进当前决策。
 不是新存储，只是读已有的 lessons/skills/recipes/behavior。
 """
-import sys
 
 def brief(state=None, world=None, n=2):
     state = state or {}; world = world or {}

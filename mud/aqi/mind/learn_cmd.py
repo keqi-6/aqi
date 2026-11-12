@@ -1,7 +1,7 @@
 """在游戏里学命令：help <topic> → 语义理解 → 存成知识。
 不假设命令存在，不假设效果；学过的才用。
 """
-import sys, time
+import time
 from aqi.core import runtime
 
 KEY = "cmd_help"

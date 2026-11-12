@@ -3,7 +3,6 @@
 """
 import time
 
-from aqi.core.num import num
 
 SETPOINTS = {
     "water": 0.85,

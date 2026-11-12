@@ -2,7 +2,7 @@
 把两边的工作记忆合成一份：在哪、在做什么、心里什么滋味、正打算什么、群里悬着什么。
 不替任何一边做决定，只提供同一份"当下"。
 """
-import sys, time
+import time
 from aqi.core import runtime
 from aqi.game.result import status_word
 

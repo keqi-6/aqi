@@ -3,7 +3,7 @@
 - broadcast 同时保留多个世界的内容（人能一边聊天一边走路）
 - 旧的单 focus 文件会自动迁移
 """
-import sys, time
+import time
 from aqi.core import runtime
 
 KEY = "workspace"

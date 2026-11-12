@@ -6,7 +6,6 @@ forgotten）放 meta.status，两者不混用。
 """
 import json
 import re as _re
-import sys
 import time
 import uuid
 

@@ -143,11 +143,15 @@ def defs(tree):
             out.append(n.name)
     return out
 def imports(tree):
+    """(名字, 行号)。跳过 __future__：它的语义是改变本文件编译行为，按定义
+    不会被当名字引用，报成"未使用 import"是错的（R#25）。"""
     out = []
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
             for a in n.names: out.append((a.asname or a.name.split(".")[0], n.lineno))
         elif isinstance(n, ast.ImportFrom):
+            if n.module == "__future__":
+                continue
             for a in n.names: out.append((a.asname or a.name, n.lineno))
     return out
 
@@ -263,10 +267,53 @@ def main():
     for f, d in test_only_functions():
         print(f"  {f}: {d}")
     print("\n== 未使用的 import ==")
+    # re-export 兼容层：名字在本文件没被用到，但别的文件以 `模块.名字` 形式调用。
+    # 典型是 aqi/mind/worldmap.py —— 它是地图核心的兼容层，learning.py:240 调
+    # `worldmap.record_move(...)`、context.py:10 调 `worldmap.summary(...)`。
+    # 只按本文件 Name 用法判定会把这类对外 API 当成死 import 删掉，进而打断
+    # 真实调用链（R#25 第一版就是这么错的，core 从 174/174 掉到 172/174）。
+    #
+    # 判据必须精确到"本模块"：不能用全库属性名集合，那等于把所有同名属性都算
+    # 成引用，检查会形同虚设（R#18 第一版从 120 条掉到 4 条就是这么错的）。
+    # 做法：对每个文件，找出它在别处被用作模块前缀的那些别名，只把这些别名
+    # 上的属性名算作该文件的对外 API。
+    #
+    # 仍有一类看不见：字符串形式的引用，例如
+    #   patch("aqi.mind.worldmap.get_shop", return_value=[])
+    #   {"shop": "aqi.mind.worldmap.get_shop"}   # 插件钩子映射表
+    # 这类要人工判断。目前唯一一条残留就是 worldmap.get_shop，保留是对的。
+    imported_as = {}
+    for g, t in list(trees.items()) + list(callers_trees.items()):
+        for n in ast.walk(t):
+            if isinstance(n, ast.ImportFrom) and n.module:
+                for a in n.names:
+                    # `from aqi.mind import worldmap` 与 `... as worldmap` 都要算：
+                    # 前者的模块名本身就成了本地别名。
+                    alias = a.asname or a.name
+                    mod = (n.module + "." + a.name).replace(".", "/") + ".py"
+                    imported_as.setdefault(alias, set()).add(mod)
+            elif isinstance(n, ast.Import):
+                for a in n.names:
+                    alias = a.asname or a.name.split(".")[0]
+                    imported_as.setdefault(alias, set()).add(a.name.replace(".", "/") + ".py")
+    attrs_by_alias = {}
+    for g, t in list(trees.items()) + list(callers_trees.items()):
+        for n in ast.walk(t):
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name):
+                attrs_by_alias.setdefault(n.value.id, set()).add(n.attr)
+    def _reexported(path):
+        """本文件被别处以某别名 import 时，那些别名上出现过的属性名。"""
+        rel = os.path.relpath(path, BASE)
+        out = set()
+        for alias, mods in imported_as.items():
+            if rel in mods or path in mods:
+                out |= attrs_by_alias.get(alias, set())
+        return out
     for f, t in trees.items():
         names = idents(t)
+        api = _reexported(f)
         for name, line in imports(t):
-            if name not in names:
+            if name not in names and name not in api:
                 print(f"  {os.path.relpath(f, BASE)}:{line}  {name}")
 if __name__ == "__main__":
     main()

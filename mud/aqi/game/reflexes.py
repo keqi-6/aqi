@@ -1,8 +1,7 @@
 """前置反射：跟随、路引、濒死、计划。
 命中返回 (ok, what, before, cmds, allout)，否则 None。
 """
-import re, time
-from aqi.core.num import num
+import time
 from aqi.game.result import error_of
 
 def follow(st, world, send, observe):

@@ -2,7 +2,7 @@
 - look hulu 的说明：装满了/七、八分满/五、六分满/少许/空
 - 每喝一口，记一次；状态栏的水涨了多少也记下来（经验值）
 """
-import sys, re, time
+import re, time
 from aqi.core import runtime
 
 KEY = "containers"

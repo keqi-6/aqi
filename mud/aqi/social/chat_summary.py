@@ -4,7 +4,7 @@
 - 摘要只写 chat_summary 的 scope 桶，不直接写全局 people；
 - 旧调用无 key 时归入 legacy:<uid>，不冒充具体群/私聊。
 """
-import sys, time, threading
+import time, threading
 from aqi.core import runtime
 
 STORE = "chat_summary"

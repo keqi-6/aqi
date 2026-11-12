@@ -4,7 +4,6 @@
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
-from aqi.core.paths import MUD
 import fcntl, os, re, time
 
 from aqi.body import capture

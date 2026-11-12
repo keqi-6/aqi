@@ -1,7 +1,6 @@
 """预期结果：做这个动作，世界大概会变成什么样；离目标更近多少。
 只用她学过的（喝一口涨多少、吃一口涨多少、走过的路），不查源码。
 """
-import sys
 from aqi.core import runtime
 from aqi.world import map as worldmap
 
@@ -41,7 +40,6 @@ def predict(cmd, state, world):
         out["container"] = "满"
     elif v in ("north", "south", "east", "west", "northeast", "northwest", "southeast", "southwest", "up", "down"):
         try:
-            import json, os
             m = worldmap.load()
             out["location"] = (m.get("edges") or {}).get(f"{state.get('location')}|{v}")
         except Exception:

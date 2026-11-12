@@ -6,7 +6,6 @@ L4 尊重：胜任、挣钱、名声
 L5 自我实现：好奇、探索、任务、武学
 低层缺口大时，高层需求让位；低层满足后，高层才抬头。
 """
-import sys
 from aqi.core.num import num
 
 LEVELS = [

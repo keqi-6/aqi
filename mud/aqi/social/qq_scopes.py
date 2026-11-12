@@ -1,5 +1,5 @@
 """QQ 会话注册表：新群/新私聊第一次到达就 active，不依赖群号清单。"""
-import sys, time
+import time
 from aqi.core import runtime
 
 KEY = "qq_scopes"

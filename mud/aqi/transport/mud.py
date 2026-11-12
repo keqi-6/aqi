@@ -1,7 +1,7 @@
 """MUD CLI 适配层：一条长连接，直接发送文本命令，按提示符收取结果。
 属于 transport 层，不解析房间/HP/背包，也不做决策。
 """
-import codecs, json, os, re, select, socket, time
+import codecs, json, re, select, socket, time
 
 from aqi.core.paths import MUD_LOG, credential_paths
 LOG = MUD_LOG
@@ -64,7 +64,6 @@ class MudCLI:
 
     def login(self, timeout=20):
         """按服务器提示登录；密码只在内存里，不写日志。"""
-        from aqi.core.paths import MUD
         self.connect()
         self.read_until(lambda b: "Input 1 for GBK" in b or "GBK" in b or "UTF8" in b
                         or "英文名字" in b or "您的英文名字" in b, 10)

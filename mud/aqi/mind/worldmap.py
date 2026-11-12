@@ -1,8 +1,14 @@
-"""兼容层：地图核心在 aqi.world.map；这里保留语义解析与 belief 副作用。"""
+"""兼容层：地图核心在 aqi.world.map；这里保留语义解析与 belief 副作用。
+
+注意：本模块 re-export 的名字是**对外 API**，调用方以 `worldmap.record_move(...)`
+这种属性形式使用（learning.py:240、plugins/worldmap_memory/main.py:17、
+context.py:10、context_learning.py:100）。只按本文件的 Name 用法判定"未使用
+import"会把它们误删——AST 的 Name 检测看不见 `x.y` 形式的跨模块调用。
+"""
 import re
 from aqi.world.map import (
-    PATH, load, save, record_move, known, get_shop, record_shop, summary,
-    parse_localmap, _merge_localmap, _ROOM_END, _SKIP, _labels, _between,
+    load, save, record_move, known, get_shop, record_shop, summary,
+    parse_localmap, _merge_localmap,
 )
 from aqi.world import map as _core
 

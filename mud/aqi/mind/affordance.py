@@ -1,7 +1,7 @@
 """可供性：从房间描述/观察里学"这里能做什么"。
 游戏会把可交互动作写在括号里，例如 (knock gate)；这是格式，不是语义猜测。
 """
-import sys, re
+import re
 from aqi.core import runtime
 
 KEY = "affordances"

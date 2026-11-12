@@ -3,7 +3,7 @@
 - 有回答 → 记住这个话题有效；说"不知道/对不起" → 记住无效，不再重复
 - 之后只问它真答过的话题
 """
-import sys, re, time
+import re, time
 from aqi.core import runtime
 
 KEY = "npc_topics"
@@ -34,7 +34,6 @@ def _substantive(text):
     t = str(text or "").strip()
     if len(t) < 8: return False
     try:
-        import json, os
         from aqi.world import map as _wmap
         m = _wmap.load()
         rooms = [r for r in (m.get("rooms") or {}) if len(r) >= 2]

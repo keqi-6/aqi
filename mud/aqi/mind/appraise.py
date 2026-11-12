@@ -2,7 +2,6 @@
 维度参考 OCC/Lazarus：相关性、一致性、能动性、确定性、新颖性。
 情绪映射到 Panksepp 系统：seeking/play/care/panic/fear/rage。
 """
-import sys
 
 STOP = set("的了是在我你他她它们这那有和与就不都也还很更最一个些什么怎么可以没有")
 

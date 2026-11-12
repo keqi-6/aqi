@@ -1,7 +1,7 @@
 """野外生存习惯：定期看状态、身上留余量、见水/食物就补。
 阈值来自她自己的经验（状态栏可见），不是源码常数。
 """
-import sys, time
+import time
 
 CHECK_EVERY = 600        # 每 10 分钟看一次 hp/i
 FOOD_ITEMS = ("ye guo", "yeguo", "ganliang", "gunfu", "mantou", "jiaozi", "rou")

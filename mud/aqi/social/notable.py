@@ -2,7 +2,6 @@
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 import os as _os, sys as _sys
-from aqi.core.paths import MUD
 import json, os, re
 
 from aqi.core.paths import rt
@@ -80,7 +79,6 @@ def save(facts, room=""):
     if not facts: return 0
     n = 0
     try:
-        from aqi.core import store as S
         from aqi.memory import facade
         for x in facts:
             meta = {"room": room, "room_id": room}

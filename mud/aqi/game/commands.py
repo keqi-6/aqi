@@ -3,7 +3,6 @@
 """
 import re
 from aqi.body import canon
-from aqi.core.num import num
 
 
 def clear_room_advice(world, loc):

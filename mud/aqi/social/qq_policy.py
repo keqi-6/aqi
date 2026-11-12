@@ -1,7 +1,7 @@
 """群聊策略：观察模式 / 硬限流 / 冷热因子。
 参考 Estrella：超限静默不发，不报错；模式按群配置。
 """
-import sys, time
+import time
 from aqi.core import runtime
 
 DEFAULT_GROUP = {"mode": "normal", "min_interval": 8, "per_min": 3, "per_hour": 20}

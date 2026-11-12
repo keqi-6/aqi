@@ -7,7 +7,6 @@
 读频率高（selfstate/决策），所以带 5 秒进程内缓存；写入时失效。
 """
 import json
-import sys
 import time
 
 from aqi.core import store as S

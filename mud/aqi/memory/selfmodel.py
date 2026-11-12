@@ -4,7 +4,6 @@ self.md 是她自己的本子，只写关于她自己的认识；改动进 git�
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 import os as _os, sys as _sys
-from aqi.core.paths import MUD
 import os
 
 from aqi.core.paths import rt
@@ -48,7 +47,6 @@ def add(text, section="关于我这个人"):
         d = HEADER + "\n" + d
     open(PATH, "w", encoding="utf-8").write(d)
     try:
-        from aqi.core import store as S
         from aqi.memory import facade
         facade.put("self", text, kind="note", meta={"section": section}, importance=0.7)
     except Exception:

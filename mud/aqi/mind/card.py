@@ -5,7 +5,6 @@ core（不易变）/ grown（长出来的：性子、习惯、规矩、牵挂）
 写入时失效。不再维护 card.json。
 """
 import json
-import sys
 import time
 
 from aqi.core import store as S

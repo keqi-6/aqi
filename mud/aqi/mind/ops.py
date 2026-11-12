@@ -2,7 +2,6 @@
 步骤：locate（定位）→ plan（规划）→ go（行路）→ acquire（获取）→ consume（消费）
 另有 scan / fill / rest / ask。
 """
-import sys
 from aqi.world import map as worldmap
 
 DIRS = {"north","south","east","west","northeast","northwest","southeast","southwest",
@@ -34,8 +33,6 @@ def abstract(cmds):
 
 def _resolve(goal, state, world, need=""):
     """把意图落到一个具体目标：房间、物品、路线。kind 只来自 need 字段。"""
-    import json
-    from aqi.core.paths import MUD
     from aqi.mind import navigation as nav, route
     start = state.get("location") or ""
     try: m = worldmap.load()

@@ -2,7 +2,7 @@
 - 有模型时走语义层；没有时用保守回退（不假装读心）。
 - 结果按人存，供 practices/人格注入使用。
 """
-import sys, time
+import time
 from aqi.core import runtime
 
 KEY = "mindreading"

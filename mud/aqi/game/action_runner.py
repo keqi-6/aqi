@@ -1,5 +1,4 @@
 """执行一批命令：只负责发送、解析回显副作用、观察结束状态。"""
-import re
 import time
 from uuid import uuid4
 from aqi.core import presence

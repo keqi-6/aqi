@@ -2,7 +2,7 @@
 - 不每轮重新决策、不抢方向
 - jq 不再要求跟随 / 超时 / 目标消失 → 结束
 """
-import sys, time
+import time
 
 MAX_SECONDS = 15 * 60
 

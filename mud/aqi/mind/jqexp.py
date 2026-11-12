@@ -3,7 +3,7 @@
 - 按线索做完/拿到东西 → 记一次兑现，权重更高
 - 这些只影响她选不选 jq，不生成意图
 """
-import sys, time
+import time
 from aqi.core import runtime
 
 KEY = "jq_exp"

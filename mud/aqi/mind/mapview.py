@@ -1,5 +1,4 @@
 """她脑子里的地图：只包含自己走过/知道的房间，按当前位置展开。"""
-import sys
 from aqi.mind import explore
 
 MAP = explore.MAP

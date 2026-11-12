@@ -2,10 +2,8 @@
 状态：缺口、已问过谁/什么、已探过哪、置信。
 动作：查记忆 → 问没问过的人 → 探索未知 → 看 jq → 看看四周。
 """
-import sys, time
+import time
 from aqi.core import runtime
-from aqi.core.paths import MUD
-import json
 from aqi.world import map as worldmap
 
 KEY = "info_gaps"

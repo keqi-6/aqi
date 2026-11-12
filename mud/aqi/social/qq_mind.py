@@ -5,7 +5,7 @@
 - 她上次说了什么
 - 气氛（简单情绪词）
 """
-import sys, re, time
+import re, time
 from aqi.core import runtime
 from aqi.core.paths import INSTANCE
 

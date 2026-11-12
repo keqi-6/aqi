@@ -1,7 +1,7 @@
 """长期记忆的"索引"：开头只给名字+一句话，细节按需再查（airi 的做法）。
 索引来自 facts / notes / self，按重要度和新近取前 N 条。
 """
-import sys, time, re
+import time, re
 from aqi.core import runtime
 
 KEY = "memory_index"

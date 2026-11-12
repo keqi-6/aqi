@@ -1,6 +1,6 @@
 """QQ 侧的记忆召回：排除"刚说的这句"，取更早的相关对话。
 """
-import sys, time, re
+import time, re
 
 def _norm(t):
     return re.sub(r"\s+", "", str(t or "").lower())[:80]

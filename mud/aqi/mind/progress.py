@@ -1,7 +1,7 @@
 """成长：先看清自己，再找师父；只在被攻击时自卫。
 不主动挑事，不假设自己会什么。
 """
-import sys, time
+import time
 from aqi.core import runtime
 from aqi.core.num import num
 

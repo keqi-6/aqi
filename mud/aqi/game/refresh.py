@@ -91,7 +91,7 @@ def context(st, world):
     except Exception:
         pass
     try:
-        from aqi.mind import navigation, intentions
+        from aqi.mind import navigation
         world["nav"] = navigation.advise(st, world)
         world["nav_text"] = navigation.describe(world["nav"])
         _nav0 = world["nav"] or {}

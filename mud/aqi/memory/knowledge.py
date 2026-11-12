@@ -1,5 +1,4 @@
 """知识层（统一存储的适配器）：对外 API 不变，底层写进 core.store 的 facts。"""
-import time
 from aqi.core import store as S
 from aqi.memory import facade
 

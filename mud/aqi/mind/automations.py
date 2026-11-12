@@ -1,7 +1,7 @@
 """自动化触发（airi 的 automation）：静默、时间、观察，产出"通知"而不是直接行动。
 她看到通知后自己决定要不要做——不替她做决定。
 """
-import sys, time
+import time
 from aqi.core import runtime
 
 KEY = "automations"

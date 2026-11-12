@@ -1,7 +1,7 @@
 """访谈式自检：像 Generative Agents 的 interview，问她“现在/刚才/答应过什么”。
 只读统一状态，不写；用于评估一致性，不用于生成回复。
 """
-import sys, time
+import time
 
 def snapshot(world=None):
     from aqi.mind import selfstate
