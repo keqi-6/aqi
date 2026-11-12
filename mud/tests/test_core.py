@@ -1392,14 +1392,6 @@ def test_social_bridge():
     d2 = drives.compute({"hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}, {})
     assert d2["想说话"] > d["想说话"]
 
-def test_rooms_facade():
-    from aqi.world import rooms
-    m = {"rooms": {"厅": {"exits": ["north"], "items": ["Ye guo"], "npcs": ["A shu"]}}}
-    assert rooms.exists("厅", m) and not rooms.exists("谷", m)
-    assert rooms.exits("厅", m) == ["north"]
-    assert rooms.has_item("厅", "ye guo", m)
-    assert rooms.npcs("厅", m) == ["A shu"]
-
 def test_map_save_atomic():
     from aqi.world import map as wm
     import tempfile, os
@@ -1866,7 +1858,7 @@ def test_action_result():
 
 def test_cli_socket():
     import socket, threading
-    from aqi.body.cli import MudCLI
+    from aqi.transport.mud import MudCLI
     srv = socket.socket(); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", 0)); srv.listen(1); port = srv.getsockname()[1]
     def run():
