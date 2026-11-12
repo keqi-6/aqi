@@ -10,7 +10,7 @@ def _root():
     c = sqlite3.connect(os.path.join(d, "data", "store.db"))
     c.execute("create table docs(id integer primary key, text text)")
     c.execute("insert into docs(text) values('x')"); c.commit(); c.close()
-    json.dump({"core": {"name": "阿栖"}}, open(os.path.join(d, "mud", "card.json"), "w"))
+    json.dump({"location": "桥头"}, open(os.path.join(d, "mud", "state.json"), "w"))
     return d
 
 
@@ -20,7 +20,7 @@ def test_create_restore_roundtrip():
     dst = tempfile.mkdtemp(prefix="aqi-restore-dst-")
     out = snapshot.restore(p, dst)
     assert os.path.exists(os.path.join(dst, "data", "store.db"))
-    assert os.path.exists(os.path.join(dst, "mud", "card.json"))
+    assert os.path.exists(os.path.join(dst, "mud", "state.json"))
     c = sqlite3.connect(os.path.join(dst, "data", "store.db"))
     assert c.execute("select text from docs").fetchone()[0] == "x"
     c.close()

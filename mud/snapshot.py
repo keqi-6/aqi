@@ -7,9 +7,8 @@ import tarfile
 import tempfile
 import time
 
-CORE = ("data/store.db", "mud/card.json", "mud/state.json", "mud/self.md",
-        "mud/commitments.json", "mud/intentions.json", "mud/world.json",
-        "mud/containers.json")
+CORE = ("data/store.db", "mud/state.json", "mud/self.md",
+        "mud/intentions.json", "mud/world.json", "mud/containers.json")
 
 
 def _sha(path):
@@ -52,10 +51,8 @@ def create(root="/opt/qqbot", out_dir=None, keep=7, tag=""):
         with open(os.path.join(work, "manifest.json"), "w", encoding="utf-8") as f:
             json.dump(manifest, f, ensure_ascii=False, indent=1)
         with tarfile.open(final, "w:gz") as t:
-            for rel in [""] + list(files):
-                p = os.path.join(work, rel) if rel else work
-                if rel in files:
-                    t.add(os.path.join(work, rel), arcname=rel)
+            for rel in files:
+                t.add(os.path.join(work, rel), arcname=rel)
             t.add(os.path.join(work, "manifest.json"), arcname="manifest.json")
     finally:
         import shutil

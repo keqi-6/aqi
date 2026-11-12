@@ -12,8 +12,7 @@ def _root():
     c.execute("create table docs(id integer primary key, text text)")
     c.execute("insert into docs(text) values('x')")
     c.commit(); c.close()
-    for name in ("card.json", "state.json", "commitments.json", "intentions.json",
-                 "world.json", "containers.json"):
+    for name in ("state.json", "intentions.json", "world.json", "containers.json"):
         json.dump({"name": name}, open(os.path.join(d, "mud", name), "w"))
     open(os.path.join(d, "mud", "self.md"), "w").write("# self\n")
     return d
@@ -27,7 +26,8 @@ def test_snapshot_has_manifest_and_core_files():
         names = t.getnames()
     assert "manifest.json" in names
     assert any(n.endswith("store.db") for n in names)
-    assert any(n.endswith("card.json") for n in names)
+    assert any(n.endswith("state.json") for n in names)
+    assert any(n.endswith("self.md") for n in names)
     assert not any("token" in n.lower() or "secret" in n.lower() for n in names)
 
 
