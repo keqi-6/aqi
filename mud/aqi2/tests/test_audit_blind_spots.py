@@ -147,6 +147,40 @@ def test_test_only_reference_is_reported_separately():
     assert audit.module_only_referenced_by_tests("probe_target", texts2) is False
 
 
+def test_aliased_import_counts_as_use():
+    """`from x import take as _take_turn` 用了别名，原始名 take 仍是活的。
+
+    这是 R#18 实测到的第五类盲区：idents() 只收 Name/Attribute，别名导入的
+    原始名根本不出现，于是 turn.take——brain.py:247 别名导入后立刻调用、整条
+    主循环都经过它——被报成"没人调用"。
+    """
+    import ast as _ast
+    tree = _ast.parse("from aqi.game.turn import take as _take_turn\n"
+                      "x = _take_turn()")
+    assert "take" in deadcode.imported_originals(tree)
+    # 但 idents 不能收它，否则“未使用的 import”检查会全部失效
+    assert "take" not in deadcode.idents(tree)
+
+
+def test_unused_import_check_still_works():
+    """修别名误报时不能把“未使用的 import”检查一起弄哑。
+
+    R#18 第一版把 import 名并进 idents()，未使用 import 从 107 条掉到 4 条。
+    """
+    import ast as _ast
+    tree = _ast.parse("import json\nimport os\nx = os.sep")
+    names = deadcode.idents(tree)
+    unused = [n for n, _ in deadcode.imports(tree) if n not in names]
+    assert unused == ["json"], unused
+
+
+def test_the_turn_entrypoint_is_not_reported_dead():
+    """整条主循环经过 turn.take，它绝不能出现在死码报告里。"""
+    report = deadcode.dead_functions()
+    keys = {(os.path.basename(f), d) for f, d in report}
+    assert ("turn.py", "take") not in keys, "turn.take 是主循环入口（brain.py:247）"
+
+
 if __name__ == "__main__":
     test_runtime_keyed_json_files_are_not_reported_dead()
     test_really_unreferenced_json_is_still_reported()
@@ -160,4 +194,6 @@ if __name__ == "__main__":
     test_subprocess_python_path_counts_as_reference()
     test_docstring_path_mention_does_not_count_as_reference()
     test_test_only_reference_is_reported_separately()
+    test_aliased_import_counts_as_use()
+    test_the_turn_entrypoint_is_not_reported_dead()
     print("audit blind-spot tests ok")

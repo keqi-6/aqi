@@ -46,8 +46,34 @@ def parse_all(paths=None):
             print("解析失败", f, e)
     return out
 def idents(tree):
+    """文件里被“用到”的名字：Name + Attribute。
+
+    故意不收 import 进来的名字：那样“未使用的 import”检查会全部失效——每个
+    import 名都会因为自己而显得“被用过”。（R#18 第一版就是这么错的，报告从
+    120 条掉到 4 条。）
+    """
     return {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | \
            {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+
+
+def imported_originals(tree):
+    """import 语句带进来的原始名，含别名形式。
+
+    `from aqi.game.turn import take as _take_turn` 用的是别名 _take_turn，
+    原始名 take 不会作为 Name/Attribute 出现。只看 idents 的话，turn.take——
+    brain.py:247 别名导入后立刻调用、整条主循环都经过它——会被报成“没人调用”。
+    所以判断“某个定义有没有人用”时，要额外认这组名字；但判断“某个 import 有
+    没有用到”时不能用它，两者方向相反。
+    """
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom):
+            for a in n.names:
+                out.add(a.name)
+        elif isinstance(n, ast.Import):
+            for a in n.names:
+                out.add(a.name.split(".")[-1])
+    return out
 def defs(tree):
     out = []
     for n in tree.body:
@@ -71,13 +97,14 @@ def unused_defs_in_source(path, source, other_sources):
     能拿构造样本验，不能只看真实仓库碰巧报了几条。
     """
     tree = ast.parse(source)
-    names = idents(tree)
+    names = idents(tree) | imported_originals(tree)
     others = {}
     for p, t in other_sources.items():
         try:
-            others[p] = idents(ast.parse(t))
+            sub = ast.parse(t)
         except Exception:
             continue
+        others[p] = idents(sub) | imported_originals(sub)
     out = []
     for d in defs(tree):
         if d.startswith("_") or d.startswith(("on_", "stage_")):
@@ -93,10 +120,10 @@ def dead_functions():
     """[(文件, 顶层定义名)]，供测试断言某条具体条目不在里面。"""
     trees = parse_all()
     callers_trees = parse_all(callers())
-    allnames = {f: idents(t) for f, t in callers_trees.items()}
+    allnames = {f: idents(t) | imported_originals(t) for f, t in callers_trees.items()}
     report = []
     for f, t in trees.items():
-        names = idents(t)
+        names = idents(t) | imported_originals(t)
         for d in defs(t):
             if d.startswith("_") or d.startswith(("on_", "stage_")):
                 continue
