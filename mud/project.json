@@ -8,7 +8,6 @@
   "reflect": "reflect3.py",
   "smoke": "smoke.py",
   "svc": "svc.py",
-  "embed_backfill": "embed_backfill.py",
   "boot": "boot.sh",
   "login": "finish_login2.py",
   "budget": "budget.py",
@@ -18,13 +17,7 @@
   "mcp_server": "mcp_server.py",
   "mcp_qq": "mcp_qq.py",
   "pilot_run": "pilot_run.py",
-  "fetch_history": "fetch_history.py",
-  "deadcode": "deadcode.py",
   "memory_os": "memory_os.py",
-  "probe_worlds": "probe_worlds.py",
-  "callgraph": "callgraph.py",
-  "capgraph": "capgraph.py",
-  "qq_metrics": "qq_metrics.py",
   "inner_tick": "inner_tick.py"
  },
  "data": {
@@ -90,5 +83,14 @@
   "aqi.mind": "认知",
   "aqi.social": "社交与自我感知",
   "plugins": "可插拔行为"
+ },
+ "tools": {
+  "callgraph": "callgraph.py",
+  "capgraph": "capgraph.py",
+  "deadcode": "deadcode.py",
+  "qq_metrics": "qq_metrics.py",
+  "probe_worlds": "probe_worlds.py",
+  "embed_backfill": "embed_backfill.py",
+  "fetch_history": "fetch_history.py"
  }
 }

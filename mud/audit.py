@@ -17,8 +17,20 @@ def modules():
     return sorted(out)
 
 def src_text():
+    """全仓库的源码文本，用于“这名字还有没有人提”。
+
+    以前只扫 mud/*.py、mud/aqi/*/*.py、mud/plugins/*/*.py，漏掉仓库根的
+    plugins/（AstrBot 插件，最大的调用方）和 mud/aqi2/，于是 aqi.social 的
+    模块被报成“没人引用”，而 persona_live/main.py 里引了十几次。
+    """
     t = {}
-    for p in glob.glob(BASE + "/*.py") + glob.glob(BASE + "/aqi/*/*.py") + glob.glob(BASE + "/plugins/*/*.py"):
+    for pat in ("/*.py", "/aqi/*/*.py", "/aqi2/*.py", "/aqi2/*/*.py",
+                "/plugins/*/*.py", "/plugins/*/*/*.py"):
+        for p in glob.glob(BASE + pat):
+            try: t[p] = open(p, encoding="utf-8").read()
+            except Exception: pass
+    repo = os.path.dirname(BASE)
+    for p in glob.glob(repo + "/plugins/*/*.py") + glob.glob(repo + "/scripts/*.py"):
         try: t[p] = open(p, encoding="utf-8").read()
         except Exception: pass
     return t
@@ -41,7 +53,7 @@ def main():
     texts = src_text()
     try: manifest = json.load(open(BASE + "/project.json", encoding="utf-8"))
     except Exception: manifest = {}
-    entries = set(manifest.get("entrypoints", {}).values())
+    entries = set(manifest.get("entrypoints", {}).values()) | set(manifest.get("tools", {}).values())
     mods = [m for m in modules() if m not in ("audit",)]
     entry_mods = {e[:-3] for e in entries if e.endswith(".py")}
     dead = [m for m in mods if m not in entry_mods and refs(m, texts, self_path=f"{m}.py") == 0 and m != "__init__"]
