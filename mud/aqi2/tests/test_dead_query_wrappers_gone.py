@@ -6,7 +6,7 @@
 - 9073103（P2「候选只枚举原始可得，语义交心智」）废掉 stage_retrieve 里
   按语义生成路线的逻辑，known_food / known_bed 的调用随之消失。
 - 301b0e7（去掉 BFS，方向只作信息）删了 next_frontier，unexplored 失去唯一
-  调用者（unexplored 另见 R#22 待定）。
+  调用者（unexplored / novel_direction 已在 R#22 一并删除）。
 - d8ad4b4（删程序打分层与三个只读投影）删了 utility.py，它调用的
   valuation 类函数全部失去调用者，weight_for 已在 R#19 处理。
 
