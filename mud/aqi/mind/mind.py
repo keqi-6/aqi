@@ -86,33 +86,6 @@ def _gap_text(state):
     return "、".join(parts)
 
 
-def _help_brief(world):
-    """游戏 help 学到的东西：主题索引 + 最近几条说明。"""
-    hc = (world or {}).get("help_cache") or {}
-    if not hc:
-        return ""
-    out = []
-    top = hc.get("top") or {}
-    topics = top.get("topics") or []
-    if topics:
-        out.append("help 主题：" + "、".join(str(x) for x in topics[:10]))
-    for k, v in list(hc.items())[-3:]:
-        if k == "top":
-            continue
-        txt = str((v or {}).get("text") or "").strip().replace("\n", " ")
-        if txt:
-            out.append(f"{k}: {txt[:120]}")
-    return "；".join(out)
-
-
-def _cmd_log_brief(world):
-    """她实际敲过的命令：只给次数/解析状态，不把 raw 全灌进 prompt。"""
-    log = (world or {}).get("command_log") or {}
-    rows = sorted(log.items(), key=lambda kv: float((kv[1] or {}).get("at") or 0))[-8:]
-    return [f"{cmd}×{int((e or {}).get('n', 0))}（{(e or {}).get('parse_status', '?')}）"
-            for cmd, e in rows]
-
-
 def _action_brief():
     try:
         from aqi.memory import actions
@@ -259,8 +232,6 @@ def decide(state, world, drv, memory="", recent="", heard=""):
            "常识": _COMMON,
            "已知规则": world.get("kb_hints", [])[:3],
            "命令提示": world.get("unknown_cmd", "") or "命令的含义以 help <命令> 为准；下面是我整理过的参考，可能有误",
-           "命令说明": _help_brief(world),
-           "试过的命令": _cmd_log_brief(world),
            "动作经验": _action_brief(),
            "注意": (world.get("loop_warn", "") + " " + world.get("bad_dir", "")).strip(),
            "上一步做过": world.get("last_plan", []),

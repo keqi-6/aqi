@@ -1661,14 +1661,19 @@ def test_mind_learning_ctx():
     try:
         st = {"location": "A", "hp_num": {"water": 100, "food": 100},
               "exits": [], "screen": "", "inventory": [], "room_items": [], "npcs": []}
-        w = {"help_cache": {"top": {"topics": ["list", "maps"]}},
-             "command_log": {"look": {"n": 2, "parse_status": "parsed", "at": 1}}}
+        w = {}
         mind.decide(st, w, {"口渴": 0.2})
         import json
         ctx = json.loads(seen["user"])
-        assert "list" in ctx.get("命令说明", "")
-        assert any("look" in x for x in (ctx.get("试过的命令") or []))
+        # 「学到的命令」这条信息只有一个活来源：actions.brief(5) 读 store.db。
+        # 它由 learning.py:201 / action_runner.py:239 / stage_learn 写。
+        # 原先这里断言的「命令说明」「试过的命令」两段读的是 world 里的
+        # help_cache / command_log，而那两个键的最后一个写者 aqi2/persist.py
+        # 已随 ad27ec9 删除，生产数据停在 2026-10-30——测试能过只是因为它自己
+        # 把键塞了进去，等于在守一个没人写的契约（R#17）。
         assert "动作经验" in ctx
+        assert "命令说明" not in ctx
+        assert "试过的命令" not in ctx
     finally:
         mind._llmcfg.chat = old_chat
 
