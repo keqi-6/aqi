@@ -224,7 +224,6 @@ def _refresh(st, world):
     hint = _quest(st, world, lambda: read_jq(with_receipt=True))
     pending, heard = _social(world)
     return hint, pending, heard
-    return hint, pending, heard
 
 
 def _decide(st, world, skills, drv, pending, hint, heard):

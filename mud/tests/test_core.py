@@ -297,6 +297,17 @@ def test_store_meta_related():
     S.invalidate(i, "测试删除")
     assert (S.get(i) or {}).get("status") == "invalid"
 
+def test_invalidate_keeps_reason():
+    """作废必须留下原因。旧实现是 `... if False else ...`，reason 被静默丢掉。"""
+    from aqi.core import store as S
+    i = S.put("facts", "作废原因不能丢", kind="测试", source="test", world="mud")
+    assert S.invalidate(i, "她说不想记这个")
+    g = S.get(i) or {}
+    assert g.get("status") == "invalid"
+    assert (g.get("meta") or {}).get("status_reason") == "她说不想记这个", g.get("meta")
+    import sqlite3
+    c = sqlite3.connect(S.DB); c.execute("DELETE FROM docs WHERE id=?", (i,)); c.commit(); c.close()
+
 def test_world_filter():
     from aqi.core import store as S
     import time as _t

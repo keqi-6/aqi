@@ -6,7 +6,6 @@
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
 from aqi.core.paths import DATA
 import json, math, os, re, sqlite3, time
 
@@ -286,13 +285,17 @@ def related(i, k=2, min_sim=0.5):
     return [{"id": r, "text": t[:100], "sim": round(sm, 2)} for sm, r, t in out[:k]]
 
 def invalidate(i, reason="", superseded_by=None):
-    c = _conn()
-    c.execute("UPDATE docs SET status='invalid', meta=jsonb_set(coalesce(meta,'{}'),'$.reason',?) WHERE id=?",
-              (json.dumps(reason[:80], ensure_ascii=False), i)) if False else \
-    c.execute("UPDATE docs SET status='invalid' WHERE id=?", (i,))
-    if superseded_by:
-        c.execute("UPDATE docs SET supersedes=? WHERE id=?", (i, superseded_by))
-    c.commit(); c.close()
+    """作废一条记忆。状态迁移走 mark_status；原因写进 meta.status_reason。
+
+    旧实现里有一行 `... if False else ...`：字面量恒假，带 jsonb_set 的分支
+    从不执行，reason 一直被丢掉。这里改成直连 mark_status，reason 不再丢。
+    """
+    ok = mark_status(int(i), "invalid", reason)
+    if superseded_by is not None:
+        c = _conn()
+        c.execute("UPDATE docs SET supersedes=? WHERE id=?", (int(superseded_by), int(i)))
+        c.commit(); c.close()
+    return ok
 
 def mark_status(i, status, reason=""):
     """唯一状态迁移入口：active/suspect/invalid；reason 只做审计。"""
