@@ -41,12 +41,3 @@ def syntax(topic):
     return ((load().get(str(topic)) or {}).get("info") or {}).get("syntax") or ""
 
 
-def restorative():
-    """help 里明确说恢复/内力/气血的，才考虑用。"""
-    for t in ("dazuo",):
-        if not known(t): continue
-        info = (load().get(t) or {}).get("info") or {}
-        txt = str(info.get("what") or "") + str(info.get("effect") or "")
-        if any(k in txt for k in ("恢复", "内力", "气血", "疗伤")):
-            return t
-    return ""

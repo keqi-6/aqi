@@ -58,29 +58,6 @@ def embed_all():
             S.set_embedding(i, v); n += 1
     return n
 
-def retrieve(desc, k=3):
-    """混合检索：关键词 + 向量（本地嵌入），过滤掉失败多于成功的。"""
-    out, seen = [], set()
-    try:
-        for h in S.query(NS, desc, k=k * 3, min_conf=0.0, world="mud"):
-            d = S.get(h["id"]) or {}
-            meta = d.get("meta") or {}
-            ok, fail = int(meta.get("ok", 0)), int(meta.get("fail", 0))
-            if ok < 1 or ok / max(1, ok + fail) < 0.3: continue
-            if h["text"] in seen: continue
-            seen.add(h["text"]); out.append(h["text"])
-    except Exception:
-        pass
-    if len(out) < k:  # 词面 + 动作词表兜底
-        words = _tok(desc) | expand(desc); scored = []
-        for r in _all():
-            if r["ok"] <= r["fail"] or r["cmd"] in seen: continue
-            n = len(words & _tok(r["cmd"] + " " + r["effect"]))
-            if n: scored.append((n, r["cmd"]))
-        scored.sort(reverse=True)
-        out += [a for _, a in scored[: k - len(out)]]
-    return out[:k]
-
 def best(effect):
     best, score = None, 0
     for r in _all():

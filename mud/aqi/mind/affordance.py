@@ -41,9 +41,3 @@ def capabilities(cmd):
         if c.startswith(k): return {v}
     return set()
 
-def matching(tags, loc):
-    want = set(tags or [])
-    out = []
-    for c in for_room(loc):
-        if capabilities(c) & want: out.append(c)
-    return out

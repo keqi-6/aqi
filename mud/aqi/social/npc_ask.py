@@ -76,16 +76,6 @@ def parse(npc, topic, out):
 def topics(npc):
     return (load().get(str(npc)) or {}).get("topics") or []
 
-def next_topics(npc):
-    """先问已经有效的；没有就试一个没试过的常见话题。"""
-    p = load().get(str(npc)) or {}
-    valid = p.get("topics") or []
-    if valid: return valid[:1]
-    tried = set(p.get("tried") or [])
-    for t in PLAUSIBLE:
-        if t not in tried: return [t]
-    return []
-
 def tried(npc):
     return (load().get(str(npc)) or {}).get("tried") or []
 

@@ -28,10 +28,6 @@ def needs_restock(st):
     lacking = st.get("food_items", 0) < 2 or st.get("containers", 0) < 2
     return bool(low or lacking)
 
-def check_due(world):
-    return time.time() - float(world.get("last_check") or 0) > CHECK_EVERY
-
-
 # ── 习惯强度（系统1）────────────────────────────────────────────
 HKEY = "habit_strength"
 HALF_DAYS = 14.0

@@ -67,6 +67,3 @@ def _update(scope, uid, name):
         pass
 
 
-def refresh_all():
-    return {s: str(e.get("summary") or "")
-            for s, e in (runtime.load(STORE, {}) or {}).items()}

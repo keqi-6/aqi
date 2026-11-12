@@ -71,21 +71,6 @@ def water_places():
     except Exception:
         return []
 
-def known_food():
-    from aqi.world import places
-    return places.known("food")
-
-def known_bed():
-    k = known("bed_location")
-    if k: return k
-    try:
-        from aqi.world import places
-        arr = places.known("sleep", last=False) or []
-        if arr: return arr[-1]
-    except Exception:
-        pass
-    return ""
-
 def learn_place(key, kind, place):
     if not place: return
     from aqi.world import places
