@@ -1,7 +1,7 @@
 """把经历变成人格：读 world/bus/objectives → 写 state.json（traits 生长）。
 对齐 projectBEA 的 dreamer（self_facts / people / carry_over）。"""
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD, rt, INSTANCE
 import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"

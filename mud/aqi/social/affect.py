@@ -2,7 +2,7 @@
 每种情绪有自己的半衰期；说话语气由当下最强的那种决定。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 import os as _os, sys as _sys
 from aqi.core.paths import MUD
 import time

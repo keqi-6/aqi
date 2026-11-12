@@ -5,9 +5,9 @@ _os.environ.setdefault("AQI_DATA", _tempfile.mkdtemp(prefix="aqi-test-data-"))
 _os.environ.setdefault("AQI_RUNTIME", _tempfile.mkdtemp(prefix="aqi-test-runtime-"))
 _os.environ.setdefault("AQI_BODY_LOCK", _tempfile.mktemp(prefix="aqi-test-body-"))
 _os.environ.setdefault("AQI_MUD_LOG", _tempfile.mktemp(prefix="aqi-test-mud-log-"))
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

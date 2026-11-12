@@ -2,7 +2,7 @@
 输出两类问题：没人用的模块 / 被多处读写的文件。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD
 import glob, json, os, re, sys
 

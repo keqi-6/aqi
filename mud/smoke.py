@@ -2,7 +2,7 @@
 输出 JSON 报告；退出码 1 = 有红灯。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD, DATA
 import json, os, sys, time
 

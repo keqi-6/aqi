@@ -6,8 +6,14 @@ from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star
 import sys as _sys
-if "/opt/qqbot/mud" not in _sys.path:
-    _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+
+# 路径只有一处来源：AQI_ROOT / AQI_MUD / AQI_DATA，缺省仍是 /opt/qqbot。
+# 之前 15 处写死 "/opt/qqbot/..."，换机器或换实例就静默读错目录。
+ROOT = os.environ.get("AQI_ROOT") or "/opt/qqbot"
+MUD = os.environ.get("AQI_MUD") or os.path.join(ROOT, "mud")
+DATA = os.environ.get("AQI_DATA") or os.path.join(ROOT, "data")
+if MUD not in _sys.path:
+    _sys.path.insert(0, MUD)
 
 # 部署开关兜底：环境变量优先，缺的从 configs/persona_flags.json 补（见 M6）。
 # 历史事故：重启只传 TZ → 7 个 AQI_* 全丢，SelfView/屏幕 prompt/shadow 静默降级。
@@ -34,8 +40,8 @@ def _has_image(event):
     return False
 
 
-STATE = "/opt/qqbot/mud/state.json"
-AGENT = "/opt/qqbot/mud/aqi2/cli_brain.py"
+STATE = os.path.join(MUD, "state.json")
+AGENT = os.path.join(MUD, "aqi2", "cli_brain.py")
 
 
 from aqi.core import llmcfg
@@ -136,7 +142,7 @@ class PersonaLive(Star):
             _bv = None
             _ck = ""
             try:
-                _wj = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+                _wj = json.load(open(os.path.join(MUD, "world.json"), encoding="utf-8"))
                 from aqi.mind import selfstate as _ss0
                 # 私聊不套群会话；群聊才读群摘要
                 _gid0 = event.get_group_id() or ("private:" + str(event.get_sender_id()))
@@ -155,7 +161,7 @@ class PersonaLive(Star):
                               "不要把这当成现在，也不要延伸旧位置。")
             except Exception:
                 try:
-                    _lv = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
+                    _lv = json.load(open(os.path.join(MUD, "world.json"), encoding="utf-8")).get("last_state", {})
                     if _lv.get("location"): live_s = "游戏侧暂无当前观测（最后位置也不能当现在）。"
                 except Exception:
                     pass
@@ -348,7 +354,7 @@ class PersonaLive(Star):
                     pass
             try:
                 import sys as _s2
-                if "/opt/qqbot/mud" not in _s2.path: _s2.path.insert(0, "/opt/qqbot/mud")
+                if MUD not in _s2.path: _s2.path.insert(0, MUD)
                 from aqi.social import affect as _af
                 _m = event.message_str or ""
                 # 情绪只对“对她说的话”起反应；群里别人夸游戏/互骂不该改变她的心情
@@ -375,7 +381,7 @@ class PersonaLive(Star):
                 logger.warning(f"[persona_live] 自我注入失败: {_e}")
 
             try:
-                _live = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8")).get("last_state", {})
+                _live = json.load(open(os.path.join(MUD, "world.json"), encoding="utf-8")).get("last_state", {})
                 _where = _live.get("location") or "不晓得在哪"
                 parts.append("【这里是哪里】你在 QQ 群里，用文字说话；游戏里那个身体在" + _where +
                              "，两个世界不通。你不能约群里的人同行，也不能向群里问路")
@@ -433,7 +439,7 @@ class PersonaLive(Star):
         try:
             # 群里/私聊有动静：请求她提前醒一轮（daemon 的 300 秒节流会兜住频率）
             import sys as _sysw
-            _sysw.path.insert(0, "/opt/qqbot/mud")
+            _sysw.path.insert(0, MUD)
             import wake as _wakeqq
             _wakeqq.request("qq")
         except Exception:
@@ -588,7 +594,7 @@ class PersonaLive(Star):
                     logger.info(f"[persona_live] 端到端延迟 {int(_lat)}s")
                     try:
                         import json as _json
-                        with open("/opt/qqbot/data/qq_latency.jsonl", "a", encoding="utf-8") as _f:
+                        with open(os.path.join(DATA, "qq_latency.jsonl"), "a", encoding="utf-8") as _f:
                             _f.write(_json.dumps({"ts": time.time(), "lat": round(_lat, 2),
                                                   "chars": len(getattr(resp, "completion_text", "") or "")}, ensure_ascii=False) + "\n")
                     except Exception:
@@ -863,13 +869,13 @@ class PersonaLive(Star):
     async def self_report(self, event: AstrMessageEvent):
         try:
             import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+            if MUD not in _sys.path: _sys.path.insert(0, MUD)
             import selfmodel, json
             st = {}
             try: st = json.load(open(STATE, encoding="utf-8"))
             except Exception: pass
             w = {}
-            try: w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+            try: w = json.load(open(os.path.join(MUD, "world.json"), encoding="utf-8"))
             except Exception: pass
             yield event.plain_result("我现在这样：\n" + selfmodel.report(w, st))
         except Exception as e:
@@ -879,7 +885,7 @@ class PersonaLive(Star):
     async def self_note(self, event: AstrMessageEvent, text: str = ""):
         try:
             import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+            if MUD not in _sys.path: _sys.path.insert(0, MUD)
             from aqi.memory import selfmodel
             t = selfmodel.add(text)
             yield event.plain_result("记下了" if t else "这句我本来就这么想")
@@ -891,7 +897,7 @@ class PersonaLive(Star):
         """她说记住的事可以忘掉。"""
         try:
             import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+            if MUD not in _sys.path: _sys.path.insert(0, MUD)
             from aqi.core import store as S
             t = (text or "").strip()
             if not t:
@@ -938,7 +944,7 @@ class PersonaLive(Star):
             await asyncio.to_thread(run)
             lines = []
             try:
-                w = json.load(open("/opt/qqbot/mud/world.json", encoding="utf-8"))
+                w = json.load(open(os.path.join(MUD, "world.json"), encoding="utf-8"))
                 for e in w.get("log", [])[-4:]:
                     lines.append(f"{e.get('t','')} {e.get('task','')}")
             except Exception:

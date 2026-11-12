@@ -6,7 +6,7 @@
 import os
 import re
 
-MUD = os.environ.get("AQI_MUD", "/opt/qqbot/mud")
+MUD = os.environ.get("AQI_MUD") or os.path.join(os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud")
 NAMES = os.path.join(MUD, "commands_names.txt")
 EXTRA = {"localmaps", "hpbrief"}  # 真机实测存在、commands_names.txt 未列
 

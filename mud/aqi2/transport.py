@@ -130,7 +130,7 @@ class MudCLI:
 
     def login(self, timeout=20):
         """按服务器提示登录；密码只在内存里，不写日志。"""
-        MUD = os.environ.get("AQI_MUD", "/opt/qqbot/mud")
+        MUD = os.environ.get("AQI_MUD") or os.path.join(os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud")
         self.connect()
         self.read_until(lambda b: "Input 1 for GBK" in b or "GBK" in b or "UTF8" in b
                         or "英文名字" in b or "您的英文名字" in b, 10)

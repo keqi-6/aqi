@@ -2,7 +2,7 @@
 不发送任何消息（观察阶段）。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD
 import json, os, subprocess, sys, time
 

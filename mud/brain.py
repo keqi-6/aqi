@@ -4,7 +4,7 @@
 程序只负责持久化和检索。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD, rt, resource, MUD_LOG, TOKEN_USAGE, INSTANCE
 import os as _os, time as _time
 _os.environ["TZ"] = "Asia/Shanghai"

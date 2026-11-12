@@ -2,7 +2,7 @@
 不调用模型：用已知地图/背包/知识做可行性判断。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 import os as _os, sys as _sys
 from aqi.core.paths import MUD
 import json

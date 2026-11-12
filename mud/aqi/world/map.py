@@ -2,7 +2,7 @@
 只记她真正见过、走过的东西——不是别人给的地图。
 """
 import os, sys, json, time, re
-sys.path.insert(0, os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+sys.path.insert(0, os.environ.get("AQI_MUD") or os.path.join(os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD
 
 # 测试/隔离环境用 AQI_RUNTIME；生产默认 MUD。

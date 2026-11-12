@@ -2,7 +2,7 @@
 用法：python3 svc.py status|stop|start <名字>
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 _os.environ.setdefault("TZ", "Asia/Shanghai")
 try:
     import time as _time0

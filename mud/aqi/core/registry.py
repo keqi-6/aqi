@@ -3,7 +3,7 @@
 内核只做：发现、加载、按优先级调度、隔离错误。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 import os as _os, sys as _sys
 from aqi.core.paths import MUD
 import importlib.util, json, os, sys, traceback

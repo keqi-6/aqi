@@ -1,6 +1,6 @@
 """静态调用网：解析 aqi/、plugins/、入口脚本的 import 依赖，输出 DOT / Mermaid。"""
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import ROOT, MUD
 import ast, os
 

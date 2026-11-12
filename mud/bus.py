@@ -1,6 +1,6 @@
 """感知总线：QQ 与 MUD 的事件汇入同一条流（对齐 projectBEA 的 one bus）。"""
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD", "/opt/qqbot/mud"))
+_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
 from aqi.core.paths import MUD
 import fcntl, json, os, time, threading, uuid
 
