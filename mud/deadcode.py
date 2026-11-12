@@ -182,15 +182,33 @@ def unused_defs_in_source(path, source, other_sources):
     return out
 
 
-def dead_functions():
-    """[(文件, 顶层定义名)]，供测试断言某条具体条目不在里面。"""
+def test_sources():
+    """测试源文件：只用来抑制误报，不进 callers()。
+
+    为什么单列：测试引用**不是**生产能力。把测试并进 callers() 会让一条真死码
+    因为被测试碰过就变活——那就把"没人用"和"只有测试守着"混成了一件好事。
+    两栏分开报，让人分别判断（R#23）。
+    """
+    out = glob.glob(BASE + "/tests/*.py") + glob.glob(BASE + "/aqi2/tests/*.py") \
+        + glob.glob(BASE + "/aqi2/tests/*/*.py")
+    return [f for f in out if not f.endswith("__init__.py")]
+
+
+def _reported_defs():
+    """[(abs路径, 相对路径, 名字, 是否只被测试引用)]。
+
+    判据仍是"生产里没人叫"；测试引用只决定归到哪一栏，不决定报不报。
+    """
     trees = parse_all()
     callers_trees = parse_all(callers())
     allnames = {f: (idents(t) | imported_originals(t)
                     | registered_names(t) | names_in_outer_strings(t)
                     | plugin_entry_classes(t, f))
                 for f, t in callers_trees.items()}
-    report = []
+    testnames = {}
+    for f, t in parse_all(test_sources()).items():
+        testnames[f] = (idents(t) | imported_originals(t))
+    out = []
     for f, t in trees.items():
         names = (idents(t) | imported_originals(t)
                  | registered_names(t) | names_in_outer_strings(t)
@@ -200,9 +218,27 @@ def dead_functions():
                 continue
             others = any(d in allnames[g] for g in allnames if g != f)
             inner = d in names
-            if not others and not inner:
-                report.append((os.path.relpath(f, BASE), d))
-    return report
+            if others or inner:
+                continue
+            guarded = any(d in ns for g, ns in testnames.items()
+                          if os.path.abspath(g) != os.path.abspath(f))
+            out.append((f, os.path.relpath(f, BASE), d, guarded))
+    return out
+
+
+def truly_dead_functions():
+    """连测试都不引用的：真没人用的能力，可以考虑删。"""
+    return [(rel, d) for _, rel, d, guarded in _reported_defs() if not guarded]
+
+
+def test_only_functions():
+    """只有测试在守的：生产路径不达，但契约可能还要——不能按死码处理。"""
+    return [(rel, d) for _, rel, d, guarded in _reported_defs() if guarded]
+
+
+def dead_functions():
+    """两栏合并，供测试断言某条具体条目不在里面。"""
+    return truly_dead_functions() + test_only_functions()
 
 
 def main():
@@ -220,8 +256,11 @@ def main():
     for sh in glob.glob(ROOT + "/*.sh") + glob.glob(BASE + "/*.sh") + glob.glob(ROOT + "/docker/*.sh"):
         try: used |= set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", open(sh, encoding="utf-8").read()))
         except Exception: pass
-    print("== 可能没人调用的顶层定义 ==")
-    for f, d in dead_functions():
+    print("== 可能没人调用的顶层定义（连测试都不引用）==")
+    for f, d in truly_dead_functions():
+        print(f"  {f}: {d}")
+    print("\n== 只有测试在守的顶层定义（生产路径不达，删前先问契约还要不要）==")
+    for f, d in test_only_functions():
         print(f"  {f}: {d}")
     print("\n== 未使用的 import ==")
     for f, t in trees.items():
