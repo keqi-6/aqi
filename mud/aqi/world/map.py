@@ -446,15 +446,6 @@ def learn_localmap(raw):
     return _merge_localmap(parsed, source="geometry")
 
 
-def merge_localmap(raw, source="localmaps", load_fn=None, save_fn=None):
-    """把游戏画的 ASCII 地图并入她的世界模型。
-
-    亲自走过的边（source=observed）优先；localmap 只补未知/低置信边。
-    """
-    parsed = parse_localmap(raw)
-    return _merge_localmap(parsed, source=source, load_fn=load_fn, save_fn=save_fn)
-
-
 if __name__ == "__main__":
     import sys, json
     if len(sys.argv) >= 2 and sys.argv[1] == "localmap":

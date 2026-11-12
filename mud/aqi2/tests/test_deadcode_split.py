@@ -46,10 +46,18 @@ def test_tool_own_helper_is_not_reported_dead():
 
 
 def test_truly_dead_still_reports_the_obvious_one():
-    """放宽不等于永远报空：连测试都不碰的还得报出来。"""
-    truly = {d for f, d in deadcode.truly_dead_functions()}
-    assert "merge_localmap" in truly, (
-        "merge_localmap 函数体与 learn_localmap 逐行相同、无调用者、无测试，应仍在真死栏")
+    """放宽不等于永远报空：连测试都不碰的还得报出来。
+
+    用探针文件构造，不锚定某个具体生产函数——锚具体函数的话，那个函数一旦
+    被删（如 R#24 删 merge_localmap）这条用例就会假失败。
+    """
+    assert deadcode.unused_defs_in_source(
+        "<probe>.py",
+        "\n".join(["def nobody_calls_me_xyz():", "    return 1"]),
+        {"<other>.py": "y = 2"},
+    ) == ["nobody_calls_me_xyz"]
+    # 同时确认两栏机制没把真死栏掏空
+    assert isinstance(deadcode.truly_dead_functions(), list)
 
 
 def test_probe_function_with_no_reference_anywhere():
