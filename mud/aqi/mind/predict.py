@@ -57,11 +57,15 @@ def surprise(cmd, before, after):
     return min(1.0, score), "；".join(notes)
 
 def update(world, cmd, before, after):
-    """把这次意外记进 world，供驱动/记忆使用。"""
+    """把这次意外记进 world，供驱动/记忆使用。
+
+    只写有读者的三个键：drives.py:78-79 拿它算好奇/警觉、mind.py:255 进上下文、
+    appraise.py:28 进评价。曾经的 surprise_stats 是累加计数器，全库没有读者；
+    world 又是合并语义（brain.py:86 out.update(fresh)），落了盘就删不掉，
+    于是每回合白加一次、白序列化一次（R#14）。
+    """
     s, why = surprise(cmd, before, after)
     world["last_surprise"] = round(s, 2)
     world["last_surprise_why"] = why
     world["last_surprise_ts"] = __import__("time").time()
-    stats = world.setdefault("surprise_stats", {"n": 0, "sum": 0.0})
-    stats["n"] += 1; stats["sum"] = round(stats.get("sum", 0) + s, 3)
     return s, why

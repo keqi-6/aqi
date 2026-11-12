@@ -182,11 +182,13 @@ def _observe_ctx(world, skills):
         # Observer may fill a missing room from history; that is not a fresh reconciliation.
         raise presence.RunStopped("observation_fault", "fresh room observation required")
     # 上一轮喝/吃没读到新鲜 hp 的，等这一帧再确认；确认不了就继续等/过期。
+    # 返回值只是这一帧的确认结果，没有读者；真产出是 confirm_pending 内部的
+    # remember_action / actions.note / pending_confirm 墓碑（R#14）。
     try:
         from aqi.game.learning import confirm_pending
-        world["confirmed"] = confirm_pending(world, st)
+        confirm_pending(world, st)
     except Exception:
-        world["confirmed"] = []
+        pass
     if st.get("location") in (None, "", "未知"):
         st["location"] = world.get("last_known_location") or "未知"
     else:
@@ -228,11 +230,13 @@ def _refresh(st, world):
 
 def _decide(st, world, skills, drv, pending, hint, heard):
     """有惦记的事就先做；否则由她自己决定这一刻。返回 (ok, what, before, cmds, allout)。"""
+    # tick 的返回值没有读者；真产出是它内部落的 workspace.json，
+    # 读者是 context.py:160 与 selfstate.py:399（直接读模块，不读 world）。
     try:
         from aqi.mind import workspace as _ws
-        world["workspace"] = _ws.tick(st, world, qq=world.get("heard_qq") or [])
+        _ws.tick(st, world, qq=world.get("heard_qq") or [])
     except Exception:
-        world["workspace"] = {}
+        pass
     # 死亡：不抢操作，只观察等复活
     if world.get("dead"):
         _b, _ = observe(full=True)
