@@ -181,6 +181,41 @@ def test_the_turn_entrypoint_is_not_reported_dead():
     assert ("turn.py", "take") not in keys, "turn.take 是主循环入口（brain.py:247）"
 
 
+def test_decorated_toplevel_def_counts_as_used():
+    """HTTP 路由由框架按路由表调用，没人 import 也没人调。
+
+    emb_server.py: @app.post("/v1/embeddings") / @app.get("/v1/models")。
+    """
+    import ast as _ast
+    tree = _ast.parse("@app.post('/v1/embeddings')\nasync def embeddings(req):\n    ...")
+    assert "embeddings" in deadcode.registered_names(tree)
+
+
+def test_name_called_from_outer_string_counts_as_used():
+    """daemon.sh:62 用 python3 -c "...S.export_jsonl(...)" 调它。"""
+    import ast as _ast
+    src = 'subprocess.run([python3, "-c", "from aqi.core import store as S;S.export_jsonl(p)"])'
+    tree = _ast.parse(src)
+    assert "export_jsonl" in deadcode.names_in_outer_strings(tree)
+
+
+def test_plugin_entry_class_counts_as_used():
+    """AstrBot 按目录发现插件，实例化里面的 Star 子类。"""
+    import ast as _ast
+    tree = _ast.parse("class PersonaLive(Star):\n    pass")
+    assert "PersonaLive" in deadcode.plugin_entry_classes(tree, "/x/plugins/persona/main.py")
+    # 非插件目录下的同名类不算
+    assert "PersonaLive" not in deadcode.plugin_entry_classes(tree, "/x/mud/foo.py")
+
+
+def test_no_route_or_plugin_entries_reported_dead():
+    """真实仓库里这三类都不能出现在死码报告中。"""
+    report = deadcode.dead_functions()
+    names = {d for _, d in report}
+    for n in ("embeddings", "models", "export_jsonl", "PersonaLive", "TimeAwarePlugin"):
+        assert n not in names, f"{n} 被误报成死码"
+
+
 if __name__ == "__main__":
     test_runtime_keyed_json_files_are_not_reported_dead()
     test_really_unreferenced_json_is_still_reported()
@@ -196,4 +231,8 @@ if __name__ == "__main__":
     test_test_only_reference_is_reported_separately()
     test_aliased_import_counts_as_use()
     test_the_turn_entrypoint_is_not_reported_dead()
+    test_decorated_toplevel_def_counts_as_used()
+    test_name_called_from_outer_string_counts_as_used()
+    test_plugin_entry_class_counts_as_used()
+    test_no_route_or_plugin_entries_reported_dead()
     print("audit blind-spot tests ok")

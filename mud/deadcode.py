@@ -56,6 +56,68 @@ def idents(tree):
            {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
 
 
+def registered_names(tree):
+    """被装饰器“注册”进去的名字，运行时不靠调用方显式调用。
+
+    典型是 HTTP 路由：emb_server.py 的
+        @app.post("/v1/embeddings")
+        async def embeddings(req): ...
+    没人 import 也没人调 embeddings，是 FastAPI 按路由表调它。同理还有
+    @app.get("/health") 的 health、注册到事件总线的 on_* 钩子。
+
+    判据只认“顶层 def/class 上挂了装饰器”这一种明确形态，不猜装饰器语义：
+    挂装饰器的顶层定义，框架随时可能按名字回调它，静态说它死就是不严谨。
+    """
+    out = set()
+    for n in tree.body:
+        if not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if n.decorator_list:
+            out.add(n.name)
+    return out
+
+
+def plugin_entry_classes(tree, path=""):
+    """插件目录里继承宿主基类的入口类，由宿主按目录发现后实例化。
+
+    AstrBot 插件不 import 也不调 PersonaLive / TimeAwarePlugin：它扫描
+    data/plugins/*/main.py，把里面的 Star 子类实例化。静态看就是“没人用”。
+
+    判据只认一种明确形态：文件位于 plugins 目录下、顶层类、基类名是 Star。
+    不按“名字像插件”猜。
+    """
+    out = set()
+    if "plugins" not in path.replace("\\", "/"):
+        return out
+    for n in tree.body:
+        if not isinstance(n, ast.ClassDef):
+            continue
+        for b in n.bases:
+            if isinstance(b, ast.Name) and b.id == "Star":
+                out.add(n.name)
+            elif isinstance(b, ast.Attribute) and b.attr == "Star":
+                out.add(n.name)
+    return out
+
+
+def names_in_outer_strings(tree):
+    """被写进字符串、交给 python3 -c 执行的名字。
+
+    daemon.sh:62 是
+        python3 -c "...;from aqi.core import store as S;S.export_jsonl('...')"
+    export_jsonl 既不是 import、也不是把名字当变量用，只在字符串里被调用。
+    这里把源码中所有字符串常量里出现的标识符收进来——是近似，会偏保守
+    （宁可漏报也不误报真死码），因为字符串里出现的名字无法可靠区分是调用
+    还是提及。
+    """
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Constant) and isinstance(n.value, str):
+            for m in re.finditer(r"[A-Za-z_][A-Za-z0-9_]*", n.value):
+                out.add(m.group(0))
+    return out
+
+
 def imported_originals(tree):
     """import 语句带进来的原始名，含别名形式。
 
@@ -97,14 +159,18 @@ def unused_defs_in_source(path, source, other_sources):
     能拿构造样本验，不能只看真实仓库碰巧报了几条。
     """
     tree = ast.parse(source)
-    names = idents(tree) | imported_originals(tree)
+    names = (idents(tree) | imported_originals(tree)
+             | registered_names(tree) | names_in_outer_strings(tree)
+             | plugin_entry_classes(tree, path))
     others = {}
     for p, t in other_sources.items():
         try:
             sub = ast.parse(t)
         except Exception:
             continue
-        others[p] = idents(sub) | imported_originals(sub)
+        others[p] = (idents(sub) | imported_originals(sub)
+                     | registered_names(sub) | names_in_outer_strings(sub)
+                     | plugin_entry_classes(sub, p))
     out = []
     for d in defs(tree):
         if d.startswith("_") or d.startswith(("on_", "stage_")):
@@ -120,10 +186,15 @@ def dead_functions():
     """[(文件, 顶层定义名)]，供测试断言某条具体条目不在里面。"""
     trees = parse_all()
     callers_trees = parse_all(callers())
-    allnames = {f: idents(t) | imported_originals(t) for f, t in callers_trees.items()}
+    allnames = {f: (idents(t) | imported_originals(t)
+                    | registered_names(t) | names_in_outer_strings(t)
+                    | plugin_entry_classes(t, f))
+                for f, t in callers_trees.items()}
     report = []
     for f, t in trees.items():
-        names = idents(t) | imported_originals(t)
+        names = (idents(t) | imported_originals(t)
+                 | registered_names(t) | names_in_outer_strings(t)
+                 | plugin_entry_classes(t, f))
         for d in defs(t):
             if d.startswith("_") or d.startswith(("on_", "stage_")):
                 continue
