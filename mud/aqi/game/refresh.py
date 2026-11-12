@@ -47,11 +47,11 @@ def context(st, world):
     except Exception:
         world["destinations"] = []
     try:
+        # 只为了里面的 places.learn()：判定结论写进 places 库，不进 world。
         from aqi.mind import place_sense
-        world["place_sense"] = place_sense.sense(
-            world, st, st.get("raw") or st.get("screen") or "")
+        place_sense.sense(world, st, st.get("raw") or st.get("screen") or "")
     except Exception:
-        world["place_sense"] = None
+        pass
     try:
         from aqi.mind import worldmap
         m = worldmap.load()
@@ -83,17 +83,13 @@ def context(st, world):
     except Exception:
         world["water_left"] = ""
     try:
+        # tick 落 selfstate.json 才是真产出；brief 是渲染串，读者是 QQ 侧
+        # （selfstate.brief() 现取），不进 world。
         from aqi.mind import selfstate
         from aqi.social import qq_mind
         selfstate.tick(world, st, group=qq_mind.latest_group())
-        world["self_brief"] = selfstate.brief()
     except Exception:
-        world["self_brief"] = ""
-    try:
-        from aqi.mind import inner
-        world["inner_thoughts"] = inner.recent(3)
-    except Exception:
-        world["inner_thoughts"] = []
+        pass
     try:
         from aqi.mind import navigation, intentions
         world["nav"] = navigation.advise(st, world)
@@ -106,22 +102,10 @@ def context(st, world):
         world["nav"] = None
         world["nav_text"] = ""
     try:
-        from aqi.mind import mapview
-        world["mental_map"] = mapview.brief(st) if world.get("nav") else ""
-    except Exception:
-        world["mental_map"] = ""
-    try:
-        from aqi.mind import frontier
-        world["agenda"] = frontier.agenda()
-    except Exception:
-        world["agenda"] = {}
-    try:
         from aqi.memory import recipes
         world["recipe_index"] = recipes.index(6)
         q = " ".join([st.get("location") or ""] + [a.get("aim", "") for a in (world.get("aims") or [])])
         world["recipe_steps"] = recipes.steps_for(q, 2, st, world)
-        m = recipes.match_steps(q, 1, st, world)
-        world["recipe_match"] = m[0] if m else []
     except Exception:
         world["recipe_index"] = ""
         world["recipe_steps"] = []

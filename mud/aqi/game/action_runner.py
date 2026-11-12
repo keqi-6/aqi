@@ -197,7 +197,6 @@ def run_commands(cmds, st, world, send, observe):
                     from aqi.mind import understand, navigation
                     _nu = understand.parse("npc", _o, st, world)
                     if _nu:
-                        world["npc_hint"] = _nu.get("note") or _nu.get("about") or ""
                         _pl = _nu.get("place") or ""
                         if _pl:
                             try:
@@ -220,8 +219,6 @@ def run_commands(cmds, st, world, send, observe):
                                 if _pl and any(w in _ev for w in ("厢房", "客房", "客栈", "床", "卧房")):
                                     from aqi.mind import info as _info3
                                     _info3.learn_bed(_pl)
-                                else:
-                                    world["bed_hint"] = _pl or _nu.get("note") or ""
                 except Exception:
                     pass
         except Exception:

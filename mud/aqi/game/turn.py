@@ -48,7 +48,6 @@ def take(st, world, drv, pending, hint, heard, pathmem, send, observe):
         d = mind.decide(st, world, drv,
                         memory=(hint or "") + ("\n" + pathmem if pathmem else ""),
                         recent=world.get("last_out", ""), heard=heard)
-    world["think"] = d.get("think", "")
     act = d.get("action")
     what = d.get("think", "")[:40] or str(d.get("cmd", ""))[:30]
     try:

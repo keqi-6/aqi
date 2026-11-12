@@ -71,7 +71,6 @@ def learn_supply(world, st, before, cmds, allout, results=None):
     if ev["fill"] == "not_water":
         from aqi.world import places
         places.clear_here(world, "water")
-        world["supply_cooldown"] = time.time()
         # M11：fill 失败只是「这间房不能直接 fill」，不是「没有水源」。
         # 保留 what/evidence，只把 fill_ok 降级；没有正向事实时才退回 denied。
         try:

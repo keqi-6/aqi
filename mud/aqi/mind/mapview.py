@@ -7,22 +7,6 @@ MAP = explore.MAP
 def load():
     return explore.load_map()
 
-def brief(state):
-    """常驻小地图：当前位置、出口、没走过的方向。"""
-    m = load(); rooms = m.get("rooms") or {}; edges = m.get("edges") or {}
-    here = state.get("location") or ""
-    if not here: return ""
-    outs = []
-    for k, dst in edges.items():
-        a, d = k.split("|", 1)
-        if a == here and d: outs.append(f"{d}→{dst}")
-    known = {k.split("|", 1)[1] for k in edges if k.startswith(here + "|")}
-    unk = [d for d in ((rooms.get(here) or {}).get("exits") or []) if d not in known]
-    t = f"你在{here}"
-    if outs: t += "；走过：" + "、".join(dict.fromkeys(outs))
-    if unk: t += "；没走过：" + "/".join(unk)
-    return t
-
 def text(state, max_rooms=8):
     m = load(); rooms = m.get("rooms") or {}; edges = m.get("edges") or {}
     here = state.get("location") or ""

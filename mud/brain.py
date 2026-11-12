@@ -318,7 +318,7 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     if _tr is not None:
         try:
             from aqi.game.feedback_learning import learn_results
-            world["feedback_learned"] = learn_results(world, _tr, _loc)
+            learn_results(world, _tr, _loc)
         except Exception:
             pass
         try:
@@ -348,9 +348,9 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
         from aqi.social import qq_mind as _qm
         # M15/P0-3：投影必须用**步后**状态；用 st（步前）会让她在 QQ 里
         # 说“在缓坡”，身体其实已经走到未明谷。
-        _ss.tick(world, before or st, group=_qm.latest_group()); world["self_brief"] = _ss.brief()
+        _ss.tick(world, before or st, group=_qm.latest_group())
     except Exception:
-        world["self_brief"] = ""
+        pass
     try:
         from aqi.mind import inner as _inner
         _inner.mark_action()
@@ -363,20 +363,18 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     try:
         from aqi.game.learning import learn_supply
         # M15/P0-2：turn_results 在 :261 已 pop 成 _tr；这里不能再读 world。
-        world["supply_result"] = learn_supply(world, st, before, cmds, _learning_out,
-                                              results=(_tr or []))
+        learn_supply(world, st, before, cmds, _learning_out, results=(_tr or []))
     except Exception:
         pass
     try:
         from aqi.game.learning import learn_action_effects
-        world["learn_result"] = learn_action_effects(world, st, before, ok, cmds, _learning_out,
-                                                     progress_ok=world.get("progress_ok", ok),
-                                                     results=_actions)
+        learn_action_effects(world, st, before, ok, cmds, _learning_out,
+                             progress_ok=world.get("progress_ok", ok), results=_actions)
     except Exception:
         pass
     try:
         from aqi.game.learning import learn_move
-        world["move_result"] = learn_move(world, st, before, cmds)
+        learn_move(world, st, before, cmds)
     except Exception:
         pass
     loc = before.get("location") or before.get("room") or ""
@@ -384,14 +382,12 @@ def _record(world, st, before, ok, what, cmds, allout, pending, hint):
     world["last_action_ts"] = time.time()
     try:
         from aqi.game.context_learning import learn_context
-        world["context_learned"] = learn_context(world, st, before, ok, what, cmds, _learning_out, loc, REG,
-                                                 results=_actions)
+        learn_context(world, st, before, ok, what, cmds, _learning_out, loc, REG, results=_actions)
     except Exception:
         pass
     try:
         from aqi.game.progress import record_progress
-        world["progress_result"] = record_progress(world, st, before, ok, what, cmds, _learning_out, loc,
-                                                    results=_actions)
+        record_progress(world, st, before, ok, what, cmds, _learning_out, loc, results=_actions)
     except Exception:
         pass
     try:

@@ -84,11 +84,6 @@ def learn_context(world, st, before, ok, what, cmds, allout, loc, reg=None, resu
     except Exception:
         pass
     try:
-        from aqi.mind import worldmap
-        world["shop_memory"] = worldmap.get_shop(st.get("location") or "")
-    except Exception:
-        world["shop_memory"] = []
-    try:
         shop = gparse.shop(allout or "")
         if not shop and any(str(c).lower().startswith("list") for c in (cmds or [])):
             try:

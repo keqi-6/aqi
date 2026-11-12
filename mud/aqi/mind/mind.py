@@ -205,8 +205,7 @@ def decide(state, world, drv, memory="", recent="", heard=""):
     from aqi.core import worlds
     try:
         from aqi.mind import context as _ctxmod
-        _ctx, _chosen = _ctxmod.select(state, world)
-        world["ctx_blocks"] = _chosen
+        _ctx, _ = _ctxmod.select(state, world)
     except Exception:
         _ctx = {}
     heard_qq = world.get("heard_qq") or []
