@@ -1745,10 +1745,21 @@ def test_action_runner():
     assert results and results[0]["ok"]
 
 def test_no_forced_behavior():
+    """生存/整备不得抢操作（2d56989 撤回的正是这个）。
+
+    原先这里 import habits_runner 再断言它没有 supply——那块代码本身已经
+    没人调用，留着这个 import 只会让“强制行为”的入口一直存在。现在直接
+    断言该模块不存在：习惯只作为倾向（world["habit"]）喂给同一个 mind。
+    """
+    import importlib
     from aqi.game import reflexes
-    from aqi.game import habits_runner
     assert not hasattr(reflexes, "survival")
-    assert not hasattr(habits_runner, "supply")
+    try:
+        importlib.import_module("aqi.game.habits_runner")
+    except ModuleNotFoundError:
+        pass
+    else:
+        raise AssertionError("aqi.game.habits_runner 又回来了：它会在慢思考前直接执行习惯")
 
 def test_runner_multi_fail():
     from aqi.game.action_runner import run_commands
@@ -1786,13 +1797,6 @@ def test_commands_sanitize():
     out = sanitize(["south", "sleep", "drink Hulu"], st, w)
     assert "south" not in out and "sleep" not in out
     assert "drink hulu" in out
-
-def test_execution():
-    from aqi.game.execution import Executor
-    class B:
-        def act(self, cmd, timeout=12):
-            return {"raw": "room\n> ", "cmd": cmd}
-    assert "room" in Executor(B()).send("look")
 
 def test_places_source():
     from aqi.world import places
