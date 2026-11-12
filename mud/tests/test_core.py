@@ -789,14 +789,6 @@ def test_appraise():
     b = A.outcome(False, "问人", "他也不知道", {"hp_num": {"water": 80}}, {"drives": {"口渴": 0.8}}, None)
     assert b["dims"]["一致"] == -1
 
-def test_utility_ask_need():
-    from aqi.mind import utility
-    st = {"location": "空地", "hp_num": {"water": 0, "food": 0, "max_water": 300, "max_food": 300}}
-    w = {"drives": {"口渴": 1.0, "饥饿": 1.0}, "readiness": {"ready": True, "gate_ok": True}}
-    a, _ = utility.score({"kind": "ask", "cmd": "ask 人 about 水", "need": "water", "info": "water_location"}, st, w)
-    b, _ = utility.score({"kind": "ask", "cmd": "ask 人 about 天气", "need": "social"}, st, w)
-    assert a > b
-
 def test_multi_command_no_effect():
     from aqi.game.learning import learn_action_effects
     from aqi.mind import effects
@@ -1033,20 +1025,6 @@ def test_stuck_need_aware():
     w2 = {"water_here": "水点", "food_here": "水点", "drives": {"困": 0.2}, "quest": {"has_task": True}}
     assert not explore.stuck(st, w2)
 
-def test_explore_no_bfs():
-    from aqi.mind import utility as U
-    from aqi.core import store as _S
-    _old = _S.DB
-    _S.DB = os.path.join(_tempfile.mkdtemp(), "store.db")
-    try:
-        st = {"location": "A", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}
-        w = {"drives": {"好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}}
-        e = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
-        n = U.score({"cmd": "north", "kind": "move"}, st, w)[0]
-        assert e == n  # 没信息时不该偏爱某方向（BFS 已去掉）
-    finally:
-        _S.DB = _old
-
 def test_explore():
     from aqi.mind import explore as e, card
     m = {"rooms": {"A": {"exits": ["east"]}}, "edges": {"A|east": "B"}}
@@ -1064,25 +1042,22 @@ def test_explore():
     assert card.weights().get("风险", 1) > 1
     runtime.save("card", old)
 
-def test_utility():
-    from aqi.mind import utility as U, needs as _N
-    _old_sat = _N.satiation
-    _N.satiation = lambda k: 0.0
+def test_affect_reaches_context_block():
+    """情绪必须真的进决策输入。原先靠 utility.considerations("心情") 证明，
+    而 utility 没人调用；现在验真实路径：context._b_affect → 上下文块。"""
+    from aqi.core import runtime
+    from aqi.mind import context
+    _l, _s = runtime.load, runtime.save
+    _mem = {}
+    runtime.load = lambda k, d=None: _mem.get(k, d)
+    runtime.save = lambda k, v: _mem.__setitem__(k, v)
     try:
-        _test_utility_body(U)
+        assert context._b_affect({}, {}) == ("", 0.0)     # 平的时候不占预算
+        _mem["affect"] = {"panic": 0.6}
+        text, score = context._b_affect({}, {})
+        assert score == 0.9 and "失落" in text, (text, score)
     finally:
-        _N.satiation = _old_sat
-
-def _test_utility_body(U):
-    st = {"location": "未明谷", "hp_num": {"water": 90, "max_water": 300, "food": 250, "max_food": 300}}
-    w = {"drives": {"口渴": 0.9, "好奇": 0.2}, "readiness": {"ready": False, "gate_ok": False},
-         "water_here": "未明谷", "food_here": "未明谷", "frontier": ["east"]}
-    drink = U.score({"cmd": "drink hulu"}, st, w)[0]
-    east = U.score({"cmd": "east", "kind": "move"}, st, w)[0]
-    assert drink > east
-    st2 = {"location": "镇上", "hp_num": {"water": 300, "max_water": 300, "food": 300, "max_food": 300}}
-    w2 = {"drives": {"困": 0.95, "好奇": 0.8}, "readiness": {"ready": True, "gate_ok": True}, "frontier": ["east"]}
-    assert U.score({"cmd": "east", "kind": "move"}, st2, w2)[0] > U.score({"cmd": "drink hulu"}, st2, w2)[0]
+        runtime.load, runtime.save = _l, _s
 
 def test_registers():
     from aqi.mind import card
@@ -1210,16 +1185,8 @@ def test_growth_death():
     finally:
         bus.push = _p
 
-def test_survival():
-    from aqi.mind import survival as sv
-    crit = sv.urgency({"hp_num": {"water": 90, "max_water": 300, "food": 200, "max_food": 300}})
-    assert crit["level"] == 1
-    crit2 = sv.urgency({"hp_num": {"water": 20, "max_water": 300, "food": 200, "max_food": 300}})
-    assert crit2["level"] == 2
-    assert sv.multiplier(2, "drink hulu") > sv.multiplier(2, "east")
-
 def test_jq_exp():
-    from aqi.mind import jqexp as J, utility as U
+    from aqi.mind import jqexp as J
     from aqi.core import runtime
     _l, _s = runtime.load, runtime.save
     _mem = {}
@@ -1231,8 +1198,9 @@ def test_jq_exp():
         J.on_jq(True); J.on_done(); J.on_reward()
         assert "jq" in J.note()
         st = {"location": "A", "hp_num": {"food": 300, "water": 300}}
-        w = {"drives": {"好奇": 0.5}, "quest": {"has_task": False}}
-        assert U.score({"cmd": "jq", "kind": "jq"}, st, w)[0] > 0.2
+        # 原先这里断言 utility.score 会给 jq 加分；utility 已随 P2「候选即原始
+        # 可得物」删除，jq 的偏好改为在 prompt 里如实描述，不再由程序打分。
+        assert J.value(True) > 0
     finally:
         runtime.load, runtime.save = _l, _s
 

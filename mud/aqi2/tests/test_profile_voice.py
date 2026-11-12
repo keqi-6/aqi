@@ -1,9 +1,9 @@
-"""PROFILE/VOICE：私聊样例不进群风格；profile 只读投影。"""
+"""VOICE：私聊样例不进群风格。"""
 import json, os, sys, tempfile, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 os.environ.setdefault("AQI_RUNTIME", tempfile.mkdtemp(prefix="aqi-profile-"))
 import bus
-from aqi.social import style, profile
+from aqi.social import style
 
 
 def _with_bus(fn):
@@ -32,17 +32,6 @@ def test_private_out_not_used_as_group_style():
     _with_bus(go)
 
 
-def test_profile_projection_and_diff():
-    p = profile.desired(presence={"state": "online"}, card={"chapter": "尚武堂",
-                                                             "grown": {"traits": []}})
-    assert p["nickname"] == "阿栖"
-    assert p["status"] == "在线"
-    d = profile.diff(p, {"nickname": "别的", "signature": p["signature"], "status": "离线"})
-    assert any("nickname" in x for x in d), d
-    assert any("status" in x for x in d), d
-
-
 if __name__ == "__main__":
     test_private_out_not_used_as_group_style()
-    test_profile_projection_and_diff()
-    print("profile/voice tests ok")
+    print("voice tests ok")

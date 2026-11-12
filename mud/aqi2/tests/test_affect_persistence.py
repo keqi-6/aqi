@@ -94,16 +94,19 @@ class AffectPersistenceTests(unittest.TestCase):
         self.assertEqual(state["fear"], 0.6)
         self.assertEqual(state["why"], "跨进程经历")
 
-    def test_persisted_valence_reaches_existing_utility(self):
-        from aqi.mind import utility
-        candidate = {"cmd": "north", "kind": "move"}
-        state = {"location": "测试房间", "exits": ["north"]}
-        contributions = []
-        for valence in (0.0, -0.4, 0.4):
-            runtime.save("affect", {"valence": valence, "ts": self.now})
-            cons = utility.considerations(candidate, state, {}, None)
-            contributions.append(cons.get("心情", 0.0))
-        self.assertEqual(contributions, [0.0, -0.10, 0.08])
+    def test_persisted_emotion_reaches_context_block(self):
+        """情绪必须真的进决策输入。
+
+        原先走 `utility.considerations("心情")`，而 utility 在 P2「候选即原始
+        可得物」之后就没有调用方了——那条断言证明的是一条死路。这里改验真实
+        路径：落盘的 affect → context._b_affect → 上下文块（mind.decide 用它）。
+        """
+        from aqi.mind import context
+        self.assertEqual(context._b_affect({}, {}), ("", 0.0))
+        runtime.save("affect", {"panic": 0.6})
+        text, score = context._b_affect({}, {})
+        self.assertEqual(score, 0.9)
+        self.assertIn("失落", text)
 
 
 if __name__ == "__main__":
