@@ -19,9 +19,10 @@ REL = '''    def _relevance_factor(self, text: str) -> float:
         if t in cache:
             return cache[t]
         try:
-            import sys, math
-            if "/opt/qqbot/mud" not in sys.path:
-                sys.path.insert(0, "/opt/qqbot/mud")
+            import sys, math, os as _o
+            _mud = _o.environ.get("AQI_MUD") or "/opt/qqbot/mud"
+            if _mud not in sys.path:
+                sys.path.insert(0, _mud)
             from aqi.core import store as _S
             if getattr(self, "_interest_vecs", None) is None:
                 anchors = ["阿栖你现在在干嘛，游戏里怎么样", "你在江湖里饿不饿、渴不渴，有没有地方睡",
@@ -81,8 +82,9 @@ def main():
         s = s.replace("    def _calc_dynamic_probability(self, group_id: str, text: str = \"\") -> float:",
 '''    def _calc_dynamic_probability(self, group_id: str, text: str = "") -> float:
         try:
-            import sys as _sys
-            if "/opt/qqbot/mud" not in _sys.path: _sys.path.insert(0, "/opt/qqbot/mud")
+            import sys as _sys, os as _o
+            _mud = _o.environ.get("AQI_MUD") or "/opt/qqbot/mud"
+            if _mud not in _sys.path: _sys.path.insert(0, _mud)
             from aqi.social import qq_policy as _qp
             _ok, _why = _qp.allow(group_id, proactive=True)
             if not _ok:
