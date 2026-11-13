@@ -164,6 +164,9 @@ class ConversationTimeline:
             "messages": self.screen(n),
             "unread": self.unread,
             "last_read_id": self.last_read_id,
+            # 游标要一起给出去：渲染层靠它判断哪些是"还没看过的"。
+            # 只给 id 的话渲染层无法比较先后（id 不保证有序）。
+            "last_read_ts": self.last_read_ts,
             "total": len(self.messages),
             "trimmed": self.trimmed,
         }

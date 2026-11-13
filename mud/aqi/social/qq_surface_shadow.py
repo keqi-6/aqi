@@ -88,6 +88,18 @@ def snapshot(key: str, n: int = 20) -> Optional[Dict[str, Any]]:
         return _surface().snapshot(key, n) if _SURFACE else None
 
 
+def mark_read(key: str, message_id: str = "") -> bool:
+    """把某个会话的已读游标推到最后一条（或指定那条）。
+
+    只该在 prompt 真的注入之后调用：提前推进等于把没读过的话标记成读过，
+    下一轮 she 就再也看不到它们了。
+    """
+    if not enabled() or _SURFACE is None:
+        return False
+    with _LOCK:
+        return _SURFACE.mark_read(key, message_id)
+
+
 def stats() -> Dict[str, int]:
     with _LOCK:
         return dict(_STATS)

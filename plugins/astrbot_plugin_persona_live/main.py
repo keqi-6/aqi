@@ -196,6 +196,7 @@ class PersonaLive(Star):
             except Exception:
                 parts = []
             _p3_screen = False
+            _p3_key = ""
             _p4_selfview = False
             try:
                 _p4_on = str(os.environ.get("AQI_SELFVIEW", "0")).strip().lower() in (
@@ -222,8 +223,9 @@ class PersonaLive(Star):
                     from aqi.social import qq_prompt as _qp
                     from aqi.social import qq_surface_shadow as _surf
                     _snap = _surf.snapshot("qq:group:" + _gid_p3, n=12)
-                    parts.append(_qp.screen_block(_snap, event.message_str or "", "群聊"))
+                    parts.append(_qp.screen_block(_snap, event.message_str or ""))
                     _p3_screen = True
+                    _p3_key = "qq:group:" + _gid_p3
             except Exception:
                 pass
             try:
@@ -425,6 +427,14 @@ class PersonaLive(Star):
                 "群里不要聊\"它/系统/程序/插件\"这种幕后话题；就算你知道自己是程序，也用\"我\"来说，"
                 "不要把自己说成\"它\"，也不要用开发者口吻解释自己。")
             req.system_prompt = (req.system_prompt or "") + block
+            # 已读游标只在 prompt 真的拼好之后推进：提前推进会把没看到的话
+            # 标成已读，那一屏就永远丢了（02 §3 不许把"没发生"当"已发生"）。
+            if _p3_screen and _p3_key:
+                try:
+                    from aqi.social import qq_surface_shadow as _surf_rd
+                    _surf_rd.mark_read(_p3_key)
+                except Exception as _e:
+                    logger.warning(f"[persona_live] 推进已读失败: {_e}")
             logger.info(f"[persona_live] 注入耗时 {int((time.time()-_t0)*1000)}ms")
         except Exception as e:
             logger.warning(f"[persona_live] 注入失败: {e}")

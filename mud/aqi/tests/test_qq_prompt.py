@@ -16,8 +16,9 @@ def test_block_has_channel_screen_and_now():
     s = qq_surface.QqSurface()
     s.observe({"id": "1", "ts": 1, "kind": "in", "who": "柯祁", "text": "还活着吗",
                "conversation_key": "qq:group:g1", "visibility": "public"})
-    block = qq_prompt.screen_block(s.snapshot("qq:group:g1"), "还活着吗", "群聊")
-    assert "【群聊】" in block
+    block = qq_prompt.screen_block(s.snapshot("qq:group:g1"), "还活着吗")
+    # 标题现在带来源（群名/私聊对象），不再是不带信息的「【群聊】」。
+    assert block.splitlines()[0] == "【群聊：群 g1】"
     assert "【这一屏】" in block
     assert "【现在这条】还活着吗" in block
     assert "柯祁: 还活着吗" in block
@@ -27,12 +28,12 @@ def test_from_me_is_labelled_me():
     s = qq_surface.QqSurface()
     s.observe({"id": "1", "ts": 1, "kind": "out", "who": "", "text": "在",
                "conversation_key": "qq:group:g1", "visibility": "public"})
-    block = qq_prompt.screen_block(s.snapshot("qq:group:g1"), "在", "群聊")
+    block = qq_prompt.screen_block(s.snapshot("qq:group:g1"), "在")
     assert "我: 在" in block
 
 
 def test_none_snapshot_still_has_now():
-    block = qq_prompt.screen_block(None, "所以你看得到吗", "群聊")
+    block = qq_prompt.screen_block(None, "所以你看得到吗")
     assert "【现在这条】所以你看得到吗" in block
     assert "【这一屏】" in block
 
