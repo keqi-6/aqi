@@ -8,8 +8,6 @@
   "reflect": "reflect3.py",
   "smoke": "smoke.py",
   "svc": "svc.py",
-  "boot": "boot.sh",
-  "login": "finish_login2.py",
   "budget": "budget.py",
   "spontaneous": "spontaneous.py",
   "consolidate": "consolidate.py",

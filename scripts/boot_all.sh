@@ -26,7 +26,7 @@ else echo "[3/6] AstrBot 已在"; fi
 
 # 4) MUD 会话
 if ! pgrep -f 'session[.]py' >/dev/null; then
-  echo "[4/6] 连接 MUD"; bash $ROOT/mud/boot.sh >/dev/null 2>&1
+  echo "[4/6] MUD 连接由 CLI 身体建立（cli_service），此处只确认服务在"
 else echo "[4/6] MUD 已在"; fi
 
 # 5) 保活 + 主动说话 + 守护

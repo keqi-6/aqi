@@ -51,8 +51,12 @@ def test_eval_uses_cli_brain():
 def test_legacy_brain_direct_run_guarded():
     s = _read("mud/brain.py")
     assert "AQI_ALLOW_LEGACY_BRAIN" in s
-    b = _read("mud/boot.sh")
-    assert "AQI_MUD_CLI" in b
+    # boot.sh / session.py 的第二套连接已删除（R#26，ADR-001）：MUD 连接只由
+    # CLI 身体建立，daemon 也只能通过 cli_brain 驱动。
+    assert not os.path.exists(os.path.join(ROOT, "mud", "boot.sh")), \
+        "boot.sh 是旧 session 通路入口，不应再存在"
+    d = _read("mud/daemon.sh")
+    assert "aqi/cli_brain.py" in d and "session.py" not in d
 
 
 def test_daemon_writes_start_marker():

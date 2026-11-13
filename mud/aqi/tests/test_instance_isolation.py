@@ -245,7 +245,8 @@ class InstanceIsolationTests(unittest.TestCase):
         self.assertEqual(initialized.returncode, 0, initialized.stderr)
         self.assertTrue((root / "config/model.json.example").exists())
         self.assertFalse((root / "config/model.json").exists())
-        for path in (REPO / "scripts/bootstrap.sh", MUD / "daemon.sh", MUD / "boot.sh", REPO / "scripts/watchdog.sh"):
+        # boot.sh 已随旧 session 通路删除，不再是入口。
+        for path in (REPO / "scripts/bootstrap.sh", MUD / "daemon.sh", REPO / "scripts/watchdog.sh"):
             stopped = subprocess.run(["bash", str(path)], env=self.env(self.a), capture_output=True, text=True)
             self.assertEqual(stopped.returncode, 2, path)
 

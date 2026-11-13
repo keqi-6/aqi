@@ -2,41 +2,17 @@
 原则：**无损** —— 原始屏幕永远保留，解析只是附加视图。
 上层（drives/mind/wm）只依赖这里的方法，不再碰日志格式。
 """
-import os as _os, sys as _sys
-import fcntl, os, re, time
+import fcntl, os, time
 
 from aqi.body import capture
 from aqi.body import parse as gparse
 from aqi.body import effects
 from aqi.body import canon
 from aqi.body import state as gstate
-from aqi.transport.mud import MudCLI
-from aqi.core.paths import rt, resource, MUD_LOG
+from aqi.transport.mud import MudCLI, BodyDisconnected
+from aqi.core.paths import rt, resource
 LOCK = resource("AQI_BODY_LOCK", "aqi_body.lock", "/tmp/aqi_body.lock")
-LOG = MUD_LOG
-IN = resource("AQI_MUD_IN", "mud_in.txt", "/tmp/mud_in.txt")
 STATE = rt("world.json")
-
-def _mark():
-    try: return os.path.getsize(LOG)
-    except FileNotFoundError: return 0
-
-def _since(pos):
-    try:
-        with open(LOG, "r", encoding="utf-8", errors="ignore") as f:
-            f.seek(pos); return f.read()
-    except FileNotFoundError:
-        return ""
-
-def _wait_prompt(pos, timeout=12):
-    end = time.time() + timeout
-    buf = ""
-    while time.time() < end:
-        time.sleep(0.4)
-        buf = _since(pos)
-        if re.search(r"\n>\s*$", buf.rstrip() + "\n"):
-            break
-    return buf
 
 class Body:
     HP_TTL = 30.0
@@ -54,7 +30,10 @@ class Body:
         self._hp_dirty = True
         self._hp_throttled = False
         self._hp_next_at = 0.0
-        self._cli = MudCLI() if os.environ.get("AQI_MUD_CLI", "1") == "1" else None
+        # 身体只有一条通路：CLI 长连接。曾经的「文件队列 + sleep 轮询日志」是
+        # 第二套 MUD 连接，违反 ADR-001「不要第二身体」，已于 R#26 删除；
+        # test_body_single_transport.py 守着它不再长回来。
+        self._cli = MudCLI()
 
     # ---------- 动作 ----------
     def act(self, cmd, timeout=12, settle=0.0):
@@ -73,16 +52,14 @@ class Body:
         cmd = canon.canon(cmd)
         if not cmd:
             return {"cmd": "", "raw": "", "ts": time.time(), "skipped": True}
-        if self._cli:
-            try:
-                raw = self._cli.send(cmd, timeout)
-            except Exception as e:
-                return {"cmd": cmd, "raw": "", "ts": time.time(), "error": str(e)}
-        else:
-            pos = _mark()
-            with open(IN, "a", encoding="utf-8") as f:
-                f.write(cmd + "\n")
-            raw = _wait_prompt(pos, timeout)
+        try:
+            raw = self._cli.send(cmd, timeout)
+        except BodyDisconnected as e:
+            # 写命令可能已到达服务器：结果未知，绝不在这里重发。
+            return {"cmd": cmd, "raw": "", "ts": time.time(),
+                    "error": "body_disconnected", "detail": str(e), "unknown": True}
+        except Exception as e:
+            return {"cmd": cmd, "raw": "", "ts": time.time(), "error": str(e)}
         # 效果类动作会让 hp/容器变化；标脏，由 snapshot 在 2 秒协议窗口后决定是否真读。
         # 不要在这里把 _hp_at 清零：那会让同一回合的每条命令都强制 hp，触发服务端限速。
         if (cmd.split()[0].lower() if cmd.split() else "") in ("eat", "drink", "fill", "sleep"):

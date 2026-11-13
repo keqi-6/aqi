@@ -18,9 +18,6 @@ next_sleep() {
   if [ "$P" = "1" ]; then echo 1200; else echo 600; fi
 }
 while true; do
-  if [ "${AQI_MUD_CLI:-1}" != "1" ] && ! pgrep -f 'mud/session.py' >/dev/null; then
-    bash ${AQI_ROOT:-/opt/qqbot}/mud/boot.sh >> /tmp/mud_cycle.log 2>&1
-  fi
   if python3 ${AQI_ROOT:-/opt/qqbot}/mud/budget.py --check-game; then
     # 高峰单价翻倍：每轮少走一步，省一点
     P=$(python3 -c "import sys;sys.path.insert(0,'${AQI_ROOT:-/opt/qqbot}/mud');import budget;print(1 if budget.is_peak() else 0)" 2>/dev/null || echo 0)
