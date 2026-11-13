@@ -26,7 +26,7 @@ while true; do
     P=$(python3 -c "import sys;sys.path.insert(0,'${AQI_ROOT:-/opt/qqbot}/mud');import budget;print(1 if budget.is_peak() else 0)" 2>/dev/null || echo 0)
     if [ "$P" = "1" ]; then STEPS=3; else STEPS=4; fi
     # 只走 cli_brain：单身体/lease/service preflight，禁止自建 MudCLI
-    LLM_BUDGET=40 python3 ${AQI_ROOT:-/opt/qqbot}/mud/aqi2/cli_brain.py --steps $STEPS >> /tmp/mud_cycle.log 2>&1
+    LLM_BUDGET=40 python3 ${AQI_ROOT:-/opt/qqbot}/mud/aqi/cli_brain.py --steps $STEPS >> /tmp/mud_cycle.log 2>&1
     RC=$?
     n=$((n+1))
     if [ "$RC" -eq 0 ]; then

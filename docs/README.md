@@ -31,8 +31,9 @@
 
 | ADR | 内容 | 状态 |
 |---|---|---|
-| [`ADR-001`](decisions/ADR-001-cli-first.md) | 代数与路线：`aqi2` 是 CLI 身体，不是第二套内核；`v2/` 冻结 | 已采纳 2026-11-03 |
+| [`ADR-001`](decisions/ADR-001-cli-first.md) | 代数与路线：CLI 身体不是第二套内核；`v2/` 冻结 | 已采纳 2026-11-03 |
 | [`ADR-002`](decisions/ADR-002-single-generation.md) | 只留一套实现，目录即边界；多代并存目录已删除 | 已采纳 2026-11-12 |
+| [`ADR-003`](decisions/ADR-003-merge-aqi2-into-aqi.md) | `aqi2` 并入 `aqi`，单目录；边界改由模块职责承担 | 已采纳 2026-11-13 |
 
 ## 快照（只读）
 

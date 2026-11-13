@@ -21,7 +21,7 @@ SERVICES = {
     "panel":     ["python3", ROOT + "/scripts/panel.py"],
     "pilot":     ["bash", MUD + "/pilot_loop.sh"],
     "inner":     ["python3", MUD + "/inner_tick.py"],
-    "cli":       ["python3", MUD + "/aqi2/cli_service.py"],
+    "cli":       ["python3", MUD + "/aqi/cli_service.py"],
     "watchdog":  ["bash", ROOT + "/scripts/watchdog.sh"],
 }
 
@@ -180,7 +180,7 @@ def start(name):
         alive = False
         if hits:
             try:
-                from aqi2 import cli as _cli
+                from aqi import cli as _cli
                 alive = bool(_cli.alive(timeout=3).get("ok"))
             except Exception:
                 alive = False

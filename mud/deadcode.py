@@ -13,13 +13,13 @@ EXTRA = ["/opt/astrbot/data/plugins/astrbot_plugin_persona_live/main.py",
 def files():
     """被检查的对象：mud/ 下的实现 + 部署侧插件。
 
-    扫描范围曾经只有 mud/*.py、mud/aqi/*/、mud/plugins/*/，于是 aqi2/ 和仓库根
+    扫描范围曾经只有 mud/*.py、mud/aqi/*/、mud/plugins/*/，于是 mud/aqi/*.py 和仓库根
     plugins/ 里的调用方全被当成不存在：presence.transport_event 的真实调用方是
-    aqi2/cli_body.py，qq_context 那一大批的真实调用方是仓库根
+    aqi/cli_body.py，qq_context 那一大批的真实调用方是仓库根
     plugins/astrbot_plugin_persona_live/main.py（AstrBot 插件）。93 条报告里 35 条
     是这么来的假死码（R#16）。
 
-    但“被检查对象”不能无限扩：aqi2/ 和根 plugins/ 是**使用方**，它们自己的顶层
+    但“被检查对象”不能无限扩：mud/aqi/*.py 和根 plugins/ 是**使用方**，它们自己的顶层
     函数由各自的契约测试覆盖，混进来只会多出没人读的条目。所以这里只把使用方
     补进 callers()，被检查集合仍是 mud/ 下的实现。
     """
@@ -29,12 +29,12 @@ def files():
 
 
 def callers():
-    """谁算“使用方”：mud/ 全部实现 + aqi2/ + 仓库根 plugins/。
+    """谁算“使用方”：mud/ 全部实现 + mud/aqi/*.py + 仓库根 plugins/。
 
     这部分只用来收集名字，不产出报告条目。
     """
     out = list(files())
-    out += glob.glob(BASE + "/aqi2/*.py") + glob.glob(BASE + "/aqi2/*/*.py")
+    out += glob.glob(BASE + "/aqi/*.py")
     out += glob.glob(ROOT + "/plugins/*/*.py") + glob.glob(ROOT + "/plugins/*/*/*.py")
     out += glob.glob(ROOT + "/scripts/*.py")
     return [f for f in out if not f.endswith("__init__.py") and "/tests/" not in f and "tests/" not in f]
@@ -193,8 +193,8 @@ def test_sources():
     因为被测试碰过就变活——那就把"没人用"和"只有测试守着"混成了一件好事。
     两栏分开报，让人分别判断（R#23）。
     """
-    out = glob.glob(BASE + "/tests/*.py") + glob.glob(BASE + "/aqi2/tests/*.py") \
-        + glob.glob(BASE + "/aqi2/tests/*/*.py")
+    out = glob.glob(BASE + "/tests/*.py") + glob.glob(BASE + "/aqi/tests/*.py") \
+        + glob.glob(BASE + "/aqi/tests/*/*.py")
     return [f for f in out if not f.endswith("__init__.py")]
 
 
@@ -247,7 +247,7 @@ def dead_functions():
 
 def main():
     trees = parse_all()
-    # 使用方要包括 aqi2/ 与仓库根 plugins/：它们是真实调用方（见 callers()）。
+    # 使用方要包括 mud/aqi/*.py 与仓库根 plugins/：它们是真实调用方（见 callers()）。
     callers_trees = parse_all(callers())
     allnames = {}
     for f, t in trees.items():

@@ -157,7 +157,7 @@ def inventory_detail(raw):
     """背包唯一实现：只取 [食物] 框；谣言/聊天/装备/地上物不算背包。
 
     返回 inventory/wealth/carry/equipment；共享原语只此一份，
-    aqi2 的命令分发只能转调这里，不能另写一套。
+    aqi 的命令分发只能转调这里，不能另写一套。
     """
     text = str(raw or "")
     block = ""

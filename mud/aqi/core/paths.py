@@ -71,8 +71,8 @@ def credential_paths():
     return (os.path.join(MUD, "_creds.json"), "/opt/qqbot/mud_creds.json")
 
 
-CLI_SOCK = resource("AQI2_CLI_SOCK", "aqi2_cli.sock", "/tmp/aqi2_cli.sock")
-CLI_LOCK = resource("AQI2_CLI_LOCK", "aqi2_cli.lock", "/tmp/aqi2_cli.lock")
+CLI_SOCK = resource("AQI_CLI_SOCK", "aqi_cli.sock", "/tmp/aqi_cli.sock")
+CLI_LOCK = resource("AQI_CLI_LOCK", "aqi_cli.lock", "/tmp/aqi_cli.lock")
 MUD_LOG = resource("AQI_MUD_LOG", "mud_session.log", "/tmp/mud_session.log")
 TOKEN_USAGE = resource("AQI_USAGE_LOG", "token_usage.jsonl", "/tmp/token_usage.jsonl")
 MODEL_CONFIG = instance_path(os.environ.get("AQI_MODEL_CONFIG") or (

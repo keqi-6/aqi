@@ -75,9 +75,9 @@ EMB=$!
 AST=$!
 
 log "启动身体与循环"
-python3 "$MUD/aqi2/cli_service.py" >>/tmp/cli_service.log 2>&1 &
+python3 "$MUD/aqi/cli_service.py" >>/tmp/cli_service.log 2>&1 &
 CLI=$!
-for _ in $(seq 1 30); do [ -S /tmp/aqi2_cli.sock ] && break; sleep 1; done
+for _ in $(seq 1 30); do [ -S /tmp/aqi_cli.sock ] && break; sleep 1; done
 
 bash "$MUD/daemon.sh" >>/tmp/daemon.log 2>&1 &
 DAEMON=$!

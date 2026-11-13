@@ -41,7 +41,7 @@ def _has_image(event):
 
 
 STATE = os.path.join(MUD, "state.json")
-AGENT = os.path.join(MUD, "aqi2", "cli_brain.py")
+AGENT = os.path.join(MUD, "aqi", "cli_brain.py")
 
 
 from aqi.core import llmcfg

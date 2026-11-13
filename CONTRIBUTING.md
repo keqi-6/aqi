@@ -172,7 +172,7 @@ AI-Assisted: <工具/范围>                  # 有 AI 参与时建议填写
 ```
 
 - `type` 用 Conventional Commits：`feat`、`fix`、`docs`、`refactor`、`test`、`perf`、`build`、`ci`、`chore`、`revert`。
-- `scope` 可选，写影响面：`aqi2`、`docs`、`ci`、`ops`、`ledger` 等。
+- `scope` 可选，写影响面：`aqi`、`cli`、`mind`、`memory`、`docs`、`ci`、`ops`、`ledger` 等。
 - 摘要用祈使语气，不加句号；中文摘要建议 ≤ 50 字，ASCII 行 ≤ 72 列。
 - 正文与摘要之间空一行；正文解释“为什么”，不要只复述 diff；建议 72 列换行。
 - 一个 commit 只做一件事；格式化、重命名、行为改动不要混在一起。
@@ -217,7 +217,7 @@ export AQI_MUD_LOG="$(mktemp)"
 export AQI_EMBED_DISABLED=1
 
 python3 mud/tests/test_core.py
-for t in mud/aqi2/tests/test_*.py; do python3 "$t" || exit 1; done
+for t in mud/aqi/tests/test_*.py; do python3 "$t" || exit 1; done
 ```
 
 - 通过标准是**全绿**；不写死测试数量，数字会过期。
@@ -384,7 +384,7 @@ PR 描述建议模板：
 - 变更前备份；确认单写者（driver lease 期间拒绝写命令，只读放行）。
 - 不无故重启 daemon/cli_service；重启前后看 health/cycle 状态。
 - QQ 插件宿主是复制不是 symlink：改前备份，改后校验，再 reload AstrBot。
-- `brain.py` 直跑有 guard；必须走 `aqi2/cli_brain.py`，防第二身体。
+- `brain.py` 直跑有 guard；必须走 `aqi/cli_brain.py`，防第二身体。
 - 不强制阿栖做任何动作；只能通过需求层级、习惯、知识、记忆、语境间接影响。
 - 生产变更必须有回滚命令；没有回滚方案就不上线。
 

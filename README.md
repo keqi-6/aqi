@@ -44,26 +44,25 @@ export AQI_ROOT=$PWD AQI_MUD=$PWD/mud
 export AQI_DATA=$(mktemp -d) AQI_EMBED_DISABLED=1
 
 python3 mud/tests/test_core.py
-for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
+for t in mud/aqi/tests/test_*.py; do python3 "$t"; done
 ```
 
 通过标准就是**全绿**；不写数量，数字会过期。CI 跑的是同一组命令（`.github/workflows/test.yml`）。
 
-跑 MUD 身体需要自己的 `mud_creds.json`（不入库），入口看 `mud/svc.py` 与 `mud/aqi2/cli_brain.py`。
+跑 MUD 身体需要自己的 `mud_creds.json`（不入库），入口看 `mud/svc.py` 与 `mud/aqi/cli_brain.py`。
 全栈（QQ + 游戏）依赖 Linux QQ / NapCat / AstrBot / Xvfb，都不在仓库里；怎么接线看 `scripts/boot_all.sh` 和 `/opt/astrbot`。
 
 ## 代数与路线（唯一权威，其他文档与此冲突时以此为准）
 
-| 代号 | 目录 | 角色 | 状态 |
-|---|---|---|---|
-| **v1** | `mud/aqi/` | 能力库：身体 / 记忆 / 心智 / 社交 | **在用**，就地重构，不归档 |
-| **CLI 身体** | `mud/aqi2/` | 传输与观察：用 CLI 取代 MCP | **在用** |
+| 目录 | 角色 | 状态 |
+|---|---|---|
+| `mud/aqi/` | **唯一一套她**：能力（身体 / 记忆 / 心智 / 社交 / 世界）+ CLI 身体（连接 / 发送 / framing / raw → Observation） | **在用**，就地重构，不归档 |
 
-生产链、谁调用谁：读 `mud/svc.py` 与 `mud/daemon.sh`。本文只记边界，不记现状。决定全文见 [ADR-001](docs/decisions/ADR-001-cli-first.md)。
+生产链、谁调用谁：读 `mud/svc.py` 与 `mud/daemon.sh`。本文只记边界，不记现状。决定全文见 [ADR-001](docs/decisions/ADR-001-cli-first.md)、[ADR-002](docs/decisions/ADR-002-single-generation.md)、[ADR-003](docs/decisions/ADR-003-merge-aqi2-into-aqi.md)。
 
 三条边界：
 
-1. **`aqi2` 只做「怎么和世界说话」**——连接、登录、发送、提示符 framing、raw → Observation。判断、记忆、社交留在 `aqi`，就地重构，**不要在 `aqi2` 里另起一套**。
+1. **CLI 身体只做「怎么和世界说话」**——连接、登录、发送、提示符 framing、raw → Observation。判断、记忆、社交留在同一包内的 `mind`/`memory`/`social`，就地重构，**不要在 `cli_*` 里另起一套**。
 2. **没有第三代。** `v2/`（自建身体 + DSH 会话当心智）已于 2026-11-12 删除，只作过协议参考；DSH 会话不作为她的心智。
 3. **游戏 raw 进决策上下文**。解析只负责回包边界、三态（成功/明确失败/未知）、会被判分的数字；**不做语义猜测**（不从散文推断房间名、出口、物品身份）。
 
@@ -73,8 +72,7 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 
 | 路径 | 是什么 |
 |---|---|
-| `mud/aqi/` | **能力库（v1）**：身体 / 记忆 / 心智 / 社交。重构对象，不是归档物 |
-| `mud/aqi2/` | **目标应用层**：CLI 身体（transport / cli / cli_body / cli_service / observe / catalog），复用 `aqi` 能力 |
+| `mud/aqi/` | **唯一一套她**。能力：`core/` `body/` `transport/` `world/` `memory/` `mind/` `game/` `social/`；CLI 身体：`cli.py` `cli_body.py` `cli_service.py` `cli_brain.py` `observe/` `catalog.py`。重构对象，不是归档物 |
 | `scripts/` | 运维脚本：启动、体检、守护、二维码、一次性工具。清单见 [scripts/README.md](scripts/README.md) |
 | `plugins/`、`patches/` | AstrBot 插件与第三方补丁 |
 | `configs/` | AstrBot 配置模板 |

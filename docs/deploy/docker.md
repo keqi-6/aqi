@@ -54,7 +54,7 @@ docker compose exec aqi bash -lc '
   export AQI_ROOT=/opt/qqbot AQI_MUD=/opt/qqbot/mud
   export AQI_DATA=$(mktemp -d) AQI_RUNTIME=$(mktemp -d) AQI_EMBED_DISABLED=1
   python3 mud/tests/test_core.py &&
-  for t in mud/aqi2/tests/test_*.py; do python3 "$t" || exit 1; done'
+  for t in mud/aqi/tests/test_*.py; do python3 "$t" || exit 1; done'
 ```
 
 ## 已知限制

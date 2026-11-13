@@ -12,7 +12,7 @@ sys.path.insert(0, BASE)
 
 def modules():
     out = []
-    for pat in ("/*.py", "/aqi/*/*.py", "/aqi2/*.py"):
+    for pat in ("/*.py", "/aqi/*/*.py", "/aqi/*.py"):
         for p in glob.glob(BASE + pat):
             if "__init__" in p: continue
             out.append(os.path.basename(p)[:-3])
@@ -22,17 +22,17 @@ def src_text():
     """全仓库的源码文本，用于“这名字还有没有人提”。
 
     以前只扫 mud/*.py、mud/aqi/*/*.py、mud/plugins/*/*.py，漏掉仓库根的
-    plugins/（AstrBot 插件，最大的调用方）和 mud/aqi2/，于是 aqi.social 的
+    plugins/（AstrBot 插件，最大的调用方），于是 aqi.social 的
     模块被报成“没人引用”，而 persona_live/main.py 里引了十几次。
 
     后来发现同一个坑还有一半没补：**shell 也是调用方**。daemon.sh 调
-    snapshot.py / wake.py、svc.py 调 aqi2/cli_service.py、watchdog.sh 调
+    snapshot.py / wake.py、svc.py 调 aqi/cli_service.py、watchdog.sh 调
     aqi/core/watchdog.py，这些名字一个都不在 .py 里，于是它们只能靠
     project.json 的 entrypoints 白名单豁免——白名单一长，真死码就藏进去了。
     现在把 shell 和 yml 一起扫，白名单只留给扫描器确实看不见的手工工具。
     """
     t = {}
-    for pat in ("/*.py", "/aqi/*/*.py", "/aqi2/*.py", "/aqi2/*/*.py",
+    for pat in ("/*.py", "/aqi/*/*.py", "/aqi/*.py",
                 "/plugins/*/*.py", "/plugins/*/*/*.py",
                 "/*.sh", "/aqi/*/*.py", "/*.yml", "/*.yaml"):
         for p in glob.glob(BASE + pat):
@@ -248,7 +248,7 @@ def module_only_referenced_by_tests(name, texts):
 
     mud/eval.py 就是这种情况：project.json:16 把它登记成 entrypoint，却没有任何
     调用方（没有 shell 调它、没有 subprocess 起它），唯一提到它的是
-    aqi2/tests/test_cadence.py:46——而那条测试读它的源码只是断言“仍然走
+    aqi/tests/test_cadence.py:46——而那条测试读它的源码只是断言“仍然走
     cli_brain”，属于契约，不是可达性。
 
     这类不能混进“死模块”（有契约在守，删之前得连契约一起处理），也不能算活着

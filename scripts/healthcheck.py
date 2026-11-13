@@ -65,7 +65,7 @@ def cli_body():
     except Exception:
         pids = []
     try:
-        from aqi2 import cli as _cli
+        from aqi import cli as _cli
         probe = _cli.alive(timeout=3)
     except Exception as e:
         probe = {"ok": False, "reason": f"{type(e).__name__}: {e}"}

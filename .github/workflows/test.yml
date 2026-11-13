@@ -16,4 +16,4 @@ jobs:
           export AQI_EMBED_DISABLED=1
           export AQI_MUD_LOG="$(mktemp)"
           python3 mud/tests/test_core.py
-          for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
+          for t in mud/aqi/tests/test_*.py; do python3 "$t"; done

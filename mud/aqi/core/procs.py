@@ -38,6 +38,6 @@ def cli_pids():
             continue
         if not argv[0].endswith("python3"):
             continue
-        if argv[1].rstrip("/").endswith("/aqi2/cli_service.py") and same_instance(p):
+        if argv[1].rstrip("/").endswith("/aqi/cli_service.py") and same_instance(p):
             out.append(int(p))
     return out

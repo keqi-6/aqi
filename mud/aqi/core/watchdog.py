@@ -51,7 +51,7 @@ def _pids():
 
 def _brain_running():
     try:
-        return subprocess.run(["pgrep", "-f", "aqi2/cli_brain[.]py"],
+        return subprocess.run(["pgrep", "-f", "aqi/cli_brain[.]py"],
                               capture_output=True, text=True, timeout=5).returncode == 0
     except Exception:
         return True  # 不确定时不动

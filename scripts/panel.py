@@ -46,7 +46,7 @@ def napcat_login():
 def aqi_presence(qq_ok=False):
     body, room = False, ""
     try:
-        from aqi2 import cli
+        from aqi import cli
         r = cli.alive(timeout=2)
         body = bool(r.get("ok")); room = r.get("room") or ""
     except Exception:

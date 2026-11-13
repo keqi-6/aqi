@@ -11,7 +11,7 @@ if ! (echo >"/dev/tcp/127.0.0.1/6099") 2>/dev/null; then
   fail=1
 fi
 
-pgrep -f 'aqi2/cli_service[.]py' >/dev/null || { echo "cli_service down"; fail=1; }
+pgrep -f 'aqi/cli_service[.]py' >/dev/null || { echo "cli_service down"; fail=1; }
 
 for p in 8765 6185; do
   (echo >"/dev/tcp/127.0.0.1/$p") 2>/dev/null || echo "warn: port $p not ready"

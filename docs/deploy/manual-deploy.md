@@ -133,7 +133,7 @@ setsid ./emb/bin/python -m uvicorn mud.emb_server:app --host 127.0.0.1 --port 87
 (cd /opt/astrbot && setsid astrbot run >/tmp/astrbot.log 2>&1 &)
 
 # 5) MUD 身体与循环
-setsid python3 mud/aqi2/cli_service.py >/tmp/cli_service.log 2>&1 &
+setsid python3 mud/aqi/cli_service.py >/tmp/cli_service.log 2>&1 &
 setsid python3 mud/inner_tick.py >/tmp/inner.log 2>&1 &
 setsid bash mud/daemon.sh >/tmp/daemon.log 2>&1 &
 setsid bash mud/spont.sh >/tmp/spont.log 2>&1 &
@@ -158,7 +158,7 @@ tail -n 50 /tmp/astrbot.log
 
 ```bash
 pkill -f 'mud/daemon.sh'; pkill -f 'mud/spont.sh'
-pkill -f 'aqi2/cli_service.py'; pkill -f 'inner_tick.py'
+pkill -f 'aqi/cli_service.py'; pkill -f 'inner_tick.py'
 pkill -f 'astrbot run'; pkill -f 'mud.emb_server'
 pkill -x qq; pkill -x Xvfb
 ```

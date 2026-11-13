@@ -18,8 +18,8 @@
 | 触发式反思，不做固定长篇 | `mud/aqi/memory/consolidate.py`、夜间整理 | Generative Agents `fe05a71 .../reflect.py` | 已接线（夜间低预算） |
 | 动作后独立判效，不靠回显猜 | `mud/aqi/game/result.py:119` | Voyager `55e45a8 voyager/agents/critic.py` | 已接线 |
 | 技能库：试过才入库 + 检索 + 失败不当可用 | `mud/aqi/memory/skills.py` | Voyager `55e45a8 voyager/agents/skill.py` | 部分 |
-| 每步新鲜观测，不靠缓存 | `mud/aqi2/observe/`、`mud/aqi2/cli_service.py` | Voyager `55e45a8 voyager/env/bridge.py:105-125` | 已接线 |
-| 连接状态显式：断了就报断，不假装 connected | `mud/aqi2/transport.py`、`cli_service.py` | AstrBot `4.29.3 astrbot/core/agent/mcp_client.py:674-725` | 已接线（台账 §124） |
+| 每步新鲜观测，不靠缓存 | `mud/aqi/observe/`、`mud/aqi/cli_service.py` | Voyager `55e45a8 voyager/env/bridge.py:105-125` | 已接线 |
+| 连接状态显式：断了就报断，不假装 connected | `mud/aqi/transport/mud.py`、`mud/aqi/cli_service.py` | AstrBot `4.29.3 astrbot/core/agent/mcp_client.py:674-725` | 已接线（台账 §124） |
 | 记忆证据分：reinforcement/disputation + 衰减 | `mud/aqi/memory/facade.py`（当前只有单边 `conf`） | N.E.K.O `6a76e75 memory/evidence.py:125-180` | 候选 |
 | Outbox：pending/done 配对 + 幂等重放 | `mud/aqi/social/qq_outbox.py`（只保证分段投递顺序，不是持久重放） | N.E.K.O `6a76e75 memory/outbox.py:15-40` | 候选 |
 | 作用域记忆：person / group 主体 | `mud/aqi/social/group_memory.py`、`qq_scopes.py`（会话注册，不是统一记忆主体） | N.E.K.O `6a76e75 memory/scopes.py` | 候选 |
