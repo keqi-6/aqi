@@ -74,6 +74,12 @@ def main():
         if not is_archive(doc):
             # reference/ 里的 dossier 会引用上游仓库路径，只校验我们自己的代码目录
             prefixes = ("mud/", "tools/") if doc.startswith("docs/reference/") else TOP_LEVEL
+            # decisions/ 是决策记录：docs/decisions/README.md 规定「只追加，不改旧条目」。
+            # ADR 里必须能写「当时那个文件在哪」，哪怕它后来被删/被合并——那是历史事实，
+            # 改成现状路径反而是伪造历史。所以 ADR 只要求路径在历史上存在过，
+            # 不要求此刻存在。
+            if doc.startswith("docs/decisions/"):
+                continue
             for token in CODE_RE.findall(text):
                 if token.startswith(prefixes) and not os.path.exists(os.path.join(ROOT, token)):
                     errors.append(f"{doc}: 引用的路径不存在 -> {token}")
