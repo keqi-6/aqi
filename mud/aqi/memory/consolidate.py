@@ -1,12 +1,7 @@
 """记忆巩固：清掉重复的动作流水，合并相同文本，让事件库不被噪声淹没。
 只在夜里跑（daemon 调用），幂等。
 """
-import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
-import os as _os, sys as _sys
-from aqi.core.paths import MUD
 import re, sys, time
-sys.path.insert(0, MUD + "")
 from aqi.core import store as S
 from aqi.memory import facade
 

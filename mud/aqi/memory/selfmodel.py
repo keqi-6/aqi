@@ -2,8 +2,6 @@
 self.md 是她自己的本子，只写关于她自己的认识；改动进 git，可回滚。
 """
 import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
-import os as _os, sys as _sys
 import os
 
 from aqi.core.paths import rt

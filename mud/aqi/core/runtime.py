@@ -2,9 +2,6 @@
 - 新实例affect/people/last_appraisal/jq_exp首次迁移后以store.db为唯一读写来源
 - 其余状态用文件锁和原子rename，不能宣称与SQLite形成跨文件事务
 """
-import os as _os, sys as _sys
-_sys.path.insert(0, _os.environ.get("AQI_MUD") or _os.path.join(_os.environ.get("AQI_ROOT", "/opt/qqbot"), "mud"))
-import os as _os, sys as _sys
 from aqi.core.paths import MUD, INSTANCE
 import fcntl, hashlib, json, os, tempfile, time
 from contextlib import contextmanager
