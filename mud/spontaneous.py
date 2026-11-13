@@ -94,9 +94,19 @@ def main():
         _k = "private:" + str(OWNER)
         _ok, _why = _qp.allow(_k, proactive=True)
         if not _ok: return "私聊限流：" + _why
-        send(text); _qp.record(_k)
-    except Exception:
+    except Exception as e:
+        # 限流判断本身失败：不当作"可以发"，也不当作"已发"。
+        return f"发送前检查失败：{type(e).__name__}: {e}"
+    try:
         send(text)
+    except Exception as e:
+        # 发送失败就是失败。**绝不重发**：第一次可能已经到达服务器，
+        # 重发会让她对同一个人说两遍同样的话（02 §3 三态：未知不改事实）。
+        return f"发送失败：{type(e).__name__}: {e}"
+    try:
+        _qp.record(_k)
+    except Exception:
+        pass
     try:
         from aqi.core import driver as _driver
         if not _driver.held():
