@@ -5,7 +5,7 @@
 | 脚本 | 用途 | 什么时候跑 |
 |---|---|---|
 | `boot_all.sh` | 一键拉起整套：QQ → 嵌入服务 → AstrBot → MUD → 保活/主动说话/守护 → 面板 | 手机/机器重启后 |
-| `ops.sh` | 运维入口：`status` / `restart` / `logs` / `snapshot` / `mud` | 日常 |
+| `ops.sh` | 运维入口：`status` / `restart` / `logs` / `snapshot` / `mud` / `keepalive` / `session` | 日常 |
 | `start.sh` | 只启 QQ + NapCat（Xvfb + Linux QQ） | 单独重开 QQ |
 | `stop.sh` | 停 QQ | 排障 |
 | `deploy.sh` | 新设备一键：`bootstrap.sh`，可加 `--start` | 首次部署 |

@@ -30,3 +30,4 @@ napcat.env
 
 # 生成物：mud/callgraph.py 每次运行都会重写
 mud/callgraph.mmd
+mud/.mem_merge_offset
