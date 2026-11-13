@@ -9,7 +9,9 @@
 import json
 import os
 
-DEFAULT_PATH = "/opt/qqbot/configs/persona_flags.json"
+from aqi.core.paths import ROOT
+
+DEFAULT_PATH = os.path.join(ROOT, "configs", "persona_flags.json")
 
 
 def apply_env(path=None, env=None):

@@ -68,7 +68,7 @@ def credential_paths():
         return (instance_path(os.path.join(INSTANCE, "config", "mud.json")),)
     if os.environ.get("AQI_RUNTIME"):
         return (rt("mud_creds.json"),)
-    return (os.path.join(MUD, "_creds.json"), "/opt/qqbot/mud_creds.json")
+    return (os.path.join(MUD, "_creds.json"), os.path.join(ROOT, "mud_creds.json"))
 
 
 CLI_SOCK = resource("AQI_CLI_SOCK", "aqi_cli.sock", "/tmp/aqi_cli.sock")

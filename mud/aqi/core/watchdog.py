@@ -58,17 +58,22 @@ def _brain_running():
 
 
 def main():
-    from aqi.core.paths import INSTANCE
+    # 本文件会被 watchdog.sh 以脚本方式直跑（sys.path[0] = mud/aqi/core），
+    # 所以 aqi.* 必须在补齐 mud/ 之后才导入——复用 _pids() 已有的同一套办法。
+    p = _mud_path()
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    from aqi.core.paths import INSTANCE, ROOT, MUD
     if INSTANCE:
         raise RuntimeError("新实例不使用旧全局 watchdog")
     try:
-        st = json.load(open("/opt/qqbot/status.json", encoding="utf-8"))
+        st = json.load(open(os.path.join(ROOT, "status.json"), encoding="utf-8"))
     except Exception:
         return 0
     if time.time() - float(st.get("time_epoch") or 0) > 600:
         # 兼容老 status：用文件 mtime
         try:
-            if time.time() - os.path.getmtime("/opt/qqbot/status.json") > 600:
+            if time.time() - os.path.getmtime(os.path.join(ROOT, "status.json")) > 600:
                 return 0
         except Exception:
             return 0
@@ -95,7 +100,7 @@ def main():
     brain = _brain_running()
     action = decide(now, fails, last, restarts, brain, pids)
     if action:
-        cmd = [sys.executable, "/opt/qqbot/mud/svc.py", action, "cli"]
+        cmd = [sys.executable, os.path.join(MUD, "svc.py"), action, "cli"]
         try:
             subprocess.run(cmd, timeout=60)
         except Exception as e:
