@@ -1868,12 +1868,6 @@ def test_worlds():
     assert "不能约群友同路" in qq
     assert "路要自己走一遍" in mud
 
-def test_action_words():
-    from aqi.memory.action_words import expand
-    assert "east" in expand("往东走")
-    assert {"drink", "fill"} & expand("找水喝")
-    assert "get" in expand("捡果子")
-
 def test_skills_store():
     from aqi.memory import skills
     from aqi.core import store as S

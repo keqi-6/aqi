@@ -54,15 +54,6 @@ def embed_all():
             S.set_embedding(i, v); n += 1
     return n
 
-def best(effect):
-    best, score = None, 0
-    for r in _all():
-        if r["effect"] == effect and (r["ok"] - r["fail"]) > score:
-            best, score = r["cmd"], r["ok"] - r["fail"]
-    return best
-
-
-
 def import_legacy():
     """把旧的 skills.json 一次性导进来（幂等）。"""
     if not os.path.exists(LEGACY): return 0
