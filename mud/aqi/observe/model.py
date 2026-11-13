@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field, asdict
 import time
 
-from . import parsers
+from aqi.observe import parsers
 
 @dataclass
 class Observation:

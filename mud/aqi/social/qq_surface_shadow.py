@@ -14,7 +14,7 @@ import threading
 import time
 from typing import Any, Dict, Optional
 
-from . import qq_surface
+from aqi.social import qq_surface
 
 _SURFACE: Optional[qq_surface.QqSurface] = None
 _LOCK = threading.Lock()
