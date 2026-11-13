@@ -120,11 +120,11 @@ def test_deadcode_still_finds_a_genuinely_unused_function():
 def test_subprocess_python_path_counts_as_reference():
     """subprocess 用路径拼出的 .py 也是引用，不是 import 也不是 shell。
 
-    pilot_run.py:77 `subprocess.run([sys.executable, MUD + "/pilot_usage.py"])`
-    就是这么调 pilot_usage 的，前三类检查全看不见它。
+    eval.py:14 `subprocess.run([sys.executable, MUD + "/budget.py"])`
+    就是这么调 budget 的，前三类检查全看不见它。
     """
-    src = "subprocess.run([sys.executable, MUD + '/pilot_usage.py'])"
-    assert audit.module_is_referenced("pilot_usage", {"<probe>.py": src}) is True
+    src = "subprocess.run([sys.executable, MUD + '/budget.py'])"
+    assert audit.module_is_referenced("budget", {"<probe>.py": src}) is True
 
 
 def test_docstring_path_mention_does_not_count_as_reference():

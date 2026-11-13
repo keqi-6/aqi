@@ -170,11 +170,11 @@ def _python_file_refs(tree):
     """代码里以 `.py` 文件路径形式出现的模块名。
 
     两种真实形态：
-      - 字符串字面量："pilot_usage.py"
-      - 路径拼接表达式：MUD + "/pilot_usage.py"（右操作数是常量字符串）
+      - 字符串字面量："inner_tick.py"
+      - 路径拼接表达式：MUD + "/budget.py"（右操作数是常量字符串）
 
-    subprocess 起子进程时用的是后者（pilot_run.py:77
-    `subprocess.run([sys.executable, MUD + "/pilot_usage.py"])`），它不是 import、
+    subprocess 起子进程时用的是后者（eval.py:14
+    `subprocess.run([sys.executable, MUD + "/budget.py"])`），它不是 import、
     不是 shell、也不是把名字当变量用，前几类检查全都看不见它。
 
     只认带 `.py` 的字符串，且跳过 docstring：文档里提到某个名字不算引用，否则

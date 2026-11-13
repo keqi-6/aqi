@@ -19,7 +19,6 @@ SERVICES = {
     "emb":       [ROOT + "/emb/bin/python", "-m", "uvicorn", "mud.emb_server:app",
                   "--host", "127.0.0.1", "--port", "8765"],
     "panel":     ["python3", ROOT + "/scripts/panel.py"],
-    "pilot":     ["bash", MUD + "/pilot_loop.sh"],
     "inner":     ["python3", MUD + "/inner_tick.py"],
     "cli":       ["python3", MUD + "/aqi/cli_service.py"],
     "watchdog":  ["bash", ROOT + "/scripts/watchdog.sh"],

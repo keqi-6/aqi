@@ -7,12 +7,6 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
-def test_pilot_prompt_does_not_act():
-    import pilot_run
-    assert "不要调用 mud_act" in pilot_run.PROMpt
-    assert "不要替她做 fill/drink/get/eat" in pilot_run.PROMpt
-
-
 def test_wander_is_off_by_default():
     p = os.path.join(os.path.dirname(__file__), "..", "..", "..",
                      "plugins", "astrbot_plugin_persona_live", "main.py")
@@ -39,7 +33,6 @@ def test_world_save_keeps_only_what_the_single_writer_holds():
 
 
 if __name__ == "__main__":
-    test_pilot_prompt_does_not_act()
     test_wander_is_off_by_default()
     test_world_save_keeps_only_what_the_single_writer_holds()
     print("single driver tests ok")

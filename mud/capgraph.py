@@ -8,7 +8,7 @@ from collections import defaultdict
 ROOT = MUD + ""
 FILES = []
 for base in ("aqi", "plugins", "brain.py", "reflect3.py", "mcp_server.py", "mcp_qq.py",
-             "spontaneous.py", "pilot_run.py", "consolidate.py", "memory_os.py", "daemon.sh"):
+             "spontaneous.py", "consolidate.py", "memory_os.py", "daemon.sh"):
     p = os.path.join(ROOT, base)
     if os.path.isdir(p):
         for d, _, fs in os.walk(p):
