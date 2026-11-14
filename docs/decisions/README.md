@@ -22,3 +22,4 @@
 | [ADR-001](ADR-001-cli-first.md) | 代数与路线：CLI 身体不是第二套内核；`v2/` 冻结 | 已采纳 2026-11-03 |
 | [ADR-002](ADR-002-single-generation.md) | 只留一套实现，目录即边界；`v2/`、`legacy/`、`archive/`、`aqi2` 判断层已删除 | 已采纳 2026-11-12（取代 ADR-001 第 2 条） |
 | [ADR-003](ADR-003-merge-aqi2-into-aqi.md) | `aqi2` 并入 `aqi`，取消 `aqi2` 目录；边界改由模块职责承担 | 已采纳 2026-11-13（取代 ADR-002 的目录不变量） |
+| [ADR-004](ADR-004-single-wakeup-owner.md) | 群聊时机只由一个唤醒器负责；AngelHeart 已移除且不再装回 | 已采纳 2026-11-14（记录 2026-10-29 的静默移除） |

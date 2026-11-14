@@ -441,7 +441,12 @@ class PersonaLive(Star):
 
     @filter.event_message_type(filter.EventMessageType.GROUP_MESSAGE)
     async def group_live(self, event: AstrMessageEvent):
-        """接话时机交给 AngelHeart（两态+巡检）；这里不再自己判断，避免两套抢话。"""
+        """群聊接话时机不在这里判断，避免两套抢话。
+
+        历史上这里交给第三方 AngelHeart（b43aa7d），后来宿主把那个插件删了
+        （2026-10-29 台账 §86 已记「不在插件目录」），实际由宿主 linxi 的概率唤醒
+        （_check_probability_wakeup）触发。本插件只做记录、人格注入与后处理。
+        """
         return
 
     @filter.event_message_type(filter.EventMessageType.ALL)

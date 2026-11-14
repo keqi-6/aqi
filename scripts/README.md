@@ -15,7 +15,7 @@
 | `panel.py` | Web 面板（无鉴权、直接操作宿主进程） | 本机 |
 | `qr2.py` / `qr_server.py` / `bigqr.py` / `qr_watch.sh` | 二维码导出与扫码登录 | QQ 登录 |
 | `pwd_form.py` / `creds_server.py` / `mud_register.py` | 回退密码 / 登录信息表单 / MUD 注册（一次性工具） | 按需 |
-| `install_plugins.sh` / `sync_plugins.sh` | AstrBot 第三方插件安装 / 仓库插件同步 | 插件变更 |
+| `sync_plugins.sh` | 把仓库 `plugins/*/` 覆盖式同步到 AstrBot（第三方插件由 `bootstrap.sh` 的 `EXT` 负责） | 插件变更 |
 
 约定：
 
