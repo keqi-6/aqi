@@ -51,22 +51,23 @@ if [ -d "$ASTRBOT" ]; then
   done
 fi
 
-# 第三方插件（缺失才克隆）
-declare -A EXT=(
- [linxi]=https://github.com/MagicalYuYu/astrbot_plugin_smart_wakeup
- [astrbot_plugin_emoji_like]=https://github.com/Zhalslar/astrbot_plugin_emoji_like
- [astrbot_plugin_meme_manager]=https://github.com/anka-afk/astrbot_plugin_meme_manager
- [astrbot_plugin_pokepro]=https://github.com/Zhalslar/astrbot_plugin_pokepro
- [astrbot_plugin_qqprofile]=https://github.com/Zhalslar/astrbot_plugin_qqprofile
- [sender_tag]=https://github.com/RandyLuaW/astrbot_plugin_sender_tag
+# 第三方插件（缺失才克隆）。清单只维护在 configs/plugins.json，不在这里再抄一份。
+PLUGINS_JSON="$ROOT/configs/plugins.json"
+if [ -d "$ASTRBOT/data/plugins" ] && [ -f "$PLUGINS_JSON" ]; then
+  PLUGIN_LIST=$(python3 - "$PLUGINS_JSON" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8")).get("third_party") or {}
+for name, url in sorted(d.items()):
+    print(f"{name}\t{url}")
+PY
 )
-if [ -d "$ASTRBOT/data/plugins" ]; then
-  for name in "${!EXT[@]}"; do
+  while IFS="$(printf '\t')" read -r name url; do
+    [ -n "$name" ] || continue
     if [ ! -d "$ASTRBOT/data/plugins/$name" ]; then
-      git clone -q --depth 1 "${EXT[$name]}" "$ASTRBOT/data/plugins/$name" 2>/dev/null \
-        && echo "插件: $name" || echo "⚠ 插件克隆失败: $name"
+      git clone -q --depth 1 "$url" "$ASTRBOT/data/plugins/$name" 2>/dev/null \
+        && echo "插件: $name" || echo "⚠ 插件克隆失败: $name（上游可能已 404，见 configs/plugins.json 的 _upstream_note）"
     fi
-  done
+  done <<< "$PLUGIN_LIST"
 fi
 [ -f "$ROOT/patches/apply_linxi_fixes.py" ] && python3 "$ROOT/patches/apply_linxi_fixes.py" 2>/dev/null || true
 

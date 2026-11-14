@@ -1,0 +1,12 @@
+{
+  "_comment": "AstrBot 宿主插件清单的唯一真相源。仓库自带插件不放这里——它们就在 plugins/ 下，自动发现。这里只列需要从上游 clone 的第三方插件，供 scripts/sync_plugins.py 与 scripts/bootstrap.sh 共用。URL 变了改这里一处。",
+  "_upstream_note": "2026-11-14 实测：emoji_like / pokepro / qqprofile 的 GitHub 账号 Zhalslar 已 404（api.github.com/users/Zhalslar 也是 404，同期 AstrBotDevs/AstrBot 返回 200，故非网络问题）。官方插件市场索引仍列着这三个旧 URL。本机 /opt/astrbot/data/plugins/ 下这三份仍在（带 .git，origin 即下列 URL），所以运行时不受影响；但全新机器装不上，需从本机拷贝或等上游恢复。sync_plugins.py 在缺失时会明确报错，不会假装成功。",
+  "third_party": {
+    "linxi": "https://github.com/MagicalYuYu/astrbot_plugin_smart_wakeup",
+    "astrbot_plugin_emoji_like": "https://github.com/Zhalslar/astrbot_plugin_emoji_like",
+    "astrbot_plugin_meme_manager": "https://github.com/anka-afk/astrbot_plugin_meme_manager",
+    "astrbot_plugin_pokepro": "https://github.com/Zhalslar/astrbot_plugin_pokepro",
+    "astrbot_plugin_qqprofile": "https://github.com/Zhalslar/astrbot_plugin_qqprofile",
+    "sender_tag": "https://github.com/RandyLuaW/astrbot_plugin_sender_tag"
+  }
+}
