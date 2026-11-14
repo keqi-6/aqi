@@ -91,13 +91,18 @@ JSON
 chmod 600 /opt/qqbot/mud_creds.json
 
 # bootstrap：配置模板、cmd_config、第三方插件、补丁、我们的插件。
-# 它会 export AQI_DATA=$ROOT/data 再跑测试；在临时副本里跑，别碰真实 data。
+# 自检那段用自己的临时 runtime/data，不写生产；但配置模板与 mkdir 仍落在 AQI_ROOT 下，
+# 所以整体仍在临时副本里跑。
 BOOT=$(mktemp -d)
 rsync -a --exclude=.git --exclude=.env --exclude=data --exclude=emb \
   --exclude='*.deb' --exclude='*.zip' /opt/qqbot/ "$BOOT"/
 AQI_ROOT="$BOOT" bash "$BOOT/scripts/bootstrap.sh"
 rm -rf "$BOOT"
 ```
+
+需要哪些宿主插件不在这里重复列：唯一真相源是 `scripts/bootstrap.sh` 的 `EXT` 关联数组（第三方，按名字 clone）和仓库自带的 `plugins/*/`（缺失才复制）。列表只维护在那一处，避免文档与脚本各存一份而分叉。
+
+宿主插件是**复制件不是 symlink**，且 bootstrap 对已存在的目录不再覆盖——所以本仓库更新后，宿主那份不会自动跟上，需要手工同步（备好份、比 md5，见 02 §6）。
 
 NapCat 的 OneBot 配置用仓库模板（HTTP 3000 + 反向 WS 到 AstrBot 6199）：
 
