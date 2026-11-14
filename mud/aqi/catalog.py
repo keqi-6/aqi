@@ -19,12 +19,6 @@ READONLY = {
     "check",
 }
 
-DANGER = {
-    "quit", "suicide", "drop", "give", "sell", "steal", "kill", "killall",
-    "fight", "hit", "hitall", "slaughter", "sos", "destroy", "estell",
-    "paimai", "passwd", "put", "remove", "wear", "wield", "unwield",
-    "team", "follow", "open", "close", "save",
-}
 
 
 def load_text(path=None):
@@ -74,6 +68,3 @@ def is_readonly(cmd):
     return bool(s) and s.split()[0].lower() in READONLY
 
 
-def is_dangerous(cmd):
-    s = str(cmd or "").strip()
-    return bool(s) and s.split()[0].lower() in DANGER
