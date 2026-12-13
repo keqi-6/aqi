@@ -5,6 +5,14 @@
 > **代码与运行态是事实，文档只是索引。** 这里不记"现在跑到哪、有几项测试"——那些会过期。
 > 想知道现状：看代码、`git log`、`python3 mud/svc.py status`。
 
+## 状态：已归档（2026-12-13）
+
+项目从 2026-10-26 开始，2026-11-14 最后一次提交，此后未再改动，运行态已下线。保留公开，是为了让这三周的过程可被查看：767 次提交、逐条需求台账、以及一套要求"证据先于结论"的工程规则（[`AGENTS.md`](AGENTS.md)、[`docs/rules/`](docs/rules/)）。
+
+归档时的结论：让语言模型在对话里表现得与人无异，已经由市面上的陪伴产品做到；让模型"有自己的生活"需要的不是更多代码，而是一个它有东西可失去的世界。这个项目在《北大侠客行》和 QQ 群里试过这条路，没有走到可以证明它的程度。代码和记录作为过程证据留在这里，不再维护。
+
+许可：[MIT](LICENSE)。仓库内引用或对照的第三方项目、游戏源码不随本仓库授权，见对应文件说明。
+
 ## 跑起来（本机）
 
 ```bash
@@ -38,7 +46,7 @@ macOS / Windows 原生跑不了 Linux QQ，用上面的 Docker 方式。Linux �
 ## 在电脑上写代码
 
 ```bash
-git clone git@github.com:keqi-6/aqi.git   # 私有库，需要权限
+git clone https://github.com/keqi-6/aqi.git
 cd aqi
 export AQI_ROOT=$PWD AQI_MUD=$PWD/mud
 export AQI_DATA=$(mktemp -d) AQI_EMBED_DISABLED=1
