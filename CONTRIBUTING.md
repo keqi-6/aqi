@@ -144,6 +144,7 @@
 - 测试用临时 `AQI_DATA` / `AQI_RUNTIME` / `AQI_MUD_LOG`，不覆盖生产 world/store。
 - 改动前能备份就备份；确保能单独 revert。
 - 不把 `mud_creds.json`、`.env`、token、API key 写进 URL、argv、日志或测试夹具。
+- **一个宿主只有一个她**：本机只跑一个实例；不同宿主的开发实例各自独立，状态不共享、不合并、不同步（见 `DEV.md`）。
 
 ## 5. 提交规范
 
