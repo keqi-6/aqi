@@ -1,0 +1,47 @@
+name: aqi
+
+# 一个宿主只有一个她：固定 container_name，同一 Docker 宿主无法再起第二个；
+# 首次启动还会在仓库根写 .aqi-instance.lock（见 docker/entrypoint.sh）。
+services:
+  aqi:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: ghcr.io/keqi-6/aqi:${AQI_IMAGE_TAG:-dev}
+    container_name: aqi
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      AQI_ROOT: /opt/qqbot
+      AQI_MUD: /opt/qqbot/mud
+      AQI_DATA: /opt/qqbot/data
+      ACCOUNT: ${ACCOUNT:-}
+      WEBUI_TOKEN: ${WEBUI_TOKEN:-change-me}
+      MODE: aqi
+      NAPCAT_UID: "0"
+      NAPCAT_GID: "0"
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      HF_ENDPOINT: ${HF_ENDPOINT:-https://hf-mirror.com}
+    volumes:
+      # 代码与运行态都在宿主仓库里：git pull 即更新代码，状态跟着这台机器走
+      - .:/opt/qqbot
+      - aqi-qq:/app/.config/QQ
+      - aqi-napcat:/app/napcat/config
+      - aqi-astrbot:/opt/astrbot/data
+      - aqi-hf:/root/.cache/huggingface
+    ports:
+      # 只绑 127.0.0.1：6099 扫码/WebUI，6185 AstrBot 面板
+      - "127.0.0.1:6099:6099"
+      - "127.0.0.1:6185:6185"
+    healthcheck:
+      test: ["CMD", "aqi-healthcheck"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 240s
+
+volumes:
+  aqi-qq:
+  aqi-napcat:
+  aqi-astrbot:
+  aqi-hf:

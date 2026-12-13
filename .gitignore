@@ -22,5 +22,6 @@ avatars/
 *.deb
 mud_creds.json
 .git-credentials
+.env
 
 *.lock

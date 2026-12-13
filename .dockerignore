@@ -1,0 +1,26 @@
+# 镜像只需要 requirements.txt 与 docker/；代码和运行态在运行时挂载
+.git
+.gitignore
+.gitattributes
+.github
+NapCat
+NapCat.Shell.zip
+QQ.deb
+avatars
+data
+emb
+mud/*.json
+mud/*.jsonl
+mud/self.md
+mud/*.log
+**/__pycache__
+**/*.pyc
+**/tests
+legacy
+v2
+deliverables
+docs/archive
+*.log
+*.deb
+*.zip
+compose.yaml

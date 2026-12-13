@@ -15,6 +15,8 @@ bash ops.sh restart     # 重启
 
 启动顺序与依赖都在脚本里，别照文档猜。
 
+容器方式（QQ/NapCat/AstrBot 一起起来）：见 [docs/docker.md](docs/docker.md)。一个宿主只跑一个实例，边界见 [DEV.md](DEV.md)。
+
 ## 在电脑上写代码
 
 ```bash
