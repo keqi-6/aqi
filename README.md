@@ -73,3 +73,4 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 | `mud/REQUIREMENTS_LEDGER.md` | 需求、历史、决策与实验记录 |
 | `DEV.md` | 跨设备与依赖：一宿主一实例、什么能跑、什么不入库；**实例模型变化时必须更新** |
 | `TAKEOVER.md` | 2026-10-28 的接手快照，只作历史参考，不要当现状 |
+| `docs/archive/2026-11-04-audit.md` | 2026-11-04 只读审计快照；**归档材料，不作为现状依据**，到期/结构问题消失即可整体删除 |
