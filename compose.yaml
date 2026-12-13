@@ -7,7 +7,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: ghcr.io/keqi-6/aqi:${AQI_IMAGE_TAG:-dev}
+    image: ghcr.io/keqi-6/aqi-archive:${AQI_IMAGE_TAG:-dev}
     container_name: aqi
     restart: unless-stopped
     environment:

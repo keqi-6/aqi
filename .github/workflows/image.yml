@@ -72,8 +72,10 @@ jobs:
           file: docker/Dockerfile
           platforms: linux/amd64
           push: true
+          # 仓库 2026-12-13 重建过，旧的 ghcr 包仍绑在已删除的仓库上，新仓库的
+          # GITHUB_TOKEN 拿不到它的写权限（read_package）。包名固定为 aqi-archive。
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/keqi-6/aqi-archive:latest
+            ghcr.io/keqi-6/aqi-archive:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
