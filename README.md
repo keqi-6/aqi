@@ -69,6 +69,7 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 |---|---|
 | `AGENTS.md` | 改代码前的规则（学习门槛、真相源、禁止项），**先读这个** |
 | `CONTRIBUTING.md` | 团队协作规则：角色、开工简报、分支、提交、测试、评审、AI 披露 |
+| `docs/rules/` | 规则全文：01 接手 / 02 工程实践 / 03 硬需求；`AGENTS.md`、`CONTRIBUTING.md` 是执行摘要 |
 | `mud/REQUIREMENTS_LEDGER.md` | 需求、历史、决策与实验记录 |
 | `DEV.md` | 跨设备与依赖：一宿主一实例、什么能跑、什么不入库；**实例模型变化时必须更新** |
 | `TAKEOVER.md` | 2026-10-28 的接手快照，只作历史参考，不要当现状 |
