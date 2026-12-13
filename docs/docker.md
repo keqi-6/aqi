@@ -63,7 +63,7 @@ docker compose exec aqi bash -lc '
 - 镜像**不启动** `watchdog.sh`：它会在 04:00 执行 `git add/commit/push`，不适合在容器里无人值守跑。
 - 首次登录必须人工扫码；QQ 账号风控与设备验证不是镜像能消除的。
 - 面板/自检读取的 `/opt/QQ/.../napcat` 在镜像里是 `/app/napcat` 的符号链接。
-- 本镜像在 CI 构建；发布镜像地址见 `compose.yaml` 的 `ghcr.io/keqi-6/aqi`。
+- 发布镜像目前只有 **amd64**（CI 的 arm64 在 QEMU 下会因 `libc-bin` postinst segfault 失败）。Apple Silicon 请在本机 `docker compose build` 原生构建 arm64，不要拉 amd64 硬跑。
 
 ## 排障
 
