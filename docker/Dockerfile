@@ -5,8 +5,11 @@
 # 不在 napcat-docker 镜像上继续 apt：它用 dpkg --force-depends 装 LinuxQQ，
 # apt 依赖状态是坏的（CI 实测 Unmet dependencies）。这里只借用它的 /opt/QQ 与
 # /app 产物，在干净的 ubuntu:22.04 上装运行时依赖（QQ 的库版本与 22.04 对齐）。
-ARG NAPCAT_TAG=v4.18.42
-FROM mlikiowa/napcat-docker:${NAPCAT_TAG} AS napcat
+# 上游 mlikiowa/napcat-docker 已于 2026-12 从 Docker Hub 下架（404），
+# 改用 lmq8267/napcat：同样由官方 linuxqq.deb + NapCat 安装脚本构建，
+# 同样提供 /opt/QQ 与 /app/napcat。按 digest 钉住，避免 latest 漂移。
+ARG NAPCAT_IMAGE=lmq8267/napcat@sha256:8e83b923e5a4a443a5117e1e9f9d98c4b4a0c17e1696d7fc2de704a240cf12ef
+FROM ${NAPCAT_IMAGE} AS napcat
 
 FROM ubuntu:22.04
 
