@@ -17,6 +17,24 @@ bash ops.sh restart     # 重启
 
 容器方式（QQ/NapCat/AstrBot 一起起来）：见 [docs/docker.md](docs/docker.md)。一个宿主只跑一个实例，边界见 [DEV.md](DEV.md)。
 
+## 手动部署（不用 Docker，Linux/WSL2）
+
+macOS / Windows 原生跑不了 Linux QQ，用上面的 Docker 方式。Linux 或 WSL2 按下面准备，完整命令见 [docs/manual-deploy.md](docs/manual-deploy.md)。
+
+| 项 | 要求 |
+|---|---|
+| 系统 | Linux x86_64 / arm64，或 WSL2（Ubuntu 22.04+ / Debian 12+） |
+| Python | 3.12（用 uv 装，不依赖系统 Python） |
+| 系统包 | `git curl jq unzip rsync xvfb ffmpeg fonts-wqy-zenhei` + LinuxQQ 运行库（libnss3/libgbm1/libasound2/libgtk-3-0 等） |
+| LinuxQQ | 3.2.34-53644（必须与 NapCat 配对） |
+| NapCat | Shell 4.18.x，装到 `/opt/QQ/resources/app/app_launcher/napcat` |
+| AstrBot | 4.29.3（`uv tool install astrbot==4.29.3`），数据在 `/opt/astrbot/data` |
+| 账号/密钥 | 机器人 QQ、`mud_creds.json`、`DEEPSEEK_API_KEY` |
+| 资源 | 磁盘 ≥ 5GB、内存 ≥ 4GB；首次要拉插件与约 500MB 嵌入模型 |
+| 网络 | GitHub（插件）、HuggingFace（模型） |
+
+一个宿主只跑一个实例；不要直接用 `start.sh`（写死了开发机的 QQ 号），按手册的启动顺序来。
+
 ## 在电脑上写代码
 
 ```bash
@@ -72,6 +90,7 @@ for t in mud/aqi2/tests/test_*.py; do python3 "$t"; done
 | `AGENTS.md` | 改代码前的规则（学习门槛、真相源、禁止项），**先读这个** |
 | `CONTRIBUTING.md` | 团队协作规则：角色、开工简报、分支、提交、测试、评审、AI 披露 |
 | `docs/rules/` | 规则全文：01 接手 / 02 工程实践 / 03 硬需求；`AGENTS.md`、`CONTRIBUTING.md` 是执行摘要 |
+| `docs/docker.md`、`docs/manual-deploy.md` | 部署：Docker 全栈 / 手动 Linux-WSL2 |
 | `mud/REQUIREMENTS_LEDGER.md` | 需求、历史、决策与实验记录 |
 | `DEV.md` | 跨设备与依赖：一宿主一实例、什么能跑、什么不入库；**实例模型变化时必须更新** |
 | `TAKEOVER.md` | 2026-10-28 的接手快照，只作历史参考，不要当现状 |
